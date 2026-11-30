@@ -3,10 +3,8 @@ import { IFlatComponentsStructure, isConfigurableFormComponent, ROOT_COMPONENT_K
 import { getComponentsChain } from '@/providers/form/utils';
 import { COMPONENT_TYPE_ATTR } from './dragChip';
 
-/** Returns the parent a component type needs, if it needs one. */
 export type RequiredParentGetter = (type: string) => IRequiredParent | undefined;
 
-/** Returns the requirement of `type` that none of `ancestorTypes` meets, if there is one. */
 export const getUnmetRequirement = (type: string, ancestorTypes: readonly string[], getRequiredParent: RequiredParentGetter): IRequiredParent | undefined => {
   const requirement = getRequiredParent(type);
   if (!requirement) return undefined;
@@ -15,7 +13,6 @@ export const getUnmetRequirement = (type: string, ancestorTypes: readonly string
 
 const TYPED_ELEMENT_SELECTOR = `[${COMPONENT_TYPE_ATTR}]`;
 
-/** Types of the designer components that enclose `element` on the page, innermost first. */
 const getDomAncestorTypes = (element: Element): string[] => {
   const result: string[] = [];
   for (let node = element.parentElement?.closest(TYPED_ELEMENT_SELECTOR); node; node = node.parentElement?.closest(TYPED_ELEMENT_SELECTOR)) {
@@ -43,7 +40,6 @@ export const getDomRequirementViolations = (dragged: HTMLElement, getRequiredPar
   return result;
 };
 
-/** What dropping the dragged element at its current place would break. */
 export interface IDomDropCheck {
   /** Why the dragged component itself can't go here: the drop is ignored. */
   error: string | undefined;
@@ -109,7 +105,6 @@ export const getRequiredParentViolation = (
   return getUnmetRequirement(component.type, ancestorTypes, getRequiredParent)?.message;
 };
 
-/** Finds the components on the form whose required parent is missing in `markup`, keyed by id, with the message to show. */
 export const getRequirementViolations = (markup: IFlatComponentsStructure, getRequiredParent: RequiredParentGetter): Map<string, string> => {
   const result = new Map<string, string>();
   Object.keys(markup.allComponents).forEach((componentId) => {

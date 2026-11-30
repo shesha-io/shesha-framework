@@ -588,12 +588,14 @@ export const componentsTreeToFlatStructure = (
 };
 
 const getParentComponentOrUndefined = (markup: IFlatComponentsStructure, id: string): IConfigurableFormComponent | undefined => {
+  const visited = new Set<string>();
   let parentId = markup.parents[id];
   while (!isNullOrWhiteSpace(parentId)) {
     const component = markup.allComponents[parentId];
 
-    if (isDefined(component) && component.id === id)
+    if ((isDefined(component) && component.id === id) || visited.has(parentId))
       throw new Error(`Component with id ${id} has itself as a parent`);
+    visited.add(parentId);
 
     if (isConfigurableFormComponent(component)) return component;
     parentId = markup.parents[parentId];
@@ -611,6 +613,9 @@ export const getComponentsChain = (markup: IFlatComponentsStructure, id: string)
 
     let currentComponent: IConfigurableFormComponent | undefined = component;
     while (isDefined(currentComponent)) {
+      // e.g. a component moved into one of its own descendants, which would otherwise be walked round for ever
+      if (result.includes(currentComponent))
+        throw new Error(`Component with id ${id} is inside itself`);
       result.push(currentComponent);
 
       currentComponent = getParentComponentOrUndefined(markup, currentComponent.id);

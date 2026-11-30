@@ -107,7 +107,6 @@ const withParentsOf = (parents: Record<string, string>, relations: IComponentRel
   return result;
 };
 
-/** A change of the markup that adds or moves components. */
 interface IComponentsPlacement {
   markup: IFlatComponentsStructure;
   /** The components added, or moved in from another container; components nested in them aren't listed. */
@@ -583,7 +582,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
       const newComponents = { ...formFlatMarkup.allComponents, [payload.componentId]: newComponent };
       const componentRelations = { ...formFlatMarkup.componentRelations };
-      let { parents } = formFlatMarkup;
+      let parents = { ...formFlatMarkup.parents };
 
       if (isDefined(toolboxComponent.getContainers)) {
         // update child components
@@ -597,6 +596,8 @@ export class FormDesignerInstance implements IFormDesignerInstance {
             delete newComponents[oldContainer.id];
 
             delete componentRelations[oldContainer.id];
+            // so the components that were in it no longer lead up to this component
+            delete parents[oldContainer.id];
           }
         });
 
@@ -853,6 +854,13 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       .some(([key, ids]) => key !== payload.containerId && ids?.includes(id) === true);
     if (oldChilds.some((id) => !payload.componentIds.includes(id) && !isInAnotherContainer(id))) return formFlatMarkup;
 
+    // a component can't go inside itself, nor inside one of its own descendants
+    const visited = new Set<string>();
+    for (let id: string | undefined = payload.containerId; isDefined(id) && !visited.has(id); id = formFlatMarkup.parents[id]) {
+      if (payload.componentIds.includes(id)) return formFlatMarkup;
+      visited.add(id);
+    }
+
     // 2. update parentId in new components list
     const updatedComponents: IComponentsDictionary = {};
     const updatedRelations: IComponentRelations = {
@@ -887,7 +895,6 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       const oldChildIds = state.formFlatMarkup.componentRelations[payload.containerId] ?? [];
       return {
         markup: this.buildMarkupWithUpdatedChildren(state.formFlatMarkup, payload),
-        // the components moved in from another container
         placedIds: payload.componentIds.filter((id) => !oldChildIds.includes(id)),
       };
     });

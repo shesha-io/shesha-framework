@@ -1,4 +1,4 @@
-import { DRAG_CHIP_WARNING_ATTR, DROP_TARGET_FRAME_ATTR, DROP_TARGET_INVALID_ATTR, DROP_TARGET_LABEL_ATTR, DROP_TARGET_LAYOUT_ATTR } from './models';
+import { DRAG_CHIP_WARNING_ATTR, DROP_TARGET_FRAME_ATTR, DROP_TARGET_GAP_VAR, DROP_TARGET_INVALID_ATTR, DROP_TARGET_LABEL_ATTR, DROP_TARGET_LAYOUT_ATTR } from './models';
 import { COMPONENT_TYPE_ATTR, DRAG_CHIP_ERROR_ATTR, setComponentDragImage } from './dragChip';
 import { designerClassNames } from '../styles/styles';
 import { startDropTargetIndicator, stopDropTargetIndicator } from './dropTargetIndicator';
@@ -50,6 +50,25 @@ describe('dropTargetIndicator', () => {
 
     expect(getFrame()?.textContent).toBe('Columns');
     expect(getFrame()?.style.transform).toBe('translate(17px, 297px)');
+  });
+
+  it('tells the insertion line the gap between the items of the container it is in, while it is there', () => {
+    const row = createContainer('Row', { left: 20, top: 100, width: 300, height: 100 });
+    Object.assign(row.style, { display: 'flex', columnGap: '12px' });
+    const column = createContainer('Column', { left: 20, top: 300, width: 300, height: 100 });
+    const dragged = document.createElement('div');
+    row.appendChild(dragged);
+
+    startDropTargetIndicator(dragged);
+    expect(row.style.getPropertyValue(DROP_TARGET_GAP_VAR)).toBe('12px');
+
+    column.appendChild(dragged);
+    document.dispatchEvent(new Event('dragover'));
+    expect(row.style.getPropertyValue(DROP_TARGET_GAP_VAR)).toBe('');
+    expect(column.style.getPropertyValue(DROP_TARGET_GAP_VAR)).toBe('0px');
+
+    stopDropTargetIndicator();
+    expect(column.style.getPropertyValue(DROP_TARGET_GAP_VAR)).toBe('');
   });
 
   describe('required parent', () => {
@@ -110,11 +129,11 @@ describe('dropTargetIndicator', () => {
     });
 
     /** Dispatches a dragover the way the browser does, and returns the drop effect it ends up with. */
-    const dropEffectOfDragOver = (): string => {
+    const dropEffectOfDragOver = (target: Element = document.body): string => {
       const dataTransfer = { dropEffect: 'move' };
       const event = new Event('dragover', { bubbles: true });
       Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
-      document.body.dispatchEvent(event);
+      target.dispatchEvent(event);
       return dataTransfer.dropEffect;
     };
 
@@ -133,6 +152,36 @@ describe('dropTargetIndicator', () => {
 
       context.appendChild(dragged);
       expect(dropEffectOfDragOver()).toBe('move');
+    });
+
+    it('shows the not-allowed cursor although the drop container stops the dragover, as SortableJS does', () => {
+      const context = createContainer('Data context', { left: 20, top: 100, width: 100, height: 100 });
+      context.setAttribute(COMPONENT_TYPE_ATTR, 'dataContext');
+      const panel = createContainer('Panel', { left: 20, top: 300, width: 100, height: 100 });
+      // SortableJS's handler, added when the container was set up: allows every drop and keeps the event to itself
+      const sortableDragOver = (event: Event): void => {
+        const { dataTransfer } = event as DragEvent;
+        if (dataTransfer) dataTransfer.dropEffect = 'move';
+        event.stopPropagation();
+      };
+      context.addEventListener('dragover', sortableDragOver);
+      panel.addEventListener('dragover', sortableDragOver);
+      const dragged = createTable();
+      context.appendChild(dragged);
+
+      startDropTargetIndicator(dragged, getRequiredParent);
+      expect(dropEffectOfDragOver(dragged)).toBe('move');
+
+      panel.appendChild(dragged);
+      expect(dropEffectOfDragOver(dragged)).toBe('none');
+
+      context.appendChild(dragged);
+      expect(dropEffectOfDragOver(dragged)).toBe('move');
+
+      // and is taken off the drop containers when the drag ends
+      panel.appendChild(dragged);
+      stopDropTargetIndicator();
+      expect(dropEffectOfDragOver(dragged)).toBe('move');
     });
 
     it('warns that dropping a container holding misplaced components asks to confirm, listing them once each', async () => {

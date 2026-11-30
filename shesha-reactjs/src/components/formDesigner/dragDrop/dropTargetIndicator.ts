@@ -1,6 +1,6 @@
 import { designerClassNames } from '../styles/styles';
-import { DROP_TARGET_FRAME_ATTR, DROP_TARGET_INVALID_ATTR, DROP_TARGET_LABEL_ATTR, DROP_TARGET_LAYOUT_ATTR } from './models';
-import { getDropDirection } from './dropDirection';
+import { DROP_TARGET_FRAME_ATTR, DROP_TARGET_GAP_VAR, DROP_TARGET_INVALID_ATTR, DROP_TARGET_LABEL_ATTR, DROP_TARGET_LAYOUT_ATTR } from './models';
+import { getDropDirection, getItemGap } from './dropDirection';
 import { checkDomDrop, getDomRequirementViolations, IDomDropCheck, RequiredParentGetter } from './dropRequirements';
 import { IDragChipFeedback, removeDragChip, setDragChipDropMarker, setDragChipFeedback } from './dragChip';
 
@@ -10,7 +10,6 @@ const LABEL_HEIGHT = 18;
 const FRAME_OFFSET = 3;
 /** Used until the insertion line has been rendered and its colour can be read. */
 const FALLBACK_COLOR = '#1677ff';
-/** Used instead while the drop target is invalid, until the (red) insertion line has been rendered. */
 const FALLBACK_ERROR_COLOR = '#ff4d4f';
 /** Small component glyph shown before the name, drawn with the current text colour. */
 const LABEL_ICON = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/><path d="M1.5 5h9"/></svg>';
@@ -32,11 +31,9 @@ let clipAncestors: HTMLElement[] | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let frameRequest: number | null = null;
 let colorResolved = false;
-/** Returns the parent a component type needs, used to tell whether the current drop target is valid. */
 let requiredParentGetter: RequiredParentGetter | null = null;
 /** Elements of the dragged item that were already in the wrong place when the drag started. */
 let preexistingViolations: ReadonlySet<Element> = new Set();
-/** The dragged item can't be dropped where it is, so the drop is refused and the cursor says so. */
 let dropRefused = false;
 
 const createElements = (): IIndicatorElements => {
@@ -200,11 +197,28 @@ const getChipFeedback = (check: IDomDropCheck | undefined): IDragChipFeedback | 
 };
 
 /**
- * Shows the not-allowed cursor while the drop is refused. Runs on the window after the drop containers' own dragover
- * handlers, as SortableJS allows every drop in them.
+ * Shows the not-allowed cursor while the drop is refused. Runs after the drop containers' own dragover handlers, as
+ * SortableJS allows every drop in them.
  */
 const showRefusedCursor = (event: DragEvent): void => {
   if (dropRefused && event.dataTransfer) event.dataTransfer.dropEffect = 'none';
+};
+
+const DROP_CONTAINER_SELECTOR = `[${DROP_TARGET_LABEL_ATTR}]`;
+const cursorListenerTargets = new Set<HTMLElement>();
+
+/**
+ * SortableJS stops the dragover at the drop container (the Sortable's element) the pointer is over, so a handler
+ * further up never sees it. `showRefusedCursor` is added to the drop containers around the pointer as it reaches them,
+ * after SortableJS's own handler there. Runs while the event is still on its way down to them.
+ */
+const listenAfterDropContainers = (event: Event): void => {
+  const target = event.target instanceof Element ? event.target : null;
+  for (let node = target?.closest<HTMLElement>(DROP_CONTAINER_SELECTOR); node; node = node.parentElement?.closest<HTMLElement>(DROP_CONTAINER_SELECTOR)) {
+    if (cursorListenerTargets.has(node)) continue;
+    node.addEventListener('dragover', showRefusedCursor);
+    cursorListenerTargets.add(node);
+  }
 };
 
 /**
@@ -218,11 +232,16 @@ const trackContainer = (): void => {
   const container = parent?.hasAttribute(DROP_TARGET_LABEL_ATTR) === true ? parent : null;
   if (container === currentContainer) return;
 
-  // the insertion line runs across the container's layout, so it is vertical between the items of a row
-  container?.setAttribute(DROP_TARGET_LAYOUT_ATTR, getDropDirection(container));
+  if (container) {
+    // the insertion line runs across the container's layout, so it is vertical between the items of a row
+    const direction = getDropDirection(container);
+    container.setAttribute(DROP_TARGET_LAYOUT_ATTR, direction);
+    container.style.setProperty(DROP_TARGET_GAP_VAR, `${getItemGap(container, direction)}px`);
+  }
 
   if (currentTarget) resizeObserver?.unobserve(currentTarget);
   currentContainer?.removeAttribute(DROP_TARGET_INVALID_ATTR);
+  currentContainer?.style.removeProperty(DROP_TARGET_GAP_VAR);
   currentContainer = container;
   currentTarget = container ? getHighlightTarget(container) : null;
   clipAncestors = null;
@@ -240,7 +259,6 @@ const trackContainer = (): void => {
   // the line changes colour with the attribute, so the frame borrows it again once it is rendered
   colorResolved = false;
   setColor(dropRefused ? FALLBACK_ERROR_COLOR : FALLBACK_COLOR);
-  // shown on the chip next to the cursor, where the user is looking
   setDragChipFeedback(getChipFeedback(check));
   elements.labelText.textContent = container.getAttribute(DROP_TARGET_LABEL_ATTR);
   resizeObserver?.observe(currentTarget);
@@ -278,7 +296,8 @@ export const startDropTargetIndicator = (dragged: HTMLElement, getRequiredParent
   resizeObserver ??= typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleMeasure);
 
   document.addEventListener('dragover', trackContainer, true);
-  // bubbling, so it runs after the drop containers' own handlers
+  document.addEventListener('dragover', listenAfterDropContainers, true);
+  // for the rest of the page, outside the drop containers
   window.addEventListener('dragover', showRefusedCursor);
   document.addEventListener('scroll', scheduleMeasure, true);
   window.addEventListener('resize', scheduleMeasure);
@@ -287,7 +306,10 @@ export const startDropTargetIndicator = (dragged: HTMLElement, getRequiredParent
 
 export const stopDropTargetIndicator = (): void => {
   document.removeEventListener('dragover', trackContainer, true);
+  document.removeEventListener('dragover', listenAfterDropContainers, true);
   window.removeEventListener('dragover', showRefusedCursor);
+  cursorListenerTargets.forEach((node) => node.removeEventListener('dragover', showRefusedCursor));
+  cursorListenerTargets.clear();
   document.removeEventListener('scroll', scheduleMeasure, true);
   window.removeEventListener('resize', scheduleMeasure);
   resizeObserver?.disconnect();
@@ -299,6 +321,7 @@ export const stopDropTargetIndicator = (): void => {
   dropRefused = false;
   removeDragChip();
   currentContainer?.removeAttribute(DROP_TARGET_INVALID_ATTR);
+  currentContainer?.style.removeProperty(DROP_TARGET_GAP_VAR);
   currentContainer = null;
   currentTarget = null;
   if (elements) elements.frame.style.display = 'none';

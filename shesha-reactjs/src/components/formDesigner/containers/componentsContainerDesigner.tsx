@@ -43,7 +43,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     wrapperStyle,
     style,
     noDefaultStyling,
-    emptyInsertThreshold = 20,
+    emptyInsertThreshold,
     showHintWhenEmpty = true,
     additionalDomProperties,
   } = props;
@@ -83,7 +83,9 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     });
   };
 
-  const dropTarget = useDropContainerElementState(containerId, direction);
+  // The drop list of an empty container covers its drop hint, so the pointer is over the list already. Reaching past it
+  // would fight the container around it: SortableJS would keep moving the item between the two on every dragover.
+  const dropTarget = useDropContainerElementState(containerId, direction, emptyInsertThreshold ?? (showHintWhenEmpty ? 0 : 8));
 
   const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
 
@@ -206,7 +208,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
             draggable={`.${styles.shaComponent}`}
             animation={75}
             ghostClass={styles.shaComponentGhost}
-            emptyInsertThreshold={emptyInsertThreshold}
+            emptyInsertThreshold={dropTarget.emptyInsertThreshold}
             handle={`.${styles.componentDragHandle}`}
             scroll={true}
             bubbleScroll={true}

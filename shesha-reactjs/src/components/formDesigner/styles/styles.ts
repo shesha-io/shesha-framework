@@ -1,7 +1,7 @@
 import { getFormDesignerBackgroundSvg } from '@/components/sidebarContainer/styles/svg/dropHint';
 import { createStyles, sheshaStyles } from '@/styles';
 import { LAYOUT_CONSTANTS } from '../../../shesha-constants';
-import { DROP_TARGET_INVALID_ATTR, DROP_TARGET_LABEL_ATTR, DROP_TARGET_LAYOUT_ATTR } from '../dragDrop/models';
+import { DROP_TARGET_GAP_VAR, DROP_TARGET_INVALID_ATTR, DROP_TARGET_LABEL_ATTR, DROP_TARGET_LAYOUT_ATTR } from '../dragDrop/models';
 
 export const designerClassNames = {
   componentDragHandle: "sha-component-drag-handle",
@@ -462,8 +462,21 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
                 top: -3px;
             }
             /*
-             * alone in an empty container the line takes the place of the drop hint (hidden below), so the
-             * container keeps its size under the pointer instead of collapsing to nothing
+             * a flex gap still goes on each side of the line, so it gives one back and the items after it stay put;
+             * between two items it then sits at the end of the first, so the line is drawn in the middle of the gap
+             */
+            &:not(:first-child) {
+                margin-top: calc(-1 * var(${DROP_TARGET_GAP_VAR}, 0px)) !important;
+            }
+            &:first-child:not(:only-child) {
+                margin-bottom: calc(-1 * var(${DROP_TARGET_GAP_VAR}, 0px)) !important;
+            }
+            &:not(:first-child):not(:last-child)::before {
+                top: calc(var(${DROP_TARGET_GAP_VAR}, 0px) / 2 - 1.5px);
+            }
+            /*
+             * alone in an empty container that shows no drop hint, the line gives the container some height under
+             * the pointer instead of letting it collapse to nothing
              */
             &:only-child {
                 height: 40px !important;
@@ -481,18 +494,25 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         }
         /*
          * An empty container's drop list has no height and sits below its drop hint, so the pointer is over the hint
-         * rather than the list. While empty, the list covers the hint, so dropping anywhere on the hint works.
+         * rather than the list. The list covers the hint, so dropping anywhere on the hint works. The hint is only
+         * there while the container is empty, so the list holds at most the insertion line, which takes the hint's
+         * place without changing the container's size: a container that shrank as the line went in would move the
+         * components next to it, and the drop target with them.
          */
-        .${shaComponentsContainer}:has(> .${shaDropHintContainer} + [${DROP_TARGET_LABEL_ATTR}]:empty) {
+        .${shaComponentsContainer}:has(> .${shaDropHintContainer} + [${DROP_TARGET_LABEL_ATTR}]) {
             position: relative;
         }
-        .${shaDropHintContainer} + [${DROP_TARGET_LABEL_ATTR}]:empty {
+        .${shaDropHintContainer} + [${DROP_TARGET_LABEL_ATTR}] {
             position: absolute !important;
             inset: 0;
             z-index: 1;
         }
         .${shaDropHintContainer}:has(+ [${DROP_TARGET_LABEL_ATTR}] > .${shaComponentGhost}) {
-            display: none !important;
+            visibility: hidden !important;
+        }
+        .${shaComponentsContainer} > .${shaDropHintContainer} + [${DROP_TARGET_LABEL_ATTR}] > .${shaComponentGhost}:only-child {
+            height: 100% !important;
+            max-height: none !important;
         }
         [${DROP_TARGET_LAYOUT_ATTR}="horizontal"] > .${shaComponentGhost} {
             width: 0 !important;
@@ -518,6 +538,18 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             }
             &:last-child::before {
                 left: -3px;
+            }
+            &:not(:first-child) {
+                margin-top: 0 !important;
+                margin-left: calc(-1 * var(${DROP_TARGET_GAP_VAR}, 0px)) !important;
+            }
+            &:first-child:not(:only-child) {
+                margin-bottom: 0 !important;
+                margin-right: calc(-1 * var(${DROP_TARGET_GAP_VAR}, 0px)) !important;
+            }
+            &:not(:first-child):not(:last-child)::before {
+                top: 0;
+                left: calc(var(${DROP_TARGET_GAP_VAR}, 0px) / 2 - 1.5px);
             }
             &:only-child {
                 width: 3px !important;

@@ -1,6 +1,6 @@
 import { IRequiredParent, IToolboxComponent, IToolboxComponentGroup } from '@/interfaces';
 import { getRequiredParentViolation, getRequirementViolations } from '@/components/formDesigner/dragDrop/dropRequirements';
-import { IConfigurableFormComponent, IFlatComponentsStructure, IFormSettings } from '@/providers/form/models';
+import { IConfigurableFormComponent, IFlatComponentsStructure, IFormComponentContainer, IFormSettings } from '@/providers/form/models';
 import { FormDesignerArgs, FormDesignerInstance } from '../instance';
 
 // validation and the form settings markup aren't what these tests are about, and need a full application to run
@@ -26,6 +26,7 @@ const groups: IToolboxComponentGroup[] = [{
     toolboxComponent('datatable', { requiredParent: { types: ['dataContext'], message: MESSAGE } }),
     toolboxComponent('dataContext'),
     toolboxComponent('panel'),
+    toolboxComponent('tabs', { getContainers: (model) => (model as IConfigurableFormComponent & { tabs: IFormComponentContainer[] }).tabs }),
   ],
 }];
 
@@ -44,10 +45,10 @@ const makeMarkup = (): IFlatComponentsStructure => ({
   parents: { ctx: 'root', inner: 'ctx', table: 'inner', outer: 'root' },
 });
 
-const makeDesigner = (): FormDesignerInstance => new FormDesignerInstance({
+const makeDesigner = (markup: IFlatComponentsStructure = makeMarkup()): FormDesignerInstance => new FormDesignerInstance({
   toolboxComponentGroups: groups,
   settingsComponents: [],
-  formFlatMarkup: makeMarkup(),
+  formFlatMarkup: markup,
   formSettings: {} as IFormSettings,
   readOnly: false,
   formBuilderFactory: (() => ({})) as unknown as FormDesignerArgs['formBuilderFactory'],
@@ -118,6 +119,15 @@ describe('FormDesignerInstance required parent', () => {
     expect(designer.canUndo).toBe(true);
   });
 
+  it('ignores moving a component into one of its own descendants', () => {
+    const designer = makeDesigner();
+    const before = designer.state;
+
+    expect(designer.updateChildComponents({ containerId: 'inner', componentIds: ['table', 'ctx'] }, { confirmed: true })).toEqual(succeeded);
+    expect(designer.updateChildComponents({ containerId: 'ctx', componentIds: ['inner', 'ctx'] }, { confirmed: true })).toEqual(succeeded);
+    expect(designer.state).toBe(before);
+  });
+
   it('moves a Data Table to another place inside its Data Context', () => {
     const designer = makeDesigner();
 
@@ -162,6 +172,24 @@ describe('FormDesignerInstance keeps the parents of components up to date', () =
     expect(markup.parents[clone]).toBe('ctx');
     expect(markup.parents[tableClone]).toBe(clone);
     expect(getRequiredParentViolation(markup, tableClone, getRequiredParent)).toBeUndefined();
+  });
+
+  it('for a container a component no longer has, so the components in it no longer lead up to it', () => {
+    const markup = makeMarkup();
+    const tab = (id: string): IConfigurableFormComponent => ({ id, type: '', propertyName: '', parentId: 'tabs' }) as IConfigurableFormComponent;
+    const tabs = { ...component('tabs', 'tabs', 'ctx'), tabs: [tab('tab1'), tab('tab2')] };
+    const designer = makeDesigner({
+      allComponents: { ...markup.allComponents, tabs, tab1: tab('tab1'), tab2: tab('tab2'), tabTable: component('tabTable', 'datatable', 'tab2') },
+      componentRelations: { ...markup.componentRelations, ctx: ['inner', 'tabs'], tabs: ['tab1', 'tab2'], tab1: [], tab2: ['tabTable'] },
+      parents: { ...markup.parents, tabs: 'ctx', tab1: 'tabs', tab2: 'tabs', tabTable: 'tab2' },
+    });
+
+    designer.updateComponent<typeof tabs>({ componentId: 'tabs', updater: (model) => ({ ...model, tabs: [tab('tab1')] }) });
+    const { parents } = designer.state.formFlatMarkup;
+
+    expect(parents['tab2']).toBeUndefined();
+    expect(parents['tab1']).toBe('tabs');
+    expect(getRequiredParentViolation(designer.state.formFlatMarkup, 'tabTable', getRequiredParent)).toBeUndefined();
   });
 
   it('for a deleted component, whose children are no longer on the form', () => {

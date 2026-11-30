@@ -2,7 +2,6 @@
 export const CHIP_CURSOR_GAP = 16;
 /** Room kept clear on each side of the drop line, so the chip never touches it. */
 export const DROP_LINE_CLEARANCE = 8;
-/** Room kept between the chip and the edges of the window. */
 const VIEWPORT_MARGIN = 4;
 
 export interface IPoint { x: number; y: number }
@@ -19,7 +18,6 @@ const rectAt = (position: IPoint, size: ISize): IRect =>
 const containsPoint = (rect: IRect, point: IPoint): boolean =>
   point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom;
 
-/** The spot after the line (below or right of it) first when `afterFirst`, otherwise the one before it. */
 const sidesFirst = (afterFirst: boolean, after: IPoint, before: IPoint): [IPoint, IPoint] => (afterFirst ? [after, before] : [before, after]);
 
 /**

@@ -50,7 +50,6 @@ export const DragChipGlobalStyles = createGlobalStyle`
     font-size: ${({ theme }) => theme.fontSizeSM}px;
     font-weight: 400;
     line-height: 18px;
-    /* one message per line */
     white-space: pre-line;
   }
   .${chip}[${DRAG_CHIP_WARNING_ATTR}] .${error} {

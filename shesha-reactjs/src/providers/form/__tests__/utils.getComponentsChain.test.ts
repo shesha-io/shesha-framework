@@ -51,4 +51,19 @@ describe('getComponentsChain()', () => {
     expect(chainOf('inHeader')).toEqual(['ctx', 'panel', 'inHeader']);
     expect(chainOf('inContent')).toEqual(['ctx', 'panel', 'inContent']);
   });
+
+  it('stops when a component is inside one of its own descendants', () => {
+    const component = (id: string, type: string): IConfigurableFormComponent => ({ id, type, propertyName: id }) as IConfigurableFormComponent;
+    const flat = {
+      allComponents: { outer: component('outer', 'panel'), inner: component('inner', 'panel'), table: component('table', 'datatable') },
+      componentRelations: { outer: ['inner'], inner: ['outer', 'table'] },
+      parents: { outer: 'inner', inner: 'outer', table: 'inner' },
+    };
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() => getComponentsChain(flat, 'table')).toThrow('is inside itself');
+    // the same, through containers that aren't components
+    expect(() => getComponentsChain({ ...flat, parents: { table: 'c1', c1: 'c2', c2: 'c1' } }, 'table')).toThrow('has itself as a parent');
+    consoleError.mockRestore();
+  });
 });

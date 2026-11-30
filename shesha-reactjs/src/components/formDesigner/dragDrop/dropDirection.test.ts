@@ -1,4 +1,4 @@
-import { getDropDirection } from './dropDirection';
+import { getDropDirection, getItemGap } from './dropDirection';
 import { DROP_TARGET_DIRECTION_ATTR } from './models';
 
 const createContainer = (style: Partial<CSSStyleDeclaration>, declared?: string): HTMLElement => {
@@ -40,5 +40,21 @@ describe('getDropDirection', () => {
 
   it('keeps a container declared horizontal as a row whatever its styling', () => {
     expect(getDropDirection(createContainer({ display: 'block' }, 'horizontal'))).toBe('horizontal');
+  });
+});
+
+describe('getItemGap', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('reads the gap between the items of a flex row or column', () => {
+    expect(getItemGap(createContainer({ display: 'flex', columnGap: '16px', rowGap: '4px' }), 'horizontal')).toBe(16);
+    expect(getItemGap(createContainer({ display: 'flex', columnGap: '16px', rowGap: '4px' }), 'vertical')).toBe(4);
+  });
+
+  it('is nothing without a gap, or outside a flex layout', () => {
+    expect(getItemGap(createContainer({ display: 'flex' }), 'horizontal')).toBe(0);
+    expect(getItemGap(createContainer({ display: 'block', rowGap: '8px' }), 'vertical')).toBe(0);
   });
 });

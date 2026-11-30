@@ -16,3 +16,11 @@ export const getDropDirection = (container: HTMLElement): ContainerDirection => 
     return gridTemplateColumns.trim().split(/\s+/).length > 1 ? 'horizontal' : 'vertical';
   return 'vertical';
 };
+
+/** Gap in pixels between the items of a flex container, along `direction`. */
+export const getItemGap = (container: HTMLElement, direction: ContainerDirection): number => {
+  const { display, columnGap, rowGap } = getComputedStyle(container);
+  if (display !== 'flex' && display !== 'inline-flex') return 0;
+  const gap = parseFloat(direction === 'horizontal' ? columnGap : rowGap);
+  return Number.isFinite(gap) ? gap : 0;
+};

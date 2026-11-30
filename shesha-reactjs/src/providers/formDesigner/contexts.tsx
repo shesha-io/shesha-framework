@@ -35,7 +35,6 @@ export interface IAddDataPropertyPayload {
 /** What happened to a change that adds or moves components, see `IToolboxComponent.requiredParent`. */
 export interface IComponentPlacementResult {
   isSuccess: boolean;
-  /** Why the change wasn't applied. */
   errorMessage: string | undefined;
   /** Every required parent the change would break, one line per component. */
   errors: string[];

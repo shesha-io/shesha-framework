@@ -7,14 +7,11 @@ import { getChipPosition, IRect } from './chipPlacement';
 /** Attribute on a designer component's wrapper holding the component type, used to name it while it is dragged. */
 export const COMPONENT_TYPE_ATTR = 'data-sha-component-type';
 
-/** Attribute on the part of the drag chip that says what dropping the item where it is would break. */
 export const DRAG_CHIP_ERROR_ATTR = 'data-sha-drag-chip-error';
 
-/** What the drag chip says about dropping the item where it is. */
 export interface IDragChipFeedback {
   /** `error`: it can't be dropped there; `warning`: dropping it there needs confirming. */
   severity: 'error' | 'warning';
-  /** Shown one per line. */
   messages: string[];
 }
 

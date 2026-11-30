@@ -8,6 +8,12 @@ export const DROP_TARGET_DIRECTION_ATTR = 'data-sha-drop-direction';
  * horizontal between items in a column.
  */
 export const DROP_TARGET_LAYOUT_ATTR: string = 'data-sha-drop-layout';
+/**
+ * CSS variable set while dragging to the gap between the container's items (see `getItemGap`). The insertion line
+ * takes no space, but a flex gap still goes on each side of it, so it gives one gap back instead of pushing the items
+ * after it along.
+ */
+export const DROP_TARGET_GAP_VAR = '--sha-drop-gap';
 /** Attribute that says whether the highlight frame goes around the owning component or only the container. */
 export const DROP_TARGET_FRAME_ATTR: string = 'data-sha-drop-frame';
 /**
@@ -23,7 +29,6 @@ export const dragChipClassNames = {
   content: 'sha-drag-chip-content',
   error: 'sha-drag-chip-error',
 };
-/** Attribute set on the drag chip while the dragged item can't be dropped where it is. */
 export const DRAG_CHIP_INVALID_ATTR: string = 'data-sha-drag-chip-invalid';
 /** Attribute set on the drag chip while dropping the dragged item where it is needs confirming. */
 export const DRAG_CHIP_WARNING_ATTR: string = 'data-sha-drag-chip-warning';
