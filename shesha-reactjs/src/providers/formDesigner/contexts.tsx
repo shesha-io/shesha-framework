@@ -82,6 +82,7 @@ type FormDesignerState = {
   selectedComponentId: string | undefined;
   isDragging: boolean;
   hasDragged: boolean;
+  overContainerId: string;
 
   isDataModified: boolean;
 
@@ -109,7 +110,8 @@ type FormDesignerActions = {
 
   startDraggingNewItem: () => void;
   endDraggingNewItem: () => void;
-  startDragging: () => void;
+  startDragging: (containerId: string) => void;
+  dragOver: (containerId: string) => void;
   endDragging: () => void;
 
   setSelectedComponent: (id: string) => void;

@@ -81,6 +81,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
           style={model.styleCss ?? EMPTY_STYLE}
           header={isDefined(model.header) && isNonEmptyArray(model.header.components) ? (
             <ComponentsContainer
+              name={`${model.componentName} > Header`}
               containerId={model.header.id}
               dynamicComponents={isDynamic === true ? model.header.components : []}
               className={shaHeaderComponentsContainer}
@@ -103,6 +104,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
         >
           {isDefined(content) && (
             <ComponentsContainer
+              name={`${model.componentName} > Body`}
               containerId={content.id}
               dynamicComponents={isDynamic === true ? content.components : []}
               additionalDomProperties={getComponentEvents<void, ICollapsiblePanelComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent })}

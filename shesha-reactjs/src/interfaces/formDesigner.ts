@@ -404,6 +404,7 @@ export { type ConfigurableFormInstance };
 export interface IComponentsContainerBaseProps {
   containerId: string;
   readOnly?: boolean | undefined;
+  name?: string | undefined;
 }
 
 export type YesNoInherit = 'yes' | 'no' | 'inherit';

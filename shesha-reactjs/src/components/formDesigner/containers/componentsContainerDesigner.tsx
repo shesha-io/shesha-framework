@@ -1,34 +1,22 @@
 import classNames from 'classnames';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import { ConfigurableFormComponent } from '../configurableFormComponent';
-import { FC, PropsWithChildren, ReactNode, useMemo } from 'react';
+import { FC, PropsWithChildren, ReactNode, useMemo, useRef } from 'react';
 import { IComponentsContainerProps } from './componentsContainer';
 import { ItemInterface, ReactSortable } from 'react-sortablejs';
 import { TOOLBOX_COMPONENT_DROPPABLE_KEY, TOOLBOX_DATA_ITEM_DROPPABLE_KEY } from '@/providers/form/models';
 import { ShaForm } from '@/providers/form';
-import { useFormDesigner, useFormDesignerReadOnly } from '@/providers/formDesigner';
+import { useFormDesigner, useFormDesignerHasDragged, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../styles/styles';
 import { useParent } from '@/providers/parentProvider';
 import _ from 'lodash';
 import { isToolboxDroppableDataItem } from '../dataSourceTree';
 import { isToolboxDroppableComponent } from '../toolboxComponents';
-import { isDefined } from '@/utils/nullables';
-import Sortable, { SortableEvent } from 'sortablejs';
-import { DropContainerElement, DropContainerElementProvider, useDropContainerElementState } from '../dragDrop/dropTargetContext';
-import { startDropTargetIndicator, stopDropTargetIndicator } from '../dragDrop/dropTargetIndicator';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import Sortable from 'sortablejs';
 import { COMPONENT_TYPE_ATTR, setComponentDragImage } from '../dragDrop/dragChip';
 import { useFormDesignerComponentGetter } from '@/providers/form/hooks';
-import { getDropDirection } from '../dragDrop/dropDirection';
-import { ContainerDirection } from '../common/interfaces';
-
-/**
- * Tells SortableJS whether to compare the dragged item with its neighbours side by side or one above another. Read
- * from the container's layout rather than its `direction` setting, so a Container styled as a flex row sorts like a
- * row. SortableJS calls it with the Sortable as `this`.
- */
-function getSortableDirection(this: Sortable): ContainerDirection {
-  return getDropDirection(this.el);
-}
+import { ContainerFrame } from './containerFrame';
 
 export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContainerProps>> = (props) => {
   const {
@@ -44,16 +32,18 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     emptyInsertThreshold = 20,
     showHintWhenEmpty = true,
     additionalDomProperties,
+    name,
   } = props;
+
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const { styles } = useStyles();
   const parent = useParent();
 
   const readOnly = useFormDesignerReadOnly();
-  const formDesigner = useFormDesigner();
-  const { updateChildComponents, addComponent, addDataProperty, startDragging, endDragging } = useFormDesigner();
 
-  const dropTarget = useDropContainerElementState(containerId, direction);
+  const hasDragged = useFormDesignerHasDragged();
+  const { updateChildComponents, addComponent, addDataProperty, startDragging, dragOver, endDragging } = useFormDesigner();
 
   const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
 
@@ -64,7 +54,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   }, [childIds]);
 
   const onSetList = (newState: ItemInterface[]): void => {
-    if (!formDesigner.hasDragged) return;
+    if (!hasDragged) return;
 
     if (!isNaN(itemsLimit) && itemsLimit && newState.length === Math.round(itemsLimit) + 1) {
       return;
@@ -119,9 +109,14 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     }
   };
 
-  const onDragStart = (evt: SortableEvent): void => {
-    startDragging();
-    startDropTargetIndicator(evt.item);
+  const handleMove = (evt: Sortable.MoveEvent): boolean => {
+    const cid = evt.to.parentElement?.getAttribute('data-sha-c-id') ?? '';
+    dragOver(cid);
+    return true;
+  };
+
+  const onDragStart = (): void => {
+    startDragging(containerId);
   };
 
   const getToolboxComponent = useFormDesignerComponentGetter();
@@ -132,7 +127,6 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   };
 
   const onDragEnd = (): void => {
-    stopDropTargetIndicator();
     endDragging();
   };
 
@@ -153,41 +147,46 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
         </div>
       )}
     >
-      <>
+      <ConditionalWrap
+        condition={!isNullOrWhiteSpace(name)}
+        wrap={(content) => (
+          <div ref={containerRef} style={{ position: 'relative' }} data-sha-c-id={containerId}>
+            <ContainerFrame containerId={containerId} name={name ?? ''} />
+            {content}
+          </div>
+        )}
+      >
         {childIds.length === 0 && showHintWhenEmpty && <div className={styles.shaDropHintContainer}><div className={styles.shaDropHint}>Drag and Drop form component</div></div>}
-        <DropContainerElementProvider value={dropTarget}>
-          <ReactSortable
-            tag={DropContainerElement}
-            disabled={readOnly}
-            onStart={onDragStart}
-            onEnd={onDragEnd}
-            setData={setDragImage}
-            list={componentsMapped}
-            setList={onSetList}
-            fallbackOnBody={true}
-            swapThreshold={0.5}
-            invertSwap={true}
-            group={{
-              name: 'shared',
-            }}
-            sort={true}
-            draggable={`.${styles.shaComponent}`}
-            animation={75}
-            ghostClass={styles.shaComponentGhost}
-            emptyInsertThreshold={emptyInsertThreshold}
-            handle={`.${styles.componentDragHandle}`}
-            scroll={true}
-            bubbleScroll={true}
-            direction={getSortableDirection}
-            className={noDefaultStyling === true ? '' : styles.shaComponentsContainerInner}
-            style={style}
-            {...additionalDomProperties}
-          >
-            {renderComponents()}
-          </ReactSortable>
-        </DropContainerElementProvider>
-      </>
-
+        <ReactSortable
+          disabled={readOnly}
+          onStart={onDragStart}
+          onEnd={onDragEnd}
+          onMove={handleMove}
+          setData={setDragImage}
+          list={componentsMapped}
+          setList={onSetList}
+          fallbackOnBody={true}
+          swapThreshold={0.5}
+          invertSwap={true}
+          group={{
+            name: 'shared',
+          }}
+          sort={true}
+          draggable={`.${styles.shaComponent}`}
+          animation={75}
+          ghostClass={direction === 'horizontal' ? styles.shaSortableGhostBarVertical : styles.shaSortableGhostBarHorizontal}
+          emptyInsertThreshold={emptyInsertThreshold}
+          handle={`.${styles.componentDragHandle}`}
+          scroll={true}
+          bubbleScroll={true}
+          direction={direction} // {getSortableDirection}
+          className={noDefaultStyling === true ? '' : styles.shaComponentsContainerInner}
+          style={style}
+          {...additionalDomProperties}
+        >
+          {renderComponents()}
+        </ReactSortable>
+      </ConditionalWrap>
       {children}
     </ConditionalWrap>
   );

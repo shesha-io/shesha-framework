@@ -6,12 +6,11 @@ import { ItemInterface, ReactSortable } from 'react-sortablejs';
 import { TOOLBOX_COMPONENT_DROPPABLE_KEY } from '@/providers/form/models';
 import { IToolboxComponentGroup } from '@/interfaces';
 import { SearchBox } from './toolboxSearchBox';
-import { useFormDesigner } from '@/providers/formDesigner';
+import { useFormDesigner, useFormDesignerSubscription } from '@/providers/formDesigner';
 import { useStyles } from './styles/styles';
 import { useFormDesignerComponentGroups } from '@/providers/form/hooks';
 import { isDefined } from '@/utils/nullables';
-import { SortableEvent } from 'sortablejs';
-import { startDropTargetIndicator, stopDropTargetIndicator } from './dragDrop/dropTargetIndicator';
+import Sortable from 'sortablejs';
 import { setItemDragImage } from './dragDrop/dragChip';
 
 type PanelType = Required<CollapseProps>['items'][number];
@@ -31,7 +30,9 @@ export const ToolboxComponents: FC = () => {
   const { styles } = useStyles();
 
   const toolboxComponentGroups = useFormDesignerComponentGroups();
-  const { startDraggingNewItem, endDraggingNewItem } = useFormDesigner();
+
+  useFormDesignerSubscription('dragOver');
+  const { startDraggingNewItem, endDraggingNewItem, dragOver } = useFormDesigner();
 
   const filteredGroups = useMemo<IToolboxComponentGroup[]>(() => {
     if (!Boolean(searchText)) return [...toolboxComponentGroups];
@@ -51,13 +52,17 @@ export const ToolboxComponents: FC = () => {
     setOpenedKeys(Array.isArray(key) ? key : [key]);
   };
 
-  const onDragStart = (evt: SortableEvent): void => {
+  const onDragStart = (): void => {
     startDraggingNewItem();
-    startDropTargetIndicator(evt.item);
+  };
+
+  const handleMove = (evt: Sortable.MoveEvent): boolean => {
+    const cid = evt.to.parentElement?.getAttribute('data-sha-c-id') ?? '';
+    dragOver(cid);
+    return true;
   };
 
   const onDragEnd = (): void => {
-    stopDropTargetIndicator();
     endDraggingNewItem();
   };
 
@@ -95,6 +100,7 @@ export const ToolboxComponents: FC = () => {
               draggable={`.${styles.shaToolboxComponent}`}
               ghostClass={styles.shaComponentGhost}
               onStart={onDragStart}
+              onMove={handleMove}
               onEnd={onDragEnd}
               setData={setItemDragImage}
               className={styles.shaToolboxPanelComponents}
