@@ -1061,7 +1061,7 @@ namespace Shesha.Tests.Users
 
         /// <summary>
         /// An OTP sent by an application to another form of the account's mobile number (+27... for 0...) is accepted: it's
-        /// the same number
+        /// the same number, whichever form is submitted
         /// </summary>
         [Fact]
         public async Task ResetPasswordVerifyOtp_should_accept_an_otp_sent_to_another_form_of_the_mobile_number_TestAsync()
@@ -1088,9 +1088,10 @@ namespace Shesha.Tests.Users
                 RecipientId = userDto.Id.ToString(),
             });
 
+            // submitted in the international form too, as the application sent it
             var response = await userAppService.ResetPasswordVerifyOtpAsync(new ResetPasswordVerifyOtpInput()
             {
-                MobileNo = mobileNo,
+                MobileNo = "+27" + mobileNo.Substring(1),
                 OperationId = otp.OperationId,
                 Pin = currentPin
             });

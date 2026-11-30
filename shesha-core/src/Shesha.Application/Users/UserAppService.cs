@@ -222,27 +222,16 @@ namespace Shesha.Users
         /// </summary>
         private async Task<User?> GetPasswordResetUserOrNullAsync(IOtpDto otp, string? mobileNo)
         {
-            if (string.IsNullOrWhiteSpace(mobileNo))
-                return null;
-
-            // the mobile number must belong to exactly one account...
-            var users = await (await _userRepository.GetAllAsync()).Where(u => u.PhoneNumber == mobileNo).ToListAsync();
-            if (users.Count != 1)
-                return null;
-
-            var user = users[0];
-
-            // ...and that must be the account the OTP was sent for: a person (OTPs sent by applications) or a user
+            // the account the OTP was sent for: a person's (OTPs sent by applications) or a user's
+            User? user = null;
             var personId = otp.RecipientId?.ToGuid() ?? Guid.Empty;
             if (personId != Guid.Empty)
-            {
-                var person = await _personRepository.FirstOrDefaultAsync(personId);
-                return person?.User != null && person.User.Id == user.Id ? user : null;
-            }
+                user = (await _personRepository.FirstOrDefaultAsync(personId))?.User;
+            else if (otp.RecipientType == PasswordResetRecipientType && long.TryParse(otp.RecipientId, out var userId))
+                user = await _userRepository.FirstOrDefaultAsync(userId);
 
-            return otp.RecipientType == PasswordResetRecipientType && otp.RecipientId == user.Id.ToString()
-                ? user
-                : null;
+            // the submitted mobile number must be that account's, in any form (e.g. +27821234567 for 0821234567)
+            return user != null && IsSameMobileNo(mobileNo, user.PhoneNumber) ? user : null;
         }
 
         /// <summary>
