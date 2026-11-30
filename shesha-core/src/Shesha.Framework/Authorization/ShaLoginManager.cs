@@ -227,7 +227,7 @@ namespace Shesha.Authorization
                     if (user == null)
                         return new ShaLoginResult<TUser>(ShaLoginResultType.UserNotFound, tenant);
 
-                    // The pin is checked in two steps so the device can be checked in between. CheckPinAsync counts the attempt
+                    // The pin is checked in two steps so the device can be checked in between. PreVerifyPinAsync counts the attempt
                     // before comparing the pin, so concurrent requests can't compare more pins than the attempt limit allows.
                     // The device is only checked once the pin is known to be correct, so a wrong pin gets the same result whatever
                     // the IMEI and the response doesn't reveal which devices are registered; and it's checked before the pin is
@@ -237,7 +237,7 @@ namespace Shesha.Authorization
                         OperationId = operationId,
                         Pin = code
                     };
-                    var verificationResult = await OtpManager.CheckPinAsync(pinInput);
+                    var verificationResult = await OtpManager.PreVerifyPinAsync(pinInput);
 
                     // only for the user's own login OTP: the send endpoints let anyone send an OTP to their own phone with
                     // another user as the recipient, which mustn't reveal whether a device is registered to that user

@@ -70,7 +70,7 @@ namespace Shesha.Tests.UserRegistrations
                 .Returns<Guid>(id => Task.FromResult<IOtpDto?>(_otps.TryGetValue(id, out var otp) ? otp : null));
             otpManager.Setup(m => m.VerifyPinAsync(It.IsAny<VerifyPinInput>()))
                 .Returns<VerifyPinInput>(input => Task.FromResult(Verify(input)));
-            otpManager.Setup(m => m.CheckPinAsync(It.IsAny<VerifyPinInput>()))
+            otpManager.Setup(m => m.PreVerifyPinAsync(It.IsAny<VerifyPinInput>()))
                 .Returns<VerifyPinInput>(input => Task.FromResult(Check(input)));
             otpManager.Setup(m => m.ConsumePinAsync(It.IsAny<VerifyPinInput>()))
                 .Returns<VerifyPinInput>(input => Task.FromResult(Consume(input)));
@@ -94,7 +94,7 @@ namespace Shesha.Tests.UserRegistrations
         }
 
         /// <summary>
-        /// Like OtpManager.CheckPinAsync: counts the attempt, then checks the pin without using it up
+        /// Like OtpManager.PreVerifyPinAsync: counts the attempt, then checks the pin without using it up
         /// </summary>
         private IVerifyPinResponse Check(VerifyPinInput input)
         {

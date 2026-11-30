@@ -158,55 +158,55 @@ namespace Shesha.Tests.Otp
         }
 
         [Fact]
-        public async Task CheckPin_should_count_an_attempt_without_using_up_the_otpAsync()
+        public async Task PreVerifyPin_should_count_an_attempt_without_using_up_the_otpAsync()
         {
             var (manager, storage, operationId) = CreateManagerWithOtp(OtpSendType.Sms, maxVerifyAttempts: 3);
 
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
             storage[operationId].VerifyAttempts.ShouldBe(1, "the attempt is counted before the result is known, a correct pin too");
             storage[operationId].ConsumedOn.ShouldBeNull();
 
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = "000000" })).IsSuccess.ShouldBeFalse();
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = "000000" })).IsSuccess.ShouldBeFalse();
             storage[operationId].VerifyAttempts.ShouldBe(2);
 
             (await manager.ConsumePinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
             storage[operationId].VerifyAttempts.ShouldBe(2, "using the pin up doesn't count another attempt");
             storage[operationId].ConsumedOn.ShouldNotBeNull();
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse("a used OTP is no longer valid");
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse("a used OTP is no longer valid");
         }
 
         [Fact]
-        public async Task CheckPin_should_reject_a_correct_pin_once_max_attempts_reachedAsync()
+        public async Task PreVerifyPin_should_reject_a_correct_pin_once_max_attempts_reachedAsync()
         {
             var (manager, storage, operationId) = CreateManagerWithOtp(OtpSendType.Sms, maxVerifyAttempts: 3);
             storage[operationId].VerifyAttempts = 3;
 
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse();
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse();
         }
 
         [Fact]
-        public async Task CheckPin_should_reject_an_expired_pinAsync()
+        public async Task PreVerifyPin_should_reject_an_expired_pinAsync()
         {
             var (manager, storage, operationId) = CreateManagerWithOtp(OtpSendType.Sms, maxVerifyAttempts: 3);
             storage[operationId].ExpiresOn = DateTime.Now.AddMinutes(-1);
 
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse();
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse();
         }
 
         [Fact]
-        public async Task CheckPin_and_ConsumePin_should_accept_a_pin_without_an_expiry_like_VerifyPinAsync()
+        public async Task PreVerifyPin_and_ConsumePin_should_accept_a_pin_without_an_expiry_like_VerifyPinAsync()
         {
             var (manager, storage, operationId) = CreateManagerWithOtp(OtpSendType.Sms, maxVerifyAttempts: 3);
             storage[operationId].ExpiresOn = null;
 
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
             (await manager.ConsumePinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
         }
 
         [Fact]
         public async Task ConsumePin_should_refuse_an_otp_no_attempt_was_counted_forAsync()
         {
-            // a pin can't be used up without being counted: ConsumePinAsync is only for a pin CheckPinAsync accepted
+            // a pin can't be used up without being counted: ConsumePinAsync is only for a pin PreVerifyPinAsync accepted
             var (manager, storage, operationId) = CreateManagerWithOtp(OtpSendType.Sms, maxVerifyAttempts: 3);
 
             (await manager.ConsumePinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeFalse();
@@ -217,7 +217,7 @@ namespace Shesha.Tests.Otp
         public async Task ConsumePin_should_refuse_a_wrong_pinAsync()
         {
             var (manager, storage, operationId) = CreateManagerWithOtp(OtpSendType.Sms, maxVerifyAttempts: 3);
-            (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
+            (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = Pin })).IsSuccess.ShouldBeTrue();
 
             (await manager.ConsumePinAsync(new VerifyPinInput { OperationId = operationId, Pin = "000000" })).IsSuccess.ShouldBeFalse();
             storage[operationId].ConsumedOn.ShouldBeNull();

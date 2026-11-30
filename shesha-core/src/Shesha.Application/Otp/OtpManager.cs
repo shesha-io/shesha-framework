@@ -198,14 +198,14 @@ namespace Shesha.Otp
         public async Task<IVerifyPinResponse> VerifyPinAsync(VerifyPinInput input)
         {
             // one attempt is counted: ConsumePinAsync doesn't count another
-            var check = await CheckPinAsync(input);
+            var check = await PreVerifyPinAsync(input);
             return check.IsSuccess
                 ? await ConsumePinAsync(input)
                 : check;
         }
 
         /// inheritedDoc
-        public async Task<IVerifyPinResponse> CheckPinAsync(VerifyPinInput input)
+        public async Task<IVerifyPinResponse> PreVerifyPinAsync(VerifyPinInput input)
         {
             var settings = await _otpSettings.OneTimePins.GetValueAsync();
             if (settings.IgnoreOtpValidation)
@@ -245,7 +245,7 @@ namespace Shesha.Otp
 
             var isEmailLink = pinDto.SendType == OtpSendType.EmailLink;
 
-            // CheckPinAsync counted an attempt for this pin; refusing an OTP without one means a pin can't be used up without
+            // PreVerifyPinAsync counted an attempt for this pin; refusing an OTP without one means a pin can't be used up without
             // being counted, and one over the limit stays refused
             if (!isEmailLink && (pinDto.VerifyAttempts <= 0 || pinDto.VerifyAttempts > GetMaxVerifyAttempts(settings)))
                 return VerifyPinResponse.Failed("Wrong one time pin");

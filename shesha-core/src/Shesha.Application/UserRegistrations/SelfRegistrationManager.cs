@@ -509,7 +509,7 @@ namespace Shesha.UserRegistrations
         /// <summary>
         /// Checks the pin, and the email pin when one is supplied, before either is used up: otherwise a correct first pin would
         /// be used up by a registration that then fails on a wrong second pin or a taken username, and the registrant couldn't
-        /// just correct it. Each check counts an attempt before the result is known (<see cref="IOtpManager.CheckPinAsync"/>),
+        /// just correct it. Each check counts an attempt before the result is known (<see cref="IOtpManager.PreVerifyPinAsync"/>),
         /// so concurrent requests can't compare more pins than the attempt limit allows.
         /// </summary>
         /// <returns>The normalised contacts the pins were sent to</returns>
@@ -564,9 +564,9 @@ namespace Shesha.UserRegistrations
         {
             var (otp, sentTo) = await GetOtpSentToAsync(operationId, pin, failureMessage, contacts);
 
-            // CheckPinAsync counts the attempt and checks the pin like VerifyPinAsync (used, attempt limit, expiry) without using
-            // it up; the pin is compared here as well because CheckPinAsync accepts any pin when the IgnoreOtpValidation setting is on
-            var check = await _otpManager.CheckPinAsync(new VerifyPinInput { OperationId = operationId!.Value, Pin = pin! });
+            // PreVerifyPinAsync counts the attempt and checks the pin like VerifyPinAsync (used, attempt limit, expiry) without using
+            // it up; the pin is compared here as well because PreVerifyPinAsync accepts any pin when the IgnoreOtpValidation setting is on
+            var check = await _otpManager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId!.Value, Pin = pin! });
             if (!check.IsSuccess || !IsPinValid(otp, pin!))
                 throw new VerificationFailedException(failureMessage);
 

@@ -20,7 +20,7 @@ namespace Shesha.Tests.Otp
         [Fact]
         public async Task Manager_should_check_then_consume_a_pin_stored_in_the_database_TestAsync()
         {
-            // CheckPinAsync counts the attempt in its own session, and ConsumePinAsync must read that count back, here inside
+            // PreVerifyPinAsync counts the attempt in its own session, and ConsumePinAsync must read that count back, here inside
             // one unit of work as on OTP login
             Resolve<IOtpStorage>().ShouldBeOfType<DbOtpStorage>();
             var storage = Resolve<DbOtpStorage>();
@@ -37,7 +37,7 @@ namespace Shesha.Tests.Otp
 
             var consumed = await WithUnitOfWorkAsync(async () =>
             {
-                (await manager.CheckPinAsync(new VerifyPinInput { OperationId = operationId, Pin = "123456" })).IsSuccess.ShouldBeTrue();
+                (await manager.PreVerifyPinAsync(new VerifyPinInput { OperationId = operationId, Pin = "123456" })).IsSuccess.ShouldBeTrue();
                 return (await manager.ConsumePinAsync(new VerifyPinInput { OperationId = operationId, Pin = "123456" })).IsSuccess;
             });
 
