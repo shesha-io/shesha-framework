@@ -134,9 +134,8 @@ namespace Shesha.UserRegistrations
             ValidateInput(input, settings);
             await ValidateAccountDetailsAsync(input, settings);
 
-            // Verify the one-time pins before looking up existing Persons or accounts, and match only verified contacts,
-            // so the response can't be used to find out whether an email address or mobile number is registered.
-            // Each pin is verified once, here: verification marks it as used, and the verified contacts are trusted from now on.
+            // Check the one-time pins before looking up existing Persons or accounts, and match only contacts a valid pin was sent
+            // to, so the response can't be used to find out whether an email address or mobile number is registered.
             // The registration forms don't verify the pins themselves, they pass them to Register.
             var checkedContacts = await CheckPinsBeforeVerificationAsync(input);
             EnsureRequiredEmailProved(input, checkedContacts, settings);
@@ -145,10 +144,10 @@ namespace Shesha.UserRegistrations
             // exist. The pins aren't used up yet, so a taken username can be corrected and submitted again with the same pin.
             await EnsureUserNameAvailableAsync(input, settings);
 
-            var verifiedContact = await EnsureContactVerifiedAsync(input);
-            var verifiedEmail = await EnsureEmailVerifiedAsync(input);
-            var verifiedContacts = new[] { verifiedContact, verifiedEmail }.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!).Distinct().ToList();
-            KeepOnlyVerifiedContacts(input, verifiedContacts, settings);
+            // Every check that can still refuse the registration comes before the pins are used up, so a refused registrant can
+            // correct the input (e.g. add the pin for the required registration method) and submit again with the same pins.
+            // The pins are valid and their attempts counted, so the contacts they were sent to are proved for these checks
+            KeepOnlyVerifiedContacts(input, checkedContacts, settings);
 
             var personType = ResolvePersonType(settings.PersonEntityType);
             var matches = await FindMatchingPersonsAsync(input.EmailAddress, input.MobileNumber);
@@ -161,9 +160,14 @@ namespace Shesha.UserRegistrations
                 throw new UserFriendlyException(plan.RejectionReason);
 
             if (plan.Action == SelfRegistrationAction.LinkToExisting)
-                EnsureOwnershipVerified(verifiedContacts, existingPerson!);
+                EnsureOwnershipVerified(checkedContacts, existingPerson!);
             else
-                EnsureRegistrationMethodVerified(input, verifiedContacts, settings.SupportedRegistrationMethods);
+                EnsureRegistrationMethodVerified(input, checkedContacts, settings.SupportedRegistrationMethods);
+
+            // Each pin is used up once, here, and only by a registration that's going ahead. Using up a pin checks it again
+            // and fails if it's no longer valid (e.g. used up by a concurrent request), which refuses the registration
+            await EnsureContactVerifiedAsync(input);
+            await EnsureEmailVerifiedAsync(input);
 
             // ValidateInput makes sure the username (or the email address used as the username) is provided
             var userName = (settings.UserEmailAsUsername ? input.EmailAddress : input.UserName)!;

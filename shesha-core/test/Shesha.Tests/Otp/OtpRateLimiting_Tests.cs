@@ -589,6 +589,38 @@ namespace Shesha.Tests.Otp
         }
 
         [Fact]
+        public async Task Throttle_should_say_when_to_retry_when_the_hourly_cap_outlasts_the_cooldownAsync()
+        {
+            var store = new Dictionary<string, List<DateTime>>();
+            var throttle = CreateThrottle(cooldownSeconds: 60, maxSendsPerHour: 2, store);
+            await throttle.CheckAndRegisterSendAsync("0821234567", OtpSendType.Sms);
+
+            // the cooldown ends in 30 seconds, but the cap refuses sends until the oldest send drops out of the window in 10 minutes
+            store[store.Keys.Single()] = new List<DateTime> { DateTime.UtcNow.AddMinutes(-50), DateTime.UtcNow.AddSeconds(-30) };
+
+            var ex = await Should.ThrowAsync<TooManyRequestsException>(() => throttle.CheckAndRegisterSendAsync("0821234567", OtpSendType.Sms));
+            ex.Message.ShouldContain("Too many");
+            ex.RetryAfterSeconds.ShouldNotBeNull();
+            ex.RetryAfterSeconds.Value.ShouldBeInRange(595, 600);
+        }
+
+        [Fact]
+        public async Task Throttle_should_say_when_to_retry_when_the_cooldown_outlasts_the_hourly_capAsync()
+        {
+            var store = new Dictionary<string, List<DateTime>>();
+            var throttle = CreateThrottle(cooldownSeconds: 2 * 60 * 60, maxSendsPerHour: 2, store);
+            await throttle.CheckAndRegisterSendAsync("0821234567", OtpSendType.Sms);
+
+            // the cap refuses sends for another 10 minutes, the cooldown for another 115 minutes
+            store[store.Keys.Single()] = new List<DateTime> { DateTime.UtcNow.AddMinutes(-50), DateTime.UtcNow.AddMinutes(-5) };
+
+            var ex = await Should.ThrowAsync<TooManyRequestsException>(() => throttle.CheckAndRegisterSendAsync("0821234567", OtpSendType.Sms));
+            ex.Message.ShouldContain("recently sent");
+            ex.RetryAfterSeconds.ShouldNotBeNull();
+            ex.RetryAfterSeconds.Value.ShouldBeInRange(115 * 60 - 5, 115 * 60);
+        }
+
+        [Fact]
         public async Task Throttle_should_enforce_hourly_cap_per_destinationAsync()
         {
             var throttle = CreateThrottle(cooldownSeconds: 0, maxSendsPerHour: 3);

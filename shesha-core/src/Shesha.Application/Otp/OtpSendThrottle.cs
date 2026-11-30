@@ -110,26 +110,32 @@ namespace Shesha.Otp
         public static readonly TimeSpan MaxCooldown = TimeSpan.FromHours(24);
 
         /// <summary>
-        /// Returns the exception to throw if a send isn't allowed yet, otherwise null
+        /// Returns the exception to throw if a send isn't allowed yet, otherwise null. When both the cooldown and the hourly cap
+        /// refuse the send, the retry time is the later of the two, so a client that waits for it isn't refused again
         /// </summary>
         private static TooManyRequestsException? GetRefusal(List<DateTime> otherSends, DateTime now, int cooldownSeconds, int maxSends)
         {
+            DateTime? cooldownEnds = null;
             if (cooldownSeconds > 0 && otherSends.Any())
             {
                 var nextAllowed = otherSends.Last().AddSeconds(cooldownSeconds);
                 if (nextAllowed > now)
-                {
-                    var secondsRemaining = SecondsUntil(nextAllowed, now);
-                    return new TooManyRequestsException($"An OTP was recently sent. Please wait {secondsRemaining} seconds before requesting a new one.", secondsRemaining);
-                }
+                    cooldownEnds = nextAllowed;
             }
 
+            DateTime? capEnds = null;
             var sendsInWindow = otherSends.Where(t => t > now - Window).ToList();
             if (sendsInWindow.Count >= maxSends)
-            {
                 // a send is allowed again once enough of the sends in the window have dropped out of it
-                var nextAllowed = sendsInWindow[sendsInWindow.Count - maxSends].Add(Window);
-                return new TooManyRequestsException("Too many OTP requests. Please try again later.", SecondsUntil(nextAllowed, now));
+                capEnds = sendsInWindow[sendsInWindow.Count - maxSends].Add(Window);
+
+            if (capEnds != null && (cooldownEnds == null || capEnds > cooldownEnds))
+                return new TooManyRequestsException("Too many OTP requests. Please try again later.", SecondsUntil(capEnds.Value, now));
+
+            if (cooldownEnds != null)
+            {
+                var secondsRemaining = SecondsUntil(cooldownEnds.Value, now);
+                return new TooManyRequestsException($"An OTP was recently sent. Please wait {secondsRemaining} seconds before requesting a new one.", secondsRemaining);
             }
 
             return null;

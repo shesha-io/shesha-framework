@@ -888,6 +888,34 @@ namespace Shesha.Tests.UserRegistrations
             ex.Message.ShouldBe(SelfRegistrationManager.ContactNotVerifiedMessage);
         }
 
+        /// <summary>
+        /// A registration refused because the registration method isn't proved doesn't use up the pin it did have, so the
+        /// registrant can add the missing pin and submit again
+        /// </summary>
+        [Fact]
+        public async Task A_missing_registration_method_pin_does_not_use_up_the_other_pinAsync()
+        {
+            var app = await CreateAppAsync(EnabledSettings(s => s.SupportedRegistrationMethods = SupportedRegistrationMethods.MobileNumber));
+            var input = NewInput(); // with a pin sent to the email address only
+            var mobileNumber = input.MobileNumber;
+            var emailOperationId = input.OtpOperationId!.Value;
+            var emailPin = input.OtpPin;
+
+            var ex = await Should.ThrowAsync<UserFriendlyException>(async () => { await RegisterAsync(app, input); });
+            ex.Message.ShouldBe(SelfRegistrationManager.ContactNotVerifiedMessage);
+            _otps[emailOperationId].ConsumedOn.ShouldBeNull();
+
+            // submitted again with the mobile pin added and the email pin moved to the email field (registration clears the
+            // unproved mobile number on the input, so it's set again)
+            input.MobileNumber = mobileNumber;
+            ProvideOtp(input, sentTo: input.MobileNumber);
+            input.EmailOtpOperationId = emailOperationId;
+            input.EmailOtpPin = emailPin;
+
+            (await RegisterAsync(app, input)).UserId.ShouldBeGreaterThan(0);
+            _otps[emailOperationId].ConsumedOn.ShouldNotBeNull();
+        }
+
         [Fact]
         public async Task Email_registration_accepts_the_email_pin_as_the_second_pinAsync()
         {
@@ -950,6 +978,7 @@ namespace Shesha.Tests.UserRegistrations
             var ex = await Should.ThrowAsync<UserFriendlyException>(async () => { await RegisterAsync(app, input); });
 
             ex.Message.ShouldBe(SelfRegistrationPlanner.AccountAlreadyExistsMessage);
+            _otps[input.OtpOperationId!.Value].ConsumedOn.ShouldBeNull("a refused registration doesn't use up the pin");
         }
 
         [Fact]
