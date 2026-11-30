@@ -1013,6 +1013,48 @@ namespace Shesha.Tests.Users
         }
 
         /// <summary>
+        /// An OTP sent by an application to another form of the account's mobile number (+27... for 0...) is accepted: it's
+        /// the same number
+        /// </summary>
+        [Fact]
+        public async Task ResetPasswordVerifyOtp_should_accept_an_otp_sent_to_another_form_of_the_mobile_number_TestAsync()
+        {
+            var mobileNo = await GetUniqueMobileNoAsync();
+            var userName = Guid.NewGuid().ToString("N");
+            var currentPin = string.Empty;
+
+            LoginAsHostAdmin();
+
+            var otpStorage = MockOtpStorage(new Dictionary<Guid, OtpDto>(), dto => currentPin = dto.Pin);
+            LocalIocManager.IocContainer.Register(Component.For<IOtpStorage>().Instance(otpStorage.Object).IsDefault());
+
+            var userAppService = LocalIocManager.Resolve<IUserAppService>();
+            var otpManager = LocalIocManager.Resolve<IOtpManager>();
+            var userDto = await CreateUserWithMobileNoAsync(userAppService, userName, mobileNo);
+
+            var otp = await otpManager.SendPinAsync(new SendPinInput
+            {
+                SendTo = "+27" + mobileNo.Substring(1),
+                SendType = OtpSendType.Sms,
+                ActionType = OtpActionTypes.PasswordReset,
+                RecipientType = typeof(User).FullName,
+                RecipientId = userDto.Id.ToString(),
+            });
+
+            var response = await userAppService.ResetPasswordVerifyOtpAsync(new ResetPasswordVerifyOtpInput()
+            {
+                MobileNo = mobileNo,
+                OperationId = otp.OperationId,
+                Pin = currentPin
+            });
+
+            await _userRepository.DeleteAsync(userDto.Id);
+
+            response.IsSuccess.ShouldBeTrue();
+            response.Token.ShouldNotBeNullOrEmpty();
+        }
+
+        /// <summary>
         /// An OTP sent by an application with a person as the recipient is only accepted with that person's mobile number
         /// </summary>
         [Fact]

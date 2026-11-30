@@ -19,6 +19,7 @@ using Shesha.Domain.Enums;
 using Shesha.Exceptions;
 using Shesha.Extensions;
 using Shesha.NHibernate.EntityHistory;
+using Shesha.Notifications.Helpers;
 using Shesha.Otp;
 using Shesha.Otp.Configuration;
 using Shesha.Otp.Dto;
@@ -242,6 +243,23 @@ namespace Shesha.Users
             return otp.RecipientType == PasswordResetRecipientType && otp.RecipientId == user.Id.ToString()
                 ? user
                 : null;
+        }
+
+        /// <summary>
+        /// True when both mobile numbers are given and are the same number once reduced to the international form the SMS
+        /// gateway dials (<see cref="MobileHelper.CleanupMobileNo"/>), as the OTP send limits compare them: e.g. an OTP sent by
+        /// an application to +27821234567 for an account with 0821234567
+        /// </summary>
+        private static bool IsSameMobileNo(string? first, string? second)
+        {
+            static string? Normalize(string? mobileNo)
+            {
+                var digits = new string((mobileNo ?? string.Empty).Where(char.IsDigit).ToArray());
+                return string.IsNullOrEmpty(digits) ? null : MobileHelper.CleanupMobileNo(digits);
+            }
+
+            var normalizedFirst = Normalize(first);
+            return normalizedFirst != null && normalizedFirst == Normalize(second);
         }
 
         private async Task<User?> GetUniqueUserByMobileNoAsync(string mobileNo)
@@ -511,7 +529,7 @@ namespace Shesha.Users
             // like ResetPasswordVerifyOtpAsync: an SMS OTP must have been sent for this user, to their current mobile number,
             // so a pin sent to a number the account no longer has can't reset its password
             if (isSms && (otp.RecipientType != PasswordResetRecipientType || otp.RecipientId != user.Id.ToString()
-                    || string.IsNullOrWhiteSpace(user.PhoneNumber) || otp.SendTo != user.PhoneNumber))
+                    || !IsSameMobileNo(otp.SendTo, user.PhoneNumber)))
                 throw new VerificationFailedException("Failed to verify OTP provided");
 
             // likewise an email link must have been sent to the account's current email address (compared ignoring case and
@@ -685,7 +703,7 @@ namespace Shesha.Users
             // reset another user's password. PasswordResetCode isn't used for this: it also holds the operation id of an
             // OTP login, so requesting a login OTP after the reset OTP would make the valid reset pin fail
             var user = await GetPasswordResetUserOrNullAsync(otp, input.MobileNo);
-            if (user == null || string.IsNullOrWhiteSpace(user.PhoneNumber) || otp.SendTo != user.PhoneNumber)
+            if (user == null || !IsSameMobileNo(otp.SendTo, user.PhoneNumber))
                 return ObjectMapper.Map<ResetPasswordVerifyOtpResponse>(VerifyPinResponse.Failed("Wrong one time pin"));
 
             // the same policy as the send endpoints, checked again here: an OTP can also be sent through the Otp endpoints, and
