@@ -248,13 +248,17 @@ namespace Shesha.Users
         /// <summary>
         /// True when both mobile numbers are given and are the same number once reduced to the international form the SMS
         /// gateway dials (<see cref="MobileHelper.CleanupMobileNo"/>), as the OTP send limits compare them: e.g. an OTP sent by
-        /// an application to +27821234567 for an account with 0821234567
+        /// an application to +27821234567 for an account with 0821234567. A value with anything but digits, spaces, '+', '-'
+        /// and brackets (e.g. an email address made of the digits) isn't a mobile number and matches nothing
         /// </summary>
         private static bool IsSameMobileNo(string? first, string? second)
         {
             static string? Normalize(string? mobileNo)
             {
-                var digits = new string((mobileNo ?? string.Empty).Where(char.IsDigit).ToArray());
+                if (string.IsNullOrWhiteSpace(mobileNo) || mobileNo.Any(c => !char.IsDigit(c) && c != ' ' && c != '+' && c != '-' && c != '(' && c != ')'))
+                    return null;
+
+                var digits = new string(mobileNo.Where(char.IsDigit).ToArray());
                 return string.IsNullOrEmpty(digits) ? null : MobileHelper.CleanupMobileNo(digits);
             }
 
@@ -694,9 +698,10 @@ namespace Shesha.Users
         [EnableRateLimiting(SheshaRateLimitingPolicies.Otp)]
         public async Task<ResetPasswordVerifyOtpResponse> ResetPasswordVerifyOtpAsync(ResetPasswordVerifyOtpInput input)
         {
-            // only accept an OTP issued for password reset, not e.g. one sent for an OTP login
+            // only accept an SMS OTP issued for password reset, not e.g. one sent for an OTP login, or one sent by email
+            // (the Otp endpoints let anyone send an email OTP with any action type and recipient, to an address of their own)
             var otp = await _otpManager.GetOrNullAsync(input.OperationId);
-            if (otp == null || otp.ActionType != OtpActionTypes.PasswordReset)
+            if (otp == null || otp.ActionType != OtpActionTypes.PasswordReset || otp.SendType != OtpSendType.Sms)
                 return ObjectMapper.Map<ResetPasswordVerifyOtpResponse>(VerifyPinResponse.Failed("Wrong one time pin"));
 
             // the OTP must have been sent for this user, to their current mobile number, so a pin sent to one user can't

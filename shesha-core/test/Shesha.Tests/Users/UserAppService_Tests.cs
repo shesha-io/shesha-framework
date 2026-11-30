@@ -1013,6 +1013,53 @@ namespace Shesha.Tests.Users
         }
 
         /// <summary>
+        /// An email OTP sent to an address made of the account's mobile number, with the user as the recipient (as the
+        /// anonymous Otp endpoints allow), isn't accepted and isn't used up
+        /// </summary>
+        [Fact]
+        public async Task ResetPasswordVerifyOtp_should_reject_an_email_otp_sent_to_the_mobile_number_digits_TestAsync()
+        {
+            var mobileNo = await GetUniqueMobileNoAsync();
+            var userName = Guid.NewGuid().ToString("N");
+            var currentPin = string.Empty;
+
+            LoginAsHostAdmin();
+
+            var emailSenderMock = new Mock<IEmailSender>();
+            LocalIocManager.IocContainer.Register(Component.For<IEmailSender>().Instance(emailSenderMock.Object).IsDefault());
+            var otps = new Dictionary<Guid, OtpDto>();
+            var otpStorage = MockOtpStorage(otps, dto => currentPin = dto.Pin);
+            LocalIocManager.IocContainer.Register(Component.For<IOtpStorage>().Instance(otpStorage.Object).IsDefault());
+
+            var userAppService = LocalIocManager.Resolve<IUserAppService>();
+            var otpManager = LocalIocManager.Resolve<IOtpManager>();
+            var userDto = await CreateUserWithMobileNoAsync(userAppService, userName, mobileNo);
+
+            var otp = await otpManager.SendPinAsync(new SendPinInput
+            {
+                SendTo = "27" + mobileNo.Substring(1) + "@attacker.example",
+                SendType = OtpSendType.Email,
+                ActionType = OtpActionTypes.PasswordReset,
+                RecipientType = typeof(User).FullName,
+                RecipientId = userDto.Id.ToString(),
+            });
+
+            var response = await userAppService.ResetPasswordVerifyOtpAsync(new ResetPasswordVerifyOtpInput()
+            {
+                MobileNo = mobileNo,
+                OperationId = otp.OperationId,
+                Pin = currentPin
+            });
+
+            await _userRepository.DeleteAsync(userDto.Id);
+
+            response.IsSuccess.ShouldBeFalse();
+            response.Token.ShouldBeNullOrEmpty();
+            otps[otp.OperationId].ConsumedOn.ShouldBeNull();
+            otps[otp.OperationId].VerifyAttempts.ShouldBe(0);
+        }
+
+        /// <summary>
         /// An OTP sent by an application to another form of the account's mobile number (+27... for 0...) is accepted: it's
         /// the same number
         /// </summary>
