@@ -680,7 +680,8 @@ namespace Shesha.Tests.Users
 
         /// <summary>
         /// An OTP sent through the Otp endpoints with the login action type and another user as the recipient isn't that
-        /// user's login OTP: a correct pin from an unregistered device gets InvalidOTP, so it doesn't reveal the user's devices
+        /// user's login OTP: a correct pin from an unregistered device gets InvalidOTP, so it doesn't reveal the user's devices,
+        /// and it doesn't count towards that user's lockout
         /// </summary>
         [Fact]
         public async Task LoginViaOtp_should_not_check_the_device_for_an_otp_not_sent_for_the_users_login_TestAsync()
@@ -717,16 +718,23 @@ namespace Shesha.Tests.Users
             try
             {
                 entityHistory.IsEnabled = false;
-                loginResult = await logInManager.LoginViaOtpAsync(mobileNo, sendResponse.OperationId, pin, imei: "990000000000001", shouldLockout: false);
+                loginResult = await logInManager.LoginViaOtpAsync(mobileNo, sendResponse.OperationId, pin, imei: "990000000000001", shouldLockout: true);
             }
             finally
             {
                 entityHistory.IsEnabled = entityHistoryWasEnabled;
             }
 
+            int accessFailedCount;
+            using (var uow = _unitOfWorkManager.Begin())
+            {
+                accessFailedCount = (await _userRepository.GetAsync(userDto.Id)).AccessFailedCount;
+                await uow.CompleteAsync();
+            }
             await _userRepository.DeleteAsync(userDto.Id);
 
             loginResult.Result.ShouldBe(ShaLoginResultType.InvalidOTP);
+            accessFailedCount.ShouldBe(0);
         }
 
         [Fact]

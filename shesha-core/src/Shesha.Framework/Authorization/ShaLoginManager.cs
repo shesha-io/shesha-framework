@@ -227,6 +227,12 @@ namespace Shesha.Authorization
                     if (user == null)
                         return new ShaLoginResult<TUser>(ShaLoginResultType.UserNotFound, tenant);
 
+                    // only the user's own login OTP (SendLoginOtpAsync puts its operation id in PasswordResetCode). The send
+                    // endpoints let anyone send an OTP to their own phone with another user as the recipient; refused before the
+                    // pin is checked, so it doesn't add failed attempts towards that user's lockout or reveal their devices
+                    if (user.PasswordResetCode != otp.OperationId.ToString())
+                        return new ShaLoginResult<TUser>(ShaLoginResultType.InvalidOTP, tenant, user);
+
                     // The pin is checked in two steps so the device can be checked in between. PreVerifyPinAsync counts the attempt
                     // before comparing the pin, so concurrent requests can't compare more pins than the attempt limit allows.
                     // The device is only checked once the pin is known to be correct, so a wrong pin gets the same result whatever
@@ -238,11 +244,7 @@ namespace Shesha.Authorization
                         Pin = code
                     };
                     var verificationResult = await OtpManager.PreVerifyPinAsync(pinInput);
-
-                    // only for the user's own login OTP: the send endpoints let anyone send an OTP to their own phone with
-                    // another user as the recipient, which mustn't reveal whether a device is registered to that user
-                    var isUsersLoginOtp = user.PasswordResetCode == otp.OperationId.ToString();
-                    if (verificationResult.IsSuccess && isUsersLoginOtp && !await CheckImeiAsync(imei))
+                    if (verificationResult.IsSuccess && !await CheckImeiAsync(imei))
                         return new ShaLoginResult<TUser>(ShaLoginResultType.DeviceNotRegistered, tenant, user);
 
                     // checked before the pin is used up, so a correct pin sent while the account is locked out can still be used
@@ -254,7 +256,7 @@ namespace Shesha.Authorization
                     if (verificationResult.IsSuccess)
                         verificationResult = await OtpManager.ConsumePinAsync(pinInput);
 
-                    if (!verificationResult.IsSuccess || !isUsersLoginOtp)
+                    if (!verificationResult.IsSuccess)
                     {
                         if (shouldLockout)
                         {
