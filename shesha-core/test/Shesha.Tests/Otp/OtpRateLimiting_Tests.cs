@@ -677,6 +677,21 @@ namespace Shesha.Tests.Otp
             storage[first.OperationId].SendTo.ShouldBe("victim@example.com");
         }
 
+        [Fact]
+        public async Task ResendPin_should_throttle_an_email_stored_with_a_display_name_by_plain_addressAsync()
+        {
+            // an OTP stored before email recipients were reduced to their plain address
+            var storage = new Dictionary<Guid, OtpDto>();
+            var operationId = Guid.NewGuid();
+            storage[operationId] = new OtpDto { OperationId = operationId, Pin = Pin, SendType = OtpSendType.Email, SendTo = "Name <victim@example.com>", ExpiresOn = DateTime.Now.AddMinutes(5) };
+            var throttle = new Mock<IOtpSendThrottle>();
+            var manager = CreateManager(storage, maxVerifyAttempts: 5, throttle.Object);
+
+            await manager.ResendPinAsync(new ResendPinInput { OperationId = operationId });
+
+            throttle.Verify(t => t.CheckAndRegisterSendAsync("victim@example.com", OtpSendType.Email), Times.Once);
+        }
+
         [Theory]
         [InlineData("a@example.com, b@example.com")]
         [InlineData("not an email")]

@@ -911,6 +911,62 @@ namespace Shesha.Tests.Users
         }
 
         /// <summary>
+        /// An email reset link is only accepted while the account still has the email address it was sent to, and a refused
+        /// link isn't used up
+        /// </summary>
+        [Fact]
+        public async Task ValidateResetCode_should_reject_an_email_link_sent_to_a_previous_email_address_TestAsync()
+        {
+            var userName = Guid.NewGuid().ToString("N");
+            var email = $"{userName}@domain.com";
+            var currentPin = string.Empty;
+
+            LoginAsHostAdmin();
+
+            var emailSenderMock = new Mock<IEmailSender>();
+            LocalIocManager.IocContainer.Register(Component.For<IEmailSender>().Instance(emailSenderMock.Object).IsDefault());
+            var otps = new Dictionary<Guid, OtpDto>();
+            var otpStorage = MockOtpStorage(otps, dto => currentPin = dto.Pin);
+            LocalIocManager.IocContainer.Register(Component.For<IOtpStorage>().Instance(otpStorage.Object).IsDefault());
+
+            var userAppService = LocalIocManager.Resolve<UserAppService>();
+            var userDto = await userAppService.CreateAsync(new CreateUserDto
+            {
+                EmailAddress = email,
+                IsActive = true,
+                Name = "Test",
+                Surname = "User",
+                Password = "123qwe@T",
+                UserName = userName,
+                SupportedPasswordResetMethods = new long[] { 2, 4 }
+            });
+
+            (await WithUnitOfWorkAsync(async () => await userAppService.SendEmailLinkAsync(userName))).ShouldBeTrue();
+            var otp = System.Linq.Enumerable.Single(otps.Values);
+            var input = new ResetPasswordValidateCodeInput
+            {
+                Code = currentPin,
+                Username = Convert.ToBase64String(Encoding.UTF8.GetBytes(userName)),
+                Method = (long)RefListPasswordResetMethods.EmailLink,
+            };
+
+            await SetEmailAddressAsync(userName, $"other-{userName}@domain.com");
+            var changedException = await Should.ThrowAsync<VerificationFailedException>(async () => await WithUnitOfWorkAsync(async () => await userAppService.ValidateResetCodeAsync(input)));
+            var consumedAfterRefusal = otp.ConsumedOn;
+
+            // the refusal didn't use the link up: with the address it was sent to (case aside), it's accepted
+            await SetEmailAddressAsync(userName, email.ToUpperInvariant());
+            var response = await WithUnitOfWorkAsync(async () => await userAppService.ValidateResetCodeAsync(input));
+
+            await _userRepository.DeleteAsync(userDto.Id);
+
+            changedException.ShouldNotBeNull();
+            consumedAfterRefusal.ShouldBeNull();
+            response.IsSuccess.ShouldBeTrue();
+            response.Token.ShouldNotBeNullOrEmpty();
+        }
+
+        /// <summary>
         /// ResetPasswordVerifyOtp applies the reset method policy as well as the send endpoints: an OTP isn't accepted once the
         /// user can no longer reset with SMS, and isn't used up
         /// </summary>
@@ -1020,6 +1076,17 @@ namespace Shesha.Tests.Users
             {
                 var user = await (await _userRepository.GetAllAsync()).FirstOrDefaultAsync(u => u.UserName == userName);
                 user.SupportedPasswordResetMethods = methods;
+                await _userRepository.UpdateAsync(user);
+                await uow.CompleteAsync();
+            }
+        }
+
+        private async Task SetEmailAddressAsync(string userName, string email)
+        {
+            using (var uow = _unitOfWorkManager.Begin())
+            {
+                var user = await (await _userRepository.GetAllAsync()).FirstOrDefaultAsync(u => u.UserName == userName);
+                user.EmailAddress = email;
                 await _userRepository.UpdateAsync(user);
                 await uow.CompleteAsync();
             }

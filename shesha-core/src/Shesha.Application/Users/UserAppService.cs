@@ -514,6 +514,12 @@ namespace Shesha.Users
                     || string.IsNullOrWhiteSpace(user.PhoneNumber) || otp.SendTo != user.PhoneNumber))
                 throw new VerificationFailedException("Failed to verify OTP provided");
 
+            // likewise an email link must have been sent to the account's current email address (compared ignoring case and
+            // surrounding spaces), so a link sent to an address the account no longer has can't reset its password
+            if (!isSms && (string.IsNullOrWhiteSpace(user.EmailAddress)
+                    || !string.Equals(otp.SendTo?.Trim(), user.EmailAddress.Trim(), StringComparison.OrdinalIgnoreCase)))
+                throw new VerificationFailedException("Failed to verify OTP provided");
+
             var otpResponse = await _otpManager.VerifyPinAsync(new VerifyPinInput
             {
                 OperationId = operationId.Value,

@@ -65,8 +65,10 @@ namespace Shesha.Otp
 
             // note: we ignore _otpSettings.IgnoreOtpValidation here, the user pressed `resend` manually
 
-            // resends count towards the same per-destination limits as new pins
-            await _sendThrottle.CheckAndRegisterSendAsync(otp.SendTo, otp.SendType);
+            // resends count towards the same per-destination limits as new pins, under the same key: an OTP stored before email
+            // recipients were reduced to their plain address may still hold one with a display name
+            var throttleKey = otp.SendType == OtpSendType.Sms ? otp.SendTo : NormalizeEmailRecipient(otp.SendTo);
+            await _sendThrottle.CheckAndRegisterSendAsync(throttleKey, otp.SendType);
 
             // send otp
             var sendTime = DateTime.Now;
