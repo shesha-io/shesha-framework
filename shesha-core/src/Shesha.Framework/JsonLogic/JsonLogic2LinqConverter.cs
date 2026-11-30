@@ -688,13 +688,23 @@ namespace Shesha.JsonLogic
                             if (start < 0)
                                 throw new NotSupportedException($"{JsOperators.Substr}: a negative `start` is not supported");
 
-                            if (count == 2)
-                                return Expression.Call(text, typeof(string).GetRequiredMethod(nameof(string.Substring), [typeof(int)]), Expression.Constant((int)start));
-
-                            var length = GetAsInt64(@operator.Arguments[2]) ?? throw new ArgumentException($"{JsOperators.Substr}: the `length` argument must not be null");
+                            var length = count == 3
+                                ? GetAsInt64(@operator.Arguments[2]) ?? throw new ArgumentException($"{JsOperators.Substr}: the `length` argument must not be null")
+                                : (Int64?)null;
                             if (length < 0)
                                 throw new NotSupportedException($"{JsOperators.Substr}: a negative `length` is not supported");
-                            return Expression.Call(text, typeof(string).GetRequiredMethod(nameof(string.Substring), [typeof(int), typeof(int)]), Expression.Constant((int)start), Expression.Constant((int)length));
+
+                            if (text is ConstantExpression textConst && textConst.Value is string textValue)
+                            {
+                                var from = (int)Math.Min(start, textValue.Length);
+                                var available = textValue.Length - from;
+                                var take = length.HasValue ? (int)Math.Min(length.Value, available) : available;
+                                return Expression.Constant(textValue.Substring(from, take));
+                            }
+
+                            if (length == null)
+                                return Expression.Call(text, typeof(string).GetRequiredMethod(nameof(string.Substring), [typeof(int)]), Expression.Constant((int)start));
+                            return Expression.Call(text, typeof(string).GetRequiredMethod(nameof(string.Substring), [typeof(int), typeof(int)]), Expression.Constant((int)start), Expression.Constant((int)length.Value));
                         }
                     case JsOperators.Trim:
                         {
@@ -857,8 +867,8 @@ namespace Shesha.JsonLogic
 
         private void AlignNumeric(ref Expression left, ref Expression right, bool promoteIntegral)
         {
-            ConvertNumericConsts(left, ref right);
-            ConvertNumericConsts(right, ref left);
+            ConvertArithmeticConsts(left, ref right);
+            ConvertArithmeticConsts(right, ref left);
             RequireNumeric(left, "arithmetic");
             RequireNumeric(right, "arithmetic");
 
@@ -1099,10 +1109,27 @@ namespace Shesha.JsonLogic
             }
         }
 
+        private void ConvertArithmeticConsts(Expression other, ref Expression maybeConst)
+        {
+            if (maybeConst is not ConstantExpression constExpr)
+                return;
+            if (constExpr.Type == typeof(string))
+            {
+                ConvertNumericConsts(other, ref maybeConst);
+                return;
+            }
+            if (constExpr.Type == typeof(long) && constExpr.Value is long longValue
+                && other.Type.GetUnderlyingTypeIfNullable() == typeof(int)
+                && longValue >= int.MinValue && longValue <= int.MaxValue)
+                maybeConst = Expression.Constant((int)longValue);
+        }
+
         private void ConvertNumericConsts(Expression memberExpressionToCompare, ref Expression numericConstToConvert)
         {
             // the left side may be a member, or a computed value such as `(x + 1)`, `s.Length` or `d.Year`
             if (memberExpressionToCompare is ConstantExpression || !(numericConstToConvert is ConstantExpression constExpr))
+                return;
+            if (constExpr.Value == null)
                 return;
             var memberExpr = memberExpressionToCompare;
 
