@@ -45,6 +45,20 @@ namespace Shesha.Tests.JsonLogic
         }
 
         [Fact]
+        public void Substr_ClampsConstantTextToAvailableCharacters_Convert()
+        {
+            var expression = ConvertToExpression<Person>(@"{""=="":[{""substr"":[""abc"",1,10]},""bc""]}");
+            Assert.Equal(@"ent => (""bc"" == ""bc"")", expression?.ToInvariantString());
+        }
+
+        [Fact]
+        public void Substr_StartBeyondConstantText_IsEmpty_Convert()
+        {
+            var expression = ConvertToExpression<Person>(@"{""=="":[{""substr"":[""abc"",5]},""""]}");
+            Assert.Equal(@"ent => ("""" == """")", expression?.ToInvariantString());
+        }
+
+        [Fact]
         public void Substr_NegativeStart_IsRejected()
         {
             Assert.Throws<NotSupportedException>(() => ConvertToExpression<Person>(@"{""=="":[{""substr"":[{""var"":""FirstName""},-2]},""ob""]}"));
@@ -123,6 +137,24 @@ namespace Shesha.Tests.JsonLogic
         {
             var expression = ConvertToExpression<EntityWithNumericProp<double>>(@"{""=="":[{""round"":[{""var"":""NotNullableNumeric""},1]},2.5]}");
             Assert.Equal(@"ent => (Round(ent.NotNullableNumeric, 1) == 2.5)", expression?.ToInvariantString());
+        }
+
+        [Fact]
+        public void Add_WidensIntColumnAgainstLongConstant_Convert()
+        {
+            var expression = ConvertToExpression<EntityWithNumericProp<int>>(@"{"">"":[{""+"":[{""var"":""NotNullableNumeric""},2147483648]},5]}");
+            Assert.Equal(@"ent => ((Convert(ent.NotNullableNumeric, Int64) + 2147483648) > 5)", expression?.ToInvariantString());
+        }
+
+        [Fact]
+        public void NullComparison_OfComputedValue_PreservesNull_Convert()
+        {
+            var expression = ConvertToExpression<EntityWithNumericProp<decimal?>>(@"{""=="":[{""/"":[{""var"":""NotNullableNumeric""},2]},null]}");
+            Assert.NotNull(expression);
+            var text = expression.ToInvariantString();
+            Assert.Contains("null", text);
+            Assert.DoesNotContain("== 0", text);
+            expression.Compile();
         }
 
         [Fact]
@@ -210,6 +242,17 @@ namespace Shesha.Tests.JsonLogic
             var folded = folder.Fold(logic);
 
             Assert.True(JToken.DeepEquals(logic, folded));
+        }
+
+        [Fact]
+        public void Fold_EvaluatesParentAfterFoldingArguments()
+        {
+            var folder = Resolve<IJsonLogicConstantFolder>();
+            var logic = JToken.Parse(@"{""=="":[{""var"":""FirstName""},{""substr"":[""abc"",{""+"":[0,1]},1]}]}");
+
+            var folded = folder.Fold(logic);
+
+            Assert.Equal("b", folded["=="]![1]!.ToObject<string>());
         }
 
         [Fact]

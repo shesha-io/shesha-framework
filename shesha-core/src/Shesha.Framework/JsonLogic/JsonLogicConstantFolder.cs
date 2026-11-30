@@ -50,16 +50,17 @@ namespace Shesha.JsonLogic
         {
             if (logic is JObject obj)
             {
-                if (obj.Count == 1)
-                {
-                    var operatorName = obj.Properties().First().Name;
-                    if (FoldableOperators.Contains(operatorName) && !ContainsNonFoldable(obj) && _evaluator.TryEvaluateConstant(obj, out var value))
-                        return value is null ? JValue.CreateNull() : JToken.FromObject(value);
-                }
-
                 var foldedObject = new JObject();
                 foreach (var property in obj.Properties())
                     foldedObject.Add(property.Name, Fold(property.Value));
+
+                if (foldedObject.Count == 1)
+                {
+                    var operatorName = foldedObject.Properties().First().Name;
+                    if (FoldableOperators.Contains(operatorName) && !ContainsNonFoldable(foldedObject) && _evaluator.TryEvaluateConstant(foldedObject, out var value))
+                        return value is null ? JValue.CreateNull() : JToken.FromObject(value);
+                }
+
                 return foldedObject;
             }
 
