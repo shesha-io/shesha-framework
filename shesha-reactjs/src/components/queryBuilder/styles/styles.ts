@@ -372,27 +372,26 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-function-call .${prefixCls}-select,
-        .sha-query-builder-function-call .${prefixCls}-select-single {
-            height: auto !important;
-        }
-
-        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selector,
         .sha-query-builder-function-call > .${prefixCls}-input,
         .sha-query-builder-function-call .${prefixCls}-input-number {
-            height: 100% !important;
+            height: auto !important;
             min-height: 0;
             border: none !important;
             border-radius: 0 !important;
             background: color-mix(in srgb, ${token.colorBgContainer} 45%, transparent) !important;
             box-shadow: none !important;
+            outline: none;
         }
 
-        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selection-wrap,
-        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selection-item,
-        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selection-placeholder {
+        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-content {
             display: flex;
             align-items: center;
-            line-height: normal !important;
+            height: 100%;
+            min-width: 0;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-input {
+            text-overflow: ellipsis;
         }
 
         .sha-query-builder-function-call .${prefixCls}-input-number {
@@ -409,23 +408,28 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             display: none;
         }
 
+        .sha-query-builder-function-call > *:focus-within {
+            outline: 2px solid ${token.colorPrimaryBorder};
+            outline-offset: -2px;
+        }
+
         .sha-query-builder-function-call .${prefixCls}-select-selection-item {
             text-overflow: ellipsis;
         }
 
         .sha-query-builder-function-select {
-            min-width: 88px;
-            max-width: 150px;
+            min-width: 104px;
+            max-width: 160px;
         }
 
         .sha-query-builder-function-arg-kind {
-            min-width: 64px;
-            max-width: 104px;
+            min-width: 92px;
+            max-width: 120px;
         }
 
         .sha-query-builder-function-arg-unit {
-            min-width: 72px;
-            max-width: 110px;
+            min-width: 84px;
+            max-width: 120px;
         }
 
         .sha-query-builder-function-arg-number {
