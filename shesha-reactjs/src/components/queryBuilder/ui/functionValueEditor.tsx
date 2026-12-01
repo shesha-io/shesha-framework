@@ -30,7 +30,6 @@ const FunctionArgEditorControl: React.FC<FunctionArgEditorProps> = ({ argDef, va
   if (argDef.editor === 'number') {
     return (
       <InputNumber
-        size="small"
         {...(value.kind === 'literal' && typeof value.value === 'number' ? { value: value.value } : {})}
         onChange={(next) => onChange({ kind: 'literal', value: typeof next === 'number' ? next : undefined })}
         disabled={readOnly}
@@ -43,7 +42,6 @@ const FunctionArgEditorControl: React.FC<FunctionArgEditorProps> = ({ argDef, va
   if (argDef.editor === 'unit') {
     return (
       <Select
-        size="small"
         {...(value.kind === 'literal' && typeof value.value === 'string' ? { value: value.value } : {})}
         onChange={(next: string) => onChange({ kind: 'literal', value: next })}
         options={(argDef.options ?? []).map((unit) => ({ value: unit, label: unit }))}
@@ -59,7 +57,7 @@ const FunctionArgEditorControl: React.FC<FunctionArgEditorProps> = ({ argDef, va
   return (
     <span className="sha-query-builder-function-arg-base">
       <Select<ArgBaseKind>
-        size="small"
+        className="sha-query-builder-function-arg-kind"
         value={baseKind}
         onChange={(next) => {
           if (next === 'now') onChange({ kind: 'now' });
@@ -84,7 +82,6 @@ const FunctionArgEditorControl: React.FC<FunctionArgEditorProps> = ({ argDef, va
       )}
       {value.kind === 'literal' && (
         <Input
-          size="small"
           value={typeof value.value === 'string' || typeof value.value === 'number' ? String(value.value) : ''}
           onChange={(event) => onChange({ kind: 'literal', value: event.target.value })}
           disabled={readOnly}
@@ -119,7 +116,6 @@ const FunctionCallEditor: React.FC<FunctionCallEditorProps> = ({ call, onChange,
   return (
     <span className="sha-query-builder-function-call">
       <Select
-        size="small"
         {...(call.name === '' ? {} : { value: call.name })}
         onChange={(name: string) => onChange({ name, args: argDefaults(getFunction(name)) })}
         options={functions.map((fn) => ({ value: fn.key, label: fn.label }))}

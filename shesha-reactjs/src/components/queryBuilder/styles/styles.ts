@@ -315,11 +315,12 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         .sha-query-builder-function-editor {
             display: flex;
-            align-items: center;
+            align-items: stretch;
             flex-wrap: nowrap;
             flex: 1 1 auto;
             min-width: 0;
-            padding: 2px 8px 4px;
+            height: 32px;
+            padding: 0;
             white-space: nowrap;
             overflow-x: auto;
             scrollbar-width: thin;
@@ -327,7 +328,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-function-editor::-webkit-scrollbar {
-            height: 6px;
+            height: 4px;
         }
 
         .sha-query-builder-function-editor::-webkit-scrollbar-thumb {
@@ -341,55 +342,108 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         .sha-query-builder-function-call {
             display: inline-flex;
-            align-items: center;
+            align-items: stretch;
             flex-wrap: nowrap;
-            gap: 6px;
-        }
-
-        .sha-query-builder-function-call > *,
-        .sha-query-builder-function-arg-base > * {
-            flex: 0 0 auto;
+            gap: 0;
+            min-width: 0;
+            background: ${token.colorFillQuaternary};
+            border-radius: ${token.borderRadius}px;
         }
 
         .sha-query-builder-function-call .sha-query-builder-function-call {
-            padding: 3px 6px;
-            border: 1px dashed ${token.colorBorder};
-            border-radius: 6px;
+            background: ${token.colorFillTertiary};
+        }
+
+        .sha-query-builder-function-call .sha-query-builder-function-call .sha-query-builder-function-call {
+            background: ${token.colorFillSecondary};
+        }
+
+        .sha-query-builder-function-arg-base {
+            display: contents;
+        }
+
+        .sha-query-builder-function-call > * {
+            flex: 0 0 auto;
+        }
+
+        .sha-query-builder-function-call > * + * {
+            margin-left: -1px;
+        }
+
+        .sha-query-builder-function-call > *:focus-within {
+            position: relative;
+            z-index: 2;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selector,
+        .sha-query-builder-function-call > .${prefixCls}-input,
+        .sha-query-builder-function-call .${prefixCls}-input-number {
+            height: 32px;
+            background: transparent;
+            border-radius: 0;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-select-single {
+            height: 32px;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-input-number .${prefixCls}-input-number-input {
+            height: 30px;
+        }
+
+        .sha-query-builder-function-call > :first-child .${prefixCls}-select-selector,
+        .sha-query-builder-function-call > .${prefixCls}-input:first-child,
+        .sha-query-builder-function-call > .${prefixCls}-input-number:first-child {
+            border-top-left-radius: ${token.borderRadius}px;
+            border-bottom-left-radius: ${token.borderRadius}px;
+        }
+
+        .sha-query-builder-function-call > :last-child .${prefixCls}-select-selector,
+        .sha-query-builder-function-call > .${prefixCls}-input:last-child,
+        .sha-query-builder-function-call > .${prefixCls}-input-number:last-child {
+            border-top-right-radius: ${token.borderRadius}px;
+            border-bottom-right-radius: ${token.borderRadius}px;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-select-selection-item {
+            text-overflow: ellipsis;
+        }
+
+        .sha-query-builder-function-select {
+            min-width: 88px;
+            max-width: 150px;
+        }
+
+        .sha-query-builder-function-arg-kind {
+            min-width: 64px;
+            max-width: 104px;
+        }
+
+        .sha-query-builder-function-arg-unit {
+            min-width: 72px;
+            max-width: 110px;
+        }
+
+        .sha-query-builder-function-arg-number {
+            width: 72px;
+            min-width: 72px;
+        }
+
+        .sha-query-builder-function-arg-text {
+            width: 140px;
+            min-width: 100px;
+            max-width: 180px;
         }
 
         .sha-query-builder-function-arg-field {
             display: inline-flex;
-            width: 200px;
+            min-width: 120px;
+            max-width: 200px;
         }
 
         .sha-query-builder-function-arg-field .${prefixCls}-select {
             width: 100%;
             min-width: 0 !important;
-        }
-
-        .sha-query-builder-function-call .sha-query-builder-function-select {
-            min-width: 110px;
-        }
-
-        .sha-query-builder-function-arg-base {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 0;
-        }
-
-        .sha-query-builder-function-arg-number {
-            width: 84px;
-            min-width: 84px;
-        }
-
-        .sha-query-builder-function-arg-unit {
-            min-width: 92px;
-        }
-
-        .sha-query-builder-function-arg-text {
-            width: 160px;
-            min-width: 160px;
         }
 
         .sha-query-builder-value-shell.is-function {
@@ -684,7 +738,6 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-source-trigger {
-            padding: 10px 5px;
             border: 0;
             border-radius: 0;
             outline: none;
