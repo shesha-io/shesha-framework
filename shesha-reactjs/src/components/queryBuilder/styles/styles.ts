@@ -388,7 +388,17 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-function-arg-text {
-            min-width: 140px;
+            width: 160px;
+            min-width: 160px;
+        }
+
+        .sha-query-builder-value-shell.is-function {
+            align-items: stretch;
+        }
+
+        .sha-query-builder-value-shell.is-function .sha-query-builder-source-slot {
+            height: auto;
+            align-self: stretch;
         }
 
         .sha-query-builder-item-row {
