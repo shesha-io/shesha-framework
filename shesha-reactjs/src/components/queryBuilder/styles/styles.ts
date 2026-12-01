@@ -316,20 +316,34 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         .sha-query-builder-function-editor {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
-            row-gap: 4px;
-            min-width: 0;
+            flex-wrap: nowrap;
             flex: 1 1 auto;
-            padding: 2px 4px 2px 8px;
+            min-width: 0;
+            padding: 2px 8px 4px;
+            white-space: nowrap;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: ${token.colorBorder} transparent;
+        }
+
+        .sha-query-builder-function-editor::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .sha-query-builder-function-editor::-webkit-scrollbar-thumb {
+            background: ${token.colorBorder};
+            border-radius: 999px;
+        }
+
+        .sha-query-builder-function-editor::-webkit-scrollbar-track {
+            background: transparent;
         }
 
         .sha-query-builder-function-call {
             display: inline-flex;
             align-items: center;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 6px;
-            row-gap: 4px;
-            min-width: 0;
         }
 
         .sha-query-builder-function-call > *,
