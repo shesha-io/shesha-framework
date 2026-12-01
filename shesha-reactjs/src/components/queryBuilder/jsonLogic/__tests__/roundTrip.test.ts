@@ -138,9 +138,16 @@ describe('import fallbacks', () => {
   });
 
   it('turns unknown shapes into raw rules that survive untouched', () => {
-    const logic = { and: [{ date_add: [{ now: [] }, 1, 'day'] }, { '==': [{ var: 'a' }, { toLowerCase: [{ var: 'b' }] }] }] };
+    const logic = { and: [{ date_add: [{ now: [] }, 1, 'day'] }, { '==': [{ var: 'a' }, { mystery_fn: [{ var: 'b' }] }] }] };
     const tree = importFromJsonLogic(logic);
     expect(rawRules(tree)).toHaveLength(2);
+    expect(exportToJsonLogic(tree)).toEqual(logic);
+  });
+
+  it('imports function-shaped comparison values as editable rules and re-exports the same tree', () => {
+    const logic = { and: [{ '==': [{ var: 'a' }, { toLowerCase: [{ var: 'b' }] }] }] };
+    const tree = importFromJsonLogic(logic);
+    expect(rawRules(tree)).toHaveLength(0);
     expect(exportToJsonLogic(tree)).toEqual(logic);
   });
 

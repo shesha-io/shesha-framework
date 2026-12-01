@@ -1,7 +1,8 @@
 import { JsonLogicFilter } from '@/interfaces/jsonLogic';
 import { isDefined } from '@/utils/nullables';
 import { createEmptyTree, newNodeId } from '../model/factories';
-import { Conjunction, ExpressionLanguage, GroupNode, QueryNode, QueryTree, RawRuleNode, RuleNode, RuleValue, ScalarValue } from '../model/types';
+import { getFunction } from '../catalogue/functions';
+import { Conjunction, ExpressionLanguage, FunctionArgValue, FunctionCall, GroupNode, QueryNode, QueryTree, RawRuleNode, RuleNode, RuleValue, ScalarValue } from '../model/types';
 
 type Logic = Record<string, unknown>;
 
@@ -19,6 +20,39 @@ const single = (node: Logic): [string, unknown] | undefined => {
   return keys.length === 1 && keys[0] !== undefined ? [keys[0], node[keys[0]]] : undefined;
 };
 
+const importFunctionCall = (node: unknown): FunctionCall | undefined => {
+  if (!isObject(node)) return undefined;
+  const entry = single(node);
+  if (!entry) return undefined;
+  const [operator, rawArgs] = entry;
+  const canonical = operator === 'datetime_add' ? 'date_add' : operator;
+  const def = getFunction(canonical);
+  if (!def) return undefined;
+  if (def.key === 'now') return Array.isArray(rawArgs) && rawArgs.length === 0 ? { name: 'now', args: [] } : undefined;
+  const list = asList(rawArgs);
+  if (!list || list.length !== def.args.length) return undefined;
+  const args: FunctionArgValue[] = [];
+  for (const raw of list) {
+    const path = varPath(raw);
+    if (path !== undefined) {
+      args.push({ kind: 'field', path });
+      continue;
+    }
+    if (isObject(raw)) {
+      const nested = importFunctionCall(raw);
+      if (!nested) return undefined;
+      args.push(nested.name === 'now' ? { kind: 'now' } : { kind: 'function', call: nested });
+      continue;
+    }
+    if (isScalar(raw)) {
+      args.push({ kind: 'literal', value: raw });
+      continue;
+    }
+    return undefined;
+  }
+  return { name: def.key, args };
+};
+
 const importValue = (node: unknown): RuleValue | undefined => {
   const path = varPath(node);
   if (path !== undefined) return { source: 'field', path };
@@ -32,6 +66,8 @@ const importValue = (node: unknown): RuleValue | undefined => {
     return { source: 'expression', language, expression: args['expression'], required: args['required'] === true };
   }
   if (isScalar(node) || isScalarList(node)) return { source: 'value', value: node };
+  const call = importFunctionCall(node);
+  if (call) return { source: 'function', ...call };
   return undefined;
 };
 

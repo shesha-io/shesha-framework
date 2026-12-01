@@ -16,7 +16,7 @@ export interface OperatorDef {
 }
 
 const COMPARABLE: FieldKind[] = ['number', 'date', 'datetime', 'time'];
-const ALL_SOURCES: ValueSource[] = ['value', 'field', 'expression'];
+const ALL_SOURCES: ValueSource[] = ['value', 'field', 'expression', 'function'];
 const VALUE_ONLY: ValueSource[] = ['value'];
 
 /** The only place that says which operators exist and for which field kinds. Emitters and importers key on `key`. */

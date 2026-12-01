@@ -1,15 +1,15 @@
 import React, { FC } from 'react';
-import { AppstoreOutlined, CaretDownOutlined, FunctionOutlined, NumberOutlined } from '@ant-design/icons';
+import { AppstoreOutlined, CaretDownOutlined, CodeOutlined, FunctionOutlined, NumberOutlined } from '@ant-design/icons';
 import { Dropdown } from 'antd';
 import type { MenuProps } from 'antd';
 
 type SourceSelectorVariant = 'field' | 'value';
 
-/** The three places a rule operand can come from, in the order the menu lists them. */
-export type SourceKey = 'func' | 'field' | 'value';
+/** The places a rule operand can come from, in the order the menu lists them. */
+export type SourceKey = 'func' | 'expr' | 'field' | 'value';
 export type SourceItem = [SourceKey, { label: string }];
 
-const SOURCE_ORDER: readonly SourceKey[] = ['func', 'field', 'value'];
+const SOURCE_ORDER: readonly SourceKey[] = ['func', 'expr', 'field', 'value'];
 
 const isSourceKey = (key: unknown): key is SourceKey => typeof key === 'string' && (SOURCE_ORDER as readonly string[]).includes(key);
 
@@ -26,6 +26,7 @@ const getSourceIcon = (key: SourceKey): React.ReactNode => {
   switch (key) {
     case 'field': return <AppstoreOutlined />;
     case 'func': return <FunctionOutlined />;
+    case 'expr': return <CodeOutlined />;
     case 'value': return <NumberOutlined />;
   }
 };

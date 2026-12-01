@@ -1,6 +1,6 @@
 export type Conjunction = 'and' | 'or';
 
-export type ValueSource = 'value' | 'field' | 'expression';
+export type ValueSource = 'value' | 'field' | 'expression' | 'function';
 
 export type ExpressionLanguage = 'mustache' | 'javascript';
 
@@ -24,7 +24,22 @@ export interface ExpressionValue {
   required: boolean;
 }
 
-export type RuleValue = ConstantValue | FieldValue | ExpressionValue;
+export type FunctionArgValue =
+  { kind: 'literal'; value?: ScalarValue | undefined } |
+  { kind: 'field'; path?: string | undefined } |
+  { kind: 'now' } |
+  { kind: 'function'; call: FunctionCall };
+
+export interface FunctionCall {
+  name: string;
+  args: FunctionArgValue[];
+}
+
+export interface FunctionValue extends FunctionCall {
+  source: 'function';
+}
+
+export type RuleValue = ConstantValue | FieldValue | ExpressionValue | FunctionValue;
 
 export interface RuleNode {
   kind: 'rule';

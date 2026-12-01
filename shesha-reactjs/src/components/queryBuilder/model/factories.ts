@@ -21,6 +21,8 @@ export const createValue = (source: ValueSource): RuleValue => {
       return { source: 'field' };
     case 'expression':
       return { source: 'expression', language: 'mustache', expression: '', required: true };
+    case 'function':
+      return { source: 'function', name: '', args: [] };
     default:
       return { source: 'value' };
   }

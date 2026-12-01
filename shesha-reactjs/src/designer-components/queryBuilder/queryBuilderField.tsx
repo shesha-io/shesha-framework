@@ -83,7 +83,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
     },
   };
 
-  const { readOnly = false, showJsonTestingTools = false } = props;
+  const { readOnly = false, showJsonTestingTools = true } = props;
   const preview = useQueryPreview({
     logic: draftLogic,
     enabled: modalVisible,

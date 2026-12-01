@@ -313,6 +313,46 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             color: ${token.colorTextSecondary};
         }
 
+        .sha-query-builder-function-editor {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow-x: auto;
+            padding: 2px 0;
+        }
+
+        .sha-query-builder-function-call {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            white-space: nowrap;
+        }
+
+        .sha-query-builder-function-call .sha-query-builder-function-select {
+            min-width: 110px;
+        }
+
+        .sha-query-builder-function-arg-base {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .sha-query-builder-function-arg-number {
+            width: 90px;
+        }
+
+        .sha-query-builder-function-arg-unit {
+            min-width: 92px;
+        }
+
+        .sha-query-builder-function-arg-text {
+            min-width: 140px;
+        }
+
         .sha-query-builder-item-row {
             position: relative;
             display: grid;

@@ -10,12 +10,13 @@ import { useBuilder } from './context';
 import { resolveValueEditor } from './editors/registry';
 import { EditorValue } from './editors/types';
 import { ExpressionValueEditor } from './expressionValueEditor';
+import { FunctionValueEditor } from './functionValueEditor';
+import { getFunctionsForKind } from '../catalogue/functions';
 import { FieldPicker } from './fieldPicker';
 
-/** The source selector keeps the previous builder's keys so its icons and styles still apply. */
-const SOURCE_KEYS: Record<ValueSource, SourceKey> = { value: 'value', field: 'field', expression: 'func' };
-const SOURCE_VALUES: Record<SourceKey, ValueSource> = { value: 'value', field: 'field', func: 'expression' };
-const SOURCE_LABELS: Record<ValueSource, string> = { value: 'Value', field: 'Field', expression: 'Function' };
+const SOURCE_KEYS: Record<ValueSource, SourceKey> = { value: 'value', field: 'field', expression: 'expr', function: 'func' };
+const SOURCE_VALUES: Record<SourceKey, ValueSource> = { value: 'value', field: 'field', expr: 'expression', func: 'function' };
+const SOURCE_LABELS: Record<ValueSource, string> = { value: 'Value', field: 'Field', expression: 'Expression', function: 'Function' };
 
 interface RuleValueEditorProps {
   rule: RuleNode;
@@ -44,7 +45,9 @@ export const RuleValueEditor: React.FC<RuleValueEditorProps> = ({ rule, field, o
   if (operator.cardinality === 0)
     return null;
 
-  const sourceItems: SourceItem[] = operator.sources.map((source) => [SOURCE_KEYS[source], { label: SOURCE_LABELS[source] }]);
+  const functionsAvailable = getFunctionsForKind(field.kind).length > 0;
+  const availableSources = operator.sources.filter((source) => source !== 'function' || functionsAvailable);
+  const sourceItems: SourceItem[] = availableSources.map((source) => [SOURCE_KEYS[source], { label: SOURCE_LABELS[source] }]);
   const showRangeSeparator = operator.cardinality === 2 && isDateLikeKind(field.kind);
   const placeholder = `Enter ${field.label}`;
 
@@ -55,6 +58,15 @@ export const RuleValueEditor: React.FC<RuleValueEditorProps> = ({ rule, field, o
   const renderEditor = (index: number): React.ReactNode => {
     const value = valueAt(index);
     switch (value.source) {
+      case 'function':
+        return (
+          <FunctionValueEditor
+            value={value}
+            onChange={(next) => setValue(index, next)}
+            field={field}
+            readOnly={readOnly}
+          />
+        );
       case 'expression':
         return (
           <ExpressionValueEditor
@@ -106,7 +118,7 @@ export const RuleValueEditor: React.FC<RuleValueEditorProps> = ({ rule, field, o
   );
 
   if (operator.cardinality === 1) {
-    const isExpression = valueAt(0).source === 'expression';
+    const isExpression = valueAt(0).source === 'expression' || valueAt(0).source === 'function';
     return (
       <div className={classNames('sha-query-builder-value-shell', isExpression && 'is-function')}>
         {renderSourceSelector(0)}

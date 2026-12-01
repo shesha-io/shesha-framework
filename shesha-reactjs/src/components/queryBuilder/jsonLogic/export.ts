@@ -1,11 +1,43 @@
 import { JsonLogicFilter } from '@/interfaces/jsonLogic';
 import { isDefined } from '@/utils/nullables';
+import { getFunction } from '../catalogue/functions';
 import { getOperator } from '../catalogue/operators';
-import { GroupNode, isGroupNode, isRawRuleNode, QueryNode, QueryTree, RuleNode, RuleValue } from '../model/types';
+import { FunctionCall, GroupNode, isGroupNode, isRawRuleNode, QueryNode, QueryTree, RuleNode, RuleValue } from '../model/types';
 
 type Logic = Record<string, unknown>;
 
 const varNode = (path: string): Logic => ({ var: path });
+
+const exportFunctionCall = (call: FunctionCall): Logic | undefined => {
+  const def = getFunction(call.name);
+  if (!def) return undefined;
+  if (def.key === 'now') return { now: [] };
+  if (call.args.length < def.args.length) return undefined;
+  const args: unknown[] = [];
+  for (const arg of call.args.slice(0, def.args.length)) {
+    switch (arg.kind) {
+      case 'now':
+        args.push({ now: [] });
+        break;
+      case 'field': {
+        if (!isDefined(arg.path) || arg.path === '') return undefined;
+        args.push(varNode(arg.path));
+        break;
+      }
+      case 'function': {
+        const nested = exportFunctionCall(arg.call);
+        if (nested === undefined) return undefined;
+        args.push(nested);
+        break;
+      }
+      default: {
+        if (arg.value === undefined || arg.value === null || arg.value === '') return undefined;
+        args.push(arg.value);
+      }
+    }
+  }
+  return { [def.key]: args };
+};
 
 /** A value that cannot be serialised yet (nothing entered) makes its rule incomplete, and incomplete rules are not saved. */
 const exportValue = (value: RuleValue | undefined): unknown | undefined => {
@@ -17,6 +49,8 @@ const exportValue = (value: RuleValue | undefined): unknown | undefined => {
       return value.expression === ''
         ? undefined
         : { evaluate: [{ expression: value.expression, type: value.language, required: value.required }] };
+    case 'function':
+      return exportFunctionCall(value);
     default:
       return value.value;
   }
