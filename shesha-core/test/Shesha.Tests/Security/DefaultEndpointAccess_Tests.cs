@@ -34,7 +34,7 @@ namespace Shesha.Tests.Security
 
             var permissionedObjectManager = Substitute.For<IPermissionedObjectManager>();
             permissionedObjectManager.GetOrDefaultAsync($"{EntityName}@Get", ObjectType)
-                .Returns(Task.FromResult(new PermissionedObjectDto
+                .Returns(Task.FromResult<PermissionedObjectDto?>(new PermissionedObjectDto
                 {
                     Object = $"{EntityName}@Get",
                     Type = ObjectType,
