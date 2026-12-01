@@ -62,7 +62,7 @@ namespace Shesha.Permissions
         /// <param name="objectName"></param>
         /// <param name="type"></param>
         /// <returns></returns>
-        public async Task<PermissionedObjectDto> GetByObjectNameAsync(string objectName, string type)
+        public async Task<PermissionedObjectDto?> GetByObjectNameAsync(string objectName, string type)
         {
             return await _permissionedObjectManager.GetOrDefaultAsync(objectName, type);
         }
@@ -85,7 +85,7 @@ namespace Shesha.Permissions
         /// <param name="serviceName"></param>
         /// <param name="actionName"></param>
         /// <returns></returns>
-        public async Task<PermissionedObjectDto> GetApiPermissionsAsync(string serviceName, string actionName)
+        public async Task<PermissionedObjectDto?> GetApiPermissionsAsync(string serviceName, string actionName)
         {
             var action = string.IsNullOrEmpty(actionName) ? "" : "@" + actionName;
             var type = string.IsNullOrEmpty(actionName) 

@@ -58,7 +58,7 @@ namespace Shesha.Swagger
                     else
                     {
                         // api service
-                        var permission = pmo.Get($"{service.FullName}", ShaPermissionedObjectsTypes.WebApi);
+                        var permission = pmo.GetOrDefault($"{service.FullName}", ShaPermissionedObjectsTypes.WebApi);
                         if (permission != null && permission.ActualAccess == RefListPermissionedAccess.Disable)
                             continue;
                     }
