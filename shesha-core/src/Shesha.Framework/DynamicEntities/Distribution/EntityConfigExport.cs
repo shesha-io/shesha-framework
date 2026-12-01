@@ -31,8 +31,6 @@ namespace Shesha.DynamicEntities.Distribution
 
         protected override async Task MapCustomPropsAsync(EntityConfig item, DistributedEntityConfig result)
         {
-            var fullClassName = item.FullClassName;
-
             result.TypeShortAlias = item.TypeShortAlias;
             result.SchemaName = item.SchemaName;
             result.TableName = item.TableName;
@@ -47,6 +45,8 @@ namespace Shesha.DynamicEntities.Distribution
 
             result.ViewConfigurations = MapViewConfigurations(item);
             result.Properties = await MapPropertiesAsync(item);
+
+            var fullClassName = $"{item.Namespace}.{item.ClassName}";
 
             result.Permission = await _permissionedObjectManager.GetOrDefaultAsync($"{fullClassName}", ShaPermissionedObjectsTypes.Entity);
             result.PermissionGet = await _permissionedObjectManager.GetOrDefaultAsync($"{fullClassName}@Get", ShaPermissionedObjectsTypes.EntityAction);

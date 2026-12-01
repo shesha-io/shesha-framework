@@ -1,7 +1,9 @@
 ﻿using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Repositories;
 using FluentValidation;
+using Shesha.Authorization;
 using Shesha.Domain.Attributes;
+using Shesha.Domain.Enums;
 using Shesha.Extensions;
 using Shesha.Scheduler.Domain.Enums;
 using Shesha.Scheduler.Utilities;
@@ -14,7 +16,11 @@ using System.Threading.Tasks;
 
 namespace Shesha.Scheduler.Domain
 {
-    [Entity(FriendlyName = "Scheduled Job Trigger")]
+    [Entity(FriendlyName = "Scheduled Job Trigger",
+        CrudActions = CrudActions.All,
+        CrudActionsPermissions = [PermissionNames.Application_Administer, PermissionNames.Application_Maintenance],
+        IsConfigurable = false)
+    ]
     [Table("Core_ScheduledJobTriggers")]
     public class ScheduledJobTrigger : FullAuditedEntity<Guid>
     {
