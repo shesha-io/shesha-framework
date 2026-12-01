@@ -209,14 +209,14 @@ namespace Shesha.Permissions
             return dto;
         }
 
-        public virtual PermissionedObjectDto Get(string objectName, string objectType)
+        public virtual PermissionedObjectDto? GetOrDefault(string objectName, string objectType)
         {
             return AsyncHelper.RunSync(() => GetOrDefaultAsync(objectName, objectType));
         }
 
         public List<string> GetActualPermissions(string objectName, string objectType, bool useInherited = true)
         {
-            var obj = Get(objectName, objectType);
+            var obj = GetOrDefault(objectName, objectType);
             return (obj != null
                 ? useInherited
                     ? obj.ActualPermissions
@@ -362,6 +362,8 @@ namespace Shesha.Permissions
 
         public virtual async Task<CacheItemWrapper<PermissionedObjectDto>> GetInternalAsync(string objectName, string objectType)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(objectName, nameof(objectName));
+
             var key = GetCacheKey(objectName, objectType);
             var cacheObj = await _permissionedObjectsCache.TryGetValueAsync(key);
             if (cacheObj.HasValue)
@@ -390,13 +392,19 @@ namespace Shesha.Permissions
 
         public virtual async Task<PermissionedObjectDto?> GetOrNullAsync(string objectName, string objectType)
         {
+            if (string.IsNullOrWhiteSpace(objectName))
+                return null;
+
             var obj = await GetInternalAsync(objectName, objectType);
             return obj.DbValue;
         }
 
 
-        public virtual async Task<PermissionedObjectDto> GetOrDefaultAsync(string objectName, string objectType)
+        public virtual async Task<PermissionedObjectDto?> GetOrDefaultAsync(string objectName, string objectType)
         {
+            if (string.IsNullOrWhiteSpace(objectName))
+                return null;
+
             var obj = await GetInternalAsync(objectName, objectType);
             return obj.DbValue ?? obj.DefaultValue;
         }
@@ -525,8 +533,14 @@ namespace Shesha.Permissions
             var key = "";
             var pkey = GetCacheKey(objectName, objectType);
             var parent = _permissionedObjectsCache.GetOrDefault(pkey);
+            var visited = new HashSet<string>();
             while (parent != null)
             {
+                if (visited.Contains(pkey))
+                    break;
+
+                visited.Add(pkey);
+
                 key = pkey;
                 if (parent != null)
                 {
