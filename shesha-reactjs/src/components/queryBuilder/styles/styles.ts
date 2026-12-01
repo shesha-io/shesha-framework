@@ -346,8 +346,8 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             flex-wrap: nowrap;
             gap: 2px;
             min-width: 0;
-            padding: 0 2px;
-            background: color-mix(in srgb, ${token.colorPrimary} 14%, transparent);
+            padding: 2px;
+            background: color-mix(in srgb, ${token.colorPrimary} 16%, transparent);
             border-radius: ${token.borderRadius}px;
         }
 
@@ -371,22 +371,42 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             flex: 0 0 auto;
         }
 
+        .sha-query-builder-function-call .${prefixCls}-select,
+        .sha-query-builder-function-call .${prefixCls}-select-single {
+            height: auto !important;
+        }
+
         .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selector,
         .sha-query-builder-function-call > .${prefixCls}-input,
         .sha-query-builder-function-call .${prefixCls}-input-number {
-            height: 32px;
-            border: none;
-            border-radius: 0;
-            background: color-mix(in srgb, ${token.colorBgContainer} 30%, transparent);
-            box-shadow: none;
+            height: 100% !important;
+            min-height: 0;
+            border: none !important;
+            border-radius: 0 !important;
+            background: color-mix(in srgb, ${token.colorBgContainer} 45%, transparent) !important;
+            box-shadow: none !important;
         }
 
-        .sha-query-builder-function-call .${prefixCls}-select-single {
-            height: 32px;
+        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selection-wrap,
+        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selection-item,
+        .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selection-placeholder {
+            display: flex;
+            align-items: center;
+            line-height: normal !important;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-input-number {
+            display: inline-flex;
+            align-items: stretch;
         }
 
         .sha-query-builder-function-call .${prefixCls}-input-number .${prefixCls}-input-number-input {
-            height: 30px;
+            height: 100%;
+            background: transparent;
+        }
+
+        .sha-query-builder-function-call .${prefixCls}-input-number .${prefixCls}-input-number-handler-wrap {
+            display: none;
         }
 
         .sha-query-builder-function-call .${prefixCls}-select-selection-item {
