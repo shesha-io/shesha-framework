@@ -344,18 +344,23 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             display: inline-flex;
             align-items: stretch;
             flex-wrap: nowrap;
-            gap: 0;
+            gap: 2px;
             min-width: 0;
-            background: ${token.colorFillQuaternary};
+            padding: 0 2px;
+            background: color-mix(in srgb, ${token.colorPrimary} 14%, transparent);
             border-radius: ${token.borderRadius}px;
         }
 
         .sha-query-builder-function-call .sha-query-builder-function-call {
-            background: ${token.colorFillTertiary};
+            background: color-mix(in srgb, ${token.colorSuccess} 16%, transparent);
         }
 
         .sha-query-builder-function-call .sha-query-builder-function-call .sha-query-builder-function-call {
-            background: ${token.colorFillSecondary};
+            background: color-mix(in srgb, ${token.colorWarning} 16%, transparent);
+        }
+
+        .sha-query-builder-function-call .sha-query-builder-function-call .sha-query-builder-function-call .sha-query-builder-function-call {
+            background: color-mix(in srgb, ${token.colorInfo} 16%, transparent);
         }
 
         .sha-query-builder-function-arg-base {
@@ -366,21 +371,14 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             flex: 0 0 auto;
         }
 
-        .sha-query-builder-function-call > * + * {
-            margin-left: -1px;
-        }
-
-        .sha-query-builder-function-call > *:focus-within {
-            position: relative;
-            z-index: 2;
-        }
-
         .sha-query-builder-function-call .${prefixCls}-select .${prefixCls}-select-selector,
         .sha-query-builder-function-call > .${prefixCls}-input,
         .sha-query-builder-function-call .${prefixCls}-input-number {
             height: 32px;
-            background: transparent;
+            border: none;
             border-radius: 0;
+            background: color-mix(in srgb, ${token.colorBgContainer} 30%, transparent);
+            box-shadow: none;
         }
 
         .sha-query-builder-function-call .${prefixCls}-select-single {
@@ -389,20 +387,6 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         .sha-query-builder-function-call .${prefixCls}-input-number .${prefixCls}-input-number-input {
             height: 30px;
-        }
-
-        .sha-query-builder-function-call > :first-child .${prefixCls}-select-selector,
-        .sha-query-builder-function-call > .${prefixCls}-input:first-child,
-        .sha-query-builder-function-call > .${prefixCls}-input-number:first-child {
-            border-top-left-radius: ${token.borderRadius}px;
-            border-bottom-left-radius: ${token.borderRadius}px;
-        }
-
-        .sha-query-builder-function-call > :last-child .${prefixCls}-select-selector,
-        .sha-query-builder-function-call > .${prefixCls}-input:last-child,
-        .sha-query-builder-function-call > .${prefixCls}-input-number:last-child {
-            border-top-right-radius: ${token.borderRadius}px;
-            border-bottom-right-radius: ${token.borderRadius}px;
         }
 
         .sha-query-builder-function-call .${prefixCls}-select-selection-item {
@@ -706,8 +690,8 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-source-slot {
-            width: 58px;
-            min-width: 58px;
+            width: 36px;
+            min-width: 36px;
             height: 32px;
             border-right: 1px solid ${token.colorBorder};
             background: ${token.colorFillQuaternary};
@@ -727,7 +711,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         /* The source picker: a bare icon button inside the control's border. Declared once, here. */
         .sha-query-builder-source-dropdown-trigger,
         .sha-query-builder-source-trigger {
-            width: 58px;
+            width: 36px;
             height: 100%;
         }
 
