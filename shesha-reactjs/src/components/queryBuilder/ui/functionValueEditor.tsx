@@ -72,13 +72,15 @@ const FunctionArgEditorControl: React.FC<FunctionArgEditorProps> = ({ argDef, va
         popupMatchSelectWidth={false}
       />
       {value.kind === 'field' && (
-        <FieldPicker
-          value={value.path}
-          onChange={(path) => onChange({ kind: 'field', path })}
-          readOnly={readOnly}
-          placeholder="Select field"
-          compareTo={field.settings.propertyMetadata}
-        />
+        <span className="sha-query-builder-function-arg-field">
+          <FieldPicker
+            value={value.path}
+            onChange={(path) => onChange({ kind: 'field', path })}
+            readOnly={readOnly}
+            placeholder="Select field"
+            compareTo={field.settings.propertyMetadata}
+          />
+        </span>
       )}
       {value.kind === 'literal' && (
         <Input

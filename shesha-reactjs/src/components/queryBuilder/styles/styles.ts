@@ -316,18 +316,41 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         .sha-query-builder-function-editor {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
+            row-gap: 4px;
             min-width: 0;
             flex: 1 1 auto;
-            overflow-x: auto;
-            padding: 2px 0;
+            padding: 2px 4px 2px 8px;
         }
 
         .sha-query-builder-function-call {
             display: inline-flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 6px;
+            row-gap: 4px;
             min-width: 0;
-            white-space: nowrap;
+        }
+
+        .sha-query-builder-function-call > *,
+        .sha-query-builder-function-arg-base > * {
+            flex: 0 0 auto;
+        }
+
+        .sha-query-builder-function-call .sha-query-builder-function-call {
+            padding: 3px 6px;
+            border: 1px dashed ${token.colorBorder};
+            border-radius: 6px;
+        }
+
+        .sha-query-builder-function-arg-field {
+            display: inline-flex;
+            width: 200px;
+        }
+
+        .sha-query-builder-function-arg-field .${prefixCls}-select {
+            width: 100%;
+            min-width: 0 !important;
         }
 
         .sha-query-builder-function-call .sha-query-builder-function-select {
@@ -342,7 +365,8 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-function-arg-number {
-            width: 90px;
+            width: 84px;
+            min-width: 84px;
         }
 
         .sha-query-builder-function-arg-unit {
