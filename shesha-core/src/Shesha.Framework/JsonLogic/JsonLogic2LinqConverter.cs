@@ -606,6 +606,26 @@ namespace Shesha.JsonLogic
 
                             switch (datepart)
                             {
+                                case "minute":
+                                    {
+                                        var addMethod = typeof(DateTime).GetRequiredMethod(nameof(DateTime.Add), [typeof(TimeSpan)]);
+                                        var timeSpan = TimeSpan.FromMinutes(number.Value);
+                                        return Expression.Call(
+                                            date,
+                                            addMethod,
+                                            Expression.Constant(timeSpan)
+                                        );
+                                    }
+                                case "hour":
+                                    {
+                                        var addMethod = typeof(DateTime).GetRequiredMethod(nameof(DateTime.Add), [typeof(TimeSpan)]);
+                                        var timeSpan = TimeSpan.FromHours(number.Value);
+                                        return Expression.Call(
+                                            date,
+                                            addMethod,
+                                            Expression.Constant(timeSpan)
+                                        );
+                                    }
                                 case "day":
                                     {
                                         var addMethod = typeof(DateTime).GetRequiredMethod(nameof(DateTime.Add), [typeof(TimeSpan)]);

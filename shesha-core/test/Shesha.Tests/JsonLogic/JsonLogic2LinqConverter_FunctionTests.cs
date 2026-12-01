@@ -196,6 +196,22 @@ namespace Shesha.Tests.JsonLogic
         }
 
         [Fact]
+        public void DateAdd_Hours_Convert()
+        {
+            var expression = ConvertToExpression<Person>(@"{"">="":[{""var"":""CreationTime""},{""date_add"":[{""now"":[]},-2,""hour""]}]}");
+            Assert.NotNull(expression);
+            expression.Compile();
+        }
+
+        [Fact]
+        public void DateAdd_Minutes_Convert()
+        {
+            var expression = ConvertToExpression<Person>(@"{"">="":[{""var"":""CreationTime""},{""date_add"":[{""now"":[]},-30,""minute""]}]}");
+            Assert.NotNull(expression);
+            expression.Compile();
+        }
+
+        [Fact]
         public void DateAdd_Years_Convert()
         {
             var expression = ConvertToExpression<Person>(@"{"">="":[{""var"":""CreationTime""},{""date_add"":[{""now"":[]},-10,""year""]}]}");
