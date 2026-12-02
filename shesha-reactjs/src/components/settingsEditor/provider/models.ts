@@ -14,6 +14,8 @@ export interface ISettingConfiguration {
   description?: string | undefined;
   module?: string | undefined;
   isClientSpecific: boolean;
+  /** Value is stored per user: read and saved for the current user (Settings/GetUserValue, Settings/UpdateUserValue). */
+  isUserSpecific?: boolean | undefined;
 }
 
 export type SettingValue = unknown;

@@ -44,7 +44,7 @@ const getListFetcherQueryParams = (maxResultCount: number | undefined): IGeneric
     maxResultCount: maxResultCount ?? -1,
     entityType: 'Shesha.Domain.SettingConfiguration',
     properties:
-      'id category dataType editorFormModule editorFormName isClientSpecific name, module { id name }, label, description',
+      'id category dataType editorFormModule editorFormName isClientSpecific isUserSpecific name, module { id name }, label, description',
     quickSearch: undefined,
     sorting: 'module.name, name',
   };
@@ -56,6 +56,7 @@ interface SettingConfigurationDto {
   editorFormModule?: string;
   editorFormName?: string;
   isClientSpecific: boolean;
+  isUserSpecific?: boolean;
   name: string;
   label?: string;
   description?: string;
@@ -100,6 +101,7 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
               ? { name: item.editorFormName, module: item.editorFormModule }
               : undefined,
             isClientSpecific: item.isClientSpecific,
+            isUserSpecific: item.isUserSpecific === true,
           } satisfies ISettingConfiguration;
         });
 
@@ -163,9 +165,27 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
     dispatch(setSaveStatusAction('canceled'));
   }, [dispatch, state.editorBridge]);
 
+  /**
+   * Returns the configuration of a user-specific setting, or undefined for any other setting.
+   * A user-specific setting must be read and saved for the current user: Settings/GetValue and Settings/UpdateValue
+   * work with the application-level value, which is never used for a user-specific setting.
+   */
+  const getUserSpecificConfiguration = useCallback((settingId: ISettingIdentifier): ISettingConfiguration | undefined => {
+    const configuration = state.settingConfigurations.find((c) => c.name === settingId.name && (c.module ?? null) === (settingId.module ?? null));
+    return configuration?.isUserSpecific === true ? configuration : undefined;
+  }, [state.settingConfigurations]);
+
   const fetchSettingValue = useCallback((settingId: ISettingIdentifier): Promise<SettingValue> => {
-    const url = buildUrl(`/api/services/app/Settings/GetValue`, { name: settingId.name, module: settingId.module, appKey: settingId.appKey });
-    return httpClient.get<IAjaxResponse<GetAllResponse<SettingConfigurationDto>>>(url)
+    const userSpecificConfiguration = getUserSpecificConfiguration(settingId);
+    const request = userSpecificConfiguration
+      ? httpClient.post<IAjaxResponse<SettingValue>>(`/api/services/app/Settings/GetUserValue`, {
+        name: settingId.name,
+        module: settingId.module ?? null,
+        appKey: settingId.appKey ?? null,
+        datatype: userSpecificConfiguration.dataType,
+      })
+      : httpClient.get<IAjaxResponse<SettingValue>>(buildUrl(`/api/services/app/Settings/GetValue`, { name: settingId.name, module: settingId.module, appKey: settingId.appKey }));
+    return request
       .then((response) => {
         return isAjaxSuccessResponse(response.data)
           ? response.data.result
@@ -174,16 +194,26 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
       .catch((error) => {
         console.error(error);
       });
-  }, [httpClient]);
+  }, [httpClient, getUserSpecificConfiguration]);
 
   const saveSettingValue = useCallback((settingId: ISettingIdentifier, value: SettingValue): Promise<void> => {
     dispatch(setSaveStatusAction('saving'));
-    return httpClient.post<IAjaxResponse<void>, UpdateSettingValueInput>(`/api/services/app/Settings/UpdateValue`, {
-      name: settingId.name,
-      module: settingId.module ?? null,
-      appKey: settingId.appKey ?? null,
-      value: value,
-    })
+    const userSpecificConfiguration = getUserSpecificConfiguration(settingId);
+    const request = userSpecificConfiguration
+      ? httpClient.post<IAjaxResponse<void>>(`/api/services/app/Settings/UpdateUserValue`, {
+        name: settingId.name,
+        module: settingId.module ?? null,
+        appKey: settingId.appKey ?? null,
+        datatype: userSpecificConfiguration.dataType,
+        value: value,
+      })
+      : httpClient.post<IAjaxResponse<void>, UpdateSettingValueInput>(`/api/services/app/Settings/UpdateValue`, {
+        name: settingId.name,
+        module: settingId.module ?? null,
+        appKey: settingId.appKey ?? null,
+        value: value,
+      });
+    return request
       .then((response) => {
         extractAjaxResponse(response.data);
         dispatch(setSaveStatusAction('success'));
@@ -197,7 +227,7 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
         dispatch(setSaveStatusAction('error'));
         console.error(error);
       });
-  }, [dispatch, httpClient, settingsClient]);
+  }, [dispatch, httpClient, settingsClient, getUserSpecificConfiguration]);
 
   const setEditor = useCallback((editorBridge: IEditorBridge): void => {
     dispatch(setEditorBridgeAction(editorBridge));
