@@ -1,6 +1,8 @@
-import { useFormDesignerOverContainerId } from "@/providers/formDesigner";
+import { useFormDesignerOverContainerId, useFormDesignerRefusedDrop } from "@/providers/formDesigner";
 import { IConfigurableFormComponent } from "@/providers/form/models";
 import { createStyles } from "@/styles";
+import { StopOutlined } from "@ant-design/icons";
+import classNames from "classnames";
 import { FC, PropsWithChildren } from "react";
 import Sortable from "sortablejs";
 
@@ -48,15 +50,29 @@ const useStyles = createStyles(({ css, token }) => ({
     padding: 0px 5px;
     border-radius: 3px;
   `,
+  refused: css`
+    border-color: ${token.colorError};
+
+    > * {
+      color: ${token.colorError};
+    }
+  `,
 }));
 
 export const ContainerFrame: FC<ContainerFrameProps> = ({ containerId, name }) => {
   const { styles } = useStyles();
   const overContainerId = useFormDesignerOverContainerId();
+  const refusedDrop = useFormDesignerRefusedDrop();
 
-  const isDragOver = containerId === overContainerId;
+  // a container that refused the dragged component tells why instead of its name
+  if (refusedDrop?.containerId === containerId)
+    return (
+      <div className={classNames(styles.frame, styles.refused)}>
+        <div className={styles.label}><StopOutlined /> {refusedDrop.message}</div>
+      </div>
+    );
 
-  return isDragOver
+  return containerId === overContainerId
     ? (
       <div className={styles.frame}>
         <div className={styles.label}>{name}</div>

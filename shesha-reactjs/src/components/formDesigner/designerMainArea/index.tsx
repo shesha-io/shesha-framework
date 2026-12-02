@@ -1,4 +1,4 @@
-import { useFormDesignerFormMode } from '@/providers/formDesigner';
+import { useFormDesigner, useFormDesignerFormMode } from '@/providers/formDesigner';
 import { FC } from 'react';
 import { useStyles } from '../styles/styles';
 import { MainArea } from './mainArea';
@@ -10,6 +10,7 @@ const CanvasWithPanels = withToolbox(withPropertiesPanel(withValidationPanel(Mai
 
 export const DesignerMainArea: FC = () => {
   const formMode = useFormDesignerFormMode();
+  const { startDragOver } = useFormDesigner();
 
   const { styles } = useStyles();
 
@@ -23,6 +24,8 @@ export const DesignerMainArea: FC = () => {
           overflow: 'auto',
         }),
       }}
+      // on the way down, before SortableJS handles the dragover in the containers
+      onDragOverCapture={startDragOver}
     >
       <CanvasWithPanels />
     </div>

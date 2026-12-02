@@ -12,7 +12,7 @@ import {
   IFormSettings,
 } from '../form/models';
 import { createNamedContext } from '@/utils/react';
-import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType } from './models';
+import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IDropRefusal } from './models';
 import { IValidationCollector } from '../validator/interfaces';
 import { ReactNode } from 'react';
 import { DeviceTypes } from '../canvas/contexts';
@@ -83,6 +83,7 @@ type FormDesignerState = {
   isDragging: boolean;
   hasDragged: boolean;
   overContainerId: string;
+  refusedDrop: IDropRefusal | undefined;
 
   isDataModified: boolean;
 
@@ -115,8 +116,14 @@ type FormDesignerActions = {
   startDragging: (containerId: string, componentId?: string) => void;
   dragOver: (containerId: string) => void;
   endDragging: () => void;
-  /** Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. */
-  canDropInto: (containerId: string) => boolean;
+  /** Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item. */
+  startDragOver: () => void;
+  /**
+   * Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. Asked by
+   * SortableJS, the container under the pointer first; when it refuses, it is shown with the reason.
+   * `markupContainerId`: the id of the container in the form markup, when it differs (in a subform).
+   */
+  askToDropInto: (containerId: string, markupContainerId?: string) => boolean;
 
   setSelectedComponent: (id: string) => void;
 

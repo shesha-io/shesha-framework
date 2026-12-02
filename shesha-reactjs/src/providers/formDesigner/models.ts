@@ -15,6 +15,13 @@ export interface IDataSource {
   items: IPropertyMetadata[];
 }
 
+/** A container that refused the component being dragged, see `IToolboxComponent.requiredParent`. */
+export interface IDropRefusal {
+  containerId: string;
+  /** Why the component can't go into the container. */
+  message: string;
+}
+
 export type IComponentSettingsEditorsCache = Record<string, ISettingsFormFactory>;
 
 export type FormDesignerSubscription = (designer: IFormDesignerInstance) => void;
@@ -69,6 +76,7 @@ type FormDesignerState = {
   isDragging: boolean;
   hasDragged: boolean;
   overContainerId: string;
+  refusedDrop: IDropRefusal | undefined;
 
   isDebug: boolean;
   readOnly: boolean;
@@ -94,8 +102,14 @@ type FormDesignerActions = {
   startDragging: (containerId: string, componentId?: string) => void;
   dragOver: (containerId: string) => void;
   endDragging: () => void;
-  /** Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. */
-  canDropInto: (containerId: string) => boolean;
+  /** Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item. */
+  startDragOver: () => void;
+  /**
+   * Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. Asked by
+   * SortableJS, the container under the pointer first; when it refuses, it is shown with the reason.
+   * `markupContainerId`: the id of the container in the form markup, when it differs (in a subform).
+   */
+  askToDropInto: (containerId: string, markupContainerId?: string) => boolean;
 
   setSelectedComponent: (id: string) => void;
 

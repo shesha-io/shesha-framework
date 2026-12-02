@@ -108,33 +108,33 @@ describe('FormDesignerInstance dragging', () => {
   });
 });
 
-describe('FormDesignerInstance canDropInto', () => {
+describe('FormDesignerInstance askToDropInto', () => {
   it('lets a Data Table from the toolbox in only where a Data Context encloses the container', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem('datatable');
 
-    expect(designer.canDropInto('inner')).toBe(true);
-    expect(designer.canDropInto('ctx')).toBe(true);
-    expect(designer.canDropInto('outer')).toBe(false);
-    expect(designer.canDropInto('root')).toBe(false);
+    expect(designer.askToDropInto('inner')).toBe(true);
+    expect(designer.askToDropInto('ctx')).toBe(true);
+    expect(designer.askToDropInto('outer')).toBe(false);
+    expect(designer.askToDropInto('root')).toBe(false);
   });
 
   it('checks a component moved from the form by its type', () => {
     const designer = makeDesigner();
     designer.startDragging('inner', 'table');
 
-    expect(designer.canDropInto('outer')).toBe(false);
-    expect(designer.canDropInto('ctx')).toBe(true);
+    expect(designer.askToDropInto('outer')).toBe(false);
+    expect(designer.askToDropInto('ctx')).toBe(true);
   });
 
   it('lets anything in when the dragged component has no required parent, or is unknown', () => {
     const designer = makeDesigner();
     designer.startDragging('root', 'outer');
-    expect(designer.canDropInto('root')).toBe(true);
+    expect(designer.askToDropInto('root')).toBe(true);
 
     designer.endDragging();
     designer.startDraggingNewItem();
-    expect(designer.canDropInto('outer')).toBe(true);
+    expect(designer.askToDropInto('outer')).toBe(true);
   });
 
   it('knows a container added to the Data Context since the form loaded', () => {
@@ -143,7 +143,7 @@ describe('FormDesignerInstance canDropInto', () => {
     const added = designer.state.formFlatMarkup.componentRelations['ctx']?.[0] ?? '';
 
     designer.startDraggingNewItem('datatable');
-    expect(designer.canDropInto(added)).toBe(true);
+    expect(designer.askToDropInto(added)).toBe(true);
   });
 
   it('knows a container moved into or out of the Data Context', () => {
@@ -152,8 +152,8 @@ describe('FormDesignerInstance canDropInto', () => {
     designer.updateChildComponents({ containerId: 'root', componentIds: ['ctx', 'inner'] });
 
     designer.startDraggingNewItem('datatable');
-    expect(designer.canDropInto('outer')).toBe(true);
-    expect(designer.canDropInto('inner')).toBe(false);
+    expect(designer.askToDropInto('outer')).toBe(true);
+    expect(designer.askToDropInto('inner')).toBe(false);
   });
 
   it('forgets the dragged component when the drag ends', () => {
@@ -161,6 +161,74 @@ describe('FormDesignerInstance canDropInto', () => {
     designer.startDraggingNewItem('datatable');
     designer.endDraggingNewItem();
 
-    expect(designer.canDropInto('outer')).toBe(true);
+    expect(designer.askToDropInto('outer')).toBe(true);
+  });
+});
+
+describe('FormDesignerInstance refusedDrop', () => {
+  it('shows why the container under the pointer refused the dragged component', () => {
+    const designer = makeDesigner();
+    designer.startDraggingNewItem('datatable');
+    const counts = watch(designer, 'drag-over');
+
+    designer.startDragOver();
+    designer.askToDropInto('outer');
+
+    expect(designer.refusedDrop).toEqual({ containerId: 'outer', message: MESSAGE });
+    expect(counts['drag-over']).toBe(1);
+  });
+
+  it('keeps the container under the pointer when the ones around it are asked next', () => {
+    const designer = makeDesigner();
+    designer.startDraggingNewItem('datatable');
+
+    designer.startDragOver();
+    designer.askToDropInto('outer');
+    designer.askToDropInto('root');
+
+    expect(designer.refusedDrop?.containerId).toBe('outer');
+  });
+
+  it('clears the refusal when the container under the pointer takes the item', () => {
+    const designer = makeDesigner();
+    designer.startDraggingNewItem('datatable');
+    designer.startDragOver();
+    designer.askToDropInto('outer');
+
+    designer.startDragOver();
+    designer.askToDropInto('inner');
+
+    expect(designer.refusedDrop).toBeUndefined();
+  });
+
+  it('clears the refusal when no container is asked, over the one that holds the item', () => {
+    const designer = makeDesigner();
+    designer.startDragging('inner', 'table');
+    designer.startDragOver();
+    designer.askToDropInto('outer');
+
+    designer.startDragOver();
+    expect(designer.refusedDrop).toBeDefined();
+    designer.startDragOver();
+    expect(designer.refusedDrop).toBeUndefined();
+  });
+
+  it('clears the refusal when the drag ends', () => {
+    const designer = makeDesigner();
+    designer.startDragging('inner', 'table');
+    designer.startDragOver();
+    designer.askToDropInto('outer');
+
+    designer.endDragging();
+    expect(designer.refusedDrop).toBeUndefined();
+  });
+
+  it('shows the refused container by the id it has in the designer', () => {
+    const designer = makeDesigner();
+    designer.startDraggingNewItem('datatable');
+    designer.startDragOver();
+
+    expect(designer.askToDropInto('sub.outer', 'outer')).toBe(false);
+    expect(designer.refusedDrop?.containerId).toBe('sub.outer');
   });
 });

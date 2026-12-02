@@ -193,7 +193,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
           group={{
             name: 'shared',
             // SortableJS asks the container under the pointer; when it refuses, the dragged component can't go in
-            put: () => formDesigner.canDropInto(markupContainerId),
+            put: () => formDesigner.askToDropInto(containerId, markupContainerId),
           }}
           sort={true}
           draggable={`.${styles.shaComponent}`}

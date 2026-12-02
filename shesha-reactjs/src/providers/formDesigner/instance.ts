@@ -37,7 +37,7 @@ import {
   IUpdateChildComponentsPayload,
   VALIDATABLE_ITEM_TYPES,
 } from "./contexts";
-import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IComponentSettingsEditorsCache } from "./models";
+import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IComponentSettingsEditorsCache, IDropRefusal } from "./models";
 import { IUndoRedoManager, UndoRedoManager } from "./undoRedoManager";
 import { IFormPersisterContext } from "../formPersisterProvider/contexts";
 import { ValidationCollector } from "../validator";
@@ -121,8 +121,13 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   overContainerId: string;
 
+  refusedDrop: IDropRefusal | undefined = undefined;
+
   /** Type of the component being dragged, when known. */
   private draggedType: string | undefined = undefined;
+
+  /** Whether a container has been asked to take the item on the current dragover. */
+  private isDropAsked = false;
 
   isDebug: boolean;
 
@@ -833,6 +838,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   endDraggingNewItem = (): void => {
     this.hasDragged = false;
     this.draggedType = undefined;
+    this.setRefusedDrop(undefined);
     this.dragOver('');
   };
 
@@ -856,13 +862,33 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.isDragging = false;
     this.draggedType = undefined;
     this.notifySubscribers(['dragging']);
+    this.setRefusedDrop(undefined);
     this.dragOver('');
   };
 
-  canDropInto = (containerId: string): boolean => {
-    if (!isDefined(this.draggedType)) return true;
-    const ancestorTypes = getContainerAncestorTypes(this.state.formFlatMarkup, containerId);
-    return !isDefined(getUnmetRequirement(this.draggedType, ancestorTypes, (type) => this.toolboxComponents[type]?.requiredParent));
+  startDragOver = (): void => {
+    // no container was asked on the previous dragover when the pointer was over the one that holds the item already
+    if (!this.isDropAsked) this.setRefusedDrop(undefined);
+    this.isDropAsked = false;
+  };
+
+  askToDropInto = (containerId: string, markupContainerId: string = containerId): boolean => {
+    const requirement = isDefined(this.draggedType)
+      ? getUnmetRequirement(this.draggedType, getContainerAncestorTypes(this.state.formFlatMarkup, markupContainerId), (type) => this.toolboxComponents[type]?.requiredParent)
+      : undefined;
+    // after the container under the pointer, SortableJS asks the ones around it while they refuse: only the first one is shown
+    if (!this.isDropAsked) {
+      this.isDropAsked = true;
+      this.setRefusedDrop(isDefined(requirement) ? { containerId, message: requirement.message } : undefined);
+    }
+    return !isDefined(requirement);
+  };
+
+  private setRefusedDrop = (refusal: IDropRefusal | undefined): void => {
+    // a container refuses the same component for the same reason all the time it is dragged
+    if (this.refusedDrop?.containerId === refusal?.containerId) return;
+    this.refusedDrop = refusal;
+    this.notifySubscribers(['drag-over']);
   };
 
   setSelectedComponent = (id: string): void => {

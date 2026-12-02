@@ -8,7 +8,7 @@ import {
   IUndoable,
 } from './contexts';
 import { FormDesignerInstance } from './instance';
-import { FormDesignerSubscriptionType } from './models';
+import { FormDesignerSubscriptionType, IDropRefusal } from './models';
 import { useFormPersister } from '../formPersisterProvider';
 import { isDefined } from '@/utils/nullables';
 import { useDataContextManagerActionsOrUndefined } from '../dataContextManager/hooks';
@@ -206,6 +206,12 @@ const useFormDesignerOverContainerId = (): string => {
   return useFormDesigner().overContainerId;
 };
 
+/** The container under the pointer that refused the component being dragged, and why. */
+const useFormDesignerRefusedDrop = (): IDropRefusal | undefined => {
+  useFormDesignerSubscription('drag-over');
+  return useFormDesigner().refusedDrop;
+};
+
 const useFormDesignerIsDragging = (): boolean => {
   useFormDesignerSubscription('dragging');
   return useFormDesigner().isDragging;
@@ -242,5 +248,6 @@ export {
   useFormDesignerUndoRedo,
   useFormDesignerSettingsEditorVisible,
   useFormDesignerOverContainerId,
+  useFormDesignerRefusedDrop,
   useFormDesignerIsDragging,
 };
