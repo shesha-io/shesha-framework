@@ -62,8 +62,6 @@ export const useStyles = (): typeof useStylesResponse => {
 /** Gap between an empty container's edge and the drop line drawn at its start or end. */
 const DROP_LINE_INSET = 4;
 
-/** Width of the rim around an empty container's drop hint, where the pointer drops next to the container instead. */
-const DROP_HINT_RIM = 10;
 
 export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPrefixCls }) => {
   const { SIDEBAR_BTN_HEIGHT, TOOLBAR_HEIGHT, HEADER_HEIGHT } = LAYOUT_CONSTANTS;
@@ -377,21 +375,14 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         .${designerWorkArea}{
             height: calc(100vh - ${HEADER_HEIGHT} - ${TOOLBAR_HEIGHT} - ${SIDEBAR_BTN_HEIGHT});
             .${shaComponentsContainer} {
-                /*
-                 * Only the hint of an empty container takes drops into it; its rim lets the pointer through to the
-                 * container around, which drops before or after this one. Without the rim the spot between two empty
-                 * containers is a few pixels wide and the line keeps switching between them. (The main canvas has no
-                 * container around it, so it keeps taking drops everywhere.)
-                 */
                 .${shaComponentsContainer} .${shaComponentsContainerInner}:has(> .${shaDropHintContainer}) {
                     pointer-events: none;
                 }
                 .${shaDropHintContainer} {
                     pointer-events: auto;
                     box-sizing: border-box;
-                    margin: ${DROP_HINT_RIM}px;
-                    height: calc(100% - ${DROP_HINT_RIM * 2}px);
-                    width: calc(100% - ${DROP_HINT_RIM * 2}px);
+                    height: 100%;
+                    width: 100%;
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -400,10 +391,9 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
                     margin: 0;
                     text-align: center;
                     color: darkgray;
-                    /* the rim replaces the hint's padding, so an empty container keeps its size */
                     padding: 0;
-                    max-width: ${130 - DROP_HINT_RIM * 2}px;
-                    height: ${55 - DROP_HINT_RIM * 2}px;
+                    max-width: 130px;
+                    height: 55px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
