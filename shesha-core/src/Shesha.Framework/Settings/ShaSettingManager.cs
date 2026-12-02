@@ -138,7 +138,8 @@ namespace Shesha.Settings
 
             settingValue.Value = JsonConvert.SerializeObject(value, setting.GetValueType(), Formatting.Indented, new JsonSerializerSettings());
 
-            if (Deserialize(settingValue.Value, setting.GetValueType()) == null) throw new UserFriendlyException("Value does not match the type expected by the setting.");
+            // null clears the user's value (same as SetAsync); only a non-null value must match the setting type
+            if (value != null && Deserialize(settingValue.Value, setting.GetValueType()) == null) throw new UserFriendlyException("Value does not match the type expected by the setting.");
 
             await _settingValueRepository.InsertOrUpdateAsync(settingValue);
         }

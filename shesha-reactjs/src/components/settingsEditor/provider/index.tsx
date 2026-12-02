@@ -226,6 +226,8 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
       .catch((error) => {
         dispatch(setSaveStatusAction('error'));
         console.error(error);
+        // rethrow so that the caller (saveSetting) keeps the error status instead of reporting success
+        throw error;
       });
   }, [dispatch, httpClient, settingsClient, getUserSpecificConfiguration]);
 
