@@ -6,11 +6,12 @@ import { ItemInterface, ReactSortable } from 'react-sortablejs';
 import { TOOLBOX_COMPONENT_DROPPABLE_KEY } from '@/providers/form/models';
 import { IToolboxComponentGroup } from '@/interfaces';
 import { SearchBox } from './toolboxSearchBox';
-import { useFormDesigner, useFormDesignerSubscription } from '@/providers/formDesigner';
+import { useFormDesigner } from '@/providers/formDesigner';
 import { useStyles } from './styles/styles';
 import { useFormDesignerComponentGroups } from '@/providers/form/hooks';
 import { isDefined } from '@/utils/nullables';
 import Sortable from 'sortablejs';
+import { getDropContainerId } from './containers/containerFrame';
 
 type PanelType = Required<CollapseProps>['items'][number];
 
@@ -30,7 +31,6 @@ export const ToolboxComponents: FC = () => {
 
   const toolboxComponentGroups = useFormDesignerComponentGroups();
 
-  useFormDesignerSubscription('dragOver');
   const { startDraggingNewItem, endDraggingNewItem, dragOver } = useFormDesigner();
 
   const filteredGroups = useMemo<IToolboxComponentGroup[]>(() => {
@@ -56,8 +56,7 @@ export const ToolboxComponents: FC = () => {
   };
 
   const handleMove = (evt: Sortable.MoveEvent): boolean => {
-    const cid = evt.to.parentElement?.getAttribute('data-sha-c-id') ?? '';
-    dragOver(cid);
+    dragOver(getDropContainerId(evt));
     return true;
   };
 

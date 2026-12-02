@@ -1,3 +1,4 @@
+import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName, migrateStylingBoxToJson } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateVisibility } from '@/designer-components/_common-migrations/migrateVisibility';
@@ -62,8 +63,8 @@ const ColumnsComponent: ColumnsComponentDefinition = {
               <Col key={index} md={col.flex} offset={col.offset} pull={col.pull} push={col.push}>
                 {
                   form.formMode === 'designer'
-                    ? <div className={styles.shaColumnDesignerWrapper}><ComponentsContainer containerId={col.id} dynamicComponents={model.isDynamic === true ? col.components : []} /></div>
-                    : <ComponentsContainer containerId={col.id} dynamicComponents={model.isDynamic === true ? col.components : []} />
+                    ? <div className={styles.shaColumnDesignerWrapper}><ComponentsContainer containerId={col.id} name={getContainerName(model, `Column ${index + 1}`)} dynamicComponents={model.isDynamic === true ? col.components : []} /></div>
+                    : <ComponentsContainer containerId={col.id} name={getContainerName(model, `Column ${index + 1}`)} dynamicComponents={model.isDynamic === true ? col.components : []} />
                 }
               </Col>
             ))}

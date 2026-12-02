@@ -803,26 +803,27 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   endDraggingNewItem = (): void => {
     this.hasDragged = false;
-    this.overContainerId = '';
-    this.notifySubscribers(['dragOver']);
+    this.dragOver('');
   };
 
   startDragging = (containerId: string): void => {
     this.isDragging = true;
     this.hasDragged = true;
-    this.overContainerId = containerId;
-    this.notifySubscribers(['dragOver']);
+    this.notifySubscribers(['dragging']);
+    this.dragOver(containerId);
   };
 
   dragOver = (containerId: string): void => {
+    // SortableJS reports every move, most of them over the same container
+    if (this.overContainerId === containerId) return;
     this.overContainerId = containerId;
-    this.notifySubscribers(['dragOver']);
+    this.notifySubscribers(['drag-over']);
   };
 
   endDragging = (): void => {
     this.isDragging = false;
-    this.overContainerId = '';
-    this.notifySubscribers(['dragOver']);
+    this.notifySubscribers(['dragging']);
+    this.dragOver('');
   };
 
   setSelectedComponent = (id: string): void => {

@@ -1,3 +1,4 @@
+import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
 import { IToolboxComponent } from '@/interfaces';
 import { ISizableColumnComponentProps } from './interfaces';
 import { BorderHorizontalOutlined } from '@ant-design/icons';
@@ -80,10 +81,11 @@ const SizableColumnsComponent: IToolboxComponent<ISizableColumnComponentProps> =
           sizes={columns?.map((col) => col.size)}
         >
           {columns &&
-            columns.map((col) => (
+            columns.map((col, index) => (
               <Fragment key={col.id}>
                 <ComponentsContainer
                   containerId={col.id}
+                  name={getContainerName(model, `Column ${index + 1}`)}
                   dynamicComponents={model.isDynamic ? col.components : []}
                 />
               </Fragment>

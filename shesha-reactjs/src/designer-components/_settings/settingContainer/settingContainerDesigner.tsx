@@ -61,7 +61,7 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
   }, [childIds]);
 
   const onDragStart = (): void => {
-    startDragging();
+    startDragging(containerId);
   };
 
   const onDragEnd = (): void => {

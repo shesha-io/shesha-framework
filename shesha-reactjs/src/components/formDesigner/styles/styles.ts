@@ -47,8 +47,10 @@ export const designerClassNames = {
   unregisteredComponentContainer: "unregistered-component-container",
   unregisteredComponentMessage: "unregistered-component-message",
   selectedComponent: "selected",
-  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horisontal",
+  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horizontal",
   shaSortableGhostBarVertical: "sha-sortable-ghost-bar-vertical",
+  dropAlignStart: "sha-drop-align-start",
+  dropAlignEnd: "sha-drop-align-end",
 };
 const useStylesResponse = {
   styles: designerClassNames,
@@ -56,6 +58,9 @@ const useStylesResponse = {
 export const useStyles = (): typeof useStylesResponse => {
   return useStylesResponse;
 };
+
+/** Width of the rim around an empty container's drop hint, where the pointer drops next to the container instead. */
+const DROP_HINT_RIM = 10;
 
 export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPrefixCls }) => {
   const { SIDEBAR_BTN_HEIGHT, TOOLBAR_HEIGHT, HEADER_HEIGHT } = LAYOUT_CONSTANTS;
@@ -86,6 +91,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
     shaComponentIndicator,
     shaComponentIndicatorIcon,
     shaComponentsContainer,
+    shaComponentsContainerInner,
     shaDropHintContainer,
     shaDropHint,
     designerWorkArea,
@@ -102,6 +108,8 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
     unregisteredComponentMessage,
     shaSortableGhostBarHorizontal,
     shaSortableGhostBarVertical,
+    dropAlignStart,
+    dropAlignEnd,
   } = useStyles().styles;
 
   const quickEditModal = cx("sha-designer-modal", css`
@@ -360,10 +368,21 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         .${designerWorkArea}{
             height: calc(100vh - ${HEADER_HEIGHT} - ${TOOLBAR_HEIGHT} - ${SIDEBAR_BTN_HEIGHT});
             .${shaComponentsContainer} {
-
+                /*
+                 * Only the hint of an empty container takes drops into it; its rim lets the pointer through to the
+                 * container around, which drops before or after this one. Without the rim the spot between two empty
+                 * containers is a few pixels wide and the line keeps switching between them. (The main canvas has no
+                 * container around it, so it keeps taking drops everywhere.)
+                 */
+                .${shaComponentsContainer} .${shaComponentsContainerInner}:has(> .${shaDropHintContainer}) {
+                    pointer-events: none;
+                }
                 .${shaDropHintContainer} {
-                    height: 100%;
-                    width: 100%;
+                    pointer-events: auto;
+                    box-sizing: border-box;
+                    margin: ${DROP_HINT_RIM}px;
+                    height: calc(100% - ${DROP_HINT_RIM * 2}px);
+                    width: calc(100% - ${DROP_HINT_RIM * 2}px);
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -372,9 +391,10 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
                     margin: 0;
                     text-align: center;
                     color: darkgray;
-                    padding: 10px;
-                    max-width: 130px;
-                    height: 55px;
+                    /* the rim replaces the hint's padding, so an empty container keeps its size */
+                    padding: 0;
+                    max-width: ${130 - DROP_HINT_RIM * 2}px;
+                    height: ${55 - DROP_HINT_RIM * 2}px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -395,72 +415,163 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
                 }
             }
 
-            /* Hide drop hint in main canvas when background SVG is showing */
-            > .${shaComponentsContainer} > .${shaDropHintContainer} {
+            /* Hide drop hint in main canvas when background SVG is showing (the list is inside the frame wrapper when named) */
+            > .${shaComponentsContainer} > .${shaComponentsContainerInner} > .${shaDropHintContainer},
+            > .${shaComponentsContainer} > div > .${shaComponentsContainerInner} > .${shaDropHintContainer} {
                 display: none;
             }
         }
 
-        .${shaSortableGhostBarHorizontal} {
-          visibility: hidden;
-          position: relative;
-          padding: 0 !important;
+        /*
+         * Inside a drop container the ghost sits where the dragged item will land and is drawn as an insertion line.
+         * The ghost itself takes no space (the line is a pseudo-element), so it doesn't push the components around it.
+         * The overrides beat the styles the dragged component brings along (its size, padding, selection border).
+         */
+        .${shaSortableGhostBarHorizontal}, .${shaSortableGhostBarVertical} {
+          position: relative !important;
+          display: block !important;
+          flex: 0 0 0 !important;
+          align-self: stretch !important;
+          box-sizing: border-box !important;
           margin: 0 !important;
-          border: none !important;
-          background: transparent !important;
-          height: 0px !important;
-          min-height: 0px !important;
-          max-height: 0px !important;
-          top: -1px;
-        }
-
-        .${shaSortableGhostBarHorizontal}::before {
-          content: '';
-          position: absolute;
-          top: -2px;
-          left: 0;
-          right: 0;
-          //top: 50%;
-          //transform: translateY(-50%);
-          height: 3px;
-          background-color: ${token.colorPrimary};
-          border-radius: 2px;
-          visibility: visible;
-          pointer-events: none;
-          z-index: 10001;
-        }
-        .${shaSortableGhostBarHorizontal}:first-child::before {
-          top: 0px;
-        }
-        .${shaSortableGhostBarHorizontal}:last-child::before {
-          top: -5px;
-        }
-
-        .${shaSortableGhostBarVertical} {
-          visibility: hidden;
-          position: relative;
           padding: 0 !important;
-          margin: 0 !important;
           border: none !important;
-          background: transparent !important;
-          width: 0px !important;
-          min-width: 0px !important;
-          max-width: 0px !important;
+          background: none !important;
+          box-shadow: none !important;
+          opacity: 1 !important;
+          overflow: visible !important;
+          /*
+           * SortableJS slides the moved item from its old place with a transform. The line has nothing to slide, and while
+           * it moves it pokes out of the container, so a scrollbar shows for a moment and a right-aligned row shifts under
+           * the pointer, sending the line back where it came from on the next dragover.
+           */
+          transform: none !important;
+          transition: none !important;
+
+          > * {
+            display: none !important;
+          }
+
+          &::before {
+            content: '';
+            position: absolute;
+            border-radius: 2px;
+            background-color: ${token.colorPrimary};
+            pointer-events: none;
+            z-index: 10001;
+          }
+
+          /* alone in an empty list (one without a drop hint) the line goes across its middle */
+          &:only-child {
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            height: 100% !important;
+            min-height: 40px !important;
+            max-height: none !important;
+
+            &::before {
+              top: calc(50% - 1.5px);
+              bottom: auto;
+              left: 0;
+              right: 0;
+              width: auto;
+              height: 3px;
+            }
+          }
         }
 
-        .${shaSortableGhostBarVertical}::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          //left: 50%;
-          //transform: translateX(-50%);
-          width: 3px;
-          background-color: ${token.colorPrimary};
-          border-radius: 2px;
-          visibility: visible;
-          pointer-events: none;
-          z-index: 10001;
+        /* items one above another: a horizontal line, centred on the gap and drawn inwards at the container's edges */
+        .${shaSortableGhostBarHorizontal}:not(:only-child) {
+          width: auto !important;
+          min-width: 0 !important;
+          max-width: none !important;
+          height: 0 !important;
+          min-height: 0 !important;
+          max-height: 0 !important;
+
+          &::before {
+            left: 0;
+            right: 0;
+            top: -1.5px;
+            height: 3px;
+          }
+          &:first-child::before {
+            top: 0;
+          }
+          &:last-child::before {
+            top: -3px;
+          }
+        }
+
+        /* items side by side: a vertical line, centred on the gap and drawn inwards at the container's edges */
+        .${shaSortableGhostBarVertical}:not(:only-child) {
+          width: 0 !important;
+          min-width: 0 !important;
+          max-width: 0 !important;
+          height: auto !important;
+          min-height: 24px !important;
+          max-height: none !important;
+
+          &::before {
+            top: 0;
+            bottom: 0;
+            left: -1.5px;
+            width: 3px;
+          }
+          &:first-child::before {
+            left: 0;
+          }
+          &:last-child::before {
+            left: -3px;
+          }
+        }
+
+        /*
+         * In an empty container the line follows its drop hint. It is laid over the whole container instead, where the
+         * container would put its first item (the middle unless it is a flex container), and the hint's text hides
+         * meanwhile. The hint itself stays, as it is what takes the drop.
+         */
+        .${shaComponentsContainerInner}:has(> .${shaDropHintContainer}) {
+          position: relative;
+        }
+        .${shaComponentsContainerInner} > .${shaDropHintContainer} + .${shaSortableGhostBarHorizontal},
+        .${shaComponentsContainerInner} > .${shaDropHintContainer} + .${shaSortableGhostBarVertical} {
+          position: absolute !important;
+          inset: 0;
+          display: flex !important;
+          justify-content: center;
+          /* the container's padding, so the line sits where the first item would */
+          padding: inherit !important;
+          width: auto !important;
+          min-width: 0 !important;
+          max-width: none !important;
+          height: auto !important;
+          min-height: 0 !important;
+          max-height: none !important;
+
+          &:last-child::before {
+            position: static;
+            flex: 0 0 3px;
+            align-self: stretch;
+            width: auto;
+            height: auto;
+          }
+        }
+        .${shaComponentsContainerInner} > .${shaDropHintContainer} + .${shaSortableGhostBarHorizontal} {
+          flex-direction: column;
+        }
+        .${shaComponentsContainerInner}.${dropAlignStart} > .${shaDropHintContainer} + * {
+          justify-content: flex-start;
+        }
+        .${shaComponentsContainerInner}.${dropAlignEnd} > .${shaDropHintContainer} + * {
+          justify-content: flex-end;
+        }
+        .${shaDropHintContainer}:has(+ .${shaSortableGhostBarHorizontal}),
+        .${shaDropHintContainer}:has(+ .${shaSortableGhostBarVertical}) {
+          .${shaDropHint} {
+            visibility: hidden;
+          }
         }
 
         .${shaComponentGhost} {
