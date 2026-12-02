@@ -18,7 +18,7 @@ export interface IDataSource {
 export type IComponentSettingsEditorsCache = Record<string, ISettingsFormFactory>;
 
 export type FormDesignerSubscription = (designer: IFormDesignerInstance) => void;
-export type FormDesignerSubscriptionType = 'markup' | 'selection' | 'readonly' | 'mode' | 'debug' | 'history' | 'data-modified' | 'settings-tab' | 'settings';
+export type FormDesignerSubscriptionType = 'markup' | 'selection' | 'readonly' | 'mode' | 'debug' | 'history' | 'data-modified' | 'settings-tab' | 'settings' | 'dragOver';
 
 interface AddComponentPayloadBase {
   index: number;
@@ -68,6 +68,7 @@ type FormDesignerState = {
   selectedComponentId: string | undefined;
   isDragging: boolean;
   hasDragged: boolean;
+  overContainerId: string;
 
   isDebug: boolean;
   readOnly: boolean;
@@ -88,7 +89,8 @@ type FormDesignerActions = {
 
   startDraggingNewItem: () => void;
   endDraggingNewItem: () => void;
-  startDragging: () => void;
+  startDragging: (containerId: string) => void;
+  dragOver: (containerId: string) => void;
   endDragging: () => void;
 
   setSelectedComponent: (id: string) => void;

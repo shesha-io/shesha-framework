@@ -1,18 +1,22 @@
 import classNames from 'classnames';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import { ConfigurableFormComponent } from '../configurableFormComponent';
-import { FC, PropsWithChildren, ReactNode, useMemo } from 'react';
+import { FC, PropsWithChildren, ReactNode, useMemo, useRef } from 'react';
 import { IComponentsContainerProps } from './componentsContainer';
 import { ItemInterface, ReactSortable } from 'react-sortablejs';
 import { TOOLBOX_COMPONENT_DROPPABLE_KEY, TOOLBOX_DATA_ITEM_DROPPABLE_KEY } from '@/providers/form/models';
 import { ShaForm } from '@/providers/form';
-import { useFormDesigner, useFormDesignerReadOnly } from '@/providers/formDesigner';
+import { useFormDesigner, useFormDesignerHasDragged, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../styles/styles';
 import { useParent } from '@/providers/parentProvider';
 import _ from 'lodash';
 import { isToolboxDroppableDataItem } from '../dataSourceTree';
 import { isToolboxDroppableComponent } from '../toolboxComponents';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import Sortable from 'sortablejs';
+import { COMPONENT_TYPE_ATTR, setComponentDragImage } from '../dragDrop/dragChip';
+import { useFormDesignerComponentGetter } from '@/providers/form/hooks';
+import { ContainerFrame } from './containerFrame';
 
 export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContainerProps>> = (props) => {
   const {
@@ -28,14 +32,18 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     emptyInsertThreshold = 20,
     showHintWhenEmpty = true,
     additionalDomProperties,
+    name,
   } = props;
+
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const { styles } = useStyles();
   const parent = useParent();
 
   const readOnly = useFormDesignerReadOnly();
-  const formDesigner = useFormDesigner();
-  const { updateChildComponents, addComponent, addDataProperty, startDragging, endDragging } = useFormDesigner();
+
+  const hasDragged = useFormDesignerHasDragged();
+  const { updateChildComponents, addComponent, addDataProperty, startDragging, dragOver, endDragging } = useFormDesigner();
 
   const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
 
@@ -46,7 +54,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   }, [childIds]);
 
   const onSetList = (newState: ItemInterface[]): void => {
-    if (!formDesigner.hasDragged) return;
+    if (!hasDragged) return;
 
     if (!isNaN(itemsLimit) && itemsLimit && newState.length === Math.round(itemsLimit) + 1) {
       return;
@@ -101,8 +109,21 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     }
   };
 
+  const handleMove = (evt: Sortable.MoveEvent): boolean => {
+    const cid = evt.to.parentElement?.getAttribute('data-sha-c-id') ?? '';
+    dragOver(cid);
+    return true;
+  };
+
   const onDragStart = (): void => {
-    startDragging();
+    startDragging(containerId);
+  };
+
+  const getToolboxComponent = useFormDesignerComponentGetter();
+  const setDragImage = (dataTransfer: DataTransfer, dragEl: HTMLElement): void => {
+    const type = dragEl.getAttribute(COMPONENT_TYPE_ATTR) ?? '';
+    const toolboxComponent = getToolboxComponent(type);
+    setComponentDragImage(dataTransfer, toolboxComponent?.icon, toolboxComponent?.name ?? type);
   };
 
   const onDragEnd = (): void => {
@@ -126,12 +147,22 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
         </div>
       )}
     >
-      <>
+      <ConditionalWrap
+        condition={!isNullOrWhiteSpace(name)}
+        wrap={(content) => (
+          <div ref={containerRef} style={{ position: 'relative' }} data-sha-c-id={containerId}>
+            <ContainerFrame containerId={containerId} name={name ?? ''} />
+            {content}
+          </div>
+        )}
+      >
         {childIds.length === 0 && showHintWhenEmpty && <div className={styles.shaDropHintContainer}><div className={styles.shaDropHint}>Drag and Drop form component</div></div>}
         <ReactSortable
           disabled={readOnly}
           onStart={onDragStart}
           onEnd={onDragEnd}
+          onMove={handleMove}
+          setData={setDragImage}
           list={componentsMapped}
           setList={onSetList}
           fallbackOnBody={true}
@@ -143,20 +174,19 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
           sort={true}
           draggable={`.${styles.shaComponent}`}
           animation={75}
-          ghostClass={styles.shaComponentGhost}
+          ghostClass={direction === 'horizontal' ? styles.shaSortableGhostBarVertical : styles.shaSortableGhostBarHorizontal}
           emptyInsertThreshold={emptyInsertThreshold}
           handle={`.${styles.componentDragHandle}`}
           scroll={true}
           bubbleScroll={true}
-          direction={direction}
+          direction={direction} // {getSortableDirection}
           className={noDefaultStyling === true ? '' : styles.shaComponentsContainerInner}
           style={style}
           {...additionalDomProperties}
         >
           {renderComponents()}
         </ReactSortable>
-      </>
-
+      </ConditionalWrap>
       {children}
     </ConditionalWrap>
   );

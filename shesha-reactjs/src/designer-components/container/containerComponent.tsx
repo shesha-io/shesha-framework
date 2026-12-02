@@ -12,7 +12,7 @@ import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { defaultStyles } from './data';
 import { getStringEnumOrDefault, getStringPropertyOrUndefined } from '@/utils/object';
 import { useStyles } from './styles';
-import { ContainerComponentDefinition, DISPLAY_TYPES, DisplayType, FLEX_WRAPS, FlexWrap, ICommonContainerPropsV0, IContainerComponentPropsV0, IMAGE_SOURCE_TYPES, ImageSourceType, JUSTIFY_CONTENTS, JustifyContent } from './interfaces';
+import { ContainerComponentDefinition, DISPLAY_TYPES, DisplayType, FLEX_WRAPS, FlexWrap, ICommonContainerProps, ICommonContainerPropsV0, IContainerComponentPropsV0, IMAGE_SOURCE_TYPES, ImageSourceType, JUSTIFY_CONTENTS, JustifyContent } from './interfaces';
 import { CONTAINER_DIRECTIONS, ContainerDirection } from '@/components/formDesigner/common/interfaces';
 import { isDefined } from '@/utils/nullables';
 import { getComponentEvents } from '../_common/events';
@@ -20,6 +20,15 @@ import { useEvents } from '@/components/formDesigner/components/eventsAndApiValu
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { useActualContextExecutionNoRefresh } from '@/hooks/formComponentHooks';
+
+const getDirection = (container: ICommonContainerProps): ContainerDirection => {
+  const { display, flexDirection, gridColumnsCount } = container;
+  if (display === 'flex')
+    return (flexDirection ?? '').startsWith('column') ? 'vertical' : 'horizontal';
+  if (display === 'grid' || display === 'inline-grid')
+    return (gridColumnsCount ?? 0) > 1 ? 'horizontal' : 'vertical';
+  return 'vertical';
+};
 
 const ContainerComponent: ContainerComponentDefinition = {
   showInThemeEditor: false,
@@ -38,9 +47,12 @@ const ContainerComponent: ContainerComponentDefinition = {
     const wrappedStyleJson = useActualContextExecutionNoRefresh(model.wrapperStyle, undefined, {});
     const handleEvent = useEvents<void>(model.componentName);
 
+    const direction = getDirection(model);
+
     return model.hidden === true ? null : (
       <ParentProvider model={model} name={`ContainerComponent-${model.id}`}>
         <ComponentsContainer
+          direction={direction}
           containerId={model.id}
           wrapperStyle={wrappedStyleJson}
           style={model.styleCss}

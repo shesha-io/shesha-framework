@@ -47,6 +47,8 @@ export const designerClassNames = {
   unregisteredComponentContainer: "unregistered-component-container",
   unregisteredComponentMessage: "unregistered-component-message",
   selectedComponent: "selected",
+  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horisontal",
+  shaSortableGhostBarVertical: "sha-sortable-ghost-bar-vertical",
 };
 const useStylesResponse = {
   styles: designerClassNames,
@@ -98,6 +100,8 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
     formNameParent,
     unregisteredComponentContainer,
     unregisteredComponentMessage,
+    shaSortableGhostBarHorizontal,
+    shaSortableGhostBarVertical,
   } = useStyles().styles;
 
   const quickEditModal = cx("sha-designer-modal", css`
@@ -395,6 +399,68 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             > .${shaComponentsContainer} > .${shaDropHintContainer} {
                 display: none;
             }
+        }
+
+        .${shaSortableGhostBarHorizontal} {
+          visibility: hidden;
+          position: relative;
+          padding: 0 !important;
+          margin: 0 !important;
+          border: none !important;
+          background: transparent !important;
+          height: 0px !important;
+          min-height: 0px !important;
+          max-height: 0px !important;
+          top: -1px;
+        }
+
+        .${shaSortableGhostBarHorizontal}::before {
+          content: '';
+          position: absolute;
+          top: -2px;
+          left: 0;
+          right: 0;
+          //top: 50%;
+          //transform: translateY(-50%);
+          height: 3px;
+          background-color: ${token.colorPrimary};
+          border-radius: 2px;
+          visibility: visible;
+          pointer-events: none;
+          z-index: 10001;
+        }
+        .${shaSortableGhostBarHorizontal}:first-child::before {
+          top: 0px;
+        }
+        .${shaSortableGhostBarHorizontal}:last-child::before {
+          top: -5px;
+        }
+
+        .${shaSortableGhostBarVertical} {
+          visibility: hidden;
+          position: relative;
+          padding: 0 !important;
+          margin: 0 !important;
+          border: none !important;
+          background: transparent !important;
+          width: 0px !important;
+          min-width: 0px !important;
+          max-width: 0px !important;
+        }
+
+        .${shaSortableGhostBarVertical}::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          //left: 50%;
+          //transform: translateX(-50%);
+          width: 3px;
+          background-color: ${token.colorPrimary};
+          border-radius: 2px;
+          visibility: visible;
+          pointer-events: none;
+          z-index: 10001;
         }
 
         .${shaComponentGhost} {

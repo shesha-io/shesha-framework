@@ -127,7 +127,7 @@ const useFormDesigner = (): IFormDesignerInstance => {
   return formDesigner;
 };
 
-const useFormDesignerSubscription = (subscriptionType: FormDesignerSubscriptionType): object => {
+export const useFormDesignerSubscription = (subscriptionType: FormDesignerSubscriptionType): object => {
   const formDesigner = useFormDesigner();
 
   const [dummy, forceUpdate] = useState({});
@@ -201,6 +201,21 @@ const useFormDesignerIsModified = (): boolean => {
   return useFormDesigner().isDataModified;
 };
 
+const useFormDesignerOverContainerId = (): string => {
+  useFormDesignerSubscription('dragOver');
+  return useFormDesigner().overContainerId;
+};
+
+const useFormDesignerIsDragging = (): boolean => {
+  useFormDesignerSubscription('dragOver');
+  return useFormDesigner().isDragging;
+};
+
+const useFormDesignerHasDragged = (): boolean => {
+  useFormDesignerSubscription('dragOver');
+  return useFormDesigner().hasDragged;
+};
+
 const useFormDesignerUndoRedo = (): IUndoable => {
   useFormDesignerSubscription('history');
   const designer = useFormDesigner();
@@ -231,4 +246,7 @@ export {
   useFormDesignerSettingsPanelElement,
   useFormDesignerUndoRedo,
   useFormDesignerSettingsEditorVisible,
+  useFormDesignerOverContainerId,
+  useFormDesignerIsDragging,
+  useFormDesignerHasDragged,
 };

@@ -104,6 +104,8 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   hasDragged: boolean;
 
+  overContainerId: string;
+
   isDebug: boolean;
 
   readOnly: boolean;
@@ -152,6 +154,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.formMode = 'designer';
     this.isDragging = false;
     this.hasDragged = false;
+    this.overContainerId = '';
     this.isDataModified = false;
     this.subscriptions = new Map<FormDesignerSubscriptionType, Set<FormDesignerSubscription>>();
     this.validationCollector = new ValidationCollector();
@@ -800,15 +803,26 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   endDraggingNewItem = (): void => {
     this.hasDragged = false;
+    this.overContainerId = '';
+    this.notifySubscribers(['dragOver']);
   };
 
-  startDragging = (): void => {
+  startDragging = (containerId: string): void => {
     this.isDragging = true;
     this.hasDragged = true;
+    this.overContainerId = containerId;
+    this.notifySubscribers(['dragOver']);
+  };
+
+  dragOver = (containerId: string): void => {
+    this.overContainerId = containerId;
+    this.notifySubscribers(['dragOver']);
   };
 
   endDragging = (): void => {
     this.isDragging = false;
+    this.overContainerId = '';
+    this.notifySubscribers(['dragOver']);
   };
 
   setSelectedComponent = (id: string): void => {
