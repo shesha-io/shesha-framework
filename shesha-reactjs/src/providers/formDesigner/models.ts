@@ -87,11 +87,15 @@ type FormDesignerActions = {
   updateChildComponents: (payload: IUpdateChildComponentsPayload) => void;
   addDataProperty: (payload: IAddDataPropertyPayload) => void;
 
-  startDraggingNewItem: () => void;
+  /** `componentType`: the type of the component the dragged toolbox item adds. */
+  startDraggingNewItem: (componentType?: string) => void;
   endDraggingNewItem: () => void;
-  startDragging: (containerId: string) => void;
+  /** `componentId`: the component dragged out of the container. */
+  startDragging: (containerId: string, componentId?: string) => void;
   dragOver: (containerId: string) => void;
   endDragging: () => void;
+  /** Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. */
+  canDropInto: (containerId: string) => boolean;
 
   setSelectedComponent: (id: string) => void;
 

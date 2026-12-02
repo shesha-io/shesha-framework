@@ -46,7 +46,9 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   const formDesigner = useFormDesigner();
   const { updateChildComponents, addComponent, addDataProperty, startDragging, dragOver, endDragging } = formDesigner;
 
-  const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  // the id the container has in the form markup, without the prefix of a subform
+  const markupContainerId = containerId.replace(`${parent.subFormIdPrefix}.`, '');
+  const childIds = ShaForm.useChildComponentIds(markupContainerId);
 
   const componentsMapped = useMemo<ItemInterface[]>(() => {
     return childIds.map<ItemInterface>((id) => ({
@@ -119,8 +121,9 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   const [draggedId, setDraggedId] = useState<string>();
 
   const onDragStart = (evt: SortableEvent): void => {
-    startDragging(containerId);
-    setDraggedId(isDefined(evt.oldIndex) ? childIds[evt.oldIndex] : undefined);
+    const id = isDefined(evt.oldIndex) ? childIds[evt.oldIndex] : undefined;
+    startDragging(containerId, id);
+    setDraggedId(id);
   };
 
   const onDragEnd = (): void => {
@@ -189,6 +192,8 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
           invertSwap={true}
           group={{
             name: 'shared',
+            // SortableJS asks the container under the pointer; when it refuses, the dragged component can't go in
+            put: () => formDesigner.canDropInto(markupContainerId),
           }}
           sort={true}
           draggable={`.${styles.shaComponent}`}

@@ -4,13 +4,13 @@ import { Collapse, CollapseProps, Empty } from 'antd';
 import { useLocalStorage } from '@/hooks';
 import { ItemInterface, ReactSortable } from 'react-sortablejs';
 import { TOOLBOX_COMPONENT_DROPPABLE_KEY } from '@/providers/form/models';
-import { IToolboxComponentGroup } from '@/interfaces';
+import { IToolboxComponent, IToolboxComponentGroup } from '@/interfaces';
 import { SearchBox } from './toolboxSearchBox';
 import { useFormDesigner } from '@/providers/formDesigner';
 import { useStyles } from './styles/styles';
 import { useFormDesignerComponentGroups } from '@/providers/form/hooks';
 import { isDefined } from '@/utils/nullables';
-import Sortable from 'sortablejs';
+import Sortable, { SortableEvent } from 'sortablejs';
 import { getDropContainerId } from './containers/containerFrame';
 
 type PanelType = Required<CollapseProps>['items'][number];
@@ -51,8 +51,8 @@ export const ToolboxComponents: FC = () => {
     setOpenedKeys(Array.isArray(key) ? key : [key]);
   };
 
-  const onDragStart = (): void => {
-    startDraggingNewItem();
+  const onDragStart = (evt: SortableEvent, components: IToolboxComponent[]): void => {
+    startDraggingNewItem(isDefined(evt.oldIndex) ? components[evt.oldIndex]?.type : undefined);
   };
 
   const handleMove = (evt: Sortable.MoveEvent): boolean => {
@@ -97,7 +97,7 @@ export const ToolboxComponents: FC = () => {
               sort={false}
               draggable={`.${styles.shaToolboxComponent}`}
               ghostClass={styles.shaComponentGhost}
-              onStart={onDragStart}
+              onStart={(evt) => onDragStart(evt, visibleComponents)}
               onMove={handleMove}
               onEnd={onDragEnd}
               className={styles.shaToolboxPanelComponents}

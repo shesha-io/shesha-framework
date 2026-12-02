@@ -467,7 +467,6 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             border-radius: 2px;
             background-color: ${token.colorPrimary};
             pointer-events: none;
-            z-index: 1000;
           }
 
           /* alone in an empty list (one without a drop hint) the line goes across its middle */

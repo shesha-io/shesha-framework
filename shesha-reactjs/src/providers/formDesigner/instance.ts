@@ -50,6 +50,7 @@ import { DeviceTypes } from "../canvas/contexts";
 import { IGetConfigurableActionPayload } from "../configurableActionsDispatcher/contexts";
 import { IConfigurableActionDescriptor } from "@/interfaces/configurableAction";
 import { ComponentValidationContext, FormValidator, NULL_DEPENDENCIES_CONTEXT, ValidationEnvironment } from "./formValidator";
+import { getContainerAncestorTypes, getUnmetRequirement } from "./requiredParent";
 import { isNonEmptyArray } from "@/utils/array";
 import { AmbientScopeProvider } from "@/utils/ambientScopeProvider";
 import { IConfigurationLoader } from "../configurationItemsLoader/configurationLoader";
@@ -89,6 +90,20 @@ const idArraysEqual = (array1: string[], array2: string[]): boolean => {
   return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
 };
 
+/**
+ * Returns `parents` with every id listed in `relations` pointing at its container, so that `parents` (and
+ * getComponentsChain, which follows it) stays right after a change that adds or moves components or containers.
+ */
+const withParentsOf = (parents: Record<string, string>, relations: IComponentRelations): Record<string, string> => {
+  const result = { ...parents };
+  Object.entries(relations).forEach(([containerId, ids]) => {
+    ids?.forEach((id) => {
+      result[id] = containerId;
+    });
+  });
+  return result;
+};
+
 export class FormDesignerInstance implements IFormDesignerInstance {
   undoableState: IUndoRedoManager<FormDesignerFormState>;
 
@@ -105,6 +120,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   hasDragged: boolean;
 
   overContainerId: string;
+
+  /** Type of the component being dragged, when known. */
+  private draggedType: string | undefined = undefined;
 
   isDebug: boolean;
 
@@ -414,16 +432,19 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     formComponents.forEach((component) => {
       containerComponents.splice(index, 0, component.id);
     });
-    const componentRelations = {
-      ...formFlatMarkup.componentRelations,
+    const changedRelations: IComponentRelations = {
       [currentLevel]: containerComponents,
       ...childRelations,
+    };
+    const componentRelations = {
+      ...formFlatMarkup.componentRelations,
+      ...changedRelations,
     };
 
     return {
       allComponents,
       componentRelations,
-      parents: formFlatMarkup.parents,
+      parents: withParentsOf(formFlatMarkup.parents, changedRelations),
     };
   };
 
@@ -451,12 +472,14 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       if (this.selectedComponentId === payload.componentId) {
         this.selectedComponentId = undefined; // clear selection if we delete current component
       }
+      // so the components that were in it no longer lead up to the form
+      const { [payload.componentId]: _deletedParent, ...parents } = formFlatMarkup.parents;
       return {
         ...state,
         formFlatMarkup: {
           allComponents,
           componentRelations,
-          parents: formFlatMarkup.parents,
+          parents,
         },
       };
     }, `Removed component ${payload.componentId}`);
@@ -506,11 +529,11 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       const cloneIndex = parentRelations.indexOf(srcComponent.id) + 1;
       parentRelations.splice(cloneIndex, 0, clone.id);
 
-      const componentRelations = {
-        ...formFlatMarkup.componentRelations,
+      const changedRelations: IComponentRelations = {
         ...(!isNullOrWhiteSpace(srcComponent.parentId) ? { [srcComponent.parentId]: parentRelations } : {}),
         ...nestedRelations,
       };
+      const componentRelations = { ...formFlatMarkup.componentRelations, ...changedRelations };
       const allComponents = {
         ...formFlatMarkup.allComponents,
         [clone.id]: clone,
@@ -524,7 +547,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         formFlatMarkup: {
           allComponents,
           componentRelations,
-          parents: formFlatMarkup.parents,
+          parents: withParentsOf(formFlatMarkup.parents, changedRelations),
         },
       };
     }, `Duplicated component ${payload.componentId}`);
@@ -550,6 +573,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
       const newComponents = { ...formFlatMarkup.allComponents, [payload.componentId]: newComponent };
       const componentRelations = { ...formFlatMarkup.componentRelations };
+      let parents = formFlatMarkup.parents;
 
       if (isDefined(toolboxComponent.getContainers)) {
         // update child components
@@ -563,6 +587,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
             delete newComponents[oldContainer.id];
 
             delete componentRelations[oldContainer.id];
+            // so the components that were in it no longer lead up to this component
+            const { [oldContainer.id]: _removedContainer, ...otherParents } = parents;
+            parents = otherParents;
           }
         });
 
@@ -574,6 +601,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
         // update component child ids
         componentRelations[payload.componentId] = newContainers.map((c) => c.id);
+        parents = withParentsOf(parents, { [payload.componentId]: componentRelations[payload.componentId] });
       }
 
       return {
@@ -581,7 +609,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         formFlatMarkup: {
           allComponents: newComponents,
           componentRelations,
-          parents: formFlatMarkup.parents,
+          parents,
         },
       };
     }, `Component ${payload.componentId} updated`);
@@ -791,24 +819,28 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         formFlatMarkup: {
           componentRelations,
           allComponents,
-          parents: formFlatMarkup.parents,
+          parents: withParentsOf(formFlatMarkup.parents, updatedRelations),
         },
       };
     }, `Updated child components ${payload.containerId}`);
   };
 
-  startDraggingNewItem = (): void => {
+  startDraggingNewItem = (componentType?: string): void => {
     this.hasDragged = true;
+    this.draggedType = componentType;
   };
 
   endDraggingNewItem = (): void => {
     this.hasDragged = false;
+    this.draggedType = undefined;
     this.dragOver('');
   };
 
-  startDragging = (containerId: string): void => {
+  startDragging = (containerId: string, componentId?: string): void => {
     this.isDragging = true;
     this.hasDragged = true;
+    const component = isDefined(componentId) ? this.state.formFlatMarkup.allComponents[componentId] : undefined;
+    this.draggedType = isDefined(component) && isConfigurableFormComponent(component) ? component.type : undefined;
     this.notifySubscribers(['dragging']);
     this.dragOver(containerId);
   };
@@ -822,8 +854,15 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   endDragging = (): void => {
     this.isDragging = false;
+    this.draggedType = undefined;
     this.notifySubscribers(['dragging']);
     this.dragOver('');
+  };
+
+  canDropInto = (containerId: string): boolean => {
+    if (!isDefined(this.draggedType)) return true;
+    const ancestorTypes = getContainerAncestorTypes(this.state.formFlatMarkup, containerId);
+    return !isDefined(getUnmetRequirement(this.draggedType, ancestorTypes, (type) => this.toolboxComponents[type]?.requiredParent));
   };
 
   setSelectedComponent = (id: string): void => {
