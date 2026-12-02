@@ -1,6 +1,6 @@
 import { IRequiredParent } from '@/interfaces/formDesigner';
 import { IConfigurableFormComponent, IFlatComponentsStructure } from '@/providers/form/models';
-import { getContainerAncestorTypes, getRequiredParentViolation, getUnmetRequirement } from '../requiredParent';
+import { getContainerAncestorTypes, getRequiredParentViolation, getUnmetRequirement, getUnmetRequirementInside } from '../requiredParent';
 
 const MESSAGE = 'A Data Table must be placed inside a Data Context.';
 const tableRequirement: IRequiredParent = { types: ['dataContext', 'datatableContext'], message: MESSAGE };
@@ -94,5 +94,28 @@ describe('getRequiredParentViolation', () => {
     const flat = markup([component('panel1', 'panel'), component('table1', 'datatable')], { panel1: ['table1', 'panel1'] });
     expect(getRequiredParentViolation(flat, 'table1', getRequiredParent)).toBeUndefined();
     error.mockRestore();
+  });
+});
+
+describe('getUnmetRequirementInside', () => {
+  const flat = markup(
+    [component('panel1', 'panel'), component('tabs1', 'tabs'), component('table1', 'datatable'), component('ctx', 'dataContext'), component('table2', 'datatable')],
+    { root: ['panel1', 'ctx'], panel1: ['tabs1'], tabs1: ['tabA'], tabA: ['table1'], ctx: ['table2'] },
+  );
+
+  it('finds a table nested inside the moved component, through containers of their own', () => {
+    expect(getUnmetRequirementInside(flat, 'panel1', ['panel'], getRequiredParent)).toBe(tableRequirement);
+  });
+
+  it('is met when the container the component goes into is inside a data context', () => {
+    expect(getUnmetRequirementInside(flat, 'panel1', ['panel', 'dataContext'], getRequiredParent)).toBeUndefined();
+  });
+
+  it('is met by a data context moved together with its table', () => {
+    expect(getUnmetRequirementInside(flat, 'ctx', [], getRequiredParent)).toBeUndefined();
+  });
+
+  it('checks the moved component itself', () => {
+    expect(getUnmetRequirementInside(flat, 'table2', ['panel'], getRequiredParent)).toBe(tableRequirement);
   });
 });

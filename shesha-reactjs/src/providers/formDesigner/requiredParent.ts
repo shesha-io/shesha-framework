@@ -1,7 +1,7 @@
 import { IConfigurableFormComponent, IRequiredParent } from '@/interfaces/formDesigner';
 import { IFlatComponentsStructure, isConfigurableFormComponent, ROOT_COMPONENT_KEY } from '@/providers/form/models';
 import { getComponentsChain } from '@/providers/form/utils';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export type RequiredParentGetter = (type: string) => IRequiredParent | undefined;
 
@@ -26,6 +26,36 @@ export const getContainerAncestorTypes = (markup: IFlatComponentsStructure, cont
     if (isConfigurableFormComponent(component)) types.push(component.type);
   }
   return types;
+};
+
+/**
+ * The first required parent that a component, or a component inside it, would miss if the component were put into a
+ * container whose `getContainerAncestorTypes` are `containerAncestorTypes`.
+ */
+export const getUnmetRequirementInside = (
+  markup: IFlatComponentsStructure,
+  componentId: string,
+  containerAncestorTypes: readonly string[],
+  getRequiredParent: RequiredParentGetter,
+): IRequiredParent | undefined => {
+  const visited = new Set<string>();
+  const check = (id: string, ancestorTypes: readonly string[]): IRequiredParent | undefined => {
+    if (visited.has(id)) return undefined;
+    visited.add(id);
+    const component = markup.allComponents[id];
+    // containers of their own (a tab, a column) are in the markup too, but aren't components with a type
+    if (!isConfigurableFormComponent(component) || isNullOrWhiteSpace(component.type))
+      return checkChildren(id, ancestorTypes);
+    return getUnmetRequirement(component.type, ancestorTypes, getRequiredParent) ?? checkChildren(id, [component.type, ...ancestorTypes]);
+  };
+  const checkChildren = (id: string, ancestorTypes: readonly string[]): IRequiredParent | undefined => {
+    for (const childId of markup.componentRelations[id] ?? []) {
+      const requirement = check(childId, ancestorTypes);
+      if (isDefined(requirement)) return requirement;
+    }
+    return undefined;
+  };
+  return check(componentId, containerAncestorTypes);
 };
 
 /**

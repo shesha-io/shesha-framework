@@ -31,7 +31,9 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
   const formDesigner = useFormDesigner();
   const { addComponent, startDragging, endDragging } = formDesigner;
 
-  const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  // the id the container has in the form markup, without the prefix of a subform
+  const markupContainerId = containerId.replace(`${parent.subFormIdPrefix}.`, '');
+  const childIds = ShaForm.useChildComponentIds(markupContainerId);
 
   const onSetList = (newState: ItemInterface[]): void => {
     if (!formDesigner.hasDragged) return;
@@ -90,6 +92,8 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
           swapThreshold={0.5}
           group={{
             name: 'shared',
+            // refuses a component that would miss its required parent here, see ComponentsContainerDesigner
+            put: () => formDesigner.askToDropInto(containerId, markupContainerId),
           }}
           sort={true}
           draggable={`.${styles.shaComponent}`}

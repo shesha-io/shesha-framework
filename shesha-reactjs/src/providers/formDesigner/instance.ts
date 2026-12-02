@@ -10,6 +10,7 @@ import {
   IConfigurableFormComponent,
   IFlatComponentsStructure,
   IFormSettings, IRawComponentsContainer,
+  IRequiredParent,
   isConfigurableFormComponent,
   ISettingsComponent,
   ISettingsFormFactory,
@@ -50,7 +51,7 @@ import { DeviceTypes } from "../canvas/contexts";
 import { IGetConfigurableActionPayload } from "../configurableActionsDispatcher/contexts";
 import { IConfigurableActionDescriptor } from "@/interfaces/configurableAction";
 import { ComponentValidationContext, FormValidator, NULL_DEPENDENCIES_CONTEXT, ValidationEnvironment } from "./formValidator";
-import { getContainerAncestorTypes, getUnmetRequirement } from "./requiredParent";
+import { getContainerAncestorTypes, getUnmetRequirement, getUnmetRequirementInside } from "./requiredParent";
 import { isNonEmptyArray } from "@/utils/array";
 import { AmbientScopeProvider } from "@/utils/ambientScopeProvider";
 import { IConfigurationLoader } from "../configurationItemsLoader/configurationLoader";
@@ -125,6 +126,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   /** Type of the component being dragged, when known. */
   private draggedType: string | undefined = undefined;
+
+  /** Id of the component being moved, when it is one on the form. */
+  private draggedId: string | undefined = undefined;
 
   /** Whether a container has been asked to take the item on the current dragover. */
   private isDropAsked = false;
@@ -847,6 +851,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.hasDragged = true;
     const component = isDefined(componentId) ? this.state.formFlatMarkup.allComponents[componentId] : undefined;
     this.draggedType = isDefined(component) && isConfigurableFormComponent(component) ? component.type : undefined;
+    this.draggedId = isDefined(component) ? componentId : undefined;
     this.notifySubscribers(['dragging']);
     this.dragOver(containerId);
   };
@@ -861,6 +866,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   endDragging = (): void => {
     this.isDragging = false;
     this.draggedType = undefined;
+    this.draggedId = undefined;
     this.notifySubscribers(['dragging']);
     this.setRefusedDrop(undefined);
     this.dragOver('');
@@ -873,9 +879,15 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   };
 
   askToDropInto = (containerId: string, markupContainerId: string = containerId): boolean => {
-    const requirement = isDefined(this.draggedType)
-      ? getUnmetRequirement(this.draggedType, getContainerAncestorTypes(this.state.formFlatMarkup, markupContainerId), (type) => this.toolboxComponents[type]?.requiredParent)
-      : undefined;
+    const { formFlatMarkup } = this.state;
+    const getRequiredParent = (type: string): IRequiredParent | undefined => this.toolboxComponents[type]?.requiredParent;
+    const ancestorTypes = getContainerAncestorTypes(formFlatMarkup, markupContainerId);
+    // a component moved on the form takes the components inside it along, so they need their required parents too
+    const requirement = isDefined(this.draggedId)
+      ? getUnmetRequirementInside(formFlatMarkup, this.draggedId, ancestorTypes, getRequiredParent)
+      : isDefined(this.draggedType)
+        ? getUnmetRequirement(this.draggedType, ancestorTypes, getRequiredParent)
+        : undefined;
     // after the container under the pointer, SortableJS asks the ones around it while they refuse: only the first one is shown
     if (!this.isDropAsked) {
       this.isDropAsked = true;

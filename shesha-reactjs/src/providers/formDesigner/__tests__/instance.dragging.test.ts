@@ -127,6 +127,23 @@ describe('FormDesignerInstance askToDropInto', () => {
     expect(designer.askToDropInto('ctx')).toBe(true);
   });
 
+  it('refuses to move a container out of the Data Context with a Data Table inside it', () => {
+    const designer = makeDesigner();
+    designer.startDragging('ctx', 'inner');
+    designer.startDragOver();
+
+    expect(designer.askToDropInto('outer')).toBe(false);
+    expect(designer.refusedDrop).toEqual({ containerId: 'outer', message: MESSAGE });
+    expect(designer.askToDropInto('ctx')).toBe(true);
+  });
+
+  it('lets a Data Context move anywhere with its Data Table', () => {
+    const designer = makeDesigner();
+    designer.startDragging('root', 'ctx');
+
+    expect(designer.askToDropInto('outer')).toBe(true);
+  });
+
   it('lets anything in when the dragged component has no required parent, or is unknown', () => {
     const designer = makeDesigner();
     designer.startDragging('root', 'outer');
