@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import { ConfigurableFormComponent } from '../configurableFormComponent';
-import { FC, PropsWithChildren, ReactNode, useMemo, useRef, useState } from 'react';
+import { FC, PropsWithChildren, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { IComponentsContainerProps } from './componentsContainer';
 import { ItemInterface, ReactSortable } from 'react-sortablejs';
@@ -115,12 +115,17 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     return true;
   };
 
-  const onDragStart = (): void => {
+  // the component being dragged out of this container
+  const [draggedId, setDraggedId] = useState<string>();
+
+  const onDragStart = (evt: SortableEvent): void => {
     startDragging(containerId);
+    setDraggedId(isDefined(evt.oldIndex) ? childIds[evt.oldIndex] : undefined);
   };
 
   const onDragEnd = (): void => {
     endDragging();
+    setDraggedId(undefined);
   };
 
   // the component picked up from this container, shown as the drag image by its toolbox item
@@ -149,13 +154,11 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     if (chip) dataTransfer.setDragImage(chip, 22, 22);
   };
 
-  const renderComponents = (): ReactNode => {
-    const renderedComponents = childIds.map((id) => (
-      <ConfigurableFormComponent id={id} key={id} />
-    ));
-
-    return typeof render === 'function' ? render(renderedComponents) : renderedComponents;
-  };
+  const renderedComponents = childIds.map((id) => (
+    <ConfigurableFormComponent id={id} key={id} />
+  ));
+  // without components, or while its last one is dragged out, the container is empty and shows its drop hint
+  const isEmpty = childIds.length === 0 || (childIds.length === 1 && childIds[0] === draggedId && typeof render !== 'function');
 
   return (
     <ConditionalWrap
@@ -204,11 +207,13 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
         >
           {/*
             The hint is a child of the drop list that can't be dragged, so SortableJS treats an empty container like one with
-            components in it: the line goes next to the hint, and the hint stays where it is.
+            components in it: the line goes next to the hint, and the hint stays where it is. A component being dragged out
+            stays in the list until the drop, with the hint after it: SortableJS may have moved it into another container by
+            the time React renders, and React can always append, but can't insert before it there.
           */}
-          {childIds.length === 0 && showHintWhenEmpty
-            ? <div className={styles.shaDropHintContainer}><div className={styles.shaDropHint}>Drag and Drop form component</div></div>
-            : renderComponents()}
+          {isEmpty && showHintWhenEmpty
+            ? [...renderedComponents, <div key="drop-hint" className={styles.shaDropHintContainer}><div className={styles.shaDropHint}>Drag and Drop form component</div></div>]
+            : typeof render === 'function' ? render(renderedComponents) : renderedComponents}
         </ReactSortable>
       </ConditionalWrap>
       {children}

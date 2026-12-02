@@ -59,6 +59,9 @@ export const useStyles = (): typeof useStylesResponse => {
   return useStylesResponse;
 };
 
+/** Gap between an empty container's edge and the drop line drawn at its start or end. */
+const DROP_LINE_INSET = 4;
+
 /** Width of the rim around an empty container's drop hint, where the pointer drops next to the container instead. */
 const DROP_HINT_RIM = 10;
 
@@ -111,6 +114,12 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
     dropAlignStart,
     dropAlignEnd,
   } = useStyles().styles;
+
+  /** The drop line (`ghostClass`) next to the drop hint of an empty container's list (with `listClass` too, when given). */
+  const emptyListLine = (ghostClass: string, listClass?: string): string => {
+    const list = `.${shaComponentsContainerInner}${listClass !== undefined ? `.${listClass}` : ''}`;
+    return `${list} > .${shaDropHintContainer} + .${ghostClass}, ${list} > .${ghostClass}:has(+ .${shaDropHintContainer})`;
+  };
 
   const quickEditModal = cx("sha-designer-modal", css`
         .${prefixCls}-modal {
@@ -458,7 +467,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             border-radius: 2px;
             background-color: ${token.colorPrimary};
             pointer-events: none;
-            z-index: 10001;
+            z-index: 1000;
           }
 
           /* alone in an empty list (one without a drop hint) the line goes across its middle */
@@ -528,15 +537,14 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         }
 
         /*
-         * In an empty container the line follows its drop hint. It is laid over the whole container instead, where the
-         * container would put its first item (the middle unless it is a flex container), and the hint's text hides
-         * meanwhile. The hint itself stays, as it is what takes the drop.
+         * In an empty container the line is next to its drop hint, before or after it. It is laid over the whole container
+         * instead, where the container would put its first item (the middle unless it is a flex container), and the hint's
+         * text hides meanwhile. The hint itself stays, as it is what takes the drop.
          */
         .${shaComponentsContainerInner}:has(> .${shaDropHintContainer}) {
           position: relative;
         }
-        .${shaComponentsContainerInner} > .${shaDropHintContainer} + .${shaSortableGhostBarHorizontal},
-        .${shaComponentsContainerInner} > .${shaDropHintContainer} + .${shaSortableGhostBarVertical} {
+        ${emptyListLine(shaSortableGhostBarHorizontal)}, ${emptyListLine(shaSortableGhostBarVertical)} {
           position: absolute !important;
           inset: 0;
           display: flex !important;
@@ -550,7 +558,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
           min-height: 0 !important;
           max-height: none !important;
 
-          &:last-child::before {
+          &::before {
             position: static;
             flex: 0 0 3px;
             align-self: stretch;
@@ -558,17 +566,28 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             height: auto;
           }
         }
-        .${shaComponentsContainerInner} > .${shaDropHintContainer} + .${shaSortableGhostBarHorizontal} {
+        /* kept off the container's edges, where the frame's border would hide it; the margin is even, so a centred line stays put */
+        ${emptyListLine(shaSortableGhostBarHorizontal)} {
           flex-direction: column;
+
+          &::before {
+            margin: ${DROP_LINE_INSET}px 0;
+          }
         }
-        .${shaComponentsContainerInner}.${dropAlignStart} > .${shaDropHintContainer} + * {
+        ${emptyListLine(shaSortableGhostBarVertical)} {
+          &::before {
+            margin: 0 ${DROP_LINE_INSET}px;
+          }
+        }
+        ${emptyListLine(shaSortableGhostBarHorizontal, dropAlignStart)}, ${emptyListLine(shaSortableGhostBarVertical, dropAlignStart)} {
           justify-content: flex-start;
         }
-        .${shaComponentsContainerInner}.${dropAlignEnd} > .${shaDropHintContainer} + * {
+        ${emptyListLine(shaSortableGhostBarHorizontal, dropAlignEnd)}, ${emptyListLine(shaSortableGhostBarVertical, dropAlignEnd)} {
           justify-content: flex-end;
         }
-        .${shaDropHintContainer}:has(+ .${shaSortableGhostBarHorizontal}),
-        .${shaDropHintContainer}:has(+ .${shaSortableGhostBarVertical}) {
+        .${shaDropHintContainer}:has(+ .${shaSortableGhostBarHorizontal}, + .${shaSortableGhostBarVertical}),
+        .${shaSortableGhostBarHorizontal} + .${shaDropHintContainer},
+        .${shaSortableGhostBarVertical} + .${shaDropHintContainer} {
           .${shaDropHint} {
             visibility: hidden;
           }
