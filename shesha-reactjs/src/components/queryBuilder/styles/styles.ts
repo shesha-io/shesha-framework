@@ -696,7 +696,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             max-width: 200px;
             min-height: 32px;
             display: grid;
-            grid-template-columns: 60px minmax(0, 1fr);
+            grid-template-columns: auto minmax(0, 1fr);
             align-items: stretch;
             border: 1px solid ${token.colorBorder};
             border-radius: 8px;
@@ -881,7 +881,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             max-width: none;
             min-height: 32px;
             display: grid;
-            grid-template-columns: 60px minmax(0, 1fr);
+            grid-template-columns: auto minmax(0, 1fr);
             align-items: stretch;
             border: 1px solid ${token.colorBorder};
             border-radius: 8px;
@@ -891,7 +891,8 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         /* A range has a source picker per end, so it takes the whole shell instead of the source column. */
-        .sha-query-builder-value-shell:has(> .sha-query-builder-value-editor.is-range) {
+        .sha-query-builder-value-shell:has(> .sha-query-builder-value-editor.is-range),
+        .sha-query-builder-value-shell:not(:has(> .sha-query-builder-source-slot)) {
             grid-template-columns: minmax(0, 1fr);
         }
 
@@ -1008,6 +1009,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         /* Function editor: an optional function picker followed by one slot per declared argument. */
         .sha-query-builder-func-editor {
+            flex: 1 1 auto;
             min-width: 0;
             height: 100%;
             display: flex;
@@ -1038,6 +1040,13 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         .sha-query-builder-func-arg .${prefixCls}-checkbox-wrapper {
             margin-inline-start: 0;
+        }
+
+        .sha-query-builder-func-arg--expression > .${prefixCls}-btn {
+            height: 100%;
+            min-height: 32px;
+            justify-content: flex-start;
+            padding: 0 11px;
         }
 
         /* The value shell draws the border; the editor's own box would double it. */
