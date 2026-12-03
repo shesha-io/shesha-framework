@@ -741,6 +741,28 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             pointer-events: auto !important;
         }
 
+        .sha-query-builder-source-slot:has(button.sha-query-builder-source-trigger),
+        .sha-query-builder-source-dropdown-trigger:has(> button),
+        button.sha-query-builder-source-trigger {
+            width: 48px;
+            min-width: 48px;
+        }
+
+        button.sha-query-builder-source-trigger {
+            padding: 0 8px;
+            justify-content: space-between;
+        }
+
+        button.sha-query-builder-source-trigger .sha-query-builder-source-trigger-icon {
+            width: 16px;
+        }
+
+        button.sha-query-builder-source-trigger .sha-query-builder-source-trigger-arrow {
+            width: 12px;
+            font-size: 10px;
+            color: ${token.colorTextQuaternary};
+        }
+
         .sha-query-builder-source-trigger {
             border: 0;
             border-radius: 0;
