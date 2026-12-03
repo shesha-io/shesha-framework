@@ -38,7 +38,7 @@ import {
   IUpdateChildComponentsPayload,
   VALIDATABLE_ITEM_TYPES,
 } from "./contexts";
-import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IComponentSettingsEditorsCache, IDropRefusal } from "./models";
+import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IComponentSettingsEditorsCache, IDragPointer, IDropRefusal } from "./models";
 import { IUndoRedoManager, UndoRedoManager } from "./undoRedoManager";
 import { IFormPersisterContext } from "../formPersisterProvider/contexts";
 import { ValidationCollector } from "../validator";
@@ -124,8 +124,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   refusedDrop: IDropRefusal | undefined = undefined;
 
-  /** Type of the component being dragged, when known. */
-  private draggedType: string | undefined = undefined;
+  draggedType: string | undefined = undefined;
+
+  dragPointer: IDragPointer | undefined = undefined;
 
   /** Id of the component being moved, when it is one on the form. */
   private draggedId: string | undefined = undefined;
@@ -842,8 +843,10 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   endDraggingNewItem = (): void => {
     this.hasDragged = false;
     this.draggedType = undefined;
-    this.setRefusedDrop(undefined);
-    this.dragOver('');
+    this.refusedDrop = undefined;
+    this.setDragPointer(undefined);
+    this.overContainerId = '';
+    this.notifySubscribers(['dragOver']);
   };
 
   startDragging = (containerId: string, componentId?: string): void => {
@@ -852,30 +855,43 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     const component = isDefined(componentId) ? this.state.formFlatMarkup.allComponents[componentId] : undefined;
     this.draggedType = isDefined(component) && isConfigurableFormComponent(component) ? component.type : undefined;
     this.draggedId = isDefined(component) ? componentId : undefined;
-    this.notifySubscribers(['dragging']);
-    this.dragOver(containerId);
+    this.overContainerId = containerId;
+    this.notifySubscribers(['dragOver']);
   };
 
   dragOver = (containerId: string): void => {
     // SortableJS reports every move, most of them over the same container
     if (this.overContainerId === containerId) return;
     this.overContainerId = containerId;
-    this.notifySubscribers(['drag-over']);
+    this.notifySubscribers(['dragOver']);
   };
 
   endDragging = (): void => {
     this.isDragging = false;
     this.draggedType = undefined;
     this.draggedId = undefined;
-    this.notifySubscribers(['dragging']);
-    this.setRefusedDrop(undefined);
-    this.dragOver('');
+    this.refusedDrop = undefined;
+    this.setDragPointer(undefined);
+    this.overContainerId = '';
+    this.notifySubscribers(['dragOver']);
   };
 
-  startDragOver = (): void => {
+  startDragOver = (pointer?: IDragPointer): void => {
     // no container was asked on the previous dragover when the pointer was over the one that holds the item already
     if (!this.isDropAsked) this.setRefusedDrop(undefined);
     this.isDropAsked = false;
+    if (isDefined(pointer)) this.setDragPointer(pointer);
+  };
+
+  leaveDesigner = (): void => {
+    this.setDragPointer(undefined);
+  };
+
+  private setDragPointer = (pointer: IDragPointer | undefined): void => {
+    // the browser repeats dragover while the pointer stands still
+    if (this.dragPointer?.x === pointer?.x && this.dragPointer?.y === pointer?.y) return;
+    this.dragPointer = pointer;
+    this.notifySubscribers(['drag-pointer']);
   };
 
   askToDropInto = (containerId: string, markupContainerId: string = containerId): boolean => {
@@ -900,7 +916,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     // a container refuses the same component for the same reason all the time it is dragged
     if (this.refusedDrop?.containerId === refusal?.containerId) return;
     this.refusedDrop = refusal;
-    this.notifySubscribers(['drag-over']);
+    this.notifySubscribers(['dragOver']);
   };
 
   setSelectedComponent = (id: string): void => {

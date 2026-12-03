@@ -101,6 +101,7 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
       onClick={onClick}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
+      style={{ position: 'relative' }}
     >
       <ContainerFrame containerId={componentModel.id} name={getComponentDisplayName(componentModel)} />
       {props.children}

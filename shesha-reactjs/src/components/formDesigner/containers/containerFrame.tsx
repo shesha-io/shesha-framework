@@ -1,9 +1,8 @@
 import { useFormDesignerOverContainerId, useFormDesignerRefusedDrop } from "@/providers/formDesigner";
 import { IConfigurableFormComponent } from "@/providers/form/models";
 import { createStyles } from "@/styles";
-import { StopOutlined } from "@ant-design/icons";
 import classNames from "classnames";
-import { FC, PropsWithChildren } from "react";
+import { FC } from "react";
 import Sortable from "sortablejs";
 
 export const getComponentDisplayName = (component: IConfigurableFormComponent): string =>
@@ -15,7 +14,7 @@ export const getContainerName = (owner: IConfigurableFormComponent, part: string
 
 /**
  * Attribute with the id of the drop container, on the parent element of its drop list: the root element of the component
- * when the container is the component itself (set by KnownFormComponent), otherwise the ContainerFrameHost around it.
+ * when the container is the component itself (set by KnownFormComponent), otherwise the wrapper ComponentsContainerDesigner puts around it.
  */
 const DROP_CONTAINER_ID_ATTR = 'data-sha-c-id';
 
@@ -29,9 +28,6 @@ interface ContainerFrameProps {
 }
 
 const useStyles = createStyles(({ css, token }) => ({
-  host: css`
-    position: relative;
-  `,
   frame: css`
     position: absolute;
     inset: 0;
@@ -64,31 +60,14 @@ export const ContainerFrame: FC<ContainerFrameProps> = ({ containerId, name }) =
   const overContainerId = useFormDesignerOverContainerId();
   const refusedDrop = useFormDesignerRefusedDrop();
 
-  // a container that refused the dragged component tells why instead of its name
-  if (refusedDrop?.containerId === containerId)
-    return (
-      <div className={classNames(styles.frame, styles.refused)}>
-        <div className={styles.label}><StopOutlined /> {refusedDrop.message}</div>
-      </div>
-    );
+  // a container that refused the dragged component is framed in red; the drag chip tells why
+  const isRefused = refusedDrop?.containerId === containerId;
 
-  return containerId === overContainerId
+  return isRefused || containerId === overContainerId
     ? (
-      <div className={styles.frame}>
+      <div className={classNames(styles.frame, { [styles.refused]: isRefused })}>
         <div className={styles.label}>{name}</div>
       </div>
     )
     : null;
-};
-
-/** Wraps the drop list of a container that is only part of its component (a tab, a column), so it gets its own frame. */
-export const ContainerFrameHost: FC<PropsWithChildren<ContainerFrameProps>> = ({ containerId, name, children }) => {
-  const { styles } = useStyles();
-
-  return (
-    <div className={styles.host} {...{ [DROP_CONTAINER_ID_ATTR]: containerId }}>
-      <ContainerFrame containerId={containerId} name={name} />
-      {children}
-    </div>
-  );
 };

@@ -22,10 +22,16 @@ export interface IDropRefusal {
   message: string;
 }
 
+/** Where the pointer is in the viewport (`clientX`, `clientY`). */
+export interface IDragPointer {
+  x: number;
+  y: number;
+}
+
 export type IComponentSettingsEditorsCache = Record<string, ISettingsFormFactory>;
 
 export type FormDesignerSubscription = (designer: IFormDesignerInstance) => void;
-export type FormDesignerSubscriptionType = 'markup' | 'selection' | 'readonly' | 'mode' | 'debug' | 'history' | 'data-modified' | 'settings-tab' | 'settings' | 'dragging' | 'drag-over';
+export type FormDesignerSubscriptionType = 'markup' | 'selection' | 'readonly' | 'mode' | 'debug' | 'history' | 'data-modified' | 'settings-tab' | 'settings' | 'dragOver' | 'drag-pointer';
 
 interface AddComponentPayloadBase {
   index: number;
@@ -77,6 +83,10 @@ type FormDesignerState = {
   hasDragged: boolean;
   overContainerId: string;
   refusedDrop: IDropRefusal | undefined;
+  /** Type of the component being dragged, when known. */
+  draggedType: string | undefined;
+  /** Where the pointer is while an item is dragged over the designer. */
+  dragPointer: IDragPointer | undefined;
 
   isDebug: boolean;
   readOnly: boolean;
@@ -102,8 +112,13 @@ type FormDesignerActions = {
   startDragging: (containerId: string, componentId?: string) => void;
   dragOver: (containerId: string) => void;
   endDragging: () => void;
-  /** Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item. */
-  startDragOver: () => void;
+  /**
+   * Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item.
+   * `pointer`: where the pointer is, for the drag chip.
+   */
+  startDragOver: (pointer?: IDragPointer) => void;
+  /** Called when the item is dragged out of the designer, so the drag chip hides. */
+  leaveDesigner: () => void;
   /**
    * Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. Asked by
    * SortableJS, the container under the pointer first; when it refuses, it is shown with the reason.

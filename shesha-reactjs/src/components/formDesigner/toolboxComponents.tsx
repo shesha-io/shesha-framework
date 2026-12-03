@@ -12,6 +12,7 @@ import { useFormDesignerComponentGroups } from '@/providers/form/hooks';
 import { isDefined } from '@/utils/nullables';
 import Sortable, { SortableEvent } from 'sortablejs';
 import { getDropContainerId } from './containers/containerFrame';
+import { hideDragImage } from './containers/dragChip';
 
 type PanelType = Required<CollapseProps>['items'][number];
 
@@ -100,6 +101,7 @@ export const ToolboxComponents: FC = () => {
               onStart={(evt) => onDragStart(evt, visibleComponents)}
               onMove={handleMove}
               onEnd={onDragEnd}
+              setData={hideDragImage}
               className={styles.shaToolboxPanelComponents}
             >
 

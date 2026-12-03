@@ -12,7 +12,7 @@ import {
   IFormSettings,
 } from '../form/models';
 import { createNamedContext } from '@/utils/react';
-import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IDropRefusal } from './models';
+import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IDragPointer, IDropRefusal } from './models';
 import { IValidationCollector } from '../validator/interfaces';
 import { ReactNode } from 'react';
 import { DeviceTypes } from '../canvas/contexts';
@@ -84,6 +84,10 @@ type FormDesignerState = {
   hasDragged: boolean;
   overContainerId: string;
   refusedDrop: IDropRefusal | undefined;
+  /** Type of the component being dragged, when known. */
+  draggedType: string | undefined;
+  /** Where the pointer is while an item is dragged over the designer. */
+  dragPointer: IDragPointer | undefined;
 
   isDataModified: boolean;
 
@@ -116,8 +120,13 @@ type FormDesignerActions = {
   startDragging: (containerId: string, componentId?: string) => void;
   dragOver: (containerId: string) => void;
   endDragging: () => void;
-  /** Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item. */
-  startDragOver: () => void;
+  /**
+   * Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item.
+   * `pointer`: where the pointer is, for the drag chip.
+   */
+  startDragOver: (pointer?: IDragPointer) => void;
+  /** Called when the item is dragged out of the designer, so the drag chip hides. */
+  leaveDesigner: () => void;
   /**
    * Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. Asked by
    * SortableJS, the container under the pointer first; when it refuses, it is shown with the reason.

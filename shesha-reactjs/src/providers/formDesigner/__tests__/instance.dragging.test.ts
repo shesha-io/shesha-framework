@@ -66,9 +66,9 @@ const watch = (designer: FormDesignerInstance, ...types: FormDesignerSubscriptio
 };
 
 describe('FormDesignerInstance dragging', () => {
-  it('tells "dragging" subscribers when a drag starts and ends', () => {
+  it('tells "dragOver" subscribers when a drag starts and ends', () => {
     const designer = makeDesigner();
-    const counts = watch(designer, 'dragging', 'drag-over');
+    const counts = watch(designer, 'dragOver');
 
     designer.startDragging('a');
     expect(designer.isDragging).toBe(true);
@@ -77,13 +77,13 @@ describe('FormDesignerInstance dragging', () => {
     designer.endDragging();
     expect(designer.isDragging).toBe(false);
     expect(designer.overContainerId).toBe('');
-    expect(counts).toEqual({ 'dragging': 2, 'drag-over': 2 });
+    expect(counts).toEqual({ dragOver: 2 });
   });
 
-  it('tells "drag-over" subscribers only when the container under the item changes', () => {
+  it('tells "dragOver" subscribers only when the container under the item changes', () => {
     const designer = makeDesigner();
     designer.startDragging('a');
-    const counts = watch(designer, 'dragging', 'drag-over');
+    const counts = watch(designer, 'dragOver');
 
     designer.dragOver('a');
     designer.dragOver('b');
@@ -91,20 +91,20 @@ describe('FormDesignerInstance dragging', () => {
     designer.dragOver('a');
 
     expect(designer.overContainerId).toBe('a');
-    expect(counts).toEqual({ 'dragging': 0, 'drag-over': 2 });
+    expect(counts).toEqual({ dragOver: 2 });
   });
 
   it('clears the container under the item when a new item is dropped', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem();
     designer.dragOver('a');
-    const counts = watch(designer, 'drag-over');
+    const counts = watch(designer, 'dragOver');
 
     designer.endDraggingNewItem();
 
     expect(designer.hasDragged).toBe(false);
     expect(designer.overContainerId).toBe('');
-    expect(counts['drag-over']).toBe(1);
+    expect(counts['dragOver']).toBe(1);
   });
 });
 
@@ -186,13 +186,13 @@ describe('FormDesignerInstance refusedDrop', () => {
   it('shows why the container under the pointer refused the dragged component', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem('datatable');
-    const counts = watch(designer, 'drag-over');
+    const counts = watch(designer, 'dragOver');
 
     designer.startDragOver();
     designer.askToDropInto('outer');
 
     expect(designer.refusedDrop).toEqual({ containerId: 'outer', message: MESSAGE });
-    expect(counts['drag-over']).toBe(1);
+    expect(counts['dragOver']).toBe(1);
   });
 
   it('keeps the container under the pointer when the ones around it are asked next', () => {
@@ -247,5 +247,34 @@ describe('FormDesignerInstance refusedDrop', () => {
 
     expect(designer.askToDropInto('sub.outer', 'outer')).toBe(false);
     expect(designer.refusedDrop?.containerId).toBe('sub.outer');
+  });
+});
+
+describe('FormDesignerInstance dragPointer', () => {
+  it('follows the pointer on every dragover, and tells only when it moves', () => {
+    const designer = makeDesigner();
+    designer.startDraggingNewItem('datatable');
+    const counts = watch(designer, 'drag-pointer', 'dragOver');
+
+    designer.startDragOver({ x: 10, y: 20 });
+    designer.startDragOver({ x: 10, y: 20 });
+    designer.startDragOver({ x: 11, y: 20 });
+
+    expect(designer.dragPointer).toEqual({ x: 11, y: 20 });
+    expect(designer.draggedType).toBe('datatable');
+    expect(counts).toEqual({ 'drag-pointer': 2, 'dragOver': 0 });
+  });
+
+  it('forgets the pointer when the item leaves the designer, and when the drag ends', () => {
+    const designer = makeDesigner();
+    designer.startDragging('inner', 'table');
+    designer.startDragOver({ x: 1, y: 2 });
+
+    designer.leaveDesigner();
+    expect(designer.dragPointer).toBeUndefined();
+
+    designer.startDragOver({ x: 3, y: 4 });
+    designer.endDragging();
+    expect(designer.dragPointer).toBeUndefined();
   });
 });

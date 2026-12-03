@@ -1,11 +1,10 @@
 import classNames from 'classnames';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import { ConfigurableFormComponent } from '../configurableFormComponent';
-import { FC, PropsWithChildren, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { FC, PropsWithChildren, useMemo, useState } from 'react';
 import { IComponentsContainerProps } from './componentsContainer';
 import { ItemInterface, ReactSortable } from 'react-sortablejs';
-import { isConfigurableFormComponent, TOOLBOX_COMPONENT_DROPPABLE_KEY, TOOLBOX_DATA_ITEM_DROPPABLE_KEY } from '@/providers/form/models';
+import { TOOLBOX_COMPONENT_DROPPABLE_KEY, TOOLBOX_DATA_ITEM_DROPPABLE_KEY } from '@/providers/form/models';
 import { ShaForm } from '@/providers/form';
 import { useFormDesigner, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../styles/styles';
@@ -15,9 +14,8 @@ import { isToolboxDroppableDataItem } from '../dataSourceTree';
 import { isToolboxDroppableComponent } from '../toolboxComponents';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import Sortable, { SortableEvent } from 'sortablejs';
-import { ContainerFrameHost, getDropContainerId } from './containerFrame';
-import { DragChip } from './dragChip';
-import { useFormDesignerComponentGetter } from '@/providers/form/hooks';
+import { ContainerFrame, getDropContainerId } from './containerFrame';
+import { hideDragImage } from './dragChip';
 
 export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContainerProps>> = (props) => {
   const {
@@ -25,7 +23,6 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     children,
     direction = 'vertical',
     dropDirection = direction,
-    dropAlign,
     className,
     render,
     itemsLimit = -1,
@@ -131,32 +128,6 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     setDraggedId(undefined);
   };
 
-  // the component picked up from this container, shown as the drag image by its toolbox item
-  const getToolboxComponent = useFormDesignerComponentGetter();
-  const [chosenType, setChosenType] = useState<string>();
-  const chosenComponent = isDefined(chosenType) ? getToolboxComponent(chosenType) : undefined;
-  const dragChipRef = useRef<HTMLDivElement>(null);
-
-  const onChoose = (evt: SortableEvent): void => {
-    const id = isDefined(evt.oldIndex) ? childIds[evt.oldIndex] : undefined;
-    const component = isDefined(id) ? formDesigner.state.formFlatMarkup.allComponents[id] : undefined;
-    const type = isDefined(component) && isConfigurableFormComponent(component) ? component.type : undefined;
-    // the browser takes the drag image on dragstart, which follows straight after, so the chip must be rendered by then
-    flushSync(() => setChosenType(type));
-  };
-
-  const onUnchoose = (): void => {
-    setChosenType(undefined);
-  };
-
-  // react-sortablejs hands this to SortableJS once, on mount, so it reads the chip through the ref rather than from state
-  const setDragImage = (dataTransfer: DataTransfer): void => {
-    const chip = dragChipRef.current;
-    // some browsers (Firefox) only start a drag that has data
-    dataTransfer.setData('Text', chip?.textContent ?? '');
-    if (chip) dataTransfer.setDragImage(chip, 22, 22);
-  };
-
   const renderedComponents = childIds.map((id) => (
     <ConfigurableFormComponent id={id} key={id} />
   ));
@@ -174,17 +145,20 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     >
       <ConditionalWrap
         condition={!isNullOrWhiteSpace(name)}
-        wrap={(content) => <ContainerFrameHost containerId={containerId} name={name ?? ''}>{content}</ContainerFrameHost>}
+        wrap={(content) => (
+          <div style={{ position: 'relative' }} data-sha-c-id={containerId}>
+            <ContainerFrame containerId={containerId} name={name ?? ''} />
+            {content}
+          </div>
+        )}
       >
         <ReactSortable
           key={dropDirection}
           disabled={readOnly}
-          onChoose={onChoose}
-          onUnchoose={onUnchoose}
           onStart={onDragStart}
           onEnd={onDragEnd}
           onMove={handleMove}
-          setData={setDragImage}
+          setData={hideDragImage}
           list={componentsMapped}
           setList={onSetList}
           fallbackOnBody={true}
@@ -206,7 +180,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
           scroll={true}
           bubbleScroll={true}
           direction={dropDirection}
-          className={noDefaultStyling === true ? '' : classNames(styles.shaComponentsContainerInner, { [styles.dropAlignStart]: dropAlign === 'start', [styles.dropAlignEnd]: dropAlign === 'end' })}
+          className={noDefaultStyling === true ? '' : styles.shaComponentsContainerInner}
           style={style}
           {...additionalDomProperties}
         >
@@ -222,7 +196,6 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
         </ReactSortable>
       </ConditionalWrap>
       {children}
-      {chosenComponent && <DragChip ref={dragChipRef} component={chosenComponent} />}
     </ConditionalWrap>
   );
 };

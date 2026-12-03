@@ -47,10 +47,8 @@ export const designerClassNames = {
   unregisteredComponentContainer: "unregistered-component-container",
   unregisteredComponentMessage: "unregistered-component-message",
   selectedComponent: "selected",
-  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horizontal",
+  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horisontal",
   shaSortableGhostBarVertical: "sha-sortable-ghost-bar-vertical",
-  dropAlignStart: "sha-drop-align-start",
-  dropAlignEnd: "sha-drop-align-end",
 };
 const useStylesResponse = {
   styles: designerClassNames,
@@ -58,10 +56,6 @@ const useStylesResponse = {
 export const useStyles = (): typeof useStylesResponse => {
   return useStylesResponse;
 };
-
-/** Gap between an empty container's edge and the drop line drawn at its start or end. */
-const DROP_LINE_INSET = 4;
-
 
 export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPrefixCls }) => {
   const { SIDEBAR_BTN_HEIGHT, TOOLBAR_HEIGHT, HEADER_HEIGHT } = LAYOUT_CONSTANTS;
@@ -109,13 +103,11 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
     unregisteredComponentMessage,
     shaSortableGhostBarHorizontal,
     shaSortableGhostBarVertical,
-    dropAlignStart,
-    dropAlignEnd,
   } = useStyles().styles;
 
-  /** The drop line (`ghostClass`) next to the drop hint of an empty container's list (with `listClass` too, when given). */
-  const emptyListLine = (ghostClass: string, listClass?: string): string => {
-    const list = `.${shaComponentsContainerInner}${listClass !== undefined ? `.${listClass}` : ''}`;
+  /** The drop line (`ghostClass`) next to the drop hint of an empty container's list. */
+  const emptyListLine = (ghostClass: string): string => {
+    const list = `.${shaComponentsContainerInner}`;
     return `${list} > .${shaDropHintContainer} + .${ghostClass}, ${list} > .${ghostClass}:has(+ .${shaDropHintContainer})`;
   };
 
@@ -526,9 +518,8 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         }
 
         /*
-         * In an empty container the line is next to its drop hint, before or after it. It is laid over the whole container
-         * instead, where the container would put its first item (the middle unless it is a flex container), and the hint's
-         * text hides meanwhile. The hint itself stays, as it is what takes the drop.
+         * In an empty container the line is next to its drop hint, before or after it. It is laid across the middle of the
+         * whole container instead, and the hint's text hides meanwhile. The hint itself stays, as it is what takes the drop.
          */
         .${shaComponentsContainerInner}:has(> .${shaDropHintContainer}) {
           position: relative;
@@ -538,8 +529,6 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
           inset: 0;
           display: flex !important;
           justify-content: center;
-          /* the container's padding, so the line sits where the first item would */
-          padding: inherit !important;
           width: auto !important;
           min-width: 0 !important;
           max-width: none !important;
@@ -555,24 +544,8 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             height: auto;
           }
         }
-        /* kept off the container's edges, where the frame's border would hide it; the margin is even, so a centred line stays put */
         ${emptyListLine(shaSortableGhostBarHorizontal)} {
           flex-direction: column;
-
-          &::before {
-            margin: ${DROP_LINE_INSET}px 0;
-          }
-        }
-        ${emptyListLine(shaSortableGhostBarVertical)} {
-          &::before {
-            margin: 0 ${DROP_LINE_INSET}px;
-          }
-        }
-        ${emptyListLine(shaSortableGhostBarHorizontal, dropAlignStart)}, ${emptyListLine(shaSortableGhostBarVertical, dropAlignStart)} {
-          justify-content: flex-start;
-        }
-        ${emptyListLine(shaSortableGhostBarHorizontal, dropAlignEnd)}, ${emptyListLine(shaSortableGhostBarVertical, dropAlignEnd)} {
-          justify-content: flex-end;
         }
         .${shaDropHintContainer}:has(+ .${shaSortableGhostBarHorizontal}, + .${shaSortableGhostBarVertical}),
         .${shaSortableGhostBarHorizontal} + .${shaDropHintContainer},
