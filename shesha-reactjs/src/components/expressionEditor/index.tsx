@@ -3,9 +3,6 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { FullscreenOutlined, FunctionOutlined } from '@ant-design/icons';
 import { Modal } from 'antd';
-import {
-  getMustacheFunctionDefinitions,
-} from '@/utils/mustacheExpressionFunctions';
 import './styles.css';
 import type { ExpressionContext, ExpressionContextValue } from './contextMetadata';
 import { arrayHasAtLeastNDefined } from '@/utils/array';
@@ -599,7 +596,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     width: 0,
   });
 
-  const functionDefinitions = useMemo(() => functions ?? getMustacheFunctionDefinitions(), [functions]);
+  const functionDefinitions = useMemo(() => functions ?? [], [functions]);
   const knownFunctionNames = useMemo(() => {
     const names = new Set<string>();
     functionDefinitions.forEach((definition) => {

@@ -52,15 +52,13 @@ describe('resolveFilterSync', () => {
     expect(optional.logic).toBeUndefined();
   });
 
-  it('runs functions from the expression library', () => {
-    const result = resolveFilterSync({ '>': [{ var: 'due' }, evaluate("{{DATEADD(data.date, 2, 'day')}}")] }, { context });
-    expect(result.status).toBe('ready');
-    const value = (result.logic as { '>': unknown[] })['>'][1];
-    expect(typeof value).toBe('string');
-    expect(String(value).startsWith('2026-09-12')).toBe(true);
+  it('does not run function expressions on the client', () => {
+    const required = resolveFilterSync({ '>': [{ var: 'due' }, evaluate("{{DATEADD(data.date, 2, 'day')}}")] }, { context });
+    expect(required.status).toBe('waiting');
+    expect(JSON.stringify(required.logic ?? {})).not.toContain('DATEADD');
 
-    const abs = resolveFilterSync({ '==': [{ var: 'n' }, evaluate('{{ABS(-5)}}')] }, { context });
-    expect(abs.logic).toEqual({ '==': [{ var: 'n' }, 5] });
+    const optional = resolveFilterSync({ '==': [{ var: 'n' }, evaluate('{{ABS(-5)}}', false)] }, { context });
+    expect(optional.logic).toBeUndefined();
   });
 
   it('coerces a mustache result to the type of the compared property', () => {
@@ -76,7 +74,7 @@ describe('resolveFilterSync', () => {
   });
 
   it('treats arithmetic on a missing value (NaN) as no value, so it never reaches the backend as null', () => {
-    const logic = { '==': [{ var: 'population' }, evaluate('{{FLOOR(data.population*3)}}')] };
+    const logic = { '==': [{ var: 'population' }, evaluate('{{data.population*3}}')] };
     const withData = resolveFilterSync(logic, { context: { data: { population: 7 } } });
     expect(withData.logic).toEqual({ '==': [{ var: 'population' }, 21] });
 
@@ -84,7 +82,7 @@ describe('resolveFilterSync', () => {
     expect(noData.status).toBe('waiting');
     expect(JSON.stringify(noData.logic)).not.toContain('null');
 
-    const optional = resolveFilterSync({ '==': [{ var: 'population' }, evaluate('{{FLOOR(data.population*3)}}', false)] }, { context: { data: {} } });
+    const optional = resolveFilterSync({ '==': [{ var: 'population' }, evaluate('{{data.population*3}}', false)] }, { context: { data: {} } });
     expect(optional.logic).toBeUndefined();
   });
 

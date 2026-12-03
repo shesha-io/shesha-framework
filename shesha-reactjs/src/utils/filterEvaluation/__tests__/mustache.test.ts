@@ -28,11 +28,12 @@ describe('mustache evaluator', () => {
     expect(evaluator.evaluate('{{data.nothing}}', context).status).toBe('empty');
   });
 
-  it('runs library functions and formats dates', () => {
-    expect(evaluator.evaluate("{{UPPER(data.name)}}", context)).toEqual({ status: 'resolved', value: 'ANN' });
-    const date = evaluator.evaluate("{{DATEADD('2026-01-31', 1, 'day')}}", context);
-    expect(date.status).toBe('resolved');
-    expect(String((date as { value: unknown }).value).startsWith('2026-02-01')).toBe(true);
+  it('leaves function calls unevaluated instead of running them on the client', () => {
+    expect(evaluator.evaluate("{{UPPER(data.name)}}", context)).toEqual({ status: 'empty', unevaluated: ['{{UPPER(data.name)}}'] });
+    expect(evaluator.evaluate("{{DATEADD('2026-01-31', 1, 'day')}}", context)).toEqual({
+      status: 'empty',
+      unevaluated: ["{{DATEADD('2026-01-31', 1, 'day')}}"],
+    });
   });
 
   it('refuses unsafe expressions and falls back to rendering', () => {
@@ -42,6 +43,6 @@ describe('mustache evaluator', () => {
   });
 
   it('does not treat string literals as roots', () => {
-    expect(evaluator.evaluate("{{CONCAT('missing.root', data.name)}}", context)).toEqual({ status: 'resolved', value: 'missing.rootAnn' });
+    expect(evaluator.evaluate("{{'missing.root' + data.name}}", context)).toEqual({ status: 'resolved', value: 'missing.rootAnn' });
   });
 });

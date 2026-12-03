@@ -2,14 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { extractEvaluatedExpression, resolveExpressionsForDisplay } from '../evaluatedLogicDisplay';
 
 describe('resolveExpressionsForDisplay', () => {
-  it('resolves pure mustache function expressions to literal values', () => {
-    const logic = {
-      and: [{ '>=': [{ var: 'creationTime' }, { evaluate: [{ expression: "{{DATEADD(NOW(), 10, 'months')}}", type: 'mustache', required: true }] }] }],
-    };
+  it('keeps function expressions untouched instead of evaluating them on the client', () => {
+    const node = { evaluate: [{ expression: "{{DATEADD(NOW(), 10, 'months')}}", type: 'mustache', required: true }] };
+    const logic = { and: [{ '>=': [{ var: 'creationTime' }, node] }] };
     const resolved = resolveExpressionsForDisplay(logic) as { and: [{ '>=': [unknown, unknown] }] };
-    const value = resolved.and[0]['>='][1];
-    expect(typeof value).toBe('string');
-    expect(value).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(resolved.and[0]['>='][1]).toEqual(node);
   });
 
   it('keeps expressions that need runtime data', () => {

@@ -1,6 +1,5 @@
 import moment from 'moment';
 import { evaluateString } from '@/providers/form/utils';
-import { getMustacheRuntimeScope } from '@/utils/mustacheExpressionFunctions';
 import { isNullOrWhiteSpace } from '@/utils/nullables';
 import { EvaluationContext, ExpressionEvaluator, ExpressionResult } from '../types';
 
@@ -19,14 +18,14 @@ const isSafeExpression = (expression: string): boolean => {
   return !expression.includes('=>') && !expression.includes('?.[');
 };
 
-/** Root identifiers the expression reads: the first segment of every dotted path, minus function names and literals. */
-const getReferencedRoots = (expression: string, functionNames: Set<string>): string[] => {
+/** Root identifiers the expression reads: the first segment of every dotted path, minus literals. */
+const getReferencedRoots = (expression: string): string[] => {
   const withoutStrings = expression.replace(STRING_LITERAL_PATTERN, '""');
   const roots = new Set<string>();
   const segments = withoutStrings.split(/[^A-Za-z0-9_$.]+/);
   for (const segment of segments) {
     const root = segment.split('.')[0];
-    if (root === undefined || root === '' || !IDENTIFIER_PATTERN.test(root) || LITERAL_WORDS.has(root) || functionNames.has(root)) continue;
+    if (root === undefined || root === '' || !IDENTIFIER_PATTERN.test(root) || LITERAL_WORDS.has(root)) continue;
     roots.add(root);
   }
   return Array.from(roots);
@@ -41,11 +40,11 @@ const normalizeValue = (value: unknown): unknown => {
 const isEmptyValue = (value: unknown): boolean =>
   value === undefined || value === null || (typeof value === 'string' && isNullOrWhiteSpace(value)) || (typeof value === 'number' && Number.isNaN(value));
 
-/** Runs a single `{{ expression }}` as a guarded JavaScript expression with the function library in scope. */
+/** Runs a single `{{ expression }}` as a guarded JavaScript expression over the context. */
 const evaluateExpression = (expression: string, context: EvaluationContext): { ok: true; value: unknown } | { ok: false } => {
   if (!isSafeExpression(expression)) return { ok: false };
   try {
-    const scope = { ...context, ...getMustacheRuntimeScope() };
+    const scope = { ...context };
     const evaluator = new Function('scope', `with (scope) { return (${expression}); }`) as (scope: Record<string, unknown>) => unknown;
     return { ok: true, value: normalizeValue(evaluator(scope)) };
   } catch {
@@ -57,14 +56,12 @@ const evaluateExpression = (expression: string, context: EvaluationContext): { o
 const renderTemplate = (template: string, context: EvaluationContext): string => evaluateString(template, context, false);
 
 /**
- * Mustache expressions: `{{data.name}}`, `{{DATEADD(data.date, 2, 'day')}}`, or text with several templates.
+ * Mustache expressions: `{{data.name}}`, or text with several templates.
  *
  * A template whose root is not in the context is *empty*, not left as raw text: a required rule then waits
  * and an optional rule is dropped, and raw braces never reach the backend.
  */
 export const createMustacheEvaluator = (): ExpressionEvaluator => {
-  const functionNames = new Set(Object.keys(getMustacheRuntimeScope()));
-
   return {
     language: 'mustache',
     evaluate: (expression: string, context: EvaluationContext): ExpressionResult => {
@@ -78,7 +75,7 @@ export const createMustacheEvaluator = (): ExpressionEvaluator => {
 
       const resolveTemplate = (template: string): unknown => {
         const inner = template.slice(2, -2).trim();
-        const unknownRoots = getReferencedRoots(inner, functionNames).filter((root) => !(root in context));
+        const unknownRoots = getReferencedRoots(inner).filter((root) => !(root in context));
         if (unknownRoots.length > 0) {
           unevaluated.push(template);
           return undefined;
