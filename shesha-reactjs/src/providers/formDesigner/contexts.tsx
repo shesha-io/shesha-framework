@@ -125,7 +125,7 @@ type FormDesignerActions = {
    * `pointer`: where the pointer is, for the drag chip.
    */
   startDragOver: (pointer?: IDragPointer) => void;
-  /** Called when the item is dragged out of the designer, so the drag chip hides. */
+  /** Called when the item is dragged out of the designer, so the drag chip and the container frames hide. */
   leaveDesigner: () => void;
   /**
    * Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. Asked by

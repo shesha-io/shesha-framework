@@ -885,6 +885,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   leaveDesigner = (): void => {
     this.setDragPointer(undefined);
+    // the frames go with the drag chip: they show the container under the pointer
+    this.setRefusedDrop(undefined);
+    this.dragOver('');
   };
 
   private setDragPointer = (pointer: IDragPointer | undefined): void => {

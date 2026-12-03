@@ -278,3 +278,19 @@ describe('FormDesignerInstance dragPointer', () => {
     expect(designer.dragPointer).toBeUndefined();
   });
 });
+
+describe('FormDesignerInstance leaveDesigner', () => {
+  it('clears the container under the pointer and its refusal, so no frame is left behind', () => {
+    const designer = makeDesigner();
+    designer.startDraggingNewItem('datatable');
+    designer.dragOver('outer');
+    designer.startDragOver({ x: 1, y: 2 });
+    designer.askToDropInto('outer');
+    expect(designer.refusedDrop?.containerId).toBe('outer');
+
+    designer.leaveDesigner();
+
+    expect(designer.overContainerId).toBe('');
+    expect(designer.refusedDrop).toBeUndefined();
+  });
+});
