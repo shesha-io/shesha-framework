@@ -31,7 +31,7 @@ const exportFunctionCall = (call: FunctionCall): Logic | undefined => {
         break;
       }
       default: {
-        if (arg.value === undefined || arg.value === null) return undefined;
+        if (arg.value === undefined) return undefined;
         args.push(arg.value);
       }
     }

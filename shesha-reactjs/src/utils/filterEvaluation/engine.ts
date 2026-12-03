@@ -53,6 +53,10 @@ const asExpressionNode = (node: object): ParsedExpressionNode | undefined => {
 };
 
 /** Every `var` path in the tree, for callers that need to look data types up before evaluating. */
+const needsSiblingTypes = (item: unknown): boolean =>
+  (typeof item === 'string' && TEMPLATE_PATTERN.test(item)) ||
+  (typeof item === 'object' && item !== null && !Array.isArray(item) && 'evaluate' in item);
+
 const collectVariablePaths = (logic: object): string[] => {
   const paths = new Set<string>();
   const visit = (node: unknown): void => {
@@ -61,9 +65,14 @@ const collectVariablePaths = (logic: object): string[] => {
       return;
     }
     if (typeof node !== 'object' || node === null) return;
-    for (const [operator, args] of Object.entries(node)) {
-      if (operator === 'var' && typeof args === 'string') paths.add(args);
-      else visit(args);
+    for (const args of Object.values(node)) {
+      if (Array.isArray(args) && args.some(needsSiblingTypes)) {
+        for (const sibling of args) {
+          if (typeof sibling === 'object' && sibling !== null && 'var' in sibling && typeof sibling.var === 'string')
+            paths.add(sibling.var);
+        }
+      }
+      visit(args);
     }
   };
   visit(logic);

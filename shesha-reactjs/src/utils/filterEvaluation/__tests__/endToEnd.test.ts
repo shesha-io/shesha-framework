@@ -33,6 +33,16 @@ describe('saved filter with a legacy function expression, from designer JSON to 
     expect(filter?.unevaluatedExpressions).toEqual(["{{DATEADD(data.creationTime, 4, 'days')}}"]);
   });
 
+  it('does not wait on metadata lookups for literal-only comparisons', async () => {
+    const calls: string[] = [];
+    const result = await resolveFilter(
+      { and: [{ '>=': [{ var: 'age' }, 18] }, { '==': [{ var: 'name' }, 'Ann'] }] },
+      { context: {}, getVariableDataType: async (path) => { calls.push(path); return 'number'; } },
+    );
+    expect(result.status).toBe('ready');
+    expect(calls).toEqual([]);
+  });
+
   it('still resolves plain accessor expressions to literals', async () => {
     const result = await resolveFilter(
       { '>=': [{ var: 'd' }, { evaluate: [{ expression: '{{data.creationTime}}', type: 'mustache', required: true }] }] },

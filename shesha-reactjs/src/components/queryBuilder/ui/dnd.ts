@@ -81,10 +81,10 @@ export const useDragHandlers = (tree: QueryTree, dispatch: (action: QueryAction)
   }, [canAccept, setHint]);
 
   const onDropAppend = React.useCallback((id: string) => (event: React.DragEvent<HTMLDivElement>): void => {
+    if (dragId === null || !canAccept(id, 'append')) return;
     event.preventDefault();
     event.stopPropagation();
-    if (dragId !== null && canAccept(id, 'append'))
-      dispatch({ type: 'move', id: dragId, targetId: id, placement: 'append' });
+    dispatch({ type: 'move', id: dragId, targetId: id, placement: 'append' });
     reset();
   }, [canAccept, dispatch, dragId, reset]);
 

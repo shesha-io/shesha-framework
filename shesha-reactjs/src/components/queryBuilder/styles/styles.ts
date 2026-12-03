@@ -567,7 +567,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             width: 100%;
             min-width: 0;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 32px 32px;
+            grid-template-columns: minmax(min-content, 1fr) 32px 32px;
             align-items: stretch;
             column-gap: 0;
             min-height: 58px;

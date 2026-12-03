@@ -46,6 +46,16 @@ describe('query model reducer', () => {
     expect(ruleAt(tree, 0).values[0]).toEqual({ source: 'value' });
   });
 
+  it('clears a field operand when the field changes to a different kind', () => {
+    let tree = createEmptyTree();
+    tree = queryReducer(tree, { type: 'addRule', groupId: tree.id });
+    const rule = ruleAt(tree, 0);
+    tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'is' });
+    tree = queryReducer(tree, { type: 'setValue', id: rule.id, index: 0, value: { source: 'field', path: 'firstName' } });
+    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'age', resetOperator: false, clearIncompatibleValues: true });
+    expect(ruleAt(tree, 0).values[0]).toEqual({ source: 'value' });
+  });
+
   it('keeps a function value when the field changes to one of the same kind', () => {
     let tree = createEmptyTree();
     tree = queryReducer(tree, { type: 'addRule', groupId: tree.id });

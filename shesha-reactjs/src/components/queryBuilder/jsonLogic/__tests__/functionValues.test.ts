@@ -53,6 +53,12 @@ describe('function value export', () => {
 });
 
 describe('function value import', () => {
+  it('round-trips an explicit null argument', () => {
+    const logic = { and: [{ '==': [{ var: 'firstName' }, { trim: [null] }] }] };
+    expect(exportToJsonLogic(importFromJsonLogic(logic))).toEqual(logic);
+  });
+
+
   it('imports a function tree into an editable value, normalising datetime_add', () => {
     const logic = { and: [{ '>=': [{ var: 'creationTime' }, { datetime_add: [{ now: [] }, -2, 'year'] }] }] };
     const tree = importFromJsonLogic(logic);

@@ -68,7 +68,7 @@ export const queryReducer = (tree: QueryTree, action: QueryAction): QueryTree =>
         } else if (action.clearIncompatibleValues) {
           const def = getOperator(node.operator);
           next.values = node.values.map((value) =>
-            value.source === 'function' || value.source === 'value' ? createValue(def?.sources[0] ?? 'value') : value);
+            value.source === 'expression' ? value : createValue(def?.sources[0] ?? 'value'));
         }
         return next;
       });
