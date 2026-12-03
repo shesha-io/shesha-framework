@@ -35,9 +35,13 @@ describe('saved filter with a legacy function expression, from designer JSON to 
 
   it('does not wait on metadata lookups for literal-only comparisons', async () => {
     const calls: string[] = [];
+    const getVariableDataType = (path: string): Promise<string | undefined> => {
+      calls.push(path);
+      return Promise.resolve('number');
+    };
     const result = await resolveFilter(
       { and: [{ '>=': [{ var: 'age' }, 18] }, { '==': [{ var: 'name' }, 'Ann'] }] },
-      { context: {}, getVariableDataType: async (path) => { calls.push(path); return 'number'; } },
+      { context: {}, getVariableDataType },
     );
     expect(result.status).toBe('ready');
     expect(calls).toEqual([]);

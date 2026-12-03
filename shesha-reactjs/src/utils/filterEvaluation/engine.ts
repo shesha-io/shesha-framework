@@ -65,9 +65,9 @@ const collectVariablePaths = (logic: object): string[] => {
       return;
     }
     if (typeof node !== 'object' || node === null) return;
-    for (const args of Object.values(node)) {
+    for (const args of Object.values(node as Record<string, unknown>)) {
       if (Array.isArray(args) && args.some(needsSiblingTypes)) {
-        for (const sibling of args) {
+        for (const sibling of args as unknown[]) {
           if (typeof sibling === 'object' && sibling !== null && 'var' in sibling && typeof sibling.var === 'string')
             paths.add(sibling.var);
         }
