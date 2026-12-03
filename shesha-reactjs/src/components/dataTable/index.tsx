@@ -55,6 +55,7 @@ import { IBeforeRowReorderArguments, IAfterRowReorderArguments } from '@/designe
 import { isNonEmptyArray, removeUndefinedProperties } from '@/utils/array';
 import { IDimensionsValue } from '@/designer-components/_settings/utils/index';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { parseFetchError } from '@/designer-components/dataTable/utils';
 import { getNestedPropertyValue } from '@/utils/dotnotation';
 
 interface IIndexTableOptions {
@@ -241,7 +242,15 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     customReorderEndpoint,
     onBeforeRowReorder,
     onAfterRowReorder,
+    fetchTableDataError,
   } = store;
+
+  const fetchErrorReason = useMemo(() => {
+    if (!isDefined(fetchTableDataError)) return undefined;
+    const messages = parseFetchError(fetchTableDataError).map((item) => item.error);
+    const reason = messages[0]?.split('Inner Exception:').pop()?.trim();
+    return isNullOrWhiteSpace(reason) ? 'The request failed' : reason;
+  }, [fetchTableDataError]);
 
   const { executeAction } = useConfigurableActionDispatcher();
 
@@ -903,9 +912,9 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     inlineDisplayComponents,
     minHeight: props.minHeight,
     maxHeight: props.maxHeight,
-    noDataText: noDataText,
-    noDataSecondaryText: noDataSecondaryText,
-    noDataIcon,
+    noDataText: fetchErrorReason !== undefined ? 'This table could not load' : noDataText,
+    noDataSecondaryText: fetchErrorReason ?? noDataSecondaryText,
+    noDataIcon: fetchErrorReason !== undefined ? 'WarningOutlined' : noDataIcon,
     allowReordering: allowReordering && reorderingAvailable,
     onRowsReordered: handleRowsReordered,
 
