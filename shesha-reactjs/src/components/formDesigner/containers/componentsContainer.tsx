@@ -22,7 +22,6 @@ export interface IComponentsContainerProps extends IComponentsContainerBaseProps
   dropDirection?: ContainerDirection | undefined;
   noDefaultStyling?: boolean | undefined;
   additionalDomProperties?: Record<string, unknown> | undefined;
-  name?: string | undefined;
 }
 
 const ComponentsContainer: FC<IComponentsContainerProps> = (props) => {

@@ -416,6 +416,7 @@ export { type ConfigurableFormInstance };
 export interface IComponentsContainerBaseProps {
   containerId: string;
   readOnly?: boolean | undefined;
+  /** Label shown on the container's frame in the form designer while a component is dragged. */
   name?: string | undefined;
 }
 

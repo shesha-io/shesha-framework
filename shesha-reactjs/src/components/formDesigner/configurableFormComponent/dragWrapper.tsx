@@ -23,7 +23,6 @@ const CURSOR_GAP = 14;
 const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
   const selectedComponentId = useFormDesignerSelectedComponentId();
   const isDebug = useFormDesignerIsDebug();
-
   const isDragging = useFormDesignerIsDragging();
   const { setSelectedComponent } = useFormDesigner();
   /**
@@ -97,7 +96,6 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
 
   return (
     <div
-      {...{ [DRAG_WRAPPER_MARKER]: true }}
       {...{ [DRAG_WRAPPER_MARKER]: true }}
       className={props.className}
       onClick={onClick}

@@ -27,7 +27,7 @@ import { unwrapModel } from '@/hooks/formComponentHooks';
 import { TypedProxy } from '@/providers/form/observableProxy';
 import { IApplicationContext, standardActualModelPropertyFilter } from '@/providers/form/utils';
 import { isConfigurableFormComponent } from '@/providers/form/models';
-import { getContainerName } from '@/components/formDesigner/containers/containerName';
+import { getComponentDisplayName } from '@/components/formDesigner/containers/containerName';
 
 import apiCode from "../../componentsApi/componentApi.ts?raw";
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
@@ -94,6 +94,7 @@ const TabsComponent: TabsComponentDefinition = {
 
     const { styles } = useStyles({ model, cardStyleCss: calculatedModel.cardStyleCss, activeCardStyleCss: calculatedModel.activeCardStyleCss });
 
+    const ownerName = getComponentDisplayName(model);
     const items = useDeepCompareMemo(() => {
       const tabItems: TabItem[] = [];
 
@@ -134,14 +135,14 @@ const TabsComponent: TabsComponentDefinition = {
           disabled: !disableGranted || disabled,
           children: (
             <ParentProvider name={`Tab-${key}`} model={item}>
-              <ComponentsContainer containerId={id} name={getContainerName(model, isNullOrWhiteSpace(title) ? key : title)} dynamicComponents={model.isDynamic === true ? components : []} />
+              <ComponentsContainer containerId={id} name={`${ownerName} > ${isNullOrWhiteSpace(title) ? key : title}`} dynamicComponents={model.isDynamic === true ? components : []} />
             </ParentProvider>
           ),
         };
         tabItems.push(tab);
       });
       return tabItems;
-    }, [tabs, formMode, anyOfPermissionsGranted, model.isDynamic, model.componentName, model.propertyName, model.type]);
+    }, [tabs, formMode, anyOfPermissionsGranted, model.isDynamic, ownerName]);
 
     if (model.hidden === true || !items.length) return null;
 

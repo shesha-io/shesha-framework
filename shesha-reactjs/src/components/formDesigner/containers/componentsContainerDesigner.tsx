@@ -15,6 +15,7 @@ import { isToolboxDroppableComponent } from '../toolboxComponents';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { ContainerFrame } from './containerFrame';
 import { useDesignerSortable } from './useDesignerSortable';
+import { DropHint } from './dropHint';
 
 export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContainerProps>> = (props) => {
   const {
@@ -163,17 +164,9 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
           style={style}
           {...additionalDomProperties}
         >
-          {/*
-            The hint is a child of the drop list that can't be dragged, so SortableJS treats an empty container like one with
-            components in it: the line goes next to the hint, and the hint stays where it is. A component being dragged out
-            stays in the list until the drop, with the hint after it: SortableJS may have moved it into another container by
-            the time React renders, and React can always append, but can't insert before it there.
-            react-sortablejs pairs the children with the items of `list` by position and gives a child past the end of the list
-            no item (`list[index] || {}`): the hint stays last, so every component keeps its own item.
-            `render` lays out components, so it isn't called for an empty container, which has none, only its hint.
-          */}
+          {/* the hint goes last: react-sortablejs pairs children with `list` by index and gives extra children `{}` */}
           {isEmpty && showHintWhenEmpty
-            ? [...renderedComponents, <div key="drop-hint" className={styles.shaDropHintContainer}><div className={styles.shaDropHint}>Drag and Drop form component</div></div>]
+            ? [...renderedComponents, <DropHint key="drop-hint" />]
             : typeof render === 'function' ? render(renderedComponents) : renderedComponents}
         </ReactSortable>
       </ConditionalWrap>
