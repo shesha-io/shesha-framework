@@ -340,6 +340,11 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             background: transparent;
         }
 
+        .sha-query-builder-function-editor > .sha-query-builder-function-call {
+            flex: 0 0 auto;
+            min-width: max-content;
+        }
+
         .sha-query-builder-function-call {
             display: inline-flex;
             align-items: stretch;
@@ -420,7 +425,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         .sha-query-builder-function-arg-kind {
             min-width: 92px;
-            max-width: 120px;
+            max-width: 132px;
         }
 
         .sha-query-builder-function-arg-unit {
