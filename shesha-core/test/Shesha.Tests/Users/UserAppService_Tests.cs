@@ -1201,6 +1201,201 @@ namespace Shesha.Tests.Users
             }
         }
 
+        [Fact]
+        public async Task ChangePasswordUsingCredentials_should_change_the_password_TestAsync()
+        {
+            var userName = Guid.NewGuid().ToString("N");
+            var newPassword = "!!!Pass1234";
+            ConfigureTokenAuth();
+            var userAppService = await CreatePasswordChangeUserAsync(userName, requireChangePassword: true);
+            var userId = await GetUserIdAsync(userName);
+
+            AbpSession.UserId = null;
+            var result = await WithoutEntityHistoryAsync(() => userAppService.ChangePasswordUsingCredentialsAsync(new ChangePasswordUsingCredentialsInput
+            {
+                Username = userName,
+                CurrentPassword = PasswordChangeUserPassword,
+                NewPassword = newPassword,
+            }));
+
+            var oldPasswordWorks = await ValidateCredentialsAsync(userName, PasswordChangeUserPassword);
+            var newPasswordWorks = await ValidateCredentialsAsync(userName, newPassword);
+            var requireChangePassword = await WithUnitOfWorkAsync(async () => (await _userRepository.GetAsync(userId)).RequireChangePassword);
+            await _userRepository.DeleteAsync(userId);
+
+            result.ShouldBeTrue();
+            oldPasswordWorks.ShouldBeFalse("Old password still works");
+            newPasswordWorks.ShouldBeTrue("New password doesn't work");
+            requireChangePassword.ShouldBeFalse();
+        }
+
+        [Fact]
+        public async Task ChangePasswordUsingCredentials_with_a_wrong_password_should_count_towards_the_lockout_TestAsync()
+        {
+            var userName = Guid.NewGuid().ToString("N");
+            ConfigureTokenAuth();
+            var userAppService = await CreatePasswordChangeUserAsync(userName);
+            var userId = await GetUserIdAsync(userName);
+
+            AbpSession.UserId = null;
+            await Should.ThrowAsync<Exception>(async () =>
+            {
+                await WithoutEntityHistoryAsync(() => userAppService.ChangePasswordUsingCredentialsAsync(new ChangePasswordUsingCredentialsInput
+                {
+                    Username = userName,
+                    CurrentPassword = "wrong-password",
+                    NewPassword = "!!!Pass1234",
+                }));
+            });
+
+            var accessFailedCount = await WithUnitOfWorkAsync(async () => (await _userRepository.GetAsync(userId)).AccessFailedCount);
+            var oldPasswordWorks = await ValidateCredentialsAsync(userName, PasswordChangeUserPassword);
+            await _userRepository.DeleteAsync(userId);
+
+            accessFailedCount.ShouldBe(1);
+            oldPasswordWorks.ShouldBeTrue("The password changed although the current password was wrong");
+        }
+
+        [Fact]
+        public async Task ChangePasswordUsingCredentials_should_refuse_a_locked_out_user_TestAsync()
+        {
+            var userName = Guid.NewGuid().ToString("N");
+            ConfigureTokenAuth();
+            var userAppService = await CreatePasswordChangeUserAsync(userName);
+            var userId = await GetUserIdAsync(userName);
+
+            using (var uow = _unitOfWorkManager.Begin())
+            {
+                var user = await _userRepository.GetAsync(userId);
+                user.LockoutEndDateUtc = DateTime.UtcNow.AddMinutes(5);
+                await _userRepository.UpdateAsync(user);
+                await uow.CompleteAsync();
+            }
+            var hashBefore = await WithUnitOfWorkAsync(async () => (await _userRepository.GetAsync(userId)).Password);
+
+            AbpSession.UserId = null;
+            await Should.ThrowAsync<Exception>(async () =>
+            {
+                await WithoutEntityHistoryAsync(() => userAppService.ChangePasswordUsingCredentialsAsync(new ChangePasswordUsingCredentialsInput
+                {
+                    Username = userName,
+                    CurrentPassword = PasswordChangeUserPassword,
+                    NewPassword = "!!!Pass1234",
+                }));
+            });
+
+            var hashAfter = await WithUnitOfWorkAsync(async () => (await _userRepository.GetAsync(userId)).Password);
+            await _userRepository.DeleteAsync(userId);
+
+            hashAfter.ShouldBe(hashBefore, "A locked-out user's password changed");
+        }
+
+        [Fact]
+        public async Task ChangePassword_should_change_the_logged_in_users_password_TestAsync()
+        {
+            var userName = Guid.NewGuid().ToString("N");
+            var newPassword = "!!!Pass1234";
+            ConfigureTokenAuth();
+            var userAppService = await CreatePasswordChangeUserAsync(userName);
+            var userId = await GetUserIdAsync(userName);
+
+            LoginAsHost(userName);
+            var result = await WithoutEntityHistoryAsync(() => userAppService.ChangePasswordAsync(new ChangePasswordDto
+            {
+                CurrentPassword = PasswordChangeUserPassword,
+                NewPassword = newPassword,
+            }));
+
+            var oldPasswordWorks = await ValidateCredentialsAsync(userName, PasswordChangeUserPassword);
+            var newPasswordWorks = await ValidateCredentialsAsync(userName, newPassword);
+            await _userRepository.DeleteAsync(userId);
+
+            result.ShouldBeTrue();
+            oldPasswordWorks.ShouldBeFalse("Old password still works");
+            newPasswordWorks.ShouldBeTrue("New password doesn't work");
+        }
+
+        [Fact]
+        public async Task ChangePassword_with_a_wrong_password_should_count_towards_the_lockout_TestAsync()
+        {
+            var userName = Guid.NewGuid().ToString("N");
+            ConfigureTokenAuth();
+            var userAppService = await CreatePasswordChangeUserAsync(userName);
+            var userId = await GetUserIdAsync(userName);
+
+            LoginAsHost(userName);
+            var exception = await Should.ThrowAsync<UserFriendlyException>(async () =>
+            {
+                await WithoutEntityHistoryAsync(() => userAppService.ChangePasswordAsync(new ChangePasswordDto
+                {
+                    CurrentPassword = "wrong-password",
+                    NewPassword = "!!!Pass1234",
+                }));
+            });
+
+            var accessFailedCount = await WithUnitOfWorkAsync(async () => (await _userRepository.GetAsync(userId)).AccessFailedCount);
+            var oldPasswordWorks = await ValidateCredentialsAsync(userName, PasswordChangeUserPassword);
+            await _userRepository.DeleteAsync(userId);
+
+            exception.Message.ShouldContain("Existing Password");
+            accessFailedCount.ShouldBe(1);
+            oldPasswordWorks.ShouldBeTrue("The password changed although the current password was wrong");
+        }
+
+        private const string PasswordChangeUserPassword = "123qwe@T";
+
+        /// <summary>
+        /// Creates an active user with lockout enabled, as the host admin, and returns the user app service to test with
+        /// </summary>
+        private async Task<IUserAppService> CreatePasswordChangeUserAsync(string userName, bool requireChangePassword = false)
+        {
+            LoginAsHostAdmin();
+            var userAppService = LocalIocManager.Resolve<IUserAppService>();
+            await userAppService.CreateAsync(new CreateUserDto
+            {
+                EmailAddress = $"{userName}@domain.com",
+                IsActive = true,
+                Name = "Test",
+                Surname = "User",
+                Password = PasswordChangeUserPassword,
+                UserName = userName,
+            });
+
+            using (var uow = _unitOfWorkManager.Begin())
+            {
+                var user = await _userRepository.FirstOrDefaultAsync(u => u.UserName == userName);
+                user.IsLockoutEnabled = true;
+                user.RequireChangePassword = requireChangePassword;
+                await _userRepository.UpdateAsync(user);
+                await uow.CompleteAsync();
+            }
+
+            return userAppService;
+        }
+
+        private async Task<long> GetUserIdAsync(string userName)
+        {
+            return await WithUnitOfWorkAsync(async () => (await _userRepository.FirstOrDefaultAsync(u => u.UserName == userName)).Id);
+        }
+
+        /// <summary>
+        /// Saving the login attempt deadlocks in entity history in the test project (#5777), so it's off while the action runs
+        /// </summary>
+        private async Task<T> WithoutEntityHistoryAsync<T>(Func<Task<T>> action)
+        {
+            var entityHistory = Resolve<IEntityHistoryConfiguration>();
+            var entityHistoryWasEnabled = entityHistory.IsEnabled;
+            try
+            {
+                entityHistory.IsEnabled = false;
+                return await action();
+            }
+            finally
+            {
+                entityHistory.IsEnabled = entityHistoryWasEnabled;
+            }
+        }
+
         private async Task<UserDto> CreateUserWithMobileNoAsync(IUserAppService userAppService, string userName, string mobileNo)
         {
             var userDto = await userAppService.CreateAsync(
