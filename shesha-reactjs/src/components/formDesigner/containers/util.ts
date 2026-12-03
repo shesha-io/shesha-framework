@@ -83,10 +83,11 @@ const countGridColumns = (template: string): number => {
   if (track !== '') tracks.push(track);
 
   return tracks.reduce((count, t) => {
-    const repeat = /^repeat\(\s*([^,]+),/.exec(t);
+    // repeat(times, tracks): every track of the body is repeated
+    const repeat = /^repeat\(\s*([^,]+),(.*)\)$/s.exec(t);
     if (repeat === null) return count + 1;
     const times = Number(repeat[1]);
-    return count + (Number.isInteger(times) ? times : 2);
+    return count + (Number.isInteger(times) ? times * countGridColumns(repeat[2] ?? '') : 2);
   }, 0);
 };
 

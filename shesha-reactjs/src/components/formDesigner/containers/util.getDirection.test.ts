@@ -18,5 +18,7 @@ describe('getDirection', () => {
     expect(getDirection({ display: 'inline-grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' })).toBe('horizontal');
     expect(getDirection({ display: 'grid', gridTemplateColumns: '[start] minmax(0, 1fr) [end]' })).toBe('vertical');
     expect(getDirection({ display: 'grid', gridColumnsCount: 3, gridTemplateColumns: 'repeat(1, 1fr)' })).toBe('vertical');
+    expect(getDirection({ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr 1fr)' })).toBe('horizontal');
+    expect(getDirection({ display: 'grid', gridTemplateColumns: 'repeat(1, [a] minmax(0, 1fr) [b])' })).toBe('vertical');
   });
 });
