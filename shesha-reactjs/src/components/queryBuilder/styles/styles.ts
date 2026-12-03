@@ -372,7 +372,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         }
 
         .sha-query-builder-function-call .${prefixCls}-select,
-        .sha-query-builder-function-call > .${prefixCls}-input,
+        .sha-query-builder-function-call .${prefixCls}-input,
         .sha-query-builder-function-call .${prefixCls}-input-number {
             height: auto !important;
             min-height: 0;
@@ -408,13 +408,9 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             display: none;
         }
 
-        .sha-query-builder-function-call > *:focus-within {
+        .sha-query-builder-function-call :is(.${prefixCls}-select, .${prefixCls}-input, .${prefixCls}-input-number):focus-within {
             outline: 2px solid ${token.colorPrimaryBorder};
             outline-offset: -2px;
-        }
-
-        .sha-query-builder-function-call .${prefixCls}-select-selection-item {
-            text-overflow: ellipsis;
         }
 
         .sha-query-builder-function-select {
