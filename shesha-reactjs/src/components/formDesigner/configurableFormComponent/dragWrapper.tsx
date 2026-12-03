@@ -98,6 +98,7 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
   return (
     <div
       {...{ [DRAG_WRAPPER_MARKER]: true }}
+      {...{ [DRAG_WRAPPER_MARKER]: true }}
       className={props.className}
       onClick={onClick}
       onMouseOver={onMouseOver}
