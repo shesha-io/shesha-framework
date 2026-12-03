@@ -26,7 +26,7 @@ import { IStyleValue } from '@/providers';
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { EMPTY_STYLE } from '@/styles/variables';
 import { useComponentApi } from '@/providers/componentApi/hooks';
-import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 
 const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
   styleGroup: 'common-containers',

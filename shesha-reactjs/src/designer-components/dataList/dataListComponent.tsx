@@ -19,7 +19,7 @@ import { DataListApi } from "@/componentsApi/dataListApi";
 import apiCode from "../../componentsApi/dataListApi.ts?raw";
 import { migratePermissionsToVisiblePermissions } from "../_common-migrations/migratePermissionsToVisiblePermissions";
 import { AddNewItem } from "./configurableActions";
-import { dataContextRequired } from "../dataTable/utils";
+import { dataContextRequired } from "../dataTable/requiredParent";
 
 const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
   type: 'datalist',

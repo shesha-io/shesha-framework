@@ -6,7 +6,8 @@ import { TableViewSelector } from './tableViewSelector';
 import { getSettings } from './settingsForm';
 import { useStyles } from '../tableContext/styles';
 import { useComponentValidation } from '@/providers/validationErrors';
-import { dataContextRequired, validationError } from '../utils';
+import { validationError } from '../utils';
+import { dataContextRequired } from '../requiredParent';
 import { useDataTableStoreOrUndefined } from '@/providers/dataTable/hooks';
 
 import { isNonEmptyArray } from '@/utils/array';

@@ -129,7 +129,7 @@ export type ThemeComponentGroup = 'input' | 'inline' | 'standard' | 'layout';
 
 /** A component that has to enclose another one, at any depth, for it to work. */
 export interface IRequiredParent {
-  types: string[];
+  readonly types: readonly string[];
   /** Explains the requirement to the user, e.g. "A Data Table must be placed inside a Data Context." */
   message: string;
 }

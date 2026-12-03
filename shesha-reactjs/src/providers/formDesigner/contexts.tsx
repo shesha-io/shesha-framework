@@ -82,11 +82,14 @@ type FormDesignerState = {
   selectedComponentId: string | undefined;
   isDragging: boolean;
   hasDragged: boolean;
-  overContainerId: string;
+  /** The container the dragged item is over, when there is one. */
+  overContainerId: string | undefined;
   refusedDrop: IDropRefusal | undefined;
   /** Type of the component being dragged, when known. */
   draggedType: string | undefined;
-  /** Where the pointer is while an item is dragged over the designer. */
+  /** Id of the component being moved, when it is one on the form. */
+  draggedId: string | undefined;
+  /** Where the pointer is while an item is dragged over the designer; undefined while it is outside. */
   dragPointer: IDragPointer | undefined;
 
   isDataModified: boolean;
@@ -118,7 +121,7 @@ type FormDesignerActions = {
   endDraggingNewItem: () => void;
   /** `componentId`: the component dragged out of the container. */
   startDragging: (containerId: string, componentId?: string) => void;
-  dragOver: (containerId: string) => void;
+  dragOver: (containerId: string | undefined) => void;
   endDragging: () => void;
   /**
    * Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item.

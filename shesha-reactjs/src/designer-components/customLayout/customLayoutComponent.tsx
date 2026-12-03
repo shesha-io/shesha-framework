@@ -7,7 +7,7 @@ import { getSettings } from './settingsForm';
 import { defaultStyles } from './utils';
 import { useStyles } from './styles';
 import { CustomLayoutComponentDefinition } from './interfaces';
-import { getDirection } from '../container/containerComponent';
+import { getDirection } from '@/components/formDesigner/containers/util';
 
 const CustomLayoutComponent: CustomLayoutComponentDefinition = {
   showInThemeEditor: false,

@@ -1,10 +1,11 @@
 import { getFormSettingsFormMarkup } from '@/components/formDesigner/formSettings';
 import { getComponentDefinitions } from '../defaults/toolboxComponents';
 import { EMPTY_FLAT_COMPONENTS_STRUCTURE, FormMarkupWithSettings, ROOT_COMPONENT_KEY } from '../models';
-import { componentsTreeToFlatStructure, findComponent } from '../utils';
+import { componentsTreeToFlatStructure, findComponent, getContextualConfigurableActionGetter, isComponentHidden } from '../utils';
 import * as nestedContainers from './custom-containers.json';
 
 import { makeFormBuliderFactory } from '@/form-factory/implementation';
+import { IToolboxComponent } from '@/interfaces';
 
 describe('componentsTreeToFlatStructure()', () => {
   const componentDefinitions = getComponentDefinitions();
@@ -49,5 +50,31 @@ describe('componentsTreeToFlatStructure()', () => {
       component.type === 'endpointsAutocomplete' && component.propertyName === 'dataLoadersSettings.gql.staticEndpoint.url',
     );
     expect(endpointAutocomplete).toBeDefined();
+  });
+});
+
+/*
+ * The containers of a component (tabs, columns, wizard steps) lead up to the component, so what is decided by the chain of
+ * a component's parents takes the component into account too, in the designer and in a live form.
+ */
+describe('components inside the containers of a component (a tab of Tabs)', () => {
+  const components = Object.fromEntries(getComponentDefinitions());
+  const markup = (hidden: boolean): FormMarkupWithSettings['components'] => [{
+    id: 'tabs1', type: 'tabs', propertyName: 'tabs1', hidden,
+    tabs: [{ id: 'tab1', title: 'Tab 1', components: [{ id: 'text1', type: 'textField', propertyName: 'text1' }] }],
+  }] as unknown as FormMarkupWithSettings['components'];
+
+  it('are hidden with the component, so their validation rules are left out', () => {
+    expect(isComponentHidden(componentsTreeToFlatStructure(components, markup(true)), 'text1', {})).toBe(true);
+    expect(isComponentHidden(componentsTreeToFlatStructure(components, markup(false)), 'text1', {})).toBe(false);
+  });
+
+  it('find the configurable actions of the component', () => {
+    const action = { name: 'refresh', owner: 'tabs1' };
+    const getComponent = (type: string): IToolboxComponent | undefined =>
+      type === 'tabs' ? ({ type, actions: [action] } as unknown as IToolboxComponent) : undefined;
+    const getAction = getContextualConfigurableActionGetter(componentsTreeToFlatStructure(components, markup(false)), getComponent);
+
+    expect(getAction({ componentId: 'text1', owner: 'tabs1', name: 'refresh' })).toBe(action);
   });
 });

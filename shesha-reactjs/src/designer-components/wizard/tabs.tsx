@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
-import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import ParentProvider from '@/providers/parentProvider/index';
 import { FC, useEffect, useMemo } from 'react';

@@ -47,7 +47,7 @@ export const designerClassNames = {
   unregisteredComponentContainer: "unregistered-component-container",
   unregisteredComponentMessage: "unregistered-component-message",
   selectedComponent: "selected",
-  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horisontal",
+  shaSortableGhostBarHorizontal: "sha-sortable-ghost-bar-horizontal",
   shaSortableGhostBarVertical: "sha-sortable-ghost-bar-vertical",
 };
 const useStylesResponse = {

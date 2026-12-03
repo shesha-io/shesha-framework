@@ -6,7 +6,8 @@ import { Tooltip } from 'antd';
 import { useFormDesigner, useFormDesignerSelectedComponentId, useFormDesignerIsDebug, useFormDesignerIsDragging } from '@/providers/formDesigner';
 import { FunctionOutlined } from '@ant-design/icons';
 import { isDefined } from '@/utils';
-import { ContainerFrame, getComponentDisplayName } from '../containers/containerFrame';
+import { ContainerFrame } from '../containers/containerFrame';
+import { getComponentDisplayName } from '../containers/containerName';
 
 interface IDragWrapperProps {
   componentId: string;
@@ -101,7 +102,6 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
       onClick={onClick}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
-      style={{ position: 'relative' }}
     >
       <ContainerFrame containerId={componentModel.id} name={getComponentDisplayName(componentModel)} />
       {props.children}

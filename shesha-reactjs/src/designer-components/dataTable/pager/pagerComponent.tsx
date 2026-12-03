@@ -11,7 +11,7 @@ import { IPagerComponentProps, PagerComponentDefinition } from './interfaces';
 import { EMPTY_STYLE } from '@/styles/variables';
 import { DEFAULT_DESIGNER_PADDING } from '@/components/formDesigner/utils/stylingUtils';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
-import { dataContextRequired } from '../utils';
+import { dataContextRequired } from '../requiredParent';
 
 const PagerComponent: PagerComponentDefinition = {
   themeGroup: 'inline',

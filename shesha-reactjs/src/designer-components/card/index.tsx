@@ -1,5 +1,5 @@
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
-import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 import { IToolboxComponent } from '@/interfaces';
 import { useForm } from '@/providers/form';
 

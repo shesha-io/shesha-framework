@@ -27,7 +27,7 @@ import { unwrapModel } from '@/hooks/formComponentHooks';
 import { TypedProxy } from '@/providers/form/observableProxy';
 import { IApplicationContext, standardActualModelPropertyFilter } from '@/providers/form/utils';
 import { isConfigurableFormComponent } from '@/providers/form/models';
-import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 
 import apiCode from "../../componentsApi/componentApi.ts?raw";
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';

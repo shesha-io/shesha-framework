@@ -201,16 +201,44 @@ const useFormDesignerIsModified = (): boolean => {
   return useFormDesigner().isDataModified;
 };
 
-const useFormDesignerOverContainerId = (): string => {
-  useFormDesignerSubscription('dragOver');
-  return useFormDesigner().overContainerId;
-};
+/**
+ * What `select` picks from the drag state of the designer. Unlike useFormDesignerSubscription, it re-renders only when the
+ * picked value changes: every component on the form reads the drag state, and most of them aren't affected by a change.
+ */
+function useFormDesignerDragState<T>(select: (designer: IFormDesignerInstance) => T): T {
+  const formDesigner = useFormDesigner();
+
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => formDesigner.subscribe('drag-over', onStoreChange),
+    [formDesigner],
+  );
+  const getSnapshot = (): T => select(formDesigner);
+
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+/** Whether the item is dragged over the container (`over`), or the container refused it (`refused`). */
+type ContainerDropState = 'over' | 'refused' | undefined;
+
+const useFormDesignerContainerDropState = (containerId: string): ContainerDropState =>
+  useFormDesignerDragState((designer) => !isDefined(designer.dragPointer)
+    // the pointer is outside the designer
+    ? undefined
+    : designer.refusedDrop?.containerId === containerId
+      ? 'refused'
+      : designer.overContainerId === containerId ? 'over' : undefined);
+
+/** Whether the component is the one being moved. */
+const useFormDesignerIsDragged = (componentId: string | undefined): boolean =>
+  useFormDesignerDragState((designer) => isDefined(componentId) && designer.draggedId === componentId);
 
 /** The container under the pointer that refused the component being dragged, and why. */
-const useFormDesignerRefusedDrop = (): IDropRefusal | undefined => {
-  useFormDesignerSubscription('dragOver');
-  return useFormDesigner().refusedDrop;
-};
+const useFormDesignerRefusedDrop = (): IDropRefusal | undefined =>
+  useFormDesignerDragState((designer) => designer.refusedDrop);
+
+/** Type of the component being dragged, when known. */
+const useFormDesignerDraggedType = (): string | undefined =>
+  useFormDesignerDragState((designer) => designer.draggedType);
 
 /** Where the pointer is while an item is dragged over the designer. */
 const useFormDesignerDragPointer = (): IDragPointer | undefined => {
@@ -218,10 +246,8 @@ const useFormDesignerDragPointer = (): IDragPointer | undefined => {
   return useFormDesigner().dragPointer;
 };
 
-const useFormDesignerIsDragging = (): boolean => {
-  useFormDesignerSubscription('dragOver');
-  return useFormDesigner().isDragging;
-};
+const useFormDesignerIsDragging = (): boolean =>
+  useFormDesignerDragState((designer) => designer.isDragging);
 
 const useFormDesignerUndoRedo = (): IUndoable => {
   useFormDesignerSubscription('history');
@@ -253,7 +279,9 @@ export {
   useFormDesignerSettingsPanelElement,
   useFormDesignerUndoRedo,
   useFormDesignerSettingsEditorVisible,
-  useFormDesignerOverContainerId,
+  useFormDesignerContainerDropState,
+  useFormDesignerDraggedType,
+  useFormDesignerIsDragged,
   useFormDesignerRefusedDrop,
   useFormDesignerDragPointer,
   useFormDesignerIsDragging,

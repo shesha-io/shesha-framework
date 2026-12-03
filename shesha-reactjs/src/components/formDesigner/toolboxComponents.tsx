@@ -10,8 +10,7 @@ import { useFormDesigner } from '@/providers/formDesigner';
 import { useStyles } from './styles/styles';
 import { useFormDesignerComponentGroups } from '@/providers/form/hooks';
 import { isDefined } from '@/utils/nullables';
-import Sortable, { SortableEvent } from 'sortablejs';
-import { getDropContainerId } from './containers/containerFrame';
+import { SortableEvent } from 'sortablejs';
 import { hideDragImage } from './containers/dragChip';
 
 type PanelType = Required<CollapseProps>['items'][number];
@@ -31,8 +30,7 @@ export const ToolboxComponents: FC = () => {
   const { styles } = useStyles();
 
   const toolboxComponentGroups = useFormDesignerComponentGroups();
-
-  const { startDraggingNewItem, endDraggingNewItem, dragOver } = useFormDesigner();
+  const { startDraggingNewItem, endDraggingNewItem } = useFormDesigner();
 
   const filteredGroups = useMemo<IToolboxComponentGroup[]>(() => {
     if (!Boolean(searchText)) return [...toolboxComponentGroups];
@@ -54,11 +52,6 @@ export const ToolboxComponents: FC = () => {
 
   const onDragStart = (evt: SortableEvent, components: IToolboxComponent[]): void => {
     startDraggingNewItem(isDefined(evt.oldIndex) ? components[evt.oldIndex]?.type : undefined);
-  };
-
-  const handleMove = (evt: Sortable.MoveEvent): boolean => {
-    dragOver(getDropContainerId(evt));
-    return true;
   };
 
   const onDragEnd = (): void => {
@@ -99,7 +92,6 @@ export const ToolboxComponents: FC = () => {
               draggable={`.${styles.shaToolboxComponent}`}
               ghostClass={styles.shaComponentGhost}
               onStart={(evt) => onDragStart(evt, visibleComponents)}
-              onMove={handleMove}
               onEnd={onDragEnd}
               setData={hideDragImage}
               className={styles.shaToolboxPanelComponents}

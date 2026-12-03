@@ -1,6 +1,7 @@
 import { CSSProperties } from 'react';
 import { ICommonContainerProps } from '@/interfaces';
 import { isDefined } from '@/utils';
+import { ContainerDirection } from '../common/interfaces';
 
 type AlignmentProps = Pick<
   ICommonContainerProps,
@@ -61,4 +62,15 @@ export const getAlignmentStyle = ({
     style['gridTemplateColumns'] = `repeat(${gridColumnsCount}, minmax(0, 1fr))`;
   }
   return style;
+};
+
+type DirectionProps = Pick<CSSProperties, 'display' | 'flexDirection'> & Pick<ICommonContainerProps, 'gridColumnsCount'>;
+
+/** Direction the components of a container are laid out in, by its display settings: where a dragged component goes in. */
+export const getDirection = ({ display, flexDirection, gridColumnsCount }: DirectionProps): ContainerDirection => {
+  if (display === 'flex')
+    return (flexDirection ?? '').startsWith('column') ? 'vertical' : 'horizontal';
+  if (display === 'grid' || display === 'inline-grid')
+    return (gridColumnsCount ?? 0) > 1 ? 'horizontal' : 'vertical';
+  return 'vertical';
 };

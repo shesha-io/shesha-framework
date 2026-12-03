@@ -120,7 +120,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   hasDragged: boolean;
 
-  overContainerId: string;
+  overContainerId: string | undefined = undefined;
 
   refusedDrop: IDropRefusal | undefined = undefined;
 
@@ -128,8 +128,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   dragPointer: IDragPointer | undefined = undefined;
 
-  /** Id of the component being moved, when it is one on the form. */
-  private draggedId: string | undefined = undefined;
+  draggedId: string | undefined = undefined;
 
   /** Whether a container has been asked to take the item on the current dragover. */
   private isDropAsked = false;
@@ -182,7 +181,6 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.formMode = 'designer';
     this.isDragging = false;
     this.hasDragged = false;
-    this.overContainerId = '';
     this.isDataModified = false;
     this.subscriptions = new Map<FormDesignerSubscriptionType, Set<FormDesignerSubscription>>();
     this.validationCollector = new ValidationCollector();
@@ -838,6 +836,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   startDraggingNewItem = (componentType?: string): void => {
     this.hasDragged = true;
     this.draggedType = componentType;
+    this.notifySubscribers(['drag-over']);
   };
 
   endDraggingNewItem = (): void => {
@@ -845,8 +844,8 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.draggedType = undefined;
     this.refusedDrop = undefined;
     this.setDragPointer(undefined);
-    this.overContainerId = '';
-    this.notifySubscribers(['dragOver']);
+    this.overContainerId = undefined;
+    this.notifySubscribers(['drag-over']);
   };
 
   startDragging = (containerId: string, componentId?: string): void => {
@@ -856,14 +855,14 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.draggedType = isDefined(component) && isConfigurableFormComponent(component) ? component.type : undefined;
     this.draggedId = isDefined(component) ? componentId : undefined;
     this.overContainerId = containerId;
-    this.notifySubscribers(['dragOver']);
+    this.notifySubscribers(['drag-over']);
   };
 
-  dragOver = (containerId: string): void => {
-    // SortableJS reports every move, most of them over the same container
+  dragOver = (containerId: string | undefined): void => {
+    // the containers report every move, most of them within the same container
     if (this.overContainerId === containerId) return;
     this.overContainerId = containerId;
-    this.notifySubscribers(['dragOver']);
+    this.notifySubscribers(['drag-over']);
   };
 
   endDragging = (): void => {
@@ -872,8 +871,8 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.draggedId = undefined;
     this.refusedDrop = undefined;
     this.setDragPointer(undefined);
-    this.overContainerId = '';
-    this.notifySubscribers(['dragOver']);
+    this.overContainerId = undefined;
+    this.notifySubscribers(['drag-over']);
   };
 
   startDragOver = (pointer?: IDragPointer): void => {
@@ -884,17 +883,19 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   };
 
   leaveDesigner = (): void => {
+    // the frames and the drag chip hide until the pointer is back (startDragOver); the container that holds the item is
+    // kept, as it may not change when the pointer comes back, and the containers are asked to take the item again
     this.setDragPointer(undefined);
-    // the frames go with the drag chip: they show the container under the pointer
     this.setRefusedDrop(undefined);
-    this.dragOver('');
   };
 
   private setDragPointer = (pointer: IDragPointer | undefined): void => {
     // the browser repeats dragover while the pointer stands still
     if (this.dragPointer?.x === pointer?.x && this.dragPointer?.y === pointer?.y) return;
+    // the frames show only while the pointer is over the designer
+    const isOverChanged = isDefined(this.dragPointer) !== isDefined(pointer);
     this.dragPointer = pointer;
-    this.notifySubscribers(['drag-pointer']);
+    this.notifySubscribers(isOverChanged ? ['drag-pointer', 'drag-over'] : ['drag-pointer']);
   };
 
   askToDropInto = (containerId: string, markupContainerId: string = containerId): boolean => {
@@ -907,7 +908,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       : isDefined(this.draggedType)
         ? getUnmetRequirement(this.draggedType, ancestorTypes, getRequiredParent)
         : undefined;
-    // after the container under the pointer, SortableJS asks the ones around it while they refuse: only the first one is shown
+    // The first container asked on a dragover is the one under the pointer: startDragOver runs first, in the capture phase
+    // on the designer, and the event then bubbles up from the innermost list. SortableJS asks each list on the way while
+    // they refuse, as a refusal doesn't stop the event, so only the first answer is shown (see the refusedDrop tests).
     if (!this.isDropAsked) {
       this.isDropAsked = true;
       this.setRefusedDrop(isDefined(requirement) ? { containerId, message: requirement.message } : undefined);
@@ -919,7 +922,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     // a container refuses the same component for the same reason all the time it is dragged
     if (this.refusedDrop?.containerId === refusal?.containerId) return;
     this.refusedDrop = refusal;
-    this.notifySubscribers(['dragOver']);
+    this.notifySubscribers(['drag-over']);
   };
 
   setSelectedComponent = (id: string): void => {

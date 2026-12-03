@@ -37,7 +37,7 @@ export const useStyles = createStyles(({ css, cx, token }, model: IConfigurableF
                       grows with it and its text drifts out of line with the input. Pinning the
                       label to the input's own height keeps it aligned to the input alone, so the
                       message never moves it. Falls back to 100% when no height is configured. */
-                  height: ${isExactDimensionValue(height) ? height : 'stretch' /* ToDo: AS - review this */};
+                  height: ${isExactDimensionValue(height) ? height : 'max-content' /* ToDo: AS - review this */};
                   `
                   : ''};
 

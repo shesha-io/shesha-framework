@@ -1,4 +1,4 @@
-import { getContainerName } from '@/components/formDesigner/containers/containerFrame';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName, migrateStylingBoxToJson } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateVisibility } from '@/designer-components/_common-migrations/migrateVisibility';

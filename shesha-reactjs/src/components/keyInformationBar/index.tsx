@@ -4,7 +4,8 @@ import { CSSProperties, FC } from 'react';
 import { useStyles } from './style';
 import { addPx } from '@/utils/style';
 import ComponentsContainer from '../formDesigner/containers/componentsContainer';
-import { getContainerName } from '../formDesigner/containers/containerFrame';
+import { getContainerName } from '../formDesigner/containers/containerName';
+import { getDirection } from '../formDesigner/containers/util';
 import { isNullOrWhiteSpace } from '@/utils';
 
 const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
@@ -41,7 +42,7 @@ const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
               <ComponentsContainer
                 containerId={item.id}
                 name={getContainerName(props, `Item ${i + 1}`)}
-                dropDirection={(itemStyle.flexDirection ?? '').startsWith('row') ? 'horizontal' : 'vertical'}
+                dropDirection={getDirection(itemStyle)}
                 wrapperStyle={{
                   padding: addPx(item.padding) ?? '0px',
                   maxWidth: vertical ? '100%' : addPx(item.width),

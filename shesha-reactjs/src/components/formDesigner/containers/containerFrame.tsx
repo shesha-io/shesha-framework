@@ -1,26 +1,8 @@
-import { useFormDesignerOverContainerId, useFormDesignerRefusedDrop } from "@/providers/formDesigner";
-import { IConfigurableFormComponent } from "@/providers/form/models";
+import { useFormDesignerContainerDropState } from "@/providers/formDesigner";
 import { createStyles } from "@/styles";
 import classNames from "classnames";
 import { FC } from "react";
-import Sortable from "sortablejs";
-
-export const getComponentDisplayName = (component: IConfigurableFormComponent): string =>
-  component.componentName ?? component.propertyName ?? component.type;
-
-/** Name shown on the frame of a container that belongs to `owner`, e.g. `tabs1 > Details` for a tab. */
-export const getContainerName = (owner: IConfigurableFormComponent, part: string): string =>
-  `${getComponentDisplayName(owner)} > ${part}`;
-
-/**
- * Attribute with the id of the drop container, on the parent element of its drop list: the root element of the component
- * when the container is the component itself (set by KnownFormComponent), otherwise the wrapper ComponentsContainerDesigner puts around it.
- */
-const DROP_CONTAINER_ID_ATTR = 'data-sha-c-id';
-
-/** Id of the drop container SortableJS is moving the dragged item into. */
-export const getDropContainerId = (evt: Sortable.MoveEvent): string =>
-  evt.to.parentElement?.getAttribute(DROP_CONTAINER_ID_ATTR) ?? '';
+import { isDefined } from "@/utils/nullables";
 
 interface ContainerFrameProps {
   containerId: string;
@@ -57,15 +39,13 @@ const useStyles = createStyles(({ css, token }) => ({
 
 export const ContainerFrame: FC<ContainerFrameProps> = ({ containerId, name }) => {
   const { styles } = useStyles();
-  const overContainerId = useFormDesignerOverContainerId();
-  const refusedDrop = useFormDesignerRefusedDrop();
+  // re-renders only when the frame of this container changes
+  const dropState = useFormDesignerContainerDropState(containerId);
 
   // a container that refused the dragged component is framed in red; the drag chip tells why
-  const isRefused = refusedDrop?.containerId === containerId;
-
-  return isRefused || containerId === overContainerId
+  return isDefined(dropState)
     ? (
-      <div className={classNames(styles.frame, { [styles.refused]: isRefused })}>
+      <div className={classNames(styles.frame, { [styles.refused]: dropState === 'refused' })}>
         <div className={styles.label}>{name}</div>
       </div>
     )

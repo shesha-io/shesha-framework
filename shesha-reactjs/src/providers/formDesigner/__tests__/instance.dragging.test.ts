@@ -2,6 +2,10 @@ import { IToolboxComponent, IToolboxComponentGroup } from '@/interfaces';
 import { IConfigurableFormComponent, IFlatComponentsStructure, IFormSettings } from '@/providers/form/models';
 import { FormDesignerArgs, FormDesignerInstance } from '../instance';
 import { FormDesignerSubscriptionType } from '../models';
+import { act, renderHook } from '@testing-library/react';
+import { createElement, FC, PropsWithChildren } from 'react';
+import { FormDesignerContext } from '../contexts';
+import { useFormDesignerContainerDropState, useFormDesignerIsDragged } from '..';
 
 // validation and the form settings markup aren't what these tests are about, and need a full application to run
 vi.mock('../formValidator', () => ({
@@ -66,9 +70,9 @@ const watch = (designer: FormDesignerInstance, ...types: FormDesignerSubscriptio
 };
 
 describe('FormDesignerInstance dragging', () => {
-  it('tells "dragOver" subscribers when a drag starts and ends', () => {
+  it('tells "drag-over" subscribers when a drag starts and ends', () => {
     const designer = makeDesigner();
-    const counts = watch(designer, 'dragOver');
+    const counts = watch(designer, 'drag-over');
 
     designer.startDragging('a');
     expect(designer.isDragging).toBe(true);
@@ -76,14 +80,14 @@ describe('FormDesignerInstance dragging', () => {
 
     designer.endDragging();
     expect(designer.isDragging).toBe(false);
-    expect(designer.overContainerId).toBe('');
-    expect(counts).toEqual({ dragOver: 2 });
+    expect(designer.overContainerId).toBeUndefined();
+    expect(counts).toEqual({ 'drag-over': 2 });
   });
 
-  it('tells "dragOver" subscribers only when the container under the item changes', () => {
+  it('tells "drag-over" subscribers only when the container under the item changes', () => {
     const designer = makeDesigner();
     designer.startDragging('a');
-    const counts = watch(designer, 'dragOver');
+    const counts = watch(designer, 'drag-over');
 
     designer.dragOver('a');
     designer.dragOver('b');
@@ -91,20 +95,30 @@ describe('FormDesignerInstance dragging', () => {
     designer.dragOver('a');
 
     expect(designer.overContainerId).toBe('a');
-    expect(counts).toEqual({ dragOver: 2 });
+    expect(counts).toEqual({ 'drag-over': 2 });
+  });
+
+  it('tells "drag-over" subscribers when an item is dragged from the toolbox, with its type', () => {
+    const designer = makeDesigner();
+    const counts = watch(designer, 'drag-over');
+
+    designer.startDraggingNewItem('datatable');
+
+    expect(designer.draggedType).toBe('datatable');
+    expect(counts).toEqual({ 'drag-over': 1 });
   });
 
   it('clears the container under the item when a new item is dropped', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem();
     designer.dragOver('a');
-    const counts = watch(designer, 'dragOver');
+    const counts = watch(designer, 'drag-over');
 
     designer.endDraggingNewItem();
 
     expect(designer.hasDragged).toBe(false);
-    expect(designer.overContainerId).toBe('');
-    expect(counts['dragOver']).toBe(1);
+    expect(designer.overContainerId).toBeUndefined();
+    expect(counts['drag-over']).toBe(1);
   });
 });
 
@@ -186,13 +200,13 @@ describe('FormDesignerInstance refusedDrop', () => {
   it('shows why the container under the pointer refused the dragged component', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem('datatable');
-    const counts = watch(designer, 'dragOver');
+    const counts = watch(designer, 'drag-over');
 
     designer.startDragOver();
     designer.askToDropInto('outer');
 
     expect(designer.refusedDrop).toEqual({ containerId: 'outer', message: MESSAGE });
-    expect(counts['dragOver']).toBe(1);
+    expect(counts['drag-over']).toBe(1);
   });
 
   it('keeps the container under the pointer when the ones around it are asked next', () => {
@@ -251,10 +265,10 @@ describe('FormDesignerInstance refusedDrop', () => {
 });
 
 describe('FormDesignerInstance dragPointer', () => {
-  it('follows the pointer on every dragover, and tells only when it moves', () => {
+  it('follows the pointer on every dragover, and tells only when it moves, or arrives over the designer (for the frames)', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem('datatable');
-    const counts = watch(designer, 'drag-pointer', 'dragOver');
+    const counts = watch(designer, 'drag-pointer', 'drag-over');
 
     designer.startDragOver({ x: 10, y: 20 });
     designer.startDragOver({ x: 10, y: 20 });
@@ -262,7 +276,7 @@ describe('FormDesignerInstance dragPointer', () => {
 
     expect(designer.dragPointer).toEqual({ x: 11, y: 20 });
     expect(designer.draggedType).toBe('datatable');
-    expect(counts).toEqual({ 'drag-pointer': 2, 'dragOver': 0 });
+    expect(counts).toEqual({ 'drag-pointer': 2, 'drag-over': 1 });
   });
 
   it('forgets the pointer when the item leaves the designer, and when the drag ends', () => {
@@ -280,17 +294,97 @@ describe('FormDesignerInstance dragPointer', () => {
 });
 
 describe('FormDesignerInstance leaveDesigner', () => {
-  it('clears the container under the pointer and its refusal, so no frame is left behind', () => {
+  it('clears the refusal and the pointer, and keeps the container that holds the item for when the pointer is back', () => {
     const designer = makeDesigner();
     designer.startDraggingNewItem('datatable');
     designer.dragOver('outer');
     designer.startDragOver({ x: 1, y: 2 });
     designer.askToDropInto('outer');
     expect(designer.refusedDrop?.containerId).toBe('outer');
+    const counts = watch(designer, 'drag-over');
 
     designer.leaveDesigner();
 
-    expect(designer.overContainerId).toBe('');
+    expect(designer.dragPointer).toBeUndefined();
     expect(designer.refusedDrop).toBeUndefined();
+    expect(designer.overContainerId).toBe('outer');
+    expect(counts['drag-over']).toBe(2);
+
+    // back over the designer
+    designer.startDragOver({ x: 3, y: 4 });
+    expect(counts['drag-over']).toBe(3);
+  });
+});
+
+describe('useFormDesignerContainerDropState', () => {
+  const renderFrameState = (designer: FormDesignerInstance, containerId: string): { result: { current: unknown }; renders: () => number } => {
+    let renders = 0;
+    const wrapper: FC<PropsWithChildren> = ({ children }) => createElement(FormDesignerContext.Provider, { value: designer }, children);
+    const { result } = renderHook(() => {
+      renders++;
+      return useFormDesignerContainerDropState(containerId);
+    }, { wrapper });
+    return { result, renders: () => renders };
+  };
+
+  it('re-renders a frame only when its own state changes, not on every move of the item', () => {
+    const designer = makeDesigner();
+    const frame = renderFrameState(designer, 'outer');
+    const rendersBefore = frame.renders();
+
+    act(() => {
+      designer.startDragging('ctx');
+      designer.startDragOver({ x: 1, y: 1 });
+    });
+    act(() => designer.dragOver('inner'));
+    expect(frame.result.current).toBeUndefined();
+    expect(frame.renders()).toBe(rendersBefore);
+
+    act(() => designer.dragOver('outer'));
+    expect(frame.result.current).toBe('over');
+
+    act(() => {
+      designer.startDragOver({ x: 2, y: 2 });
+      designer.askToDropInto('outer');
+    });
+    expect(frame.result.current).toBe('over');
+
+    act(() => designer.leaveDesigner());
+    expect(frame.result.current).toBeUndefined();
+
+    act(() => designer.startDragOver({ x: 3, y: 3 }));
+    expect(frame.result.current).toBe('over');
+
+    act(() => designer.endDragging());
+    expect(frame.result.current).toBeUndefined();
+  });
+
+  it('tells when the container refused the dragged component', () => {
+    const designer = makeDesigner();
+    const frame = renderFrameState(designer, 'outer');
+
+    act(() => {
+      designer.startDraggingNewItem('datatable');
+      designer.startDragOver({ x: 1, y: 1 });
+      designer.askToDropInto('outer');
+    });
+
+    expect(frame.result.current).toBe('refused');
+  });
+});
+
+describe('useFormDesignerIsDragged', () => {
+  it('tells only the component being moved, from the start of the drag to its end', () => {
+    const designer = makeDesigner();
+    const wrapper: FC<PropsWithChildren> = ({ children }) => createElement(FormDesignerContext.Provider, { value: designer }, children);
+    const table = renderHook(() => useFormDesignerIsDragged('table'), { wrapper });
+    const outer = renderHook(() => useFormDesignerIsDragged('outer'), { wrapper });
+
+    act(() => designer.startDragging('inner', 'table'));
+    expect(table.result.current).toBe(true);
+    expect(outer.result.current).toBe(false);
+
+    act(() => designer.endDragging());
+    expect(table.result.current).toBe(false);
   });
 });

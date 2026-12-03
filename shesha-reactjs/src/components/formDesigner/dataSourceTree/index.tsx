@@ -9,8 +9,6 @@ import { useFormDesigner } from '@/providers/formDesigner';
 import { getIconByPropertyMetadata } from '@/utils/metadata';
 import { useStyles } from '../styles/styles';
 import { isDefined } from '@/utils/nullables';
-import Sortable from 'sortablejs';
-import { getDropContainerId } from '../containers/containerFrame';
 
 interface IProps {
   items: IPropertyMetadata[];
@@ -55,7 +53,7 @@ interface NodesWithExpanded {
 const DataSourceTree: FC<IProps> = ({ items, defaultExpandAll, searchText = "" }) => {
   const { styles } = useStyles();
   const [manuallyExpanded, setManuallyExpanded] = useState<Key[] | null>(null);
-  const { startDraggingNewItem, endDraggingNewItem, dragOver } = useFormDesigner();
+  const { startDraggingNewItem, endDraggingNewItem } = useFormDesigner();
   const treeData = useMemo<NodesWithExpanded>(() => {
     const expanded: string[] = [];
     const nodes = items.map((item) =>
@@ -106,12 +104,6 @@ const DataSourceTree: FC<IProps> = ({ items, defaultExpandAll, searchText = "" }
       startDraggingNewItem();
     };
 
-    // SortableJS reports moves to the list the item comes from
-    const handleMove = (evt: Sortable.MoveEvent): boolean => {
-      dragOver(getDropContainerId(evt));
-      return true;
-    };
-
     const onDragEnd = (): void => {
       endDraggingNewItem();
     };
@@ -131,7 +123,6 @@ const DataSourceTree: FC<IProps> = ({ items, defaultExpandAll, searchText = "" }
         draggable={`.${styles.shaToolboxComponent}`}
         ghostClass={styles.shaComponentGhost}
         onStart={onDragStart}
-        onMove={handleMove}
         onEnd={onDragEnd}
       >
         <div className={styles.shaToolboxComponent}>

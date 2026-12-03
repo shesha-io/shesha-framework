@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { StopOutlined } from '@ant-design/icons';
 import classNames from 'classnames';
 import { IToolboxComponentBase } from '@/interfaces';
-import { useFormDesigner, useFormDesignerDragPointer, useFormDesignerRefusedDrop } from '@/providers/formDesigner';
+import { useFormDesignerDraggedType, useFormDesignerDragPointer, useFormDesignerRefusedDrop } from '@/providers/formDesigner';
 import { useFormDesignerComponentGetter } from '@/providers/form/hooks';
 import { createStyles } from '@/styles';
 import { isDefined } from '@/utils/nullables';
@@ -94,7 +94,7 @@ export const DragChip: FC<IDragChipProps> = ({ component, x, y, warning }) => {
 export const DragChipOverlay: FC = () => {
   const pointer = useFormDesignerDragPointer();
   const refusedDrop = useFormDesignerRefusedDrop();
-  const { draggedType } = useFormDesigner();
+  const draggedType = useFormDesignerDraggedType();
   const getToolboxComponent = useFormDesignerComponentGetter();
   const component = isDefined(draggedType) ? getToolboxComponent(draggedType) : undefined;
 

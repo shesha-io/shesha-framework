@@ -4,7 +4,7 @@ import AdvancedFilterButtonComponent from '../advancedFilterButton/advancedFilte
 import PagerComponent from '../pager/pagerComponent';
 import QuickSearchComponent from '../quickSearch/quickSearchComponent';
 import TableViewSelectorComponent from '../tableViewSelector/tableViewSelectorComponent';
-import { dataContextRequired } from '../utils';
+import { dataContextRequired } from '../requiredParent';
 
 describe('components that need a Data Context', () => {
   it.each([
