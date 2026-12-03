@@ -42,7 +42,7 @@ const ContainerComponent: ContainerComponentDefinition = {
     return model.hidden === true ? null : (
       <ParentProvider model={model} name={`ContainerComponent-${model.id}`}>
         <ComponentsContainer
-          dropDirection={getDirection(model)}
+          dropDirection={getDirection({ ...model, ...model.styleCss })}
           containerId={model.id}
           wrapperStyle={wrappedStyleJson}
           style={model.styleCss}

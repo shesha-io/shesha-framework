@@ -32,7 +32,7 @@ const CustomLayoutComponent: CustomLayoutComponentDefinition = {
         {model.hideLabel !== true && <div className={styles.heading}>{model.label}</div>}
         <ComponentsContainer
           containerId={model.id}
-          dropDirection={getDirection(model)}
+          dropDirection={getDirection({ ...model, ...model.styleCss })}
           wrapperStyle={wrappedStyleJson}
           style={model.styleCss}
           className={cx(model.className, styles.customLayout)}
