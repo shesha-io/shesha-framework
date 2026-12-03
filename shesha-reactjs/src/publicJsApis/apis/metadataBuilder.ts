@@ -14,6 +14,11 @@ export interface StandardConstantWithCustomName {
 }
 export type StandardConstantInclusionArgs = string | StandardConstantWithCustomName;
 
+type IEntityTypeIdentifier = {
+  module: string | null;
+  name: string;
+};
+
 export interface IObjectMetadataBuilder {
   add(dataType: string, path: string, label: string): this;
   addString(path: string, label: string): this;
@@ -23,7 +28,7 @@ export interface IObjectMetadataBuilder {
   addBoolean(path: string, label: string): this;
   addArray(path: string, label: string): this;
   addAny(path: string, label: string): this;
-  addEntityAsync(path: string, label: string, entityType: string): Promise<this>;
+  addEntityAsync(path: string, label: string, entityType: string | IEntityTypeIdentifier): Promise<this>;
   addAllStandard(exclusions?: string[]): this;
   addStandard(args: StandardConstantInclusionArgs | StandardConstantInclusionArgs[]): this;
   build(): IObjectMetadata;
