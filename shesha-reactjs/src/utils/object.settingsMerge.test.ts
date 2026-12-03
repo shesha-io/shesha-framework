@@ -38,7 +38,7 @@ describe('deepMergeValues with JS-enabled settings', () => {
 
   it('still replaces a real negated expression as a whole', () => {
     const before = { condition: { '!': { and: [{ '==': [{ var: 'a' }, 1] }] } } };
-    const next = { '!': { and: [{ '==': [{ var: 'b' }, 2] }] } };
+    const next = { '!!': { var: 'b' } };
     const after = deepMergeValues(before, { condition: next });
     expect(after.condition).toEqual(next);
   });
