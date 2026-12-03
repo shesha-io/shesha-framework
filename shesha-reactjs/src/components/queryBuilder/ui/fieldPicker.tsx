@@ -12,7 +12,6 @@ interface FieldPickerProps {
   placeholder?: string | undefined;
   /** When set, only properties comparable with this one are selectable (field-to-field values). */
   compareTo?: IPropertyMetadata | undefined;
-  /** When set, only properties of these kinds are selectable (function arguments). */
   kinds?: FieldKind[] | undefined;
 }
 
