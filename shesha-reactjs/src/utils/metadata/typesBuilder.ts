@@ -425,6 +425,9 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
     if (hasTypeDefinition(property)) {
       const definition = await property.typeDefinitionLoader({ typeDefinitionBuilder: this });
 
+      if (!isDefined(definition))
+        return { typeName: 'unknown' };
+
       definition.files.forEach((file) => {
         this.makeFile(file.fileName, file.content);
       });
@@ -510,6 +513,9 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
       return undefined;
 
     const definition = await typeDefinitionLoader({ typeDefinitionBuilder: this });
+
+    if (!isDefined(definition))
+      return { typeName: 'unknown' };
 
     definition.files.forEach((file) => {
       this.makeFile(file.fileName, file.content);

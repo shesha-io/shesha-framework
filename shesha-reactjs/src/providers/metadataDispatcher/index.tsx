@@ -5,7 +5,6 @@ import {
 import {
   ModelTypeIdentifier,
   IObjectMetadata,
-  isObjectMetadata,
 } from '@/interfaces/metadata';
 import { DataTypes } from '@/interfaces/dataTypes';
 import { MetadataFetcher } from '@/utils/metadata/metadataBuilder';
@@ -32,7 +31,7 @@ const useMetadataFetcher = (): MetadataFetcher => {
   return useCallback(
     async (typeId: ModelTypeIdentifier): Promise<IObjectMetadata | null> => {
       const metadata = await getMetadata({ dataType: DataTypes.entityReference, modelType: typeId });
-      return isDefined(metadata) && isObjectMetadata(metadata)
+      return isDefined(metadata)
         ? metadata
         : null;
     },

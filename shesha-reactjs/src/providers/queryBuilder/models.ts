@@ -5,7 +5,7 @@ import { isDefined } from '@/utils/nullables';
 // Fields
 
 export interface CustomFieldSettings {
-  typeShortAlias?: string;
+  typeShortAlias?: string | undefined;
 
   entityTypeName?: string | undefined;
   entityTypeModule?: string | undefined;
