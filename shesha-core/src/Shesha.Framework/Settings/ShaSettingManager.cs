@@ -136,10 +136,20 @@ namespace Shesha.Settings
                 }
             }
 
-            settingValue.Value = JsonConvert.SerializeObject(value, setting.GetValueType(), Formatting.Indented, new JsonSerializerSettings());
+            if (value == null)
+            {
+                // Store a real null so UserSpecificGetOrNullAsync's `value.Value != null` check falls back to
+                // the setting's default on read; serializing null would store the literal text "null", which
+                // is non-null on read and fails to deserialize back into the setting's type.
+                settingValue.Value = null;
+            }
+            else
+            {
+                settingValue.Value = JsonConvert.SerializeObject(value, setting.GetValueType(), Formatting.Indented, new JsonSerializerSettings());
 
-            // null clears the user's value (same as SetAsync); only a non-null value must match the setting type
-            if (value != null && Deserialize(settingValue.Value, setting.GetValueType()) == null) throw new UserFriendlyException("Value does not match the type expected by the setting.");
+                if (Deserialize(settingValue.Value, setting.GetValueType()) == null)
+                    throw new UserFriendlyException("Value does not match the type expected by the setting.");
+            }
 
             await _settingValueRepository.InsertOrUpdateAsync(settingValue);
         }
