@@ -28,7 +28,7 @@ export const RuleRow: React.FC<RuleRowProps> = ({ rule }) => {
   const onFieldChange = (path: string | undefined): void => {
     const nextKind = getFieldKind(findField(fields, path)?.property.dataType);
     const keepOperator = operator !== undefined && operator.kinds.includes(nextKind);
-    dispatch({ type: 'setField', id: rule.id, field: path, resetOperator: !keepOperator });
+    dispatch({ type: 'setField', id: rule.id, field: path, resetOperator: !keepOperator, clearFunctionValues: field?.kind !== nextKind });
   };
 
   return (

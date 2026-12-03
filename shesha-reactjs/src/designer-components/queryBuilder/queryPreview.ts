@@ -24,7 +24,7 @@ export type QueryPreviewState =
   { status: 'idle' } |
   { status: 'loading' } |
   { status: 'ready'; totalCount: number } |
-  { status: 'failed'; error: string };
+  { status: 'failed'; error: string; detail: string };
 
 export const hasRuntimeExpressions = (logic: unknown): boolean => {
   if (Array.isArray(logic)) return logic.some(hasRuntimeExpressions);
@@ -39,18 +39,36 @@ export const extractTotalCount = (data: unknown): number | undefined => {
   return typeof totalCount === 'number' ? totalCount : undefined;
 };
 
-export const extractPreviewError = (payload: unknown): string => {
+const GENERIC_PREVIEW_ERROR = 'The query could not be checked';
+
+const toReason = (message: string): string =>
+  (message.split(/Inner Exception:\s*/).pop() ?? message)
+    .replace(/The following errors were detected during validation\./g, '')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*-\s*/, '').trim())
+    .filter((line) => line !== '')
+    .join('; ');
+
+export const extractPreviewError = (payload: unknown): { error: string; detail: string } => {
+  if (payload instanceof Error) return { error: payload.message, detail: payload.stack ?? payload.message };
   if (isRecord(payload)) {
     const error = payload['error'];
     if (isRecord(error)) {
-      const details = error['details'];
-      if (typeof details === 'string' && details.trim()) return details.trim();
-      const message = error['message'];
-      if (typeof message === 'string' && message.trim()) return message.trim();
+      const details = typeof error['details'] === 'string' && error['details'].trim() !== '' ? error['details'].trim() : undefined;
+      const message = typeof error['message'] === 'string' && error['message'].trim() !== '' ? error['message'].trim() : undefined;
+      const validationMessages = Array.isArray(error['validationErrors'])
+        ? error['validationErrors']
+          .map((item) => isRecord(item) && typeof item['message'] === 'string' ? item['message'].trim() : '')
+          .filter((item) => item !== '')
+        : [];
+      const detail = [message, details ?? validationMessages.join('\n')].filter(isDefined).filter((part) => part !== '').join('\n');
+      const sources = validationMessages.length > 0 ? validationMessages : details !== undefined ? [details] : [];
+      const reasons = Array.from(new Set(sources.map(toReason).filter((reason) => reason !== '')));
+      if (reasons.length > 0) return { error: `The query isn't valid: ${reasons.join('; ')}`, detail };
+      if (detail !== '') return { error: detail, detail };
     }
   }
-  if (payload instanceof Error) return payload.message;
-  return 'The query could not be checked';
+  return { error: GENERIC_PREVIEW_ERROR, detail: GENERIC_PREVIEW_ERROR };
 };
 
 interface UseQueryPreviewArgs {
@@ -93,11 +111,11 @@ export const useQueryPreview = ({ logic, enabled, hasErrors }: UseQueryPreviewAr
             return;
           }
           const payload: unknown = data instanceof Response ? await data.json().catch(() => undefined) : data;
-          setRequestState({ status: 'failed', error: extractPreviewError(payload) });
+          setRequestState({ status: 'failed', ...extractPreviewError(payload) });
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
-          setRequestState({ status: 'failed', error: extractPreviewError(error) });
+          setRequestState({ status: 'failed', ...extractPreviewError(error) });
         });
     }, PREVIEW_DEBOUNCE_MS);
 

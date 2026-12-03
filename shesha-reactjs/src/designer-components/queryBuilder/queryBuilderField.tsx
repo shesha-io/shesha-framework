@@ -31,8 +31,8 @@ const QueryPreviewLine: FC<{ state: QueryPreviewState }> = ({ state }) => {
       return <Typography.Text type="secondary">{`Matches ${state.totalCount} ${state.totalCount === 1 ? 'record' : 'records'}`}</Typography.Text>;
     case 'failed':
       return (
-        <Tooltip title={state.error}>
-          <Typography.Text type="danger" ellipsis style={{ maxWidth: 480 }}>
+        <Tooltip title={state.detail}>
+          <Typography.Text type="danger">
             {state.error}
           </Typography.Text>
         </Tooltip>
@@ -267,7 +267,10 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
         destroyOnHidden
         footer={(originNode: ReactNode) => (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+            <div
+              style={{ flex: 1, minWidth: 0, textAlign: 'left' }}
+              {...(preview.status === 'failed' ? { 'data-preview-error': preview.detail } : {})}
+            >
               <QueryPreviewLine state={preview} />
             </div>
             <div style={{ flexShrink: 0 }}>{originNode}</div>

@@ -14,7 +14,7 @@ describe('query model reducer', () => {
     let tree = createEmptyTree();
     tree = queryReducer(tree, { type: 'addRule', groupId: tree.id });
     const rule = ruleAt(tree, 0);
-    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'age', resetOperator: true });
+    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'age', resetOperator: true, clearFunctionValues: true });
     tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'between' });
     expect(ruleAt(tree, 0).values).toHaveLength(2);
     tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'is_null' });
@@ -27,9 +27,34 @@ describe('query model reducer', () => {
     const rule = ruleAt(tree, 0);
     tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'is' });
     tree = queryReducer(tree, { type: 'setValue', id: rule.id, index: 0, value: { source: 'value', value: 'x' } });
-    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'other', resetOperator: true });
+    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'other', resetOperator: true, clearFunctionValues: true });
     expect(ruleAt(tree, 0).operator).toBeUndefined();
     expect(ruleAt(tree, 0).values).toHaveLength(0);
+  });
+
+  it('clears a function value when the field changes to a different kind but keeps the rest', () => {
+    let tree = createEmptyTree();
+    tree = queryReducer(tree, { type: 'addRule', groupId: tree.id });
+    const rule = ruleAt(tree, 0);
+    tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'is' });
+    tree = queryReducer(tree, {
+      type: 'setValue', id: rule.id, index: 0,
+      value: { source: 'function', name: 'toUpperCase', args: [{ kind: 'field', path: 'firstName' }] },
+    });
+    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'age', resetOperator: false, clearFunctionValues: true });
+    expect(ruleAt(tree, 0).operator).toBe('is');
+    expect(ruleAt(tree, 0).values[0]).toEqual({ source: 'value' });
+  });
+
+  it('keeps a function value when the field changes to one of the same kind', () => {
+    let tree = createEmptyTree();
+    tree = queryReducer(tree, { type: 'addRule', groupId: tree.id });
+    const rule = ruleAt(tree, 0);
+    tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'is' });
+    const fn = { source: 'function', name: 'toUpperCase', args: [{ kind: 'field', path: 'firstName' }] } as const;
+    tree = queryReducer(tree, { type: 'setValue', id: rule.id, index: 0, value: fn });
+    tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'lastName', resetOperator: false, clearFunctionValues: false });
+    expect(ruleAt(tree, 0).values[0]).toEqual(fn);
   });
 
   it('switching a value source replaces the slot with a fresh value of that source', () => {
