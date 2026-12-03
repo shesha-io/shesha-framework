@@ -29,7 +29,10 @@ export type QueryPreviewState =
 export const hasRuntimeExpressions = (logic: unknown): boolean => {
   if (Array.isArray(logic)) return logic.some(hasRuntimeExpressions);
   if (!isRecord(logic)) return false;
-  return Object.entries(logic).some(([key, args]) => key === 'evaluate' || hasRuntimeExpressions(args));
+  return Object.entries(logic).some(([key, args]) =>
+    key === 'evaluate' ||
+    (key === 'is_satisfied' && Array.isArray(args) && typeof args[1] === 'string') ||
+    hasRuntimeExpressions(args));
 };
 
 export const extractTotalCount = (data: unknown): number | undefined => {

@@ -66,6 +66,14 @@ const toQueryField = (property: IProperty): QueryField => ({
   settings: isCustomSettings(property.fieldSettings) ? property.fieldSettings : {},
 });
 
+const findBySegments = (fields: IProperty[], segments: string[]): IProperty | undefined => {
+  const [head, ...rest] = segments;
+  if (head === undefined) return undefined;
+  const node = fields.find((field) => field.propertyName === head);
+  if (!node) return undefined;
+  return rest.length === 0 ? node : findBySegments(node.childProperties, rest);
+};
+
 /** Finds a property by its full dotted path; nested properties carry their full path in `propertyName`. */
 export const findProperty = (fields: IProperty[], path: string | undefined): IProperty | undefined => {
   if (!isDefined(path) || path === '') return undefined;
@@ -76,7 +84,7 @@ export const findProperty = (fields: IProperty[], path: string | undefined): IPr
       if (nested) return nested;
     }
   }
-  return undefined;
+  return findBySegments(fields, path.split('.'));
 };
 
 export const findField = (fields: IProperty[], path: string | undefined): QueryField | undefined => {

@@ -17,6 +17,11 @@ describe('hasRuntimeExpressions', () => {
     expect(hasRuntimeExpressions(undefined)).toBe(false);
     expect(hasRuntimeExpressions('{{data.id}}')).toBe(false);
   });
+
+  it('treats a specification condition as a runtime expression, but not a plain specification', () => {
+    expect(hasRuntimeExpressions({ and: [{ is_satisfied: [{ var: 'Ns.Spec' }, 'return data.x;'] }] })).toBe(true);
+    expect(hasRuntimeExpressions({ and: [{ is_satisfied: [{ var: 'Ns.Spec' }] }] })).toBe(false);
+  });
 });
 
 describe('extractTotalCount', () => {
