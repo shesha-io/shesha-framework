@@ -141,7 +141,7 @@ export const RuleValueEditor: React.FC<RuleValueEditorProps> = ({ rule, field, o
             {showRangeSeparator && index > 0 && (
               <div className="sha-query-builder-value-range-separator" aria-hidden="true">-</div>
             )}
-            <div className={classNames('sha-query-builder-value-editor-slot', 'sha-query-builder-control-slot', valueAt(index).source === 'expression' && 'is-function')}>
+            <div className={classNames('sha-query-builder-value-editor-slot', 'sha-query-builder-control-slot', (valueAt(index).source === 'expression' || valueAt(index).source === 'function') && 'is-function')}>
               {renderSourceSelector(index)}
               {renderEditor(index)}
             </div>

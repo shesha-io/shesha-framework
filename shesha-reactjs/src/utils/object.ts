@@ -80,6 +80,8 @@ const JSON_LOGIC_OPERATORS = new Set([
  * Such nodes are values to replace, never structures to merge: merging `{or}` into `{and}` corrupts both.
  * `{ min: 1, max: 10 }` is a settings bag, not a node, and still merges field by field.
  */
+const OBJECT_ARGUMENT_OPERATORS = new Set(['!', '!!', 'is_satisfied']);
+
 export const isJsonLogicNode = (value: unknown): value is Record<string, unknown> => {
   if (!isRecord(value)) return false;
   const keys = Object.keys(value);
@@ -87,7 +89,8 @@ export const isJsonLogicNode = (value: unknown): value is Record<string, unknown
   if (keys.length !== 1 || key === undefined || !JSON_LOGIC_OPERATORS.has(key)) return false;
   const args = value[key];
   if (key === 'var') return typeof args === 'string';
-  return Array.isArray(args) || isRecord(args);
+  if (Array.isArray(args)) return true;
+  return OBJECT_ARGUMENT_OPERATORS.has(key) && isJsonLogicNode(args);
 };
 
 const isOpaqueObject = (value: object): boolean =>

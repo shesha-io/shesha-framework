@@ -3,7 +3,7 @@ import { evaluateString } from '@/providers/form/utils';
 import { isNullOrWhiteSpace } from '@/utils/nullables';
 import { EvaluationContext, ExpressionEvaluator, ExpressionResult } from '../types';
 
-const TEMPLATE_PATTERN = /\{\{(?:(?!}}).)*\}\}/g;
+const TEMPLATE_PATTERN = /\{\{(?:(?!}})[\s\S])*\}\}/g;
 const SINGLE_TEMPLATE_PATTERN = /^\s*\{\{([\s\S]*?)\}\}\s*$/;
 const STRING_LITERAL_PATTERN = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g;
 const SAFE_EXPRESSION_PATTERN = /^[A-Za-z0-9_$\s.'"(),+\-*/<>=!&|?:]+$/;
@@ -91,11 +91,11 @@ export const createMustacheEvaluator = (): ExpressionEvaluator => {
         return unevaluated.length > 0 ? { status: 'empty', unevaluated } : { status: 'resolved', value };
       }
 
-      let result = expression;
-      for (const template of templates) {
-        const value = resolveTemplate(template);
-        result = result.replaceAll(template, isEmptyValue(value) ? '' : String(value));
-      }
+      const values = new Map(templates.map((template) => [template, resolveTemplate(template)]));
+      const result = expression.replace(TEMPLATE_PATTERN, (match) => {
+        const value = values.get(match);
+        return isEmptyValue(value) ? '' : String(value);
+      });
       return unevaluated.length > 0 ? { status: 'empty', unevaluated } : { status: 'resolved', value: result };
     },
   };

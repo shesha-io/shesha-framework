@@ -76,7 +76,7 @@ const FunctionArgEditorControl: React.FC<FunctionArgEditorProps> = ({ argDef, va
             onChange={(path) => onChange({ kind: 'field', path })}
             readOnly={readOnly}
             placeholder="Select field"
-            compareTo={field.settings.propertyMetadata}
+            kinds={argDef.editor === 'date-base' ? ['date', 'datetime'] : ['text']}
           />
         </span>
       )}

@@ -98,7 +98,7 @@ export const ListEditor: React.FC<EditorProps> = ({ field, value, onChange, read
 
 export const RefListEditor: React.FC<EditorProps> = ({ field, operator, value, onChange, readOnly }) => {
   const settings = field?.settings;
-  if (settings === undefined || isNullOrWhiteSpace(settings.referenceListModule) || isNullOrWhiteSpace(settings.referenceListName))
+  if (settings === undefined || isNullOrWhiteSpace(settings.referenceListName))
     return <div className="sha-query-builder-value-placeholder" />;
   const isList = operator?.list === true;
   const scalar = asScalar(value);
@@ -107,7 +107,7 @@ export const RefListEditor: React.FC<EditorProps> = ({ field, operator, value, o
     : (typeof scalar === 'number' ? scalar : undefined);
   return (
     <GenericRefListDropDown<number>
-      referenceListId={{ module: settings.referenceListModule, name: settings.referenceListName }}
+      referenceListId={{ module: settings.referenceListModule ?? null, name: settings.referenceListName }}
       value={current}
       onChange={(next) => onChange(Array.isArray(next) ? next : (typeof next === 'number' ? next : undefined))}
       {...(isList ? { mode: 'multiple' as const } : {})}

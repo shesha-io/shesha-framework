@@ -40,7 +40,7 @@ export const useDragHandlers = (tree: QueryTree, dispatch: (action: QueryAction)
   }, []);
 
   const canAccept = React.useCallback((targetId: string, placement: DropPlacement): boolean =>
-    dragId !== null && canMoveTo(tree, dragId, targetId, placement), [dragId, tree]);
+    !readOnly && dragId !== null && canMoveTo(tree, dragId, targetId, placement), [dragId, readOnly, tree]);
 
   const onStartDrag = React.useCallback((id: string) => (event: React.DragEvent<HTMLButtonElement>): void => {
     if (readOnly) return;
@@ -75,12 +75,14 @@ export const useDragHandlers = (tree: QueryTree, dispatch: (action: QueryAction)
   const onDragOverAppend = React.useCallback((id: string) => (event: React.DragEvent<HTMLDivElement>): void => {
     if (!canAccept(id, 'append')) return;
     event.preventDefault();
+    event.stopPropagation();
     setHint(id, 'append');
     event.dataTransfer.dropEffect = 'move';
   }, [canAccept, setHint]);
 
   const onDropAppend = React.useCallback((id: string) => (event: React.DragEvent<HTMLDivElement>): void => {
     event.preventDefault();
+    event.stopPropagation();
     if (dragId !== null && canAccept(id, 'append'))
       dispatch({ type: 'move', id: dragId, targetId: id, placement: 'append' });
     reset();

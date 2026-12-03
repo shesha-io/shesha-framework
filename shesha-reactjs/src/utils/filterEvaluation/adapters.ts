@@ -25,13 +25,16 @@ const invalidFilter = (filter: IStoredFilter, error: string): IStoredFilter => {
   return { ...filter, hasInvalidExpression: true, expressionError: error };
 };
 
-const toStoredFilter = (filter: IStoredFilter, resolved: ResolvedFilter): IStoredFilter => ({
-  ...filter,
-  hasDynamicExpression: resolved.hasExpressions,
-  allFieldsEvaluatedSuccessfully: resolved.status === 'ready',
-  unevaluatedExpressions: resolved.unresolved.filter((item) => item.required).map((item) => item.expression),
-  expression: resolved.logic,
-});
+const toStoredFilter = (filter: IStoredFilter, resolved: ResolvedFilter): IStoredFilter => {
+  const { hasInvalidExpression, expressionError, ...rest } = filter;
+  return {
+    ...rest,
+    hasDynamicExpression: resolved.hasExpressions,
+    allFieldsEvaluatedSuccessfully: resolved.status === 'ready',
+    unevaluatedExpressions: resolved.unresolved.filter((item) => item.required).map((item) => item.expression),
+    expression: resolved.logic,
+  };
+};
 
 const parseExpression = (filter: IStoredFilter): { logic: JsonLogicFilter | undefined; error?: string } => {
   const { expression } = filter;
@@ -55,7 +58,13 @@ export const evaluateDynamicFilters = (
   if (!isDefined(filters) || filters.length === 0 || mappings.length === 0) return Promise.resolve(EMPTY_FILTERS);
   const context = buildEvaluationContext(mappings);
   const getVariableDataType = isDefined(propertyMetadataAccessor)
-    ? async (path: string): Promise<string | undefined> => (await propertyMetadataAccessor(path))?.dataType
+    ? async (path: string): Promise<string | undefined> => {
+      try {
+        return (await propertyMetadataAccessor(path))?.dataType;
+      } catch {
+        return undefined;
+      }
+    }
     : undefined;
 
   return Promise.all(filters.map(async (filter) => {
@@ -75,7 +84,8 @@ export const evaluateDynamicFiltersSync = (
   if (!isDefined(filters) || filters.length === 0 || mappings.length === 0) return EMPTY_FILTERS;
   const context = buildEvaluationContext(mappings);
   const getVariableDataType = isPropertiesArray(propertyMetadata)
-    ? (path: string): string | undefined => propertyMetadata.find((m) => m.label === path || m.path === path)?.dataType
+    ? (path: string): string | undefined =>
+      (propertyMetadata.find((m) => m.path === path) ?? propertyMetadata.find((m) => m.label === path))?.dataType
     : undefined;
 
   return filters.map((filter) => {

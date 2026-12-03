@@ -467,7 +467,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         .sha-query-builder-item-row {
             position: relative;
             display: grid;
-            grid-template-columns: var(--sha-query-builder-prefix-width) minmax(0, 1fr);
+            grid-template-columns: var(--sha-query-builder-prefix-width) minmax(min-content, 1fr);
             align-items: stretch;
             gap: 10px;
             width: 100%;

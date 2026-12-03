@@ -89,16 +89,17 @@ export const useQueryPreview = ({ logic, enabled, hasErrors }: UseQueryPreviewAr
       : metadata.entityType;
   }, [metadata]);
   const { refetch } = useGet<unknown, unknown, EntitiesGetAllQueryParams>('/api/services/app/Entities/GetAll', { lazy: true });
-  const [requestState, setRequestState] = useState<QueryPreviewState>({ status: 'idle' });
+  const [requestState, setRequestState] = useState<{ key: string; state: QueryPreviewState }>({ key: '', state: { status: 'idle' } });
   const logicKey = isDefined(logic) ? JSON.stringify(logic) : '';
+  const requestKey = `${logicKey}|${JSON.stringify(entityTypeId)}`;
   const expressionsPresent = hasRuntimeExpressions(logic);
 
   useEffect(() => {
     if (!enabled || !isDefined(entityTypeId) || hasErrors || expressionsPresent) return undefined;
 
     const controller = new AbortController();
+    const isAborted = (): boolean => controller.signal.aborted;
     const timer = setTimeout(() => {
-      setRequestState({ status: 'loading' });
       const idParams = getEntityTypeIdentifierQueryParams(entityTypeId);
       const queryParams: EntitiesGetAllQueryParams = { maxResultCount: 1 };
       if (isDefined(idParams.name)) queryParams.name = idParams.name;
@@ -107,18 +108,19 @@ export const useQueryPreview = ({ logic, enabled, hasErrors }: UseQueryPreviewAr
       if (logicKey) queryParams.filter = logicKey;
       refetch({ queryParams, signal: controller.signal })
         .then(async (data) => {
-          if (controller.signal.aborted) return;
+          if (isAborted()) return;
           const totalCount = extractTotalCount(data);
           if (totalCount !== undefined) {
-            setRequestState({ status: 'ready', totalCount });
+            setRequestState({ key: requestKey, state: { status: 'ready', totalCount } });
             return;
           }
           const payload: unknown = data instanceof Response ? await data.json().catch(() => undefined) : data;
-          setRequestState({ status: 'failed', ...extractPreviewError(payload) });
+          if (isAborted()) return;
+          setRequestState({ key: requestKey, state: { status: 'failed', ...extractPreviewError(payload) } });
         })
         .catch((error: unknown) => {
-          if (controller.signal.aborted) return;
-          setRequestState({ status: 'failed', ...extractPreviewError(error) });
+          if (isAborted()) return;
+          setRequestState({ key: requestKey, state: { status: 'failed', ...extractPreviewError(error) } });
         });
     }, PREVIEW_DEBOUNCE_MS);
 
@@ -126,9 +128,10 @@ export const useQueryPreview = ({ logic, enabled, hasErrors }: UseQueryPreviewAr
       clearTimeout(timer);
       controller.abort();
     };
-  }, [enabled, entityTypeId, hasErrors, expressionsPresent, logicKey, refetch]);
+  }, [enabled, entityTypeId, hasErrors, expressionsPresent, logicKey, requestKey, refetch]);
 
   if (!enabled || !isDefined(entityTypeId)) return { status: 'unavailable' };
   if (expressionsPresent) return { status: 'waiting' };
-  return requestState;
+  if (hasErrors) return { status: 'idle' };
+  return requestState.key === requestKey ? requestState.state : { status: 'loading' };
 };

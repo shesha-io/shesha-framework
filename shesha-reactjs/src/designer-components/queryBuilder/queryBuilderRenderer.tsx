@@ -5,15 +5,16 @@ import { FC } from 'react';
 import { Alert, Typography } from 'antd';
 import { IQueryBuilderComponentPropsUnwrapped } from './interfaces';
 import { useForm, useQueryBuilderOrUndefined } from '@/providers';
+import { isNullOrWhiteSpace } from '@/utils/nullables';
 
 export const QueryBuilderRenderer: FC<IQueryBuilderComponentPropsUnwrapped> = (props) => {
   const { formMode } = useForm();
-  const { fieldsUnavailableHint } = props;
+  const fieldsUnavailableHint = isNullOrWhiteSpace(props.fieldsUnavailableHint) ? undefined : props.fieldsUnavailableHint;
 
   const queryBuilder = useQueryBuilderOrUndefined();
   const fieldsAvailable = Boolean(queryBuilder);
 
-  if (!fieldsAvailable && formMode === 'designer' && !fieldsUnavailableHint)
+  if (!fieldsAvailable && formMode === 'designer' && fieldsUnavailableHint === undefined)
     return (
       <Alert
         className="sha-designer-warning"
@@ -22,7 +23,7 @@ export const QueryBuilderRenderer: FC<IQueryBuilderComponentPropsUnwrapped> = (p
       />
     );
 
-  return !fieldsAvailable && fieldsUnavailableHint ? (
+  return !fieldsAvailable && fieldsUnavailableHint !== undefined ? (
     <ConfigurableFormItem model={props}>
       <Typography.Text type="secondary">{fieldsUnavailableHint}</Typography.Text>
     </ConfigurableFormItem>

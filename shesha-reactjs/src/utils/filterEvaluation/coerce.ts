@@ -12,13 +12,14 @@ const isVarNode = (node: unknown): node is VarNode =>
 /** The one data type shared by every `var` among the siblings, or undefined when they disagree or there are none. */
 export const getSiblingDataType = (siblings: unknown[], getVariableDataType: VariableDataTypeResolver | undefined): string | undefined => {
   if (!getVariableDataType) return undefined;
-  let dataType: string | undefined;
+  const dataTypes = new Set<string>();
   for (const sibling of siblings) {
     if (!isVarNode(sibling)) continue;
     const candidate = getVariableDataType(sibling.var);
-    if (dataType !== undefined && dataType !== candidate) return undefined;
-    dataType = candidate;
+    if (candidate !== undefined) dataTypes.add(candidate);
   }
+  if (dataTypes.size !== 1) return undefined;
+  const [dataType] = dataTypes;
   return dataType;
 };
 

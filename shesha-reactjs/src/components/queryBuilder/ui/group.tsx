@@ -11,11 +11,16 @@ import { ItemAction } from './itemAction';
 import { RelationPrefix } from './relationPrefix';
 import { RuleRow } from './ruleRow';
 
-const getGroupLogicLabel = (group: GroupNode): string =>
-  group.conjunction === 'or' ? 'Any of the following are true...' : 'All of the following are true...';
+const getGroupLogicLabel = (group: GroupNode): string => {
+  if (group.not) return group.conjunction === 'or' ? 'None of the following are true...' : 'Not all of the following are true...';
+  return group.conjunction === 'or' ? 'Any of the following are true...' : 'All of the following are true...';
+};
 
 /** The design reads "Show all..." at the root; nested groups spell the conjunction out. */
-const getRootLabel = (group: GroupNode): string => group.conjunction === 'or' ? 'Show any...' : 'Show all...';
+const getRootLabel = (group: GroupNode): string => {
+  if (group.not) return group.conjunction === 'or' ? 'Show none...' : 'Show unless all...';
+  return group.conjunction === 'or' ? 'Show any...' : 'Show all...';
+};
 
 interface ItemProps {
   node: QueryNode;

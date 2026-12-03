@@ -17,7 +17,7 @@ import {
   VariableDataTypeResolver,
 } from './types';
 
-const TEMPLATE_PATTERN = /\{\{(?:(?!}}).)*\}\}/;
+const TEMPLATE_PATTERN = /\{\{(?:(?!}})[\s\S])*\}\}/;
 const CONJUNCTIONS = new Set(['and', 'or']);
 const SPECIFICATION_OPERATOR = 'is_satisfied';
 
@@ -117,8 +117,9 @@ const evaluateExpressionNode = (session: Session, node: ExpressionNode, siblings
   const value = typeof coerced === 'number' && Number.isNaN(coerced) ? null : coerced;
   const empty = value === '' || value === null;
   if (empty) {
-    const already = session.unresolved.some((item) => item.expression === node.expression);
-    if (!already) session.unresolved.push({ expression: node.expression, language: node.language, required: node.required, reason: 'empty' });
+    const existing = session.unresolved.find((item) => item.expression === node.expression);
+    if (existing) existing.required = existing.required || node.required;
+    else session.unresolved.push({ expression: node.expression, language: node.language, required: node.required, reason: 'empty' });
   }
   return { value: empty ? '' : value, drop: empty && !node.required };
 };
@@ -128,6 +129,15 @@ const evaluateInlineTemplate = (session: Session, literal: string, siblings: unk
   evaluateExpressionNode(session, { expression: literal, language: 'mustache', required: true }, siblings);
 
 const resolveNode = (session: Session, node: object, siblings: unknown[], parentOperator: string): NodeResult => {
+  if (Array.isArray(node)) {
+    let drop = false;
+    const resolved = node.map((_, index) => {
+      const item = resolveArgument(session, parentOperator, node, index);
+      drop = drop || item.drop;
+      return item.value;
+    });
+    return { value: resolved.filter((item) => item !== undefined), drop };
+  }
   const parsed = asExpressionNode(node);
   if (parsed?.kind === 'unsupported') {
     session.failed = true;
@@ -147,6 +157,7 @@ const resolveArgument = (session: Session, operator: string, args: unknown[], in
 
   if (operator === SPECIFICATION_OPERATOR && index === 1 && typeof arg === 'string') {
     const result = session.evaluators.javascript.evaluate(arg, session.context);
+    report(session, { expression: arg, language: 'javascript', required: true }, result);
     return { value: result.status === 'resolved' ? Boolean(result.value) : false, drop: false };
   }
 

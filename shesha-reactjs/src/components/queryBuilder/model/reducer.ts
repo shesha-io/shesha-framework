@@ -7,7 +7,7 @@ export const MAX_GROUP_NESTING = 3;
 
 export type QueryAction =
   { type: 'replace'; tree: QueryTree } |
-  { type: 'setField'; id: string; field: string | undefined; resetOperator: boolean; clearFunctionValues: boolean } |
+  { type: 'setField'; id: string; field: string | undefined; resetOperator: boolean; clearIncompatibleValues: boolean } |
   { type: 'setOperator'; id: string; operator: string | undefined } |
   { type: 'setValue'; id: string; index: number; value: RuleValue } |
   { type: 'setValueSource'; id: string; index: number; source: ValueSource } |
@@ -65,9 +65,10 @@ export const queryReducer = (tree: QueryTree, action: QueryAction): QueryTree =>
         if (action.resetOperator) {
           next.operator = undefined;
           next.values = [];
-        } else if (action.clearFunctionValues) {
+        } else if (action.clearIncompatibleValues) {
           const def = getOperator(node.operator);
-          next.values = node.values.map((value) => value.source === 'function' ? createValue(def?.sources[0] ?? 'value') : value);
+          next.values = node.values.map((value) =>
+            value.source === 'function' || value.source === 'value' ? createValue(def?.sources[0] ?? 'value') : value);
         }
         return next;
       });
