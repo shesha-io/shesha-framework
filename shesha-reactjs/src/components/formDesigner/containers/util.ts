@@ -68,7 +68,7 @@ type DirectionProps = Pick<CSSProperties, 'display' | 'flexDirection'> & Pick<IC
 
 /** Direction the components of a container are laid out in, by its display settings: where a dragged component goes in. */
 export const getDirection = ({ display, flexDirection, gridColumnsCount }: DirectionProps): ContainerDirection => {
-  if (display === 'flex')
+  if (display === 'flex' || display === 'inline-flex')
     return (flexDirection ?? '').startsWith('column') ? 'vertical' : 'horizontal';
   if (display === 'grid' || display === 'inline-grid')
     return (gridColumnsCount ?? 0) > 1 ? 'horizontal' : 'vertical';

@@ -98,6 +98,20 @@ describe('getRequiredParentViolation', () => {
 });
 
 describe('getUnmetRequirementInside', () => {
+  it('finds a Data Table in a tab of a Tabs component as it was loaded, linked to the tab in `parents` only', () => {
+    // tabs1 > tab1 > table, with no componentRelations entry for tabs1, as componentsTreeToFlatStructure leaves it
+    const loaded = markup(
+      [component('ctx', 'dataContext'), component('tabs1', 'tabs'), component('table', 'datatable')],
+      { root: ['ctx'], ctx: ['tabs1'], tab1: ['table'] },
+      { tab1: 'tabs1' },
+    );
+
+    expect(getUnmetRequirementInside(loaded, 'tabs1', [], getRequiredParent)).toBe(tableRequirement);
+    expect(getUnmetRequirementInside(loaded, 'tabs1', ['dataContext'], getRequiredParent)).toBeUndefined();
+    // the Data Context takes the Tabs and its Data Table along
+    expect(getUnmetRequirementInside(loaded, 'ctx', [], getRequiredParent)).toBeUndefined();
+  });
+
   const flat = markup(
     [component('panel1', 'panel'), component('tabs1', 'tabs'), component('table1', 'datatable'), component('ctx', 'dataContext'), component('table2', 'datatable')],
     { root: ['panel1', 'ctx'], panel1: ['tabs1'], tabs1: ['tabA'], tabA: ['table1'], ctx: ['table2'] },

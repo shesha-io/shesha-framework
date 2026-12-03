@@ -38,6 +38,12 @@ export const getUnmetRequirementInside = (
   containerAncestorTypes: readonly string[],
   getRequiredParent: RequiredParentGetter,
 ): IRequiredParent | undefined => {
+  // on a form as it was loaded, a container of its own (a tab, a column) is linked to its component in `parents` only
+  const ownedContainers = new Map<string, string[]>();
+  Object.entries(markup.parents).forEach(([id, parentId]) => {
+    if (!(markup.componentRelations[parentId] ?? []).includes(id))
+      ownedContainers.set(parentId, [...(ownedContainers.get(parentId) ?? []), id]);
+  });
   const visited = new Set<string>();
   const check = (id: string, ancestorTypes: readonly string[]): IRequiredParent | undefined => {
     if (visited.has(id)) return undefined;
@@ -49,7 +55,7 @@ export const getUnmetRequirementInside = (
     return getUnmetRequirement(component.type, ancestorTypes, getRequiredParent) ?? checkChildren(id, [component.type, ...ancestorTypes]);
   };
   const checkChildren = (id: string, ancestorTypes: readonly string[]): IRequiredParent | undefined => {
-    for (const childId of markup.componentRelations[id] ?? []) {
+    for (const childId of [...(markup.componentRelations[id] ?? []), ...(ownedContainers.get(id) ?? [])]) {
       const requirement = check(childId, ancestorTypes);
       if (isDefined(requirement)) return requirement;
     }
