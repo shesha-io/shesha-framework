@@ -107,4 +107,4 @@ const exportGroup = (group: GroupNode): Logic | undefined => {
 };
 
 /** Serialises the model to the JsonLogic the backend parses. Incomplete rules are left out; an empty tree is `undefined`. */
-export const exportToJsonLogic = (tree: QueryTree): JsonLogicFilter | undefined => exportGroup(tree) as JsonLogicFilter | undefined;
+export const exportToJsonLogic = (tree: QueryTree): JsonLogicFilter | undefined => exportGroup(tree);

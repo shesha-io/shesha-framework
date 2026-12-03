@@ -1,7 +1,7 @@
 import { CaretRightOutlined, FilterOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { QueryChangeResult } from '@/components/queryBuilder/interfaces';
 import { JsonLogicFilter } from '@/interfaces/jsonLogic';
-import { Alert, Button, Collapse, Modal, Space, Spin, Tabs, Tooltip, Typography } from 'antd';
+import { Alert, Button, Collapse, Modal, Space, Spin, Tooltip, Typography } from 'antd';
 import { FC, ReactNode, useEffect, useState } from 'react';
 import { QueryPreviewState, useQueryPreview } from './queryPreview';
 import { useEvaluatedLogicDisplay } from './evaluatedLogicDisplay';
@@ -12,9 +12,6 @@ import { useStyles } from './styles/styles';
 import { QueryBuilder } from '@/components/queryBuilder';
 import { Show } from '@/components/show';
 import { QUERY_BUILDER_DOC_URL } from '@/components/queryBuilder/constants';
-
-const queryBuilderTabKey = 'queryBuilderTab';
-const jsonInputTabKey = 'jsonInputTab';
 
 const QueryPreviewLine: FC<{ state: QueryPreviewState }> = ({ state }) => {
   switch (state.status) {
@@ -52,10 +49,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
   const [jsonLogicResult, setJsonLogicResult] = useState<QueryChangeResult | undefined>(undefined);
   const [draftLogic, setDraftLogic] = useState<JsonLogicFilter | undefined>(props.value);
   const [builderErrors, setBuilderErrors] = useState<string[]>([]);
-  const [jsonInput, setJsonInput] = useState('');
-  const [jsonInputError, setJsonInputError] = useState<string | null>(null);
   const inlineJsonInput = useEvaluatedLogicDisplay(props.value ?? undefined);
-  const [activeTab, setActiveTab] = useState(queryBuilderTabKey);
   const [jsonExpanded, setJsonExpanded] = useState(props.jsonExpanded ?? false);
   const isSmall = useMedia('(max-width: 480px)');
   const modalWidth = isSmall ? '96vw' : queryBuilderModalWidth;
@@ -83,7 +77,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
     },
   };
 
-  const { readOnly = false, showJsonTestingTools = true } = props;
+  const { readOnly = false } = props;
   const preview = useQueryPreview({
     logic: draftLogic,
     enabled: modalVisible,
@@ -93,20 +87,14 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
   useEffect(() => {
     if (!modalVisible) return;
 
-    const nextValue = props.value ?? undefined;
-    setDraftLogic(nextValue);
+    setDraftLogic(props.value ?? undefined);
     setJsonLogicResult(undefined);
     setBuilderErrors([]);
-    setJsonInput(nextValue ? JSON.stringify(nextValue, null, 2) : '');
-    setJsonInputError(null);
-    setActiveTab(queryBuilderTabKey);
   }, [modalVisible, props.value]);
 
   const onOkClick = (): void => {
-    if (builderErrors.length > 0) {
-      setActiveTab(queryBuilderTabKey);
+    if (builderErrors.length > 0)
       return;
-    }
 
     if (props.onChange)
       props.onChange(draftLogic ?? null);
@@ -118,38 +106,10 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
     if (result !== jsonLogicResult) setJsonLogicResult(result);
     setBuilderErrors(result.errors);
     setDraftLogic(result.logic);
-    setJsonInput(result.logic ? JSON.stringify(result.logic, null, 2) : '');
-    setJsonInputError(null);
   };
 
   const onExpandClick = (): void => {
     setJsonExpanded(!jsonExpanded);
-  };
-
-  const applyJson = (): void => {
-    const text = jsonInput.trim();
-    if (!text) {
-      setDraftLogic(undefined);
-      setJsonInputError(null);
-      setBuilderErrors([]);
-      setActiveTab(queryBuilderTabKey);
-      return;
-    }
-
-    try {
-      const parsed: unknown = JSON.parse(text);
-      if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object')
-        throw new Error('JSON must be an object');
-
-      setDraftLogic(parsed as JsonLogicFilter);
-      setJsonInput(JSON.stringify(parsed, null, 2));
-      setJsonInputError(null);
-      setBuilderErrors([]);
-      setActiveTab(queryBuilderTabKey);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Invalid JSON';
-      setJsonInputError(message);
-    }
   };
 
   const hasValue = Boolean(props.value);
@@ -187,34 +147,6 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
       <QueryBuilder value={draftLogic} onChange={onChange} readOnly={readOnly} />
     </>
   );
-  const jsonEditorContent = (
-    <>
-      <CodeEditor
-        value={jsonInput}
-        onChange={(v) => setJsonInput(v ?? '')}
-        readOnly={readOnly}
-        language="javascript"
-        style={{ minHeight: 260 }}
-      />
-      {jsonInputError && (
-        <Alert
-          type="error"
-          showIcon
-          message="Invalid JsonLogic JSON"
-          description={jsonInputError}
-          style={{ marginTop: 8 }}
-        />
-      )}
-      {!readOnly && (
-        <div style={{ marginTop: 8 }}>
-          <Button type="primary" onClick={applyJson}>
-            Apply JSON
-          </Button>
-        </div>
-      )}
-    </>
-  );
-
   return (
     <div className={styles.shaQueryBuilderMarginTop8}>
       <Collapse
@@ -292,26 +224,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
               </a>
             </Tooltip>
           </Space>
-          {showJsonTestingTools ? (
-            <Tabs
-              activeKey={activeTab}
-              onChange={setActiveTab}
-              items={[
-                {
-                  key: queryBuilderTabKey,
-                  label: 'Query builder',
-                  children: queryBuilderContent,
-                },
-                {
-                  key: jsonInputTabKey,
-                  label: 'Edit JSON',
-                  children: jsonEditorContent,
-                },
-              ]}
-            />
-          ) : (
-            queryBuilderContent
-          )}
+          {queryBuilderContent}
         </div>
       </Modal>
     </div>

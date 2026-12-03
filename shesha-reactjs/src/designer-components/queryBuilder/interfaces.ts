@@ -6,7 +6,6 @@ export interface IQueryBuilderComponentProps extends IConfigurableFormComponent 
   jsonExpanded?: boolean | undefined;
   modelType?: string | IEntityTypeIdentifier | undefined;
   fieldsUnavailableHint?: string | undefined;
-  showJsonTestingTools?: boolean | undefined;
 }
 export type IQueryBuilderComponentPropsUnwrapped = UnwrapCodeEvaluators<IQueryBuilderComponentProps>;
 

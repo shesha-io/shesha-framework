@@ -4,6 +4,7 @@ import { IStoredFilter } from '@/providers/dataTable/interfaces';
 import { NestedPropertyMetadatAccessor } from '@/providers/metadataDispatcher/contexts';
 import { extractErrorMessage } from '@/utils/errors';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isRecord } from '@/utils/object';
 import { buildEvaluationContext, resolveFilter, resolveFilterSync } from './engine';
 import { ResolvedFilter } from './types';
 
@@ -38,8 +39,8 @@ const parseExpression = (filter: IStoredFilter): { logic: JsonLogicFilter | unde
   if (isNullOrWhiteSpace(expression)) return { logic: undefined };
   try {
     const parsed: unknown = JSON.parse(expression);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error('Parsed expression must be an object');
-    return { logic: parsed as JsonLogicFilter };
+    if (!isRecord(parsed)) throw new Error('Parsed expression must be an object');
+    return { logic: parsed };
   } catch (error) {
     return { logic: undefined, error: extractErrorMessage(error) };
   }

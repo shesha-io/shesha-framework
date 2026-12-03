@@ -1,7 +1,7 @@
 import { createEmptyTree } from '../factories';
 import { queryReducer, MAX_GROUP_NESTING } from '../reducer';
 import { findNode } from '../tree';
-import { isGroupNode, isRuleNode, QueryTree, RuleNode } from '../types';
+import { isGroupNode, isRuleNode, QueryTree, RuleNode, RuleValue } from '../types';
 
 const ruleAt = (tree: QueryTree, index: number): RuleNode => {
   const node = tree.children[index];
@@ -51,7 +51,7 @@ describe('query model reducer', () => {
     tree = queryReducer(tree, { type: 'addRule', groupId: tree.id });
     const rule = ruleAt(tree, 0);
     tree = queryReducer(tree, { type: 'setOperator', id: rule.id, operator: 'is' });
-    const fn = { source: 'function', name: 'toUpperCase', args: [{ kind: 'field', path: 'firstName' }] } as const;
+    const fn: RuleValue = { source: 'function', name: 'toUpperCase', args: [{ kind: 'field', path: 'firstName' }] };
     tree = queryReducer(tree, { type: 'setValue', id: rule.id, index: 0, value: fn });
     tree = queryReducer(tree, { type: 'setField', id: rule.id, field: 'lastName', resetOperator: false, clearFunctionValues: false });
     expect(ruleAt(tree, 0).values[0]).toEqual(fn);

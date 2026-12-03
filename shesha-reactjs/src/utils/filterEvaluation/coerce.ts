@@ -7,7 +7,7 @@ interface VarNode {
 }
 
 const isVarNode = (node: unknown): node is VarNode =>
-  typeof node === 'object' && node !== null && 'var' in node && typeof (node as VarNode).var === 'string';
+  typeof node === 'object' && node !== null && 'var' in node && typeof node.var === 'string';
 
 /** The one data type shared by every `var` among the siblings, or undefined when they disagree or there are none. */
 export const getSiblingDataType = (siblings: unknown[], getVariableDataType: VariableDataTypeResolver | undefined): string | undefined => {

@@ -35,7 +35,6 @@ export const QueryBuilderRenderer: FC<IQueryBuilderComponentPropsUnwrapped> = (p
             onChange={onChange}
             jsonExpanded={props.jsonExpanded}
             readOnly={props.readOnly}
-            showJsonTestingTools={props.showJsonTestingTools === true || formMode === 'designer'}
           />
         );
       }}

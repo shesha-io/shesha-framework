@@ -8,8 +8,8 @@ type Logic = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Logic => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isScalar = (value: unknown): value is ScalarValue => value === null || ['string', 'number', 'boolean'].includes(typeof value);
-const isScalarList = (value: unknown): value is ScalarValue[] => Array.isArray(value) && (value as unknown[]).every(isScalar);
-const asList = (value: unknown): unknown[] | undefined => Array.isArray(value) ? (value as unknown[]) : undefined;
+const isScalarList = (value: unknown): value is ScalarValue[] => Array.isArray(value) && value.every(isScalar);
+const asList = (value: unknown): unknown[] | undefined => Array.isArray(value) ? value : undefined;
 
 const varPath = (node: unknown): string | undefined =>
   isObject(node) && Object.keys(node).length === 1 && typeof node['var'] === 'string' ? node['var'] : undefined;

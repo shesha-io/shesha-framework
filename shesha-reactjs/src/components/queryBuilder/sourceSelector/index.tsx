@@ -11,7 +11,7 @@ export type SourceItem = [SourceKey, { label: string }];
 
 const SOURCE_ORDER: readonly SourceKey[] = ['func', 'expr', 'field', 'value'];
 
-const isSourceKey = (key: unknown): key is SourceKey => typeof key === 'string' && (SOURCE_ORDER as readonly string[]).includes(key);
+const isSourceKey = (key: unknown): key is SourceKey => SOURCE_ORDER.some((source) => source === key);
 
 export interface ISourceSelectorProps {
   valueSources: SourceItem[];
