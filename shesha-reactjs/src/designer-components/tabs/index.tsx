@@ -31,7 +31,7 @@ import { isConfigurableFormComponent } from '@/providers/form/models';
 
 import apiCode from "../../componentsApi/componentApi.ts?raw";
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
-import { getPreviewSampleText } from '@/generic-pages/settings/dynamic-theme/componentSettings/previewSampleText';
+import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 
 type TabItem = Required<TabsProps>['items'][number];
 

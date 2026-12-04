@@ -26,7 +26,7 @@ import { useEvents } from '@/components/formDesigner/components/eventsAndApiValu
 import { getComponentEvents } from '../_common/events';
 import { useMemo } from 'react';
 import { createHeaderModel } from '../headerTitle/layout';
-import { getPreviewSampleText } from '@/generic-pages/settings/dynamic-theme/componentSettings/previewSampleText';
+import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 
 const CARD_EVENTS = ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'] as const;
 
