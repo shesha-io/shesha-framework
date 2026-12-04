@@ -3,7 +3,6 @@ using Abp.AspNetCore.Configuration;
 using Abp.AutoMapper;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
-using Abp.Domain.Repositories;
 using Abp.Modules;
 using Abp.Net.Mail;
 using Abp.Net.Mail.Smtp;
