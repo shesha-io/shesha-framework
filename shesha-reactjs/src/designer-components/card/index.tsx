@@ -1,4 +1,5 @@
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 import { IToolboxComponent } from '@/interfaces';
 import { useForm } from '@/providers/form';
 
@@ -46,6 +47,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
       ? (
         <ComponentsContainer
           containerId={model.header.id}
+          name={getContainerName(model, 'Header')}
           direction="horizontal"
           dynamicComponents={model.isDynamic === true ? headerComponents : []}
         />
@@ -64,6 +66,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
           {model.content && (
             <ComponentsContainer
               containerId={model.content.id}
+              name={getContainerName(model, 'Body')}
               dynamicComponents={model.isDynamic === true ? model.content.components : []}
             />
           )}

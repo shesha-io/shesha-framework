@@ -1,5 +1,6 @@
-import { useFormDesignerFormMode } from '@/providers/formDesigner';
-import { FC } from 'react';
+import { useFormDesigner, useFormDesignerFormMode } from '@/providers/formDesigner';
+import { DragEvent, FC } from 'react';
+import { DragChipOverlay } from '../containers/dragChip';
 import { useStyles } from '../styles/styles';
 import { MainArea } from './mainArea';
 import { withToolbox } from './withToolbox';
@@ -10,6 +11,16 @@ const CanvasWithPanels = withToolbox(withPropertiesPanel(withValidationPanel(Mai
 
 export const DesignerMainArea: FC = () => {
   const formMode = useFormDesignerFormMode();
+  const { startDragOver, leaveDesigner } = useFormDesigner();
+
+  const onDragOverCapture = (e: DragEvent): void => {
+    startDragOver({ x: e.clientX, y: e.clientY });
+  };
+
+  // the pointer leaves for somewhere else, rather than for another element inside
+  const onDragLeave = (e: DragEvent): void => {
+    if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) leaveDesigner();
+  };
 
   const { styles } = useStyles();
 
@@ -23,8 +34,12 @@ export const DesignerMainArea: FC = () => {
           overflow: 'auto',
         }),
       }}
+      // on the way down, before SortableJS handles the dragover in the containers
+      onDragOverCapture={onDragOverCapture}
+      onDragLeave={onDragLeave}
     >
       <CanvasWithPanels />
+      <DragChipOverlay />
     </div>
   );
 };

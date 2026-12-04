@@ -537,6 +537,9 @@ export const componentsTreeToFlatStructure = (
         const subContainers = getSubContainers(component, componentRegistration);
 
         subContainers.forEach((subContainer) => {
+          // containers of their own (a tab, a column) lead up to their component, as nested custom containers do below
+          if (!isDefined(result.parents[subContainer.id]))
+            result.parents[subContainer.id] = component.id;
           if (isDefined(subContainer.components)) {
             subContainer.components.forEach((c) => {
               processComponent(c, subContainer.id);

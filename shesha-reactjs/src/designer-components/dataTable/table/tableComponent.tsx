@@ -26,6 +26,7 @@ import { useDataTableStore, useDataTableStoreOrUndefined } from '@/providers/dat
 import { collectMetadataPropertyPaths, defaultStyles, flattenConfiguredColumns, getDataColumnAccessor, getTableDefaults, getTableSettingsDefaults } from './utils';
 import { useComponentValidation } from '@/providers/validationErrors';
 import { parseFetchError } from '../utils';
+import { dataContextRequired } from '../requiredParent';
 import { useMetadataOrUndefined } from '@/providers/metadata';
 import { isPropertiesArray } from '@/interfaces/metadata';
 import { BackendRepositoryType } from '@/providers/dataTable/repository/backendRepository';
@@ -91,6 +92,7 @@ const TableComponent: TableComponentDefinition = {
   name: 'Data Table',
   preserveDimensionsInDesigner: true,
   icon: <TableOutlined />,
+  requiredParent: dataContextRequired('Data Table'),
   getWrapperStyle: (model) => getFullSizeWrapperDesignerStyle(model),
   Factory: ({ model }) => {
     const store = useDataTableStoreOrUndefined();

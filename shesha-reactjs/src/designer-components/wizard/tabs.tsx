@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import ParentProvider from '@/providers/parentProvider/index';
 import { FC, useEffect, useMemo } from 'react';
@@ -103,7 +104,7 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
           name="WizardStep"
           model={{ ...model, readOnly: isDisabledByCondition }}
         >
-          <ComponentsContainer wrapperStyle={{ height: '100%', display: 'grid', ...getOverflowStyle(model.overflow ?? true, model.hideScrollBar ?? false) }} containerId={id} dynamicComponents={isDynamic ? components : []} />
+          <ComponentsContainer wrapperStyle={{ height: '100%', display: 'grid', ...getOverflowStyle(model.overflow ?? true, model.hideScrollBar ?? false) }} containerId={id} name={getContainerName(model, title)} dynamicComponents={isDynamic ? components : []} />
         </ParentProvider>
       );
     return result;
@@ -148,6 +149,7 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
               <ComponentsContainer
                 wrapperStyle={{ height: '100%' }}
                 containerId={currentStepFooterId}
+                name={getContainerName(model, `${currentStep.title} > Footer`)}
               />
             </div>
           ) : (

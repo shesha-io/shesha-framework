@@ -12,6 +12,7 @@ import { getAlignmentStyle } from '@/components/formDesigner/containers/util';
 import { ISettingContainerProps } from './settingComponentContainer';
 import { isDefined } from '@/utils/nullables';
 import DesignerFormComponent from '@/components/formDesigner/formComponent/designerFormComponent';
+import { useDesignerSortable } from '@/components/formDesigner/containers/useDesignerSortable';
 
 export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
   const {
@@ -29,9 +30,11 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
 
   const readOnly = useFormDesignerReadOnly();
   const formDesigner = useFormDesigner();
-  const { addComponent, startDragging, endDragging } = formDesigner;
+  const { addComponent } = formDesigner;
 
-  const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  // the id the container has in the form markup, without the prefix of a subform
+  const markupContainerId = containerId.replace(`${parent.subFormIdPrefix}.`, '');
+  const childIds = ShaForm.useChildComponentIds(markupContainerId);
 
   const onSetList = (newState: ItemInterface[]): void => {
     if (!formDesigner.hasDragged) return;
@@ -60,13 +63,8 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
     }));
   }, [childIds]);
 
-  const onDragStart = (): void => {
-    startDragging();
-  };
-
-  const onDragEnd = (): void => {
-    endDragging();
-  };
+  // the same drag and drop as ComponentsContainerDesigner
+  const sortable = useDesignerSortable(containerId, markupContainerId, childIds);
 
   const style = getAlignmentStyle(props);
 
@@ -82,15 +80,11 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
       <>
         <ReactSortable
           disabled={readOnly}
-          onStart={onDragStart}
-          onEnd={onDragEnd}
+          {...sortable}
           list={componentsMapped}
           setList={onSetList}
           fallbackOnBody={true}
           swapThreshold={0.5}
-          group={{
-            name: 'shared',
-          }}
           sort={true}
           draggable={`.${styles.shaComponent}`}
           animation={75}
