@@ -1,7 +1,7 @@
 import { RefObject, useEffect, useRef } from 'react';
 import * as React from 'react';
 import { Form } from 'antd';
-import { IConfigurableFormComponent, FormMarkup, FormAction } from '@/providers/form/models';
+import { IConfigurableFormComponent, FormMarkup, FormAction, StyleBoxValue } from '@/providers/form/models';
 import { ConfigurableFormInstance, DEFAULT_FORM_LAYOUT_SETTINGS, IFormLayoutSettings, ISettingsFormInstance, IShaFormInstance, IToolboxComponent } from '@/interfaces';
 import { IPropertyMetadata } from '@/interfaces/metadata';
 import { linkComponentToModelMetadata } from '@/providers/form/utils';
@@ -14,10 +14,15 @@ import { useDefaultModelActionsOrUndefined } from '@/designer-components/_settin
 import { ISetFormDataPayload } from '@/providers/form/contexts';
 import { useDataContextManager } from '@/providers/dataContextManager/hooks';
 import { OnFormFinishFailedHandler, OnFormValuesChangeHandler } from '../configurableForm/models';
-import { IStyleValue, useThemeActions } from '@/providers';
+import { IStyleValue, useThemeActions, useThemeState } from '@/providers';
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { getStyleBoxValue } from '@/designer-components/styleBox/utils';
-import { getGroupStyleForComponent } from '@/utils/style';
+import { getComponentThemeStyle, getGroupStyleForComponent, getThemeBaseStyle, withoutEmptyBackgrounds } from '@/utils/style';
+
+// Non-desktop devices inherit the desktop styles with the style box parsed into an object.
+type DeviceStyleTier = Omit<IStyleValue, 'stylingBox'> & { stylingBox?: IStyleValue['stylingBox'] | StyleBoxValue };
+
+type StyleTiers = Partial<Record<DeviceTypes, DeviceStyleTier>>;
 
 interface IProps<TModel extends IConfigurableFormComponent> {
   readOnly: boolean;
@@ -47,39 +52,52 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
 }: IProps<TModel>): React.JSX.Element {
   const [form] = Form.useForm();
   const { getComponentStyle, getComponentGroupStyle } = useThemeActions();
+  const { theme } = useThemeState();
 
   const defaultModel = useDefaultModelActionsOrUndefined<TModel>();
+  const styleTiers = useDefaultModelActionsOrUndefined<StyleTiers>();
   const dcm = useDataContextManager();
   const designerDevice = ((dcm.getDataContextData('canvasContext') as ICanvasStateContext | undefined)?.designerDevice || 'desktop');
   const currentDevice = useRef<DeviceTypes>('desktop');
 
   useDeepCompareEffect(() => {
     if (Boolean(toolboxComponent.allowInherit)) {
+      // Theme base style (application font) is the lowest layer: registered first, so the component's
+      // own defaults and everything after them override it (default models merge in insertion order).
+      // The theme tiers do not depend on the model, so each is registered for desktop and, when the
+      // designer shows another device, for that device too: registering a name replaces it, so a
+      // desktop-only registration (e.g. on a theme change) would drop the device tier.
+      const tiers = (style: IStyleValue): StyleTiers => {
+        const result: StyleTiers = { desktop: style };
+        if (designerDevice !== 'desktop') result[designerDevice] = style;
+        return result;
+      };
+      const baseStyle = getThemeBaseStyle(theme, toolboxComponent) ?? {};
+      styleTiers?.setDefaultModel('Theme base Style', tiers(baseStyle));
       const defaultComponentStyle = toolboxComponent.getDefaultStyles?.() ?? {};
-      defaultModel?.setDefaultModel('Default component Style', { ['desktop']: defaultComponentStyle } as TModel);
+      styleTiers?.setDefaultModel('Default component Style', tiers(defaultComponentStyle));
       // Group tier (Input/Inline/Standard/Layout Components) sits between the hardcoded default and
       // the component's own theme override, so a component with no per-type override still inherits
       // its group's shared appearance.
       // Only apply theme group styles if the component has an explicit themeGroup property
       const groupStyle = toolboxComponent.themeGroup !== undefined
-        ? getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent) ?? {}
+        ? withoutEmptyBackgrounds(getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent)) ?? {}
         : {};
-      defaultModel?.setDefaultModel('Theme group Style', { ['desktop']: groupStyle } as TModel);
-      const themeStyle = getComponentStyle(toolboxComponent.type);
-      defaultModel?.setDefaultModel('Theme component Style', { ['desktop']: themeStyle } as TModel);
+      styleTiers?.setDefaultModel('Theme group Style', tiers(groupStyle));
+      // With what its nested styles (e.g. tab cards) inherit from it, as at runtime (see getEffectiveStyle).
+      const themeStyle = getComponentThemeStyle(withoutEmptyBackgrounds(getComponentStyle(toolboxComponent.type) as IStyleValue | undefined), toolboxComponent) ?? {};
+      styleTiers?.setDefaultModel('Theme component Style', tiers(themeStyle));
 
       if (designerDevice !== 'desktop' && designerDevice !== currentDevice.current) {
         // inherit mobile and tablet styles from desktop styles
-        defaultModel?.setDefaultModel('Default component Style', { [designerDevice]: defaultComponentStyle } as unknown as TModel);
-        defaultModel?.setDefaultModel('Theme group Style', { [designerDevice]: groupStyle } as unknown as TModel);
-        defaultModel?.setDefaultModel('Theme component Style', { [designerDevice]: themeStyle } as unknown as TModel);
-        const model = defaultModel?.getModel();
-        const desktopStyles = deepCopyViaJson(unproxyValue((model as IConfigurableFormComponent).desktop ?? {})) as IStyleValue;
-        defaultModel?.setDefaultModel('Desktop component Style', { [designerDevice]: { ...desktopStyles, stylingBox: getStyleBoxValue(desktopStyles.stylingBox as string) } } as unknown as TModel);
+        const desktopStyles = deepCopyViaJson(unproxyValue(styleTiers?.getModel().desktop ?? {}));
+        const deviceTier: StyleTiers = {};
+        deviceTier[designerDevice] = { ...desktopStyles, stylingBox: getStyleBoxValue(desktopStyles.stylingBox) };
+        styleTiers?.setDefaultModel('Desktop component Style', deviceTier);
       }
     }
     currentDevice.current = designerDevice;
-  }, [toolboxComponent.allowInherit, designerDevice, defaultModel, toolboxComponent, getComponentStyle, getComponentGroupStyle]);
+  }, [toolboxComponent.allowInherit, designerDevice, styleTiers, toolboxComponent, getComponentStyle, getComponentGroupStyle, theme]);
 
   // Keep the Ant Design form store in sync when the component model changes externally.
   // initialValues is applied once on mount, so without this sync any field managed outside

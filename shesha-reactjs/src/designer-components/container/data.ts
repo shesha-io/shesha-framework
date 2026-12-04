@@ -136,7 +136,7 @@ export const ALIGN_SELF = [
 ];
 
 
-export const defaultStyles = (prev?: IContainerComponentPropsV0): IStyleValue & ICommonContainerProps => {
+export const defaultStyles = (prev?: Partial<IContainerComponentPropsV0>): IStyleValue & ICommonContainerProps => {
   const {
     width = 'auto',
     height = 'auto',

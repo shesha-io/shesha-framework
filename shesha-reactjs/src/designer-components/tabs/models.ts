@@ -3,8 +3,11 @@ import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { ComponentDefinition, EditMode, IConfigurableFormComponent, IInputStyles, IStyleValue } from '@/interfaces';
 import { CSSProperties } from 'react';
 
-interface ICardProps {
-  card?: (IInputStyles & { activeStyle?: string | undefined }) | undefined;
+export interface ICardProps {
+  card?: (IInputStyles & {
+    activeStyle?: string | undefined;
+    activeMatchesContent?: boolean | undefined;
+  }) | undefined;
 }
 
 /** @deprecated migrate to ITabPaneProps */
