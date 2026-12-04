@@ -231,6 +231,8 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
     'preview-section',
     css`
       padding: 16px;
+      /* On a short screen the tab scrolls instead of squeezing the preview. */
+      min-height: 250px;
       background: ${theme?.layoutBackground ?? CANVAS_PREVIEW_BACKGROUND};
       border-radius: 8px;
       border: 1px solid ${CANVAS_PREVIEW_BORDER};
@@ -275,8 +277,6 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
 
       > .preview-section {
         flex: 1 1 0;
-        /* Room for the preview's head and some of its body on a short screen: the column scrolls instead. */
-        min-height: 250px;
       }
     `,
   );
