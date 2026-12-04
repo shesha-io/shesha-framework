@@ -3,6 +3,7 @@ using Abp.AspNetCore.Configuration;
 using Abp.AutoMapper;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
+using Abp.Domain.Repositories;
 using Abp.Modules;
 using Abp.Net.Mail;
 using Abp.Net.Mail.Smtp;
@@ -158,6 +159,8 @@ namespace Shesha
 
             IocManager.RegisterIfNot<INotificationChannelSender, EmailChannelSender>(DependencyLifeStyle.Transient);
             IocManager.RegisterIfNot<INotificationChannelSender, SmsChannelSender>(DependencyLifeStyle.Transient);
+
+            IocManager.Register(typeof(IEntityGqlHelper<,>), typeof(EntityGqlHelper<,>), DependencyLifeStyle.Transient);
 
             var thisAssembly = Assembly.GetExecutingAssembly();
             IocManager.RegisterAssemblyByConvention(thisAssembly);
