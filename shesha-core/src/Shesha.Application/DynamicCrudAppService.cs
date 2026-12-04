@@ -200,7 +200,7 @@ namespace Shesha
             await EnsureCrudActionAvailableAsync(CrudAction.Update);
             CheckUpdatePermission();
             var entity = await InternalUpdateAsync(input);
-            return await InternalQueryAsync(new GetDynamicEntityInput<TPrimaryKey>() { Id = entity.Id, Properties = properties });
+            return await EntityGqlHelper.QueryAsync(new GetDynamicEntityInput<TPrimaryKey>() { Id = entity.Id, Properties = properties });
         }
 
         private async Task<TEntity> InternalCreateAsync(TCreateDynamicDto input)
@@ -235,7 +235,7 @@ namespace Shesha
             await EnsureCrudActionAvailableAsync(CrudAction.Create);
             CheckUpdatePermission();
             var entity = await InternalCreateAsync(input);
-            return await InternalQueryAsync(new GetDynamicEntityInput<TPrimaryKey>() { Id = entity.Id, Properties = properties });
+            return await EntityGqlHelper.QueryAsync(new GetDynamicEntityInput<TPrimaryKey>() { Id = entity.Id, Properties = properties });
         }
 
         public override async Task<GraphQLDataResult<TEntity>> QueryAsync(GetDynamicEntityInput<TPrimaryKey> input)
