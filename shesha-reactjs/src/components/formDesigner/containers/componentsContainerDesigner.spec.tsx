@@ -14,7 +14,7 @@ vi.mock('@/providers/parentProvider', () => ({ useParent: () => ({ subFormIdPref
 vi.mock('../configurableFormComponent', () => ({
   ConfigurableFormComponent: ({ id }: { id: string }) => <div data-testid="component">{id}</div>,
 }));
-vi.mock('./containerFrame', () => ({ ContainerFrame: () => null }));
+vi.mock('./containerFrame', () => ({ ContainerFrame: ({ name }: { name: string }) => <div data-testid="frame">{name}</div> }));
 vi.mock('./useDesignerSortable', () => ({ useDesignerSortable: () => ({}) }));
 vi.mock('../dataSourceTree', () => ({ isToolboxDroppableDataItem: () => false }));
 vi.mock('../toolboxComponents', () => ({ isToolboxDroppableComponent: () => false }));
@@ -55,5 +55,20 @@ describe('ComponentsContainerDesigner', () => {
     const list = hint(container)?.parentElement;
     expect(list?.lastElementChild).toBe(hint(container));
     expect(list?.firstElementChild?.textContent).toBe('a');
+  });
+
+  it('puts the frame of a named container into its wrapper, with the drop list a direct child of the wrapper', () => {
+    const { container, getByTestId } = render(<ComponentsContainerDesigner containerId="c1" name="tabs1 > Details" />);
+
+    const wrapper = container.querySelector('.sha-components-container');
+    expect(getByTestId('frame').parentElement).toBe(wrapper);
+    expect(container.querySelector('.sha-components-container-inner')?.parentElement).toBe(wrapper);
+  });
+
+  it('wraps the drop list for the frame when the container has no wrapper of its own', () => {
+    const { container, getByTestId } = render(<ComponentsContainerDesigner containerId="c1" name="form" noDefaultStyling />);
+
+    expect(container.querySelector('.sha-components-container')).toBeNull();
+    expect(getByTestId('frame').nextElementSibling?.querySelector('.sha-drop-hint-container')).not.toBeNull();
   });
 });

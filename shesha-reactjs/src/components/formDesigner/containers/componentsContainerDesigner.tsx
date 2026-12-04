@@ -120,20 +120,28 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   // without components, or while its last one is dragged out, the container is empty and shows its drop hint
   const isEmpty = childIds.length === 0 || (isLastOneDragged && typeof render !== 'function');
 
+  // the frame goes into the container's own wrapper, so the drop list stays its direct child (laid out by its grid or flex)
+  const frame = isNullOrWhiteSpace(name) ? null : <ContainerFrame containerId={containerId} name={name} />;
+
   return (
     <ConditionalWrap
       condition={noDefaultStyling !== true}
       wrap={(content) => (
-        <div className={classNames(styles.shaComponentsContainer, direction, className)} style={wrapperStyle}>
+        <div
+          className={classNames(styles.shaComponentsContainer, direction, className)}
+          style={frame === null ? wrapperStyle : { position: 'relative', ...wrapperStyle }}
+        >
+          {frame}
           {content}
         </div>
       )}
     >
       <ConditionalWrap
-        condition={!isNullOrWhiteSpace(name)}
+        // without a wrapper of its own, the container gets one for its frame
+        condition={noDefaultStyling === true && frame !== null}
         wrap={(content) => (
           <div style={{ position: 'relative' }}>
-            <ContainerFrame containerId={containerId} name={name ?? ''} />
+            {frame}
             {content}
           </div>
         )}

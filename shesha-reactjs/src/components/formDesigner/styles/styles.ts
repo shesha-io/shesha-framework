@@ -398,13 +398,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
                     height: 100%;
                 }
 
-                /* the root list is inside the frame wrapper (the form is named): it fills it, so an empty form still takes the first drop */
-                > div > .${shaComponentsContainerInner} {
-                    height: 100%;
-                }
-
-                > .sha-components-container-inner:not(:has(.sha-component)),
-                > div > .${shaComponentsContainerInner}:not(:has(.${shaComponent})) {
+                > .sha-components-container-inner:not(:has(.sha-component)) {
                     background: url("${getFormDesignerBackgroundSvg()}");
                     background-size: 25vw;
                     background-repeat: no-repeat;
@@ -412,9 +406,8 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
                 }
             }
 
-            /* Hide drop hint in main canvas when background SVG is showing (the list is inside the frame wrapper when named) */
-            > .${shaComponentsContainer} > .${shaComponentsContainerInner} > .${shaDropHintContainer},
-            > .${shaComponentsContainer} > div > .${shaComponentsContainerInner} > .${shaDropHintContainer} {
+            /* Hide drop hint in main canvas when background SVG is showing */
+            > .${shaComponentsContainer} > .${shaComponentsContainerInner} > .${shaDropHintContainer} {
                 display: none;
             }
         }
