@@ -81,7 +81,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
       // its group's shared appearance.
       // Only apply theme group styles if the component has an explicit themeGroup property
       const groupStyle = toolboxComponent.themeGroup !== undefined
-        ? getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent) ?? {}
+        ? withoutEmptyBackgrounds(getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent)) ?? {}
         : {};
       styleTiers?.setDefaultModel('Theme group Style', tiers(groupStyle));
       // With what its nested styles (e.g. tab cards) inherit from it, as at runtime (see getEffectiveStyle).
