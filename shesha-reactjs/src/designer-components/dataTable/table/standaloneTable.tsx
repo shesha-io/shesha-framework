@@ -1,5 +1,4 @@
 import { FC } from 'react';
-import * as React from 'react';
 import { ITableComponentProps } from './models';
 import { SearchOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { createStyles } from '@/styles';
@@ -7,6 +6,7 @@ import { getBorderStyle } from '@/designer-components/_settings/utils/border/uti
 import { getShadowStyle } from '@/designer-components/_settings/utils/shadow/utils';
 import { isDefined } from '@/utils/nullables';
 import { addPx } from '@/utils/style';
+import { cssPropertiesToString } from '@/designer-components/_common/styles/utils';
 import { TableAppearance, useTableAppearance } from './useTableAppearance';
 
 // Ignore any configured items to ensure clean state when dragged outside
@@ -22,11 +22,6 @@ const dummyRows = [
 ];
 
 /** CSS declarations for a React style object, e.g. `{ borderTopWidth: '1px' }` → `border-top-width: 1px;`. */
-const toCss = (style: React.CSSProperties): string => Object.entries(style)
-  .filter(([, value]) => value !== undefined && value !== null && value !== '')
-  .map(([key, value]) => `${key.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${String(value)};`)
-  .join(' ');
-
 const decl = (property: string, value: string | number | undefined | null): string =>
   value === undefined || value === null || value === '' ? '' : `${property}: ${value};`;
 
@@ -62,7 +57,7 @@ const useStyles = createStyles(({ css, cx, token }, { appearance, model }: Style
     ${decl('height', addPx(dimensions?.height as string | number | undefined))}
     ${decl('min-height', addPx(dimensions?.minHeight as string | number | undefined))}
     ${decl('max-height', addPx(dimensions?.maxHeight as string | number | undefined))}
-    ${toCss(getBorderStyle(border ?? {}, {}))}
+    ${cssPropertiesToString(getBorderStyle(border ?? {}, {}))}
 
     table {
       width: 100%;
@@ -82,8 +77,8 @@ const useStyles = createStyles(({ css, cx, token }, { appearance, model }: Style
       ${decl('font-family', headerFontFamily)}
       ${decl('font-size', headerFontSize)}
       font-weight: ${headerFontWeight ?? 500};
-      ${toCss(getBorderStyle(headerBorder ?? {}, {}))}
-      ${toCss(getShadowStyle(headerShadow))}
+      ${cssPropertiesToString(getBorderStyle(headerBorder ?? {}, {}))}
+      ${cssPropertiesToString(getShadowStyle(headerShadow))}
     }
 
     th {
@@ -95,9 +90,9 @@ const useStyles = createStyles(({ css, cx, token }, { appearance, model }: Style
     tbody tr {
       ${decl('height', rowHeight)}
       background: ${rowBackground ?? 'transparent'};
-      ${isDefined(rowBorderStyle) ? toCss(getBorderStyle(rowBorderStyle, {})) : decl('border', rowBorder)}
+      ${isDefined(rowBorderStyle) ? cssPropertiesToString(getBorderStyle(rowBorderStyle, {})) : decl('border', rowBorder)}
       ${rowDividers === true ? `border-bottom: 1px solid ${token.colorBorderSecondary};` : ''}
-      ${toCss(getShadowStyle(rowShadow))}
+      ${cssPropertiesToString(getShadowStyle(rowShadow))}
 
       &:nth-child(even) {
         background: ${alternateBackground ?? 'transparent'};
@@ -114,7 +109,7 @@ const useStyles = createStyles(({ css, cx, token }, { appearance, model }: Style
       ${decl('font-weight', bodyFontWeight)}
       ${decl('color', bodyFontColor)}
       ${cellBorders === true ? decl('border', isDefined(cellBorderColor) ? `1px solid ${cellBorderColor}` : undefined) : ''}
-      ${toCss(getBorderStyle(cellBorder ?? {}, {}))}
+      ${cssPropertiesToString(getBorderStyle(cellBorder ?? {}, {}))}
     }
 
     th.sha-standalone-action, td.sha-standalone-action {

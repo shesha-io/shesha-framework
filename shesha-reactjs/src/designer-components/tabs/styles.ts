@@ -113,6 +113,17 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
   const activeCardRadius = outerCorners(cornersFromCss(activeCardStyleCss?.borderRadius));
 
   const cardBackground = backgroundCss(model.card?.background);
+  const activeMatchesContent = model.card?.activeMatchesContent === true;
+  const contentBackground = backgroundCss(model.background);
+  const activeLook = activeMatchesContent
+    ? `
+      ${fontStyles(model.font)}
+      ${isDefined(model.font?.color) ? `--ant-tabs-item-selected-color: ${model.font.color} !important;` : ''}
+      --ant-tabs-card-bg: ${contentBackground};
+      --ant-color-bg-container: ${contentBackground};
+      ${tabType === 'card' ? backgroundStyles(model.background) : ''}
+    `
+    : `--ant-color-bg-container: ${cardBackground};`;
 
   const shaTabContent = cx('sha-tab-content', css`
       &&&& {
@@ -198,7 +209,7 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
                   ${isBottom ? 'border-top-width: 0px;' : ''}
 
                   --primary-color: ${token.colorPrimary} !important;
-                  --ant-color-bg-container: ${cardBackground};
+                  ${activeLook}
                   z-index: 2;
                   ${cssPropertiesToString(activeCardStyleCss)}
               }

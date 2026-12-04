@@ -50,6 +50,18 @@ describe('panel migrator', () => {
     expect(flat.allComponents['title']).toMatchObject({ type: 'headerTitle', content: 'My panel' });
   });
 
+  it('keeps the font the Text title had, per device, on the panel header', () => {
+    const flat = flatWithHeader();
+    const panel = {
+      id: 'panel', type: 'collapsiblePanel', componentName: 'panel', propertyName: 'panel', hidden: false, version: 11,
+      header: { id: 'header', components: [layout] },
+      desktop: { headerStyles: { font: { size: 14, weight: '600' } } },
+    } as IConfigurableFormComponent;
+    const model = upgradeComponent(panel, panelDefinition, undefined, flat) as IConfigurableFormComponent & { desktop: { headerStyles: { font: object } } };
+    expect(model.desktop.headerStyles.font).toEqual({ size: 14, weight: '600', color: 'blue' });
+    expect(model.tablet?.font).toBeUndefined();
+  });
+
   it('creates new panels with a header title', () => {
     const flat = getEmptyFlatMarkup();
     const panel = { id: 'panel', type: 'collapsiblePanel', componentName: 'panel', propertyName: 'panel', hidden: false, label: 'New panel' } as IConfigurableFormComponent;

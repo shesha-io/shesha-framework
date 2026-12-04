@@ -40,6 +40,22 @@ interface IHeaderContainer {
   components?: IConfigurableFormComponent[] | undefined;
 }
 
+const isLayout = (c: unknown): c is WithComponents => isConfigurableFormComponent(c) && c.type === 'container' && c.componentName === HEADER_LAYOUT_NAME;
+const isTextTitleNamed = (titleName: string) => (c: unknown): c is IConfigurableFormComponent =>
+  isConfigurableFormComponent(c) && c.type === 'text' && c.componentName === titleName;
+
+export const findTextHeaderTitle = (header: IHeaderContainer | undefined, flatStructure: IFlatComponentsStructure, titleName: string): IConfigurableFormComponent | undefined => {
+  if (!isDefined(header)) return undefined;
+  const isTextTitle = isTextTitleNamed(titleName);
+  const fromFlat = (flatStructure.componentRelations[header.id] ?? [])
+    .filter((id) => isLayout(flatStructure.allComponents[id]))
+    .flatMap((layoutId) => flatStructure.componentRelations[layoutId] ?? [])
+    .map((id) => flatStructure.allComponents[id])
+    .find(isTextTitle);
+  if (isDefined(fromFlat)) return fromFlat;
+  return (header.components ?? []).filter(isLayout).flatMap((layout) => layout.components ?? []).find(isTextTitle);
+};
+
 /**
  * Replaces the Text title named `titleName` in a header's layout row with a header title, in the flat
  * structure and in the header's own tree. Returns the header unchanged when it has no such title.
@@ -47,8 +63,7 @@ interface IHeaderContainer {
 export const replaceTextHeaderTitle = <T extends IHeaderContainer>(header: T | undefined, flatStructure: IFlatComponentsStructure, titleName: string): T | undefined => {
   if (!isDefined(header)) return header;
 
-  const isLayout = (c: unknown): c is WithComponents => isConfigurableFormComponent(c) && c.type === 'container' && c.componentName === HEADER_LAYOUT_NAME;
-  const isTextTitle = (c: unknown): c is IConfigurableFormComponent => isConfigurableFormComponent(c) && c.type === 'text' && c.componentName === titleName;
+  const isTextTitle = isTextTitleNamed(titleName);
 
   // Flat structure (designer / stored markup).
   const layoutIds = (flatStructure.componentRelations[header.id] ?? []).filter((id) => isLayout(flatStructure.allComponents[id]));

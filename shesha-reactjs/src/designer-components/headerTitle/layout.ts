@@ -6,12 +6,12 @@ import { createHeaderTitle, HEADER_LAYOUT_NAME } from './utils';
 /** Style of a header's layout row: the title on the left, the extra area on the right. */
 export const getHeaderLayoutStyles = (): IStyleValue => containerDefaultStyles({
   display: 'flex', direction: 'horizontal', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between', gap: '8',
-} as IContainerComponentProps);
+});
 
 /** Style of a header's extra area: the components after the title, in a row. */
 export const getExtraAreaStyles = (): IStyleValue => containerDefaultStyles({
   display: 'flex', direction: 'horizontal', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: '8',
-} as IContainerComponentProps);
+});
 
 interface IHeaderContainer {
   id: string;
@@ -43,7 +43,7 @@ export const createHeaderModel = (idPrefix: string, titleName: string, title: st
     tablet: { ...extraAreaStyles },
     mobile: { ...extraAreaStyles },
     version: 'latest',
-  } as IContainerComponentProps;
+  } satisfies IContainerComponentProps;
 
   const layout = {
     id: layoutId,
@@ -58,7 +58,7 @@ export const createHeaderModel = (idPrefix: string, titleName: string, title: st
     tablet: { ...layoutStyles },
     mobile: { ...layoutStyles },
     version: 'latest',
-  } as IContainerComponentProps;
+  } satisfies IContainerComponentProps;
 
-  return { id: headerId, components: [layout as IConfigurableFormComponent] };
+  return { id: headerId, components: [layout] };
 };

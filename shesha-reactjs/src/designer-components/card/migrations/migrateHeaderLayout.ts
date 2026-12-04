@@ -1,6 +1,6 @@
 import { SettingsMigrationContext } from "@/interfaces";
 import { nanoid } from "@/utils/uuid";
-import { IConfigurableFormComponent, isConfigurableFormComponent } from "@/providers/form/models";
+import { isConfigurableFormComponent } from "@/providers/form/models";
 import { IContainerComponentProps } from "@/designer-components/container/interfaces";
 import { createHeaderTitle, HEADER_LAYOUT_NAME } from "@/designer-components/headerTitle/utils";
 import { getExtraAreaStyles, getHeaderLayoutStyles } from "@/designer-components/headerTitle/layout";
@@ -45,7 +45,7 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
   const existingIds = flatStructure.componentRelations[headerId] ?? header?.components?.map((c) => c.id) ?? [];
   const existingComponents = existingIds
     .map((id) => flatStructure.allComponents[id] ?? header?.components?.find((c) => c.id === id))
-    .filter(isDefined)
+    .filter(isConfigurableFormComponent)
     .map((c) => ({ ...c, parentId: extraAreaId }));
 
   // The heading keeps its value as-is (a plain string or a JS setting). It is a header title, not a Text:
@@ -67,7 +67,7 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
     tablet: { ...extraAreaStyles },
     mobile: { ...extraAreaStyles },
     version: CONTAINER_VERSION,
-  } as IContainerComponentProps;
+  } satisfies IContainerComponentProps;
 
   const headerLayout = {
     id: headerLayoutId,
@@ -84,11 +84,11 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
     tablet: { ...headerLayoutStyles },
     mobile: { ...headerLayoutStyles },
     version: CONTAINER_VERSION,
-  } as IContainerComponentProps;
+  } satisfies IContainerComponentProps;
 
-  flatStructure.allComponents[labelTextId] = labelText as IConfigurableFormComponent;
-  flatStructure.allComponents[extraAreaId] = extraArea as IConfigurableFormComponent;
-  flatStructure.allComponents[headerLayoutId] = headerLayout as IConfigurableFormComponent;
+  flatStructure.allComponents[labelTextId] = labelText;
+  flatStructure.allComponents[extraAreaId] = extraArea;
+  flatStructure.allComponents[headerLayoutId] = headerLayout;
   flatStructure.componentRelations[headerId] = [headerLayoutId];
   flatStructure.componentRelations[headerLayoutId] = [labelTextId, extraAreaId];
   flatStructure.componentRelations[labelTextId] = [];
@@ -96,16 +96,13 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
   existingComponents.forEach((c) => {
     flatStructure.allComponents[c.id] = c;
   });
-  // Some callers pass a structure without the parents map.
-  const parents = flatStructure.parents as Record<string, string> | undefined;
-  if (isDefined(parents)) {
-    parents[headerLayoutId] = headerId;
-    parents[labelTextId] = headerLayoutId;
-    parents[extraAreaId] = headerLayoutId;
-    existingComponents.forEach((c) => {
-      parents[c.id] = extraAreaId;
-    });
-  }
+  const { parents } = flatStructure;
+  parents[headerLayoutId] = headerId;
+  parents[labelTextId] = headerLayoutId;
+  parents[extraAreaId] = headerLayoutId;
+  existingComponents.forEach((c) => {
+    parents[c.id] = extraAreaId;
+  });
 
   return { ...prev, header: { id: headerId, components: [headerLayout] } };
 };

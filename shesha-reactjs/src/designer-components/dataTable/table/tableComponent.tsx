@@ -44,6 +44,8 @@ import { upgradeComponent } from '@/providers/form/utils';
 import { getEmptyFlatMarkup } from '@/providers/form/models';
 import { IToolboxComponent } from '@/interfaces';
 
+let cachedPreview: ITableComponentProps | undefined;
+
 const columnsMismatchError = 'CONFIGURATION ERROR: The DataTable columns do not match the data source. Please change the columns configured to suit your data source.';
 
 // Factory component that conditionally renders TableWrapper or StandaloneTable based on data context
@@ -171,7 +173,7 @@ const TableComponent: TableComponentDefinition = {
   get previewConfiguration(): ITableComponentProps {
     // No version: every migration runs, as for a freshly dropped table, which is where many of its defaults come from.
     const seed = { type: 'datatable', id: 'datatable', componentName: 'datatablePreview', propertyName: 'datatableAppearance', hidden: false } as ITableComponentProps;
-    return upgradeComponent(TableComponent.initModel?.(seed) ?? seed, TableComponent as unknown as IToolboxComponent, undefined, getEmptyFlatMarkup(), true) as ITableComponentProps;
+    return cachedPreview ??= upgradeComponent(TableComponent.initModel?.(seed) ?? seed, TableComponent as unknown as IToolboxComponent, undefined, getEmptyFlatMarkup(), true) as ITableComponentProps;
   },
   initModel: (model: ITableComponentProps) => {
     const defaults = defaultStyles();

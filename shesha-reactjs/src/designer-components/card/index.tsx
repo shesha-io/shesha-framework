@@ -50,8 +50,6 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
     const headerEvents = useMemo(() => getComponentEvents<void>(model, CARD_EVENTS, { handleEvent }, undefined, undefined, 'headerEvents'), [handleEvent, model]);
     if (model.hidden === true) return null;
 
-    // The header is a configurable container (heading text + extra area, see migrateCardHeaderLayout), as a
-    // panel's. A card whose header holds nothing falls back to its label.
     const { header } = model;
     const headerComponents = header?.components ?? [];
     const title = model.hideHeading === true
@@ -65,7 +63,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
             additionalDomProperties={headerEvents}
           />
         )
-        : model.label;
+        : null;
 
     return (
       <ParentProvider model={model} name={`Card-${model.id}`}>

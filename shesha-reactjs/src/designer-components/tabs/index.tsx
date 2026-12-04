@@ -2,8 +2,8 @@ import ComponentsContainer from '@/components/formDesigner/containers/components
 import { useState, useEffect } from 'react';
 import { ShaIcon } from '@/components/shaIcon';
 import { FolderOutlined } from '@ant-design/icons';
-import { IConfigurableFormComponent, IFormComponentContainer } from '@/providers/form/models';
-import { ITabPaneProps, ITabsComponentProps, ITabsComponentPropsV0, TabsComponentDefinition } from './models';
+import { IConfigurableFormComponent, IFormComponentContainer, IStyleValue } from '@/providers/form/models';
+import { ICardProps, ITabPaneProps, ITabsComponentProps, ITabsComponentPropsV0, TabsComponentDefinition } from './models';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName, migrateReadOnly, migrateStylingBoxToJson } from '@/designer-components/_common-migrations/migrateSettings';
 import { nanoid } from '@/utils/uuid';
 import { Tabs, TabsProps } from 'antd';
@@ -221,6 +221,13 @@ const TabsComponent: TabsComponentDefinition = {
           return migratePermissionsToVisiblePermissions(migrateHiddenToVisible<ITabPaneProps>(newTab, true));
         }) };
       return migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(newModel)));
+    })
+    // Existing tabs keep the selected tab's old look: the content's background and font.
+    .add<ITabsComponentProps>(12, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
+      const matchContent = (styles: (IStyleValue & ICardProps) | undefined): (IStyleValue & ICardProps) | undefined =>
+        isDefined(styles) ? { ...styles, card: { ...styles.card, activeMatchesContent: true } } : styles;
+      return { ...prev, card: { ...prev.card, activeMatchesContent: true }, desktop: matchContent(prev.desktop), tablet: matchContent(prev.tablet), mobile: matchContent(prev.mobile) };
     }),
   settingsFormMarkup: getSettings,
   // Tabs render nothing without a tab, so the theme preview gets two sample tabs: one active and one not,
@@ -239,7 +246,7 @@ const TabsComponent: TabsComponentDefinition = {
       { id: 'tabs-preview-1', key: 'tabs-preview-1', name: 'tab1', title: 'Tab 1', visible: true, editMode: 'inherited', components: [previewText('tabs-preview-1', 'Tab 1 content')] },
       { id: 'tabs-preview-2', key: 'tabs-preview-2', name: 'tab2', title: 'Tab 2', visible: true, editMode: 'inherited', components: [previewText('tabs-preview-2', 'Tab 2 content')] },
     ],
-  } as ITabsComponentProps,
+  } satisfies ITabsComponentProps,
   customContainerNames: ['tabs'],
   getContainers: (model) => {
     return model.tabs.map<IFormComponentContainer>((t) => ({ id: t.id }));

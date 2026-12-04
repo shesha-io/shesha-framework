@@ -59,6 +59,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
                     .stdContainer((fbf) => fbf.stdBackgroundPanel(removeStyleRouter !== true, 'card.background'), 'return  getSettingValue(data?.tabType) !== "line";')
                     .stdMarginPaddingPanel('card.stylingBoxJson')
                     .addSettingsInput({ inputType: 'codeEditor', propertyName: 'card.style', label: 'Style', description: 'A script that returns the style of the element as an object. This should conform to CSSProperties' })
+                    .addSettingsInput({ inputType: 'switch', propertyName: 'card.activeMatchesContent', label: 'Selected Tab Matches Content', tooltip: 'The selected tab takes the content\'s background and font, not the card styles', size: 'small', layout: 'horizontal', jsSetting: true })
                     .addSettingsInput({ inputType: 'codeEditor', propertyName: 'card.activeStyle', label: 'Active Card Style', description: 'A script that returns the style of the element as an object. This should conform to CSSProperties' }),
                   ).toJson(),
               }).toJson(),
