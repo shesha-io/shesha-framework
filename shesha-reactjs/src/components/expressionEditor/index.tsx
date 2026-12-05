@@ -3,9 +3,6 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { FullscreenOutlined, FunctionOutlined } from '@ant-design/icons';
 import { Modal } from 'antd';
-import {
-  getMustacheFunctionDefinitions,
-} from '@/utils/mustacheExpressionFunctions';
 import './styles.css';
 import type { ExpressionContext, ExpressionContextValue } from './contextMetadata';
 import { arrayHasAtLeastNDefined } from '@/utils/array';
@@ -101,7 +98,7 @@ export const buildExpressionContextFromPaths = (
         context[normalizedRoot] = {};
     });
 
-  const root = context[rootKey] as ExpressionContext;
+  const root = ensureObjectBranch(context, rootKey);
   paths.forEach((pathValue) => {
     if (!pathValue) return;
 
@@ -139,14 +136,14 @@ const getContextKeys = (context: ExpressionContext, path: string[] = []): string
     if (current === null || current === undefined || typeof current !== 'object') {
       return [];
     }
-    current = (current as ExpressionContext)[key];
+    current = current[key];
   }
 
   if (current === null || current === undefined || typeof current !== 'object') {
     return [];
   }
 
-  return Object.keys(current as ExpressionContext);
+  return Object.keys(current);
 };
 
 const getMustacheContext = (
@@ -347,7 +344,7 @@ const tokenizeExpression = (
 
     if (character === ')' || character === ']') {
       // Closer matches its opener's depth (or current depth if unmatched).
-      const matchDepth = openStack.length > 0 ? (openStack.pop() as number) : depth;
+      const matchDepth = openStack.pop() ?? depth;
       depth = matchDepth;
       tokens.push({ text: character, className: bracketClass(matchDepth) });
       index += 1;
@@ -599,7 +596,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     width: 0,
   });
 
-  const functionDefinitions = useMemo(() => functions ?? getMustacheFunctionDefinitions(), [functions]);
+  const functionDefinitions = useMemo(() => functions ?? [], [functions]);
   const knownFunctionNames = useMemo(() => {
     const names = new Set<string>();
     functionDefinitions.forEach((definition) => {
@@ -806,8 +803,8 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
   const handleBlur = useCallback((event: React.FocusEvent<HTMLTextAreaElement>) => {
     if (isExpanded) return;
 
-    const nextTarget = event.relatedTarget as Node | null;
-    if (nextTarget && (
+    const nextTarget = event.relatedTarget;
+    if (nextTarget instanceof Node && (
       wrapperRef.current?.contains(nextTarget) ||
       dropdownRef.current?.contains(nextTarget) ||
       inlinePortalRef.current?.contains(nextTarget)
@@ -891,8 +888,8 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
       return undefined;
 
     const handleOutsideClick = (event: MouseEvent): void => {
-      const target = event.target as Node | null;
-      if (!target) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
 
       if (wrapperRef.current?.contains(target)) return;
       if (dropdownRef.current?.contains(target)) return;

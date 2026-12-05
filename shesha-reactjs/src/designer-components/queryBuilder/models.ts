@@ -1,6 +1,5 @@
 import { JsonLogicFilter } from "@/interfaces/jsonLogic";
 import { IEntityTypeIdentifier } from "@/providers/sheshaApplication/publicApi/entities/models";
-import { JsonLogicTree } from "@react-awesome-query-builder/antd";
 
 export interface IQueryBuilderProps {
   jsonExpanded?: boolean | undefined;
@@ -13,7 +12,8 @@ export interface IQueryBuilderProps {
 
 export interface IQueryBuilderFieldProps {
   jsonExpanded?: boolean | undefined;
-  value?: object | undefined;
-  onChange?: (value: JsonLogicTree | null) => void | undefined;
+  value?: JsonLogicFilter | undefined;
+  onChange?: ((value: JsonLogicFilter | null) => void) | undefined;
   readOnly?: boolean | undefined;
 }
+
