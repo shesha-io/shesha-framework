@@ -60,7 +60,14 @@ const Harness: React.FC<{ registry?: Record<string, unknown> | undefined; onTree
 describe('custom widget contract', () => {
   it('renders the registered widget and its value reaches the exported JsonLogic', () => {
     let latest: QueryTree | undefined;
-    render(<Harness registry={customWidgets} onTree={(tree) => { latest = tree; }} />);
+    render(
+      <Harness
+        registry={customWidgets}
+        onTree={(tree) => {
+          latest = tree;
+        }}
+      />,
+    );
     const widget = screen.getByTestId('workflow-state-widget');
     fireEvent.change(widget, { target: { value: 'approved' } });
     expect(latest).toBeDefined();
