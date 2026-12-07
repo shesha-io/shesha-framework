@@ -36,6 +36,7 @@ export const OPERATORS: OperatorDef[] = [
   { key: 'less', label: 'is less than', cardinality: 1, kinds: COMPARABLE, sources: ALL_SOURCES },
   { key: 'less_or_equal', label: 'is at most', cardinality: 1, kinds: COMPARABLE, sources: ALL_SOURCES },
   { key: 'between', label: 'is between', cardinality: 2, kinds: COMPARABLE, sources: ALL_SOURCES },
+  { key: 'between_exclusive', label: 'is strictly between', cardinality: 2, kinds: COMPARABLE, sources: ALL_SOURCES },
   { key: 'any_of', label: 'is any of', cardinality: 1, kinds: ['refList', 'entityReference', 'text', 'number'], sources: VALUE_ONLY, list: true },
   { key: 'none_of', label: 'is none of', cardinality: 1, kinds: ['refList', 'entityReference', 'text', 'number'], sources: VALUE_ONLY, list: true },
   { key: 'is_satisfied', label: 'is satisfied', cardinality: 0, kinds: ['specification'], sources: VALUE_ONLY },

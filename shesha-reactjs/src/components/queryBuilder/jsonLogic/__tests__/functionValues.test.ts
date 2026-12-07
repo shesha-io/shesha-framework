@@ -52,6 +52,20 @@ describe('function value export', () => {
   });
 });
 
+describe('standard operator import', () => {
+  it('normalises strict equality to is / is not', () => {
+    const logic = { and: [{ '===': [{ var: 'firstName' }, 'System'] }, { '!==': [{ var: 'lastName' }, 'x'] }] };
+    expect(exportToJsonLogic(importFromJsonLogic(logic))).toEqual({
+      and: [{ '==': [{ var: 'firstName' }, 'System'] }, { '!=': [{ var: 'lastName' }, 'x'] }],
+    });
+  });
+
+  it('round-trips a strict (exclusive) between', () => {
+    const logic = { and: [{ '<': ['2000-01-01', { var: 'creationTime' }, '2030-01-01'] }] };
+    expect(exportToJsonLogic(importFromJsonLogic(logic))).toEqual(logic);
+  });
+});
+
 describe('function value import', () => {
   it('round-trips an explicit null argument', () => {
     const logic = { and: [{ '==': [{ var: 'firstName' }, { trim: [null] }] }] };

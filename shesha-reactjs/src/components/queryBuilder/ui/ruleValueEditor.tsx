@@ -7,6 +7,7 @@ import { createValue } from '../model/factories';
 import { RuleNode, RuleValue, ValueSource } from '../model/types';
 import { SourceBadge, SourceItem, SourceKey, SourceSelector } from '../sourceSelector';
 import { useBuilder } from './context';
+import { CustomWidgetEditor, resolveCustomWidget } from './editors/customWidgets';
 import { resolveValueEditor } from './editors/registry';
 import { EditorValue } from './editors/types';
 import { ExpressionValueEditor } from './expressionValueEditor';
@@ -25,7 +26,7 @@ interface RuleValueEditorProps {
 }
 
 export const RuleValueEditor: React.FC<RuleValueEditorProps> = ({ rule, field, operator }) => {
-  const { dispatch, readOnly } = useBuilder();
+  const { dispatch, readOnly, customWidgets } = useBuilder();
 
   // The design shows the value control before a field is chosen: a source icon and a disabled input.
   if (!field || !operator)
@@ -87,6 +88,19 @@ export const RuleValueEditor: React.FC<RuleValueEditorProps> = ({ rule, field, o
           />
         );
       default: {
+        const custom = resolveCustomWidget(field, customWidgets);
+        if (custom)
+          return (
+            <CustomWidgetEditor
+              resolved={custom}
+              field={field}
+              operator={operator}
+              value={value.value}
+              onChange={(next: EditorValue) => setValue(index, { source: 'value', value: next })}
+              readOnly={readOnly}
+              placeholder={placeholder}
+            />
+          );
         const Editor = resolveValueEditor(field.kind, operator);
         const title = typeof value.value === 'string' || typeof value.value === 'number' ? String(value.value) : undefined;
         return (

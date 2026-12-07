@@ -21,7 +21,7 @@ const isSameLogic = (a: JsonLogicFilter | undefined, b: JsonLogicFilter | undefi
 /** Hosts the model. Edits go through the reducer; each committed edit is exported once and handed to `onChange`. */
 export const QueryBuilder: FC<IQueryBuilderProps> = ({ value, onChange, readOnly = false }) => {
   const { styles } = useStyles();
-  const { fields, fetchFields } = useQueryBuilder();
+  const { fields, fetchFields, customWidgets } = useQueryBuilder();
 
   // consumers hand back null for an empty query; the builder treats it as undefined throughout
   const incoming = value ?? undefined;
@@ -60,7 +60,7 @@ export const QueryBuilder: FC<IQueryBuilderProps> = ({ value, onChange, readOnly
 
   const drag = useDragHandlers(tree, dispatch, readOnly);
 
-  const context = useMemo<IBuilderContext>(() => ({ tree, fields, readOnly, dispatch }), [tree, fields, readOnly, dispatch]);
+  const context = useMemo<IBuilderContext>(() => ({ tree, fields, readOnly, dispatch, customWidgets }), [tree, fields, readOnly, dispatch, customWidgets]);
   const hasRules = tree.children.length > 0;
   const rootLabel = tree.conjunction === 'or' ? 'Show any...' : 'Show all...';
 

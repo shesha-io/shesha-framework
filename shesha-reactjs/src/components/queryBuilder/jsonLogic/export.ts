@@ -80,6 +80,7 @@ const exportRule = (rule: RuleNode): Logic | undefined => {
     case 'less': return { '<': [field, a] };
     case 'less_or_equal': return { '<=': [field, a] };
     case 'between': return { '<=': [a, field, b] };
+    case 'between_exclusive': return { '<': [a, field, b] };
     case 'any_of': return { in: [field, Array.isArray(a) ? a : [a]] };
     case 'none_of': return { '!': { in: [field, Array.isArray(a) ? a : [a]] } };
     case 'is_satisfied': return { is_satisfied: field };

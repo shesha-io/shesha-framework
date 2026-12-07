@@ -8,6 +8,7 @@ export interface IBuilderContext {
   fields: IProperty[];
   readOnly: boolean;
   dispatch: (action: QueryAction) => void;
+  customWidgets?: Record<string, unknown> | undefined;
 }
 
 const BuilderContext = createContext<IBuilderContext | undefined>(undefined);

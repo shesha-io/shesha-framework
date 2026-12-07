@@ -117,12 +117,15 @@ const importRule = (node: Logic): QueryNode => {
       return raw(node, `Unsupported '${operator}' shape`);
     }
     case '==':
-    case '!=': {
+    case '===':
+    case '!=':
+    case '!==': {
+      const equality = operator === '==' || operator === '===';
       const split = splitComparison(args);
       if (!split) return raw(node, `'${operator}' needs a property and a value`);
       const [path, operand] = split;
-      if (operand === null) return rule(path, operator === '==' ? 'is_null' : 'is_not_null');
-      return withValue(operator === '==' ? 'is' : 'is_not', path, operand);
+      if (operand === null) return rule(path, equality ? 'is_null' : 'is_not_null');
+      return withValue(equality ? 'is' : 'is_not', path, operand);
     }
     case 'in': {
       const list = asList(args);
@@ -145,11 +148,12 @@ const importRule = (node: Logic): QueryNode => {
     case '<':
     case '<=': {
       const list = asList(args);
-      if (operator === '<=' && list?.length === 3) {
+      if ((operator === '<=' || operator === '<') && list?.length === 3) {
         const path = varPath(list[1]);
         const lower = importValue(list[0]);
         const upper = importValue(list[2]);
-        return path !== undefined && lower && upper ? rule(path, 'between', [lower, upper]) : raw(node, 'Unsupported between shape');
+        const key = operator === '<=' ? 'between' : 'between_exclusive';
+        return path !== undefined && lower && upper ? rule(path, key, [lower, upper]) : raw(node, 'Unsupported between shape');
       }
       const path = list?.length === 2 ? varPath(list[0]) : undefined;
       const keys: Record<string, string> = { '>': 'greater', '>=': 'greater_or_equal', '<': 'less', '<=': 'less_or_equal' };

@@ -85,6 +85,7 @@ describe('catalogue coverage', () => {
     ['less', [v(5)], { '<': [{ var: 'f' }, 5] }],
     ['less_or_equal', [v(5)], { '<=': [{ var: 'f' }, 5] }],
     ['between', [v(1), v(9)], { '<=': [1, { var: 'f' }, 9] }],
+    ['between_exclusive', [v(1), v(9)], { '<': [1, { var: 'f' }, 9] }],
     ['any_of', [v([1, 2])], { in: [{ var: 'f' }, [1, 2]] }],
     ['none_of', [v([1, 2])], { '!': { in: [{ var: 'f' }, [1, 2]] } }],
     ['is_satisfied', [], { is_satisfied: { var: 'f' } }],
