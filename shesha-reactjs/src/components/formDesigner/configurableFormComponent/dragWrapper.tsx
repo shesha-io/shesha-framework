@@ -3,9 +3,11 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { ShaForm } from '@/providers/form';
 import { Tooltip } from 'antd';
-import { useFormDesigner, useFormDesignerSelectedComponentId, useFormDesignerIsDebug } from '@/providers/formDesigner';
+import { useFormDesigner, useFormDesignerSelectedComponentId, useFormDesignerIsDebug, useFormDesignerIsDragging } from '@/providers/formDesigner';
 import { FunctionOutlined } from '@ant-design/icons';
 import { isDefined } from '@/utils';
+import { ContainerFrame } from '../containers/containerFrame';
+import { getComponentDisplayName } from '../containers/containerName';
 
 interface IDragWrapperProps {
   componentId: string;
@@ -21,6 +23,7 @@ const CURSOR_GAP = 14;
 const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
   const selectedComponentId = useFormDesignerSelectedComponentId();
   const isDebug = useFormDesignerIsDebug();
+  const isDragging = useFormDesignerIsDragging();
   const { setSelectedComponent } = useFormDesigner();
   /**
    * Viewport position the tooltip is pinned to, or `null` while the component is not hovered. Pinned to the
@@ -89,6 +92,8 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
     setAnchor(null);
   };
 
+  const controlledAnchor = !isDragging ? anchor : null;
+
   return (
     <div
       {...{ [DRAG_WRAPPER_MARKER]: true }}
@@ -97,9 +102,10 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
     >
+      <ContainerFrame containerId={componentModel.id} name={getComponentDisplayName(componentModel)} />
       {props.children}
 
-      {anchor !== null && createPortal(
+      {controlledAnchor !== null && createPortal(
         // Portalled into the body so the canvas' CSS `zoom` scales neither these viewport coordinates nor
         // the overlay (see the theme provider's getPopupContainer). `pointerEvents: none` keeps the overlay
         // out of hit-testing - otherwise reaching it counts as leaving the component and the tooltip flickers.
@@ -108,8 +114,8 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
             data-testid="drag-wrapper-tooltip-anchor"
             style={{
               position: 'fixed',
-              left: anchor.x,
-              top: anchor.y,
+              left: controlledAnchor.x,
+              top: controlledAnchor.y,
               width: CURSOR_GAP,
               height: 1,
               pointerEvents: 'none',

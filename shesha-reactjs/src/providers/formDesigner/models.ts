@@ -15,10 +15,23 @@ export interface IDataSource {
   items: IPropertyMetadata[];
 }
 
+/** A container that refused the component being dragged, see `IToolboxComponent.requiredParent`. */
+export interface IDropRefusal {
+  containerId: string;
+  /** Why the component can't go into the container. */
+  message: string;
+}
+
+/** Where the pointer is in the viewport (`clientX`, `clientY`). */
+export interface IDragPointer {
+  x: number;
+  y: number;
+}
+
 export type IComponentSettingsEditorsCache = Record<string, ISettingsFormFactory>;
 
 export type FormDesignerSubscription = (designer: IFormDesignerInstance) => void;
-export type FormDesignerSubscriptionType = 'markup' | 'selection' | 'readonly' | 'mode' | 'debug' | 'history' | 'data-modified' | 'settings-tab' | 'settings';
+export type FormDesignerSubscriptionType = 'markup' | 'selection' | 'readonly' | 'mode' | 'debug' | 'history' | 'data-modified' | 'settings-tab' | 'settings' | 'drag-over' | 'drag-pointer';
 
 interface AddComponentPayloadBase {
   index: number;
@@ -86,9 +99,9 @@ type FormDesignerActions = {
   updateChildComponents: (payload: IUpdateChildComponentsPayload) => void;
   addDataProperty: (payload: IAddDataPropertyPayload) => void;
 
-  startDraggingNewItem: () => void;
+  startDraggingNewItem: (componentType?: string) => void;
   endDraggingNewItem: () => void;
-  startDragging: () => void;
+  startDragging: (containerId: string, componentId?: string) => void;
   endDragging: () => void;
 
   setSelectedComponent: (id: string) => void;

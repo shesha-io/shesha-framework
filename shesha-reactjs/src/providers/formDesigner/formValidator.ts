@@ -29,6 +29,7 @@ import { IConfigurationLoader } from "../configurationItemsLoader/configurationL
 import { FormDependency, UpdateFormDependenciesInput, ValidationResult } from "@/components/formsValidator/models";
 import { ConfigurationIssue } from "./models";
 import { getFormSettingsFormMarkup } from "@/components/formDesigner/formSettings";
+import { getRequiredParentViolation } from "./requiredParent";
 import { HttpClientApi } from "../sheshaApplication/publicApi";
 import { extractErrorMessage } from "@/utils/errors";
 import { DependenciesTracker } from "./dependencyTracker";
@@ -199,6 +200,10 @@ export class FormValidator implements IFormValidator {
 
     const validationErrors: IAsyncValidationError[] = [];
     if (isDefined(toolboxComponent)) {
+      const requiredParentViolation = getRequiredParentViolation(context.formFlatMarkup, component.id, (type) => this.#componentGetter(type)?.requiredParent);
+      if (isDefined(requiredParentViolation))
+        validationErrors.push({ field: '', message: requiredParentViolation, path });
+
       if (isDefined(toolboxComponent.validateModel)) {
         toolboxComponent.validateModel(component, (propertyName, error) => {
           validationErrors.push({ field: propertyName, message: error });
