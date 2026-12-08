@@ -330,7 +330,8 @@ export class ConfigurationLoader implements IConfigurationLoader {
 
   cleanConfigRawIdLookupAsync = async (type: string, id: ConfigurableItemUid): Promise<void> => {
     const cache = this.getLookupCache(type);
-    await cache.removeItem(id);
+    const key = this.getCacheKeyByUid(type, id);
+    await cache.removeItem(key);
   };
 
   prefixCacheStorageName = (configType: string, name: string): string => {
