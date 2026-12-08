@@ -9,7 +9,7 @@ interface IProps {
   readOnly: boolean;
   value: StyleBoxValue | undefined;
   propertyName: string;
-  /** Shows the padding only, for a part that takes no margin (e.g. a header). */
+  /** Disables the margin, for a part that takes no margin (e.g. a header). */
   noMargin?: boolean | undefined;
   onChange?: ((newValue: StyleBoxValue | undefined) => void) | undefined;
 }
@@ -33,48 +33,42 @@ const Box: FC<IProps> = ({ onChange, readOnly, value, propertyName, noMargin = f
   };
 
   const commonProps = { onChange: onChangeInternal, readOnly, value, propertyName };
-
-  const padding = (
-    <div className="sha-style-box-padding-container">
-      <div className={classNames('sha-style-box-padding', 'sha-style-box-ptb')}>
-        <span className="sha-style-box-text">Padding</span>
-        <BoxInput {...commonProps} type="padding" direction="top" />
-      </div>
-      <div className="sha-style-box-padding-center">
-        <div className={classNames('sha-style-box-padding', 'sha-style-box-plr')}>
-          <BoxInput {...commonProps} type="padding" direction="left" />
-        </div>
-        <div className={classNames('sha-style-box-margin', 'sha-style-box-inner')} />
-        <div className={classNames('sha-style-box-padding', 'sha-style-box-plr')}>
-          <BoxInput {...commonProps} type="padding" direction="right" />
-        </div>
-      </div>
-      <div className={classNames('sha-style-box-padding', 'sha-style-box-ptb')}>
-        <BoxInput {...commonProps} type="padding" direction="bottom" />
-      </div>
-    </div>
-  );
-
-  if (noMargin)
-    return <div className={classNames(styles.shaStyleBox, 'sha-style-box-no-margin')}>{padding}</div>;
+  const marginProps = { ...commonProps, disabled: noMargin };
 
   return (
     <div className={styles.shaStyleBox}>
       <div className={classNames('sha-style-box-margin', 'sha-style-box-mtb')}>
         <span className="sha-style-box-text">Margin</span>
-        <BoxInput {...commonProps} type="margin" direction="top" />
+        <BoxInput {...marginProps} type="margin" direction="top" />
       </div>
       <div className="sha-style-box-center">
         <div className={classNames('sha-style-box-margin', 'sha-style-box-mlr')}>
-          <BoxInput {...commonProps} type="margin" direction="left" />
+          <BoxInput {...marginProps} type="margin" direction="left" />
         </div>
-        {padding}
+        <div className="sha-style-box-padding-container">
+          <div className={classNames('sha-style-box-padding', 'sha-style-box-ptb')}>
+            <span className="sha-style-box-text">Padding</span>
+            <BoxInput {...commonProps} type="padding" direction="top" />
+          </div>
+          <div className="sha-style-box-padding-center">
+            <div className={classNames('sha-style-box-padding', 'sha-style-box-plr')}>
+              <BoxInput {...commonProps} type="padding" direction="left" />
+            </div>
+            <div className={classNames('sha-style-box-margin', 'sha-style-box-inner')} />
+            <div className={classNames('sha-style-box-padding', 'sha-style-box-plr')}>
+              <BoxInput {...commonProps} type="padding" direction="right" />
+            </div>
+          </div>
+          <div className={classNames('sha-style-box-padding', 'sha-style-box-ptb')}>
+            <BoxInput {...commonProps} type="padding" direction="bottom" />
+          </div>
+        </div>
         <div className={classNames('sha-style-box-margin', 'sha-style-box-mlr')}>
-          <BoxInput {...commonProps} type="margin" direction="right" />
+          <BoxInput {...marginProps} type="margin" direction="right" />
         </div>
       </div>
       <div className={classNames('sha-style-box-margin', 'sha-style-box-mtb')}>
-        <BoxInput {...commonProps} type="margin" direction="bottom" />
+        <BoxInput {...marginProps} type="margin" direction="bottom" />
       </div>
     </div>
   );

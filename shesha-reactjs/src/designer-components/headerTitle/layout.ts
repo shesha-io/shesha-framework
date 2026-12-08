@@ -18,10 +18,10 @@ export const getExtraAreaStyles = (): IStyleValue => containerDefaultStyles({
 });
 
 /** Latest version of the containers created here, so they are not migrated again as legacy ones. */
-export const HEADER_CONTAINER_VERSION = 9;
+const HEADER_CONTAINER_VERSION = 9;
 
 /** Style of a new header's row: the title, and whatever is dropped next to it, side by side. */
-export const getTitleRowStyles = (): IStyleValue => containerDefaultStyles({
+const getTitleRowStyles = (): IStyleValue => containerDefaultStyles({
   display: 'flex', direction: 'horizontal', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: '8', width: '100%',
 });
 

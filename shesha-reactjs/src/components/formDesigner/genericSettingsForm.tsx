@@ -1,7 +1,7 @@
 import { RefObject, useEffect, useRef } from 'react';
 import * as React from 'react';
 import { Form } from 'antd';
-import { IConfigurableFormComponent, FormMarkup, FormAction, StyleBoxValue } from '@/providers/form/models';
+import { IConfigurableFormComponent, FormMarkup, FormAction } from '@/providers/form/models';
 import { ConfigurableFormInstance, DEFAULT_FORM_LAYOUT_SETTINGS, IFormLayoutSettings, ISettingsFormInstance, IShaFormInstance, IToolboxComponent } from '@/interfaces';
 import { IPropertyMetadata } from '@/interfaces/metadata';
 import { linkComponentToModelMetadata } from '@/providers/form/utils';
@@ -11,6 +11,7 @@ import { ICanvasStateContext } from '@/providers/canvas/contexts';
 import { deepCopyViaJson, deepMergeValues, unproxyValue } from '@/utils/object';
 import { DeviceTypes } from '@/publicJsApis/apis/canvasContextApi';
 import { useDefaultModelActionsOrUndefined } from '@/designer-components/_settings/defaultModelProvider/defaultModelProvider';
+import { DefaultModelLayer } from '@/designer-components/_settings/defaultModelProvider/defaultModelInstance';
 import { ISetFormDataPayload } from '@/providers/form/contexts';
 import { useDataContextManager } from '@/providers/dataContextManager/hooks';
 import { OnFormFinishFailedHandler, OnFormValuesChangeHandler } from '../configurableForm/models';
@@ -18,11 +19,6 @@ import { IStyleValue, useThemeActions } from '@/providers';
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { getStyleBoxValue } from '@/designer-components/styleBox/utils';
 import { asStyleValue, getComponentThemeStyle, getGroupStyleForComponent, withoutEmptyBackgrounds } from '@/utils/style';
-
-// Non-desktop devices inherit the desktop styles with the style box parsed into an object.
-type DeviceStyleTier = Omit<IStyleValue, 'stylingBox'> & { stylingBox?: IStyleValue['stylingBox'] | StyleBoxValue };
-
-type StyleTiers = Partial<Record<DeviceTypes, DeviceStyleTier>>;
 
 interface IProps<TModel extends IConfigurableFormComponent> {
   readOnly: boolean;
@@ -54,7 +50,6 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
   const { getComponentStyle, getComponentGroupStyle } = useThemeActions();
 
   const defaultModel = useDefaultModelActionsOrUndefined<TModel>();
-  const styleTiers = useDefaultModelActionsOrUndefined<StyleTiers>();
   const dcm = useDataContextManager();
   const designerDevice = ((dcm.getDataContextData('canvasContext') as ICanvasStateContext | undefined)?.designerDevice || 'desktop');
   const currentDevice = useRef<DeviceTypes>('desktop');
@@ -64,13 +59,11 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
       // The theme tiers do not depend on the model, so each is registered for desktop and, when the
       // designer shows another device, for that device too: registering a name replaces it, so a
       // desktop-only registration (e.g. on a theme change) would drop the device tier.
-      const tiers = (style: IStyleValue): StyleTiers => {
-        const result: StyleTiers = { desktop: style };
-        if (designerDevice !== 'desktop') result[designerDevice] = style;
-        return result;
-      };
+      const deviceLayer = (device: DeviceTypes, value: unknown): DefaultModelLayer<TModel> =>
+        device === 'desktop' ? { desktop: value } : device === 'tablet' ? { tablet: value } : { mobile: value };
+      const tiers = (style: IStyleValue): DefaultModelLayer<TModel> => ({ ...deviceLayer(designerDevice, style), desktop: style });
       const defaultComponentStyle = toolboxComponent.getDefaultStyles?.() ?? {};
-      styleTiers?.setDefaultModel('Default component Style', tiers(defaultComponentStyle));
+      defaultModel?.setDefaultModel('Default component Style', tiers(defaultComponentStyle));
       // Group tier (Input/Inline/Standard/Layout Components) sits between the hardcoded default and
       // the component's own theme override, so a component with no per-type override still inherits
       // its group's shared appearance.
@@ -78,21 +71,19 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
       const groupStyle = toolboxComponent.themeGroup !== undefined
         ? withoutEmptyBackgrounds(getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent)) ?? {}
         : {};
-      styleTiers?.setDefaultModel('Theme group Style', tiers(groupStyle));
+      defaultModel?.setDefaultModel('Theme group Style', tiers(groupStyle));
       // With what its nested styles (e.g. tab cards) inherit from it, as at runtime (see getEffectiveStyle).
       const themeStyle = getComponentThemeStyle(withoutEmptyBackgrounds(asStyleValue(getComponentStyle(toolboxComponent.type))), toolboxComponent) ?? {};
-      styleTiers?.setDefaultModel('Theme component Style', tiers(themeStyle));
+      defaultModel?.setDefaultModel('Theme component Style', tiers(themeStyle));
 
       if (designerDevice !== 'desktop' && designerDevice !== currentDevice.current) {
         // inherit mobile and tablet styles from desktop styles
-        const desktopStyles = deepCopyViaJson(unproxyValue(styleTiers?.getModel().desktop ?? {}));
-        const deviceTier: StyleTiers = {};
-        deviceTier[designerDevice] = { ...desktopStyles, stylingBox: getStyleBoxValue(desktopStyles.stylingBox) };
-        styleTiers?.setDefaultModel('Desktop component Style', deviceTier);
+        const desktopStyles = deepCopyViaJson(unproxyValue(defaultModel?.getModel().desktop ?? {}));
+        defaultModel?.setDefaultModel('Desktop component Style', deviceLayer(designerDevice, { ...desktopStyles, stylingBox: getStyleBoxValue(desktopStyles.stylingBox) }));
       }
     }
     currentDevice.current = designerDevice;
-  }, [toolboxComponent.allowInherit, designerDevice, styleTiers, toolboxComponent, getComponentStyle, getComponentGroupStyle]);
+  }, [toolboxComponent.allowInherit, designerDevice, defaultModel, toolboxComponent, getComponentStyle, getComponentGroupStyle]);
 
   // Keep the Ant Design form store in sync when the component model changes externally.
   // initialValues is applied once on mount, so without this sync any field managed outside

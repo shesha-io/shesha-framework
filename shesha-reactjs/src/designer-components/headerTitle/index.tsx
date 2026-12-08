@@ -1,16 +1,15 @@
 import { FontSizeOutlined } from '@ant-design/icons';
-import { CSSProperties } from 'react';
+import { FC } from 'react';
 import { IToolboxComponent } from '@/interfaces';
 import { HEADER_TITLE_TYPE, IHeaderTitleComponentProps } from './models';
 import { getSettings } from './settingsForm';
+import { useStyles } from './styles';
 
 /** Everything typographic comes from the header the title sits in. */
-const TITLE_STYLE: CSSProperties = {
-  display: 'block',
-  margin: 0,
-  font: 'inherit',
-  color: 'inherit',
-  textAlign: 'inherit',
+const HeaderTitle: FC<{ model: IHeaderTitleComponentProps }> = ({ model }) => {
+  const { styles } = useStyles();
+  if (model.hidden === true) return null;
+  return <span className={styles.shaHeaderTitle}>{model.content}</span>;
 };
 
 /**
@@ -29,10 +28,7 @@ const HeaderTitleComponent: IToolboxComponent<IHeaderTitleComponentProps> = {
     types: [{ type: 'card', container: 'header' }, { type: 'collapsiblePanel', container: 'header' }],
     message: 'A Header Title must be placed in the header of a layout component.',
   },
-  Factory: ({ model }) => {
-    if (model.hidden === true) return null;
-    return <span className="sha-header-title" style={TITLE_STYLE}>{model.content}</span>;
-  },
+  Factory: ({ model }) => <HeaderTitle model={model} />,
   settingsFormMarkup: getSettings,
   initModel: (model) => ({ ...model, content: model.content ?? 'Title' }),
 };
