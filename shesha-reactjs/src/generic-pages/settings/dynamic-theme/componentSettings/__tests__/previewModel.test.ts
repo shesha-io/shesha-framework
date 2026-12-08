@@ -209,8 +209,9 @@ describe('preview styles come from the theme', () => {
     expect(table.desktop).toBeUndefined();
   });
 
-  // Every component previewed on a style-group tab (see GROUP_PREVIEW_TYPES) sets its preview up itself.
-  it.each(['textField', 'textArea', 'numberField', 'button', 'statusTag', 'datatable', 'card', 'collapsiblePanel', 'tabs'])('%s declares a preview configuration', (type) => {
+  // Every other component previewed on a style-group tab (see GROUP_PREVIEW_TYPES) sets its preview up itself;
+  // the Data Table is previewed as the designer creates it.
+  it.each(['textField', 'textArea', 'numberField', 'button', 'statusTag', 'card', 'collapsiblePanel', 'tabs'])('%s declares a preview configuration', (type) => {
     expect(getComponentDefinitions().get(type)?.previewConfiguration).toBeDefined();
   });
 
