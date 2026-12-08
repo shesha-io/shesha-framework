@@ -25,6 +25,10 @@ const HeaderTitleComponent: IToolboxComponent<IHeaderTitleComponentProps> = {
   isInput: false,
   isOutput: true,
   isHidden: true,
+  requiredParent: {
+    types: [{ type: 'card', container: 'header' }, { type: 'collapsiblePanel', container: 'header' }],
+    message: 'A Header Title must be placed in the header of a layout component.',
+  },
   Factory: ({ model }) => {
     if (model.hidden === true) return null;
     return <span className="sha-header-title" style={TITLE_STYLE}>{model.content}</span>;

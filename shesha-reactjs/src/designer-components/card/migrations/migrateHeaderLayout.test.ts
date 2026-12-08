@@ -51,11 +51,15 @@ describe('migrateCardHeaderLayout', () => {
     expect(flat.componentRelations['header']).toBeUndefined();
   });
 
-  it('still gives a new card with no heading a header layout', () => {
+  it('puts the title of a new card directly in its header', () => {
     const flat = getEmptyFlatMarkup();
-    const card = { ...oldCard(''), header: { id: 'header', components: [] } };
+    const card = { ...oldCard('New card'), header: { id: 'header', components: [] } };
     const result = migrateCardHeaderLayout(card, { flatStructure: flat, componentId: 'card', isNew: true });
-    expect(result.header?.components?.[0]?.componentName).toBe(CARD_HEADER_LAYOUT_NAME);
+    const titleId = result.header?.components?.[0]?.id ?? '';
+    expect(result.header?.components).toHaveLength(1);
+    expect(flat.componentRelations['header']).toEqual([titleId]);
+    expect(flat.allComponents[titleId]).toMatchObject({ type: 'headerTitle', content: 'New card', parentId: 'header' });
+    expect(flat.parents[titleId]).toBe('header');
   });
 
   it('runs only once', () => {
@@ -97,6 +101,6 @@ describe('card migrator', () => {
   it('leaves new cards to the theme and the component defaults', () => {
     const model = upgradeComponent(oldCard() as IConfigurableFormComponent, CardComponent, undefined, getEmptyFlatMarkup(), true) as ICardComponentProps;
     expect(model.desktop?.headerStyles).toBeUndefined();
-    expect(model.header?.components?.[0]?.componentName).toBe(CARD_HEADER_LAYOUT_NAME);
+    expect(model.header?.components?.map((c) => c.type)).toEqual(['headerTitle']);
   });
 });

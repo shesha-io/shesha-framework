@@ -172,6 +172,8 @@ export type StandardFormBuilderMethods<TConfig extends Record<ComponentTypes, ob
   stdBackgroundPanel(isResponsive?: boolean, propertyName?: string, exclude?: string[], panelTitle?: string): FluentFormBuilder<TConfig>;
   stdShadowPanel(propertyName?: string, exclude?: string[], panelTitle?: string): FluentFormBuilder<TConfig>;
   stdMarginPaddingPanel(propertyName?: string, panelTitle?: string): FluentFormBuilder<TConfig>;
+  /** Padding without margin, for a part of a component such as its header. */
+  stdPaddingPanel(propertyName?: string, panelTitle?: string): FluentFormBuilder<TConfig>;
   /** `visibleJs` and `isResponsive` behave as they do on {@link StandardFormBuilderMethods.stdFontPanel}. */
   stdCustomStylePanel(isResponsive?: boolean, propertyName?: string, panelTitle?: string, visibleJs?: string): FluentFormBuilder<TConfig>;
   stdAppearancePanels(appearancePanels: StandardAppearancePanelConfig[], removeStyleRouter?: boolean): FluentFormBuilder<TConfig>;

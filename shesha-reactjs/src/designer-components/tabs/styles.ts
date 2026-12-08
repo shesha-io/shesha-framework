@@ -132,12 +132,11 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
         ${marginStyles(model.stylingBoxJson)}
         ${dimensionsStyles(model.dimensions)}
 
-        ${/* Card margin & padding apply to every tab card (selected and not). The extra specificity beats antd's
-             gutter rules (e.g. '.ant-tabs-card.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab'). */ ''}
+        ${/* Card padding applies to every tab card (selected and not); a tab header takes no margin. The extra
+             specificity beats antd's gutter rules (e.g. '.ant-tabs-card.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab'). */ ''}
         > .ant-tabs-nav .ant-tabs-tab {
           ${tabType === 'card' ? borderRadiusStyles(cardRadius) : ''}
           ${paddingStyles(model.card?.stylingBoxJson)}
-          ${marginStyles(model.card?.stylingBoxJson)}
         }
 
         > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {

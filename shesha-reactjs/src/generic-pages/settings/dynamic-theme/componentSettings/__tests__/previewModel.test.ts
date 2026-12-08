@@ -232,9 +232,8 @@ describe('getPreviewComponentModel - layout components', () => {
 
   it.each(['card', 'collapsiblePanel'])('%s has a header title in its header and sample content in its body', (type) => {
     const model = getPreviewComponentModel(definitionOf(type)) as Layout;
-    const headerLayout = model.header?.components?.[0] as IConfigurableFormComponent & { components: IConfigurableFormComponent[] };
     // Not a Text: the title takes the header's font, not the theme's Text defaults.
-    expect(headerLayout.components[0]).toMatchObject({ type: 'headerTitle', content: definitionOf(type).name });
+    expect(model.header?.components).toEqual([expect.objectContaining({ type: 'headerTitle', content: definitionOf(type).name, parentId: model.header?.id })]);
     expect(model.content?.components).toEqual([expect.objectContaining({ type: 'text', parentId: model.content?.id })]);
   });
 

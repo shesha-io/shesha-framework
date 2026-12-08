@@ -1,42 +1,70 @@
-import { IConfigurableFormComponent, IRequiredParent } from '@/interfaces/formDesigner';
-import { IFlatComponentsStructure, isConfigurableFormComponent, ROOT_COMPONENT_KEY } from '@/providers/form/models';
+import { IConfigurableFormComponent, IRequiredParent, IRequiredParentContainer, IToolboxComponent } from '@/interfaces/formDesigner';
+import { IFlatComponentsStructure, isConfigurableFormComponent, isObjectWithStringId, ROOT_COMPONENT_KEY } from '@/providers/form/models';
 import { getComponentsChain } from '@/providers/form/utils';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { unsafeGetValueByPropertyName } from '@/utils/object';
 
-export type RequiredParentGetter = (type: string) => IRequiredParent | undefined;
+/** The parts of a component's definition the required parent checks need. */
+export type RequiredParentDefinitionGetter = (type: string) => Pick<IToolboxComponent, 'requiredParent' | 'customContainerNames'> | undefined;
 
-/** The required parent (see `IToolboxComponent.requiredParent`) a component of `type` misses among `ancestorTypes`. */
-export const getUnmetRequirement = (type: string, ancestorTypes: readonly string[], getRequiredParent: RequiredParentGetter): IRequiredParent | undefined => {
-  const requirement = getRequiredParent(type);
+/** A component a container sits in, with the container of its own (see `customContainerNames`) when it's one. */
+export interface IContainerAncestor {
+  type: string;
+  container?: string | undefined;
+}
+
+const meets = (ancestor: IContainerAncestor) => (required: string | IRequiredParentContainer): boolean =>
+  typeof required === 'string'
+    ? !isDefined(ancestor.container) && ancestor.type === required
+    : ancestor.type === required.type && ancestor.container === required.container;
+
+/** The required parent (see `IToolboxComponent.requiredParent`) a component of `type` misses among `ancestors`. */
+export const getUnmetRequirement = (type: string, ancestors: readonly IContainerAncestor[], getDefinition: RequiredParentDefinitionGetter): IRequiredParent | undefined => {
+  const requirement = getDefinition(type)?.requiredParent;
   if (!requirement) return undefined;
-  return ancestorTypes.some((ancestorType) => requirement.types.includes(ancestorType)) ? undefined : requirement;
+  return ancestors.some((ancestor) => requirement.types.some(meets(ancestor))) ? undefined : requirement;
+};
+
+const isContainerWithId = (value: unknown, id: string): boolean => isObjectWithStringId(value) && value.id === id;
+
+/** The component owning a container of its own and the name it's registered under, or undefined for any other id. */
+const getOwnContainer = (markup: IFlatComponentsStructure, containerId: string, getDefinition: RequiredParentDefinitionGetter): IContainerAncestor | undefined => {
+  const ownerId = markup.parents[containerId];
+  const owner = isDefined(ownerId) ? markup.allComponents[ownerId] : undefined;
+  if (!isConfigurableFormComponent(owner)) return undefined;
+  const container = (getDefinition(owner.type)?.customContainerNames ?? []).find((name) => {
+    const value = unsafeGetValueByPropertyName(owner, name);
+    return isContainerWithId(value, containerId) || (Array.isArray(value) && value.some((item) => isContainerWithId(item, containerId)));
+  });
+  return isDefined(container) ? { type: owner.type, container } : undefined;
 };
 
 /**
- * Types of the components a container sits in, the closest first: the component itself when the container is one
- * (a Container), then the components above it. Containers of their own (a tab, a column) point at their component in
- * `parents`, so they are followed too.
+ * The components a container sits in, the closest first: the component itself when the container is one (a Container),
+ * then the components above it. Containers of their own (a tab, a card's header) point at their component in `parents`,
+ * so they are followed too, and listed with their name.
  */
-export const getContainerAncestorTypes = (markup: IFlatComponentsStructure, containerId: string): string[] => {
-  const types: string[] = [];
+export const getContainerAncestors = (markup: IFlatComponentsStructure, containerId: string, getDefinition: RequiredParentDefinitionGetter): IContainerAncestor[] => {
+  const ancestors: IContainerAncestor[] = [];
   const visited = new Set<string>();
   for (let id: string | undefined = containerId; isDefined(id) && id !== ROOT_COMPONENT_KEY && !visited.has(id); id = markup.parents[id]) {
     visited.add(id);
     const component = markup.allComponents[id];
-    if (isConfigurableFormComponent(component)) types.push(component.type);
+    const ancestor = isConfigurableFormComponent(component) ? { type: component.type } : getOwnContainer(markup, id, getDefinition);
+    if (isDefined(ancestor)) ancestors.push(ancestor);
   }
-  return types;
+  return ancestors;
 };
 
 /**
  * The first required parent that a component, or a component inside it, would miss if the component were put into a
- * container whose `getContainerAncestorTypes` are `containerAncestorTypes`.
+ * container whose `getContainerAncestors` are `containerAncestors`.
  */
 export const getUnmetRequirementInside = (
   markup: IFlatComponentsStructure,
   componentId: string,
-  containerAncestorTypes: readonly string[],
-  getRequiredParent: RequiredParentGetter,
+  containerAncestors: readonly IContainerAncestor[],
+  getDefinition: RequiredParentDefinitionGetter,
 ): IRequiredParent | undefined => {
   // on a form as it was loaded, a container of its own (a tab, a column) is linked to its component in `parents` only
   const ownedContainers = new Map<string, string[]>();
@@ -45,23 +73,25 @@ export const getUnmetRequirementInside = (
       ownedContainers.set(parentId, [...(ownedContainers.get(parentId) ?? []), id]);
   });
   const visited = new Set<string>();
-  const check = (id: string, ancestorTypes: readonly string[]): IRequiredParent | undefined => {
+  const check = (id: string, ancestors: readonly IContainerAncestor[]): IRequiredParent | undefined => {
     if (visited.has(id)) return undefined;
     visited.add(id);
     const component = markup.allComponents[id];
-    // containers of their own (a tab, a column) are in the markup too, but aren't components with a type
-    if (!isConfigurableFormComponent(component) || isNullOrWhiteSpace(component.type))
-      return checkChildren(id, ancestorTypes);
-    return getUnmetRequirement(component.type, ancestorTypes, getRequiredParent) ?? checkChildren(id, [component.type, ...ancestorTypes]);
+    // containers of their own (a tab, a card's header) are in the markup too, but aren't components with a type
+    if (!isConfigurableFormComponent(component) || isNullOrWhiteSpace(component.type)) {
+      const ownContainer = getOwnContainer(markup, id, getDefinition);
+      return checkChildren(id, isDefined(ownContainer) ? [ownContainer, ...ancestors] : ancestors);
+    }
+    return getUnmetRequirement(component.type, ancestors, getDefinition) ?? checkChildren(id, [{ type: component.type }, ...ancestors]);
   };
-  const checkChildren = (id: string, ancestorTypes: readonly string[]): IRequiredParent | undefined => {
+  const checkChildren = (id: string, ancestors: readonly IContainerAncestor[]): IRequiredParent | undefined => {
     for (const childId of [...(markup.componentRelations[id] ?? []), ...(ownedContainers.get(id) ?? [])]) {
-      const requirement = check(childId, ancestorTypes);
+      const requirement = check(childId, ancestors);
       if (isDefined(requirement)) return requirement;
     }
     return undefined;
   };
-  return check(componentId, containerAncestorTypes);
+  return check(componentId, containerAncestors);
 };
 
 /**
@@ -84,10 +114,10 @@ const isOnForm = (markup: IFlatComponentsStructure, outermost: IConfigurableForm
 export const getRequiredParentViolation = (
   markup: IFlatComponentsStructure,
   componentId: string,
-  getRequiredParent: RequiredParentGetter,
+  getDefinition: RequiredParentDefinitionGetter,
 ): string | undefined => {
   const component = markup.allComponents[componentId];
-  if (!isConfigurableFormComponent(component) || getRequiredParent(component.type) === undefined) return undefined;
+  if (!isConfigurableFormComponent(component) || getDefinition(component.type)?.requiredParent === undefined) return undefined;
 
   let chain: IConfigurableFormComponent[];
   try {
@@ -99,6 +129,7 @@ export const getRequiredParentViolation = (
   }
   const outermost = chain[0];
   if (!outermost || !isOnForm(markup, outermost)) return undefined;
-  const ancestorTypes = chain.slice(0, -1).map((ancestor) => ancestor.type);
-  return getUnmetRequirement(component.type, ancestorTypes, getRequiredParent)?.message;
+  const parentId = markup.parents[componentId];
+  const ancestors = isDefined(parentId) ? getContainerAncestors(markup, parentId, getDefinition) : [];
+  return getUnmetRequirement(component.type, ancestors, getDefinition)?.message;
 };

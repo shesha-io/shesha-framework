@@ -14,7 +14,7 @@ import { getSettings } from './settingsForm';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { migrateV9toV10, PANEL_TITLE_NAME } from './migrations/migrate-v10';
 import { migrateV11toV12 } from './migrations/migrate-v12';
-import { createHeaderModel } from '../headerTitle/layout';
+import { createTitleHeader } from '../headerTitle/layout';
 import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 import { isDefined } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
@@ -204,7 +204,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
       .add<ICollapsiblePanelComponentProps>(11, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
       // The title becomes a header title: a Text took the theme's Text defaults, not the header's font.
       .add<ICollapsiblePanelComponentProps>(12, migrateV11toV12),
-  // Theme preview: a panel as the designer creates it - its title in the header layout - with sample
+  // Theme preview: a panel as the designer creates it - its title in the header - with sample
   // content in its body, so the body's padding shows. No styles: the preview takes them from the theme.
   previewConfiguration: {
     type: 'collapsiblePanel',
@@ -216,7 +216,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
     version: 'latest',
     collapsible: 'icon',
     overflow: true,
-    header: createHeaderModel('panel-preview', PANEL_TITLE_NAME, 'Panel'),
+    header: createTitleHeader('panel-preview-header', 'panel-preview-header-title', PANEL_TITLE_NAME, 'Panel'),
     content: { id: 'panel-preview-content', components: [getPreviewSampleText('panel-preview-text', 'panel-preview-content', 'Panel content')] },
   } satisfies ICollapsiblePanelComponentProps,
   customContainerNames: ['header', 'content'],

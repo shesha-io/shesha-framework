@@ -62,10 +62,11 @@ describe('panel migrator', () => {
     expect(model.tablet?.font).toBeUndefined();
   });
 
-  it('creates new panels with a header title', () => {
+  it('creates new panels with a header title directly in the header', () => {
     const flat = getEmptyFlatMarkup();
     const panel = { id: 'panel', type: 'collapsiblePanel', componentName: 'panel', propertyName: 'panel', hidden: false, label: 'New panel' } as IConfigurableFormComponent;
-    const model = upgradeComponent(panel, panelDefinition, undefined, flat, true) as IConfigurableFormComponent & { header: { components: Array<{ components: IConfigurableFormComponent[] }> } };
-    expect(model.header.components[0]?.components[0]).toMatchObject({ type: 'headerTitle', content: 'New panel' });
+    const model = upgradeComponent(panel, panelDefinition, undefined, flat, true) as IConfigurableFormComponent & { header: { components: IConfigurableFormComponent[] } };
+    expect(model.header.components).toHaveLength(1);
+    expect(model.header.components[0]).toMatchObject({ type: 'headerTitle', content: 'New panel' });
   });
 });

@@ -3,6 +3,7 @@ import { nanoid } from "@/utils/uuid";
 import { IConfigurableFormComponent } from "@/providers/form/models";
 import { IContainerComponentProps } from "@/designer-components/container/interfaces";
 import { createHeaderTitle } from "@/designer-components/headerTitle/utils";
+import { addTitleHeader } from "@/designer-components/headerTitle/layout";
 import { ICollapsiblePanelComponentProps } from "../interfaces";
 import { defaultStyles as containerDefaultStyles } from "@/designer-components/container/data";
 import { isNonEmptyArray } from "@/utils/array";
@@ -94,6 +95,8 @@ export const migrateV9toV10 = (prev: ICollapsiblePanelComponentProps, context: S
     } else {
       context.flatStructure.componentRelations[customHeader.id] = [];
     }
+  } else if (context.isNew === true) {
+    model.header = addTitleHeader(context.flatStructure, header?.id ?? nanoid(), PANEL_TITLE_NAME, textContent);
   } else {
   // Case 2: hasCustomHeader=false/undefined -> wrap label + existing header components in a layout
     const existingComponents = header?.components ?? [];

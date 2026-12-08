@@ -80,7 +80,7 @@ export const GroupHeaderSettingsPanel: FC<IGroupHeaderSettingsPanelProps> = ({ g
       .stdBorderPanel(false)
       .stdBackgroundPanel(false)
       // Padding only: a header sits inside its component, so a margin would just offset it.
-      .stdCollapsiblePanel('Padding', (f) => f.addStyleBox({ label: 'Padding', hideLabel: true, propertyName: 'stylingBoxJson', format: 'json', jsSetting: false, noMargin: true }))
+      .stdPaddingPanel()
       .toJson(),
     formSettings: { ...DEFAULT_FORM_SETTINGS, isSettingsForm: true },
   }), [fbf]);

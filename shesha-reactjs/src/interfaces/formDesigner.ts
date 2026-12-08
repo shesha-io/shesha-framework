@@ -128,9 +128,16 @@ export type StyleGroups = 'common' | 'inputs' | 'common-containers' | 'buttons';
  */
 export type ThemeComponentGroup = 'input' | 'inline' | 'standard' | 'layout';
 
+/** A container of a component's own, named in its `customContainerNames`, e.g. a card's `header`. */
+export interface IRequiredParentContainer {
+  readonly type: string;
+  readonly container: string;
+}
+
 /** A component that has to enclose another one, at any depth, for it to work. */
 export interface IRequiredParent {
-  readonly types: readonly string[];
+  /** Component types (anywhere inside the component), or containers of their own (only inside that container). */
+  readonly types: readonly (string | IRequiredParentContainer)[];
   /** Explains the requirement to the user, e.g. "A Data Table must be placed inside a Data Context." */
   message: string;
 }

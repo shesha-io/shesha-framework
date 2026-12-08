@@ -26,7 +26,7 @@ import { migrateHiddenToVisible, migrateStylingBoxToJson } from '../_common-migr
 import { useEvents } from '@/components/formDesigner/components/eventsAndApiValueProcessor';
 import { getComponentEvents } from '../_common/events';
 import { useMemo } from 'react';
-import { createHeaderModel } from '../headerTitle/layout';
+import { createTitleHeader } from '../headerTitle/layout';
 import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 
 const CARD_EVENTS = ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'] as const;
@@ -59,7 +59,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
         ? (
           <ComponentsContainer
             containerId={header.id}
-          name={getContainerName(model, 'Header')}
+            name={getContainerName(model, 'Header')}
             dynamicComponents={model.isDynamic === true ? headerComponents : []}
             className={shaHeaderComponentsContainer}
             additionalDomProperties={headerEvents}
@@ -93,7 +93,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
   }),
   getDefaultStyles: () => ({ ...defaultStyles(), headerStyles: defaultHeaderStyles() }),
   settingsFormMarkup: getSettings,
-  // Theme preview: a card as the designer creates it - its title in the header layout - with sample content
+  // Theme preview: a card as the designer creates it - its title in the header - with sample content
   // in its body, so the body's padding shows. No styles: the preview takes them from the theme.
   previewConfiguration: {
     type: 'card',
@@ -103,7 +103,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
     label: 'Card',
     hidden: false,
     version: 'latest',
-    header: createHeaderModel('card-preview', 'cardLabel', 'Card'),
+    header: createTitleHeader('card-preview-header', 'card-preview-header-title', 'cardLabel', 'Card'),
     content: { id: 'card-preview-content', components: [getPreviewSampleText('card-preview-text', 'card-preview-content', 'Card content')] },
   },
   customContainerNames: ['header', 'content'],

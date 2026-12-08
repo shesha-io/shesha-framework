@@ -10,7 +10,6 @@ import {
   IConfigurableFormComponent,
   IFlatComponentsStructure,
   IFormSettings, IRawComponentsContainer,
-  IRequiredParent,
   isConfigurableFormComponent,
   ISettingsComponent,
   ISettingsFormFactory,
@@ -51,7 +50,7 @@ import { DeviceTypes } from "../canvas/contexts";
 import { IGetConfigurableActionPayload } from "../configurableActionsDispatcher/contexts";
 import { IConfigurableActionDescriptor } from "@/interfaces/configurableAction";
 import { ComponentValidationContext, FormValidator, NULL_DEPENDENCIES_CONTEXT, ValidationEnvironment } from "./formValidator";
-import { getContainerAncestorTypes, getUnmetRequirement, getUnmetRequirementInside } from "./requiredParent";
+import { getContainerAncestors, getUnmetRequirement, getUnmetRequirementInside, RequiredParentDefinitionGetter } from "./requiredParent";
 import { isNonEmptyArray } from "@/utils/array";
 import { AmbientScopeProvider } from "@/utils/ambientScopeProvider";
 import { IConfigurationLoader } from "../configurationItemsLoader/configurationLoader";
@@ -900,13 +899,13 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   askToDropInto = (containerId: string, markupContainerId: string = containerId): boolean => {
     const { formFlatMarkup } = this.state;
-    const getRequiredParent = (type: string): IRequiredParent | undefined => this.toolboxComponents[type]?.requiredParent;
-    const ancestorTypes = getContainerAncestorTypes(formFlatMarkup, markupContainerId);
+    const getDefinition: RequiredParentDefinitionGetter = (type) => this.toolboxComponents[type];
+    const ancestors = getContainerAncestors(formFlatMarkup, markupContainerId, getDefinition);
     // a component moved on the form takes the components inside it along, so they need their required parents too
     const requirement = isDefined(this.draggedId)
-      ? getUnmetRequirementInside(formFlatMarkup, this.draggedId, ancestorTypes, getRequiredParent)
+      ? getUnmetRequirementInside(formFlatMarkup, this.draggedId, ancestors, getDefinition)
       : isDefined(this.draggedType)
-        ? getUnmetRequirement(this.draggedType, ancestorTypes, getRequiredParent)
+        ? getUnmetRequirement(this.draggedType, ancestors, getDefinition)
         : undefined;
     // The first container asked on a dragover is the one under the pointer: startDragOver runs first, in the capture phase
     // on the designer, and the event then bubbles up from the innermost list. SortableJS asks each list on the way while

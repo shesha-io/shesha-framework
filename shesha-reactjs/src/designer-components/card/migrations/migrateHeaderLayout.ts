@@ -3,7 +3,7 @@ import { nanoid } from "@/utils/uuid";
 import { isConfigurableFormComponent } from "@/providers/form/models";
 import { IContainerComponentProps } from "@/designer-components/container/interfaces";
 import { createHeaderTitle, HEADER_LAYOUT_NAME } from "@/designer-components/headerTitle/utils";
-import { getExtraAreaStyles, getHeaderLayoutStyles } from "@/designer-components/headerTitle/layout";
+import { addTitleHeader, getExtraAreaStyles, getHeaderLayoutStyles } from "@/designer-components/headerTitle/layout";
 import { isDefined } from "@/utils/nullables";
 import { ICardComponentProps } from "../interfaces";
 
@@ -12,10 +12,13 @@ const CONTAINER_VERSION = 9;
 
 export const CARD_HEADER_LAYOUT_NAME = HEADER_LAYOUT_NAME;
 
+const CARD_TITLE_NAME = 'cardLabel';
+
 /**
  * Turns the card's heading into a configurable header, as a panel's (see the panel's `migrateV9toV10`):
  * the header container holds a `headerLayout` row with the heading as a header title on the left and
- * the components previously in the header (antd's `extra`) in an `extraArea` on the right.
+ * the components previously in the header (antd's `extra`) in an `extraArea` on the right. A new card gets
+ * just its title in the header.
  */
 export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: SettingsMigrationContext): ICardComponentProps => {
   const { flatStructure } = context;
@@ -28,10 +31,13 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
     }));
   if (alreadyMigrated) return prev;
 
+  if (context.isNew === true)
+    return { ...prev, header: addTitleHeader(flatStructure, header?.id ?? nanoid(), CARD_TITLE_NAME, prev.label ?? '') };
+
   // An existing card with no heading and nothing in its header showed no header: keep it that way.
   const existingCount = isDefined(header) ? (flatStructure.componentRelations[header.id] ?? header.components ?? []).length : 0;
   const hasHeading = isDefined(prev.label) && prev.label !== '';
-  if (context.isNew !== true && !hasHeading && existingCount === 0) return prev;
+  if (!hasHeading && existingCount === 0) return prev;
 
   const headerId = header?.id ?? nanoid();
   const headerLayoutId = nanoid();
@@ -50,7 +56,7 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
 
   // The heading keeps its value as-is (a plain string or a JS setting). It is a header title, not a Text:
   // its font is the header's (Header Style over the theme's Header Defaults), not the theme's Text defaults.
-  const labelText = createHeaderTitle({ id: labelTextId, parentId: headerLayoutId, name: 'cardLabel', content: prev.label ?? '' });
+  const labelText = createHeaderTitle({ id: labelTextId, parentId: headerLayoutId, name: CARD_TITLE_NAME, content: prev.label ?? '' });
 
   const extraArea = {
     id: extraAreaId,

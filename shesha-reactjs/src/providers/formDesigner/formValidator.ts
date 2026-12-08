@@ -200,7 +200,7 @@ export class FormValidator implements IFormValidator {
 
     const validationErrors: IAsyncValidationError[] = [];
     if (isDefined(toolboxComponent)) {
-      const requiredParentViolation = getRequiredParentViolation(context.formFlatMarkup, component.id, (type) => this.#componentGetter(type)?.requiredParent);
+      const requiredParentViolation = getRequiredParentViolation(context.formFlatMarkup, component.id, this.#componentGetter);
       if (isDefined(requiredParentViolation))
         validationErrors.push({ field: '', message: requiredParentViolation, path });
 
