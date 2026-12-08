@@ -35,6 +35,8 @@ namespace Shesha.Web.FormsDesigner.Dtos
                 .ForMember(e => e.Suppress, m => m.MapFrom(e => e.Suppress))
                 .ForMember(e => e.ModelType, m => m.MapFrom(e => e.ModelType))
                 .ForMember(e => e.Markup, m => m.MapFrom(e => e.Markup));
+
+            CreateMap<FormConfigurationDto, FormConfigurationDto>();
         }
     }
 }

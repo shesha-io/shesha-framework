@@ -1,5 +1,6 @@
 ﻿using Abp.Application.Services.Dto;
 using Abp.Authorization;
+using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Runtime.Validation;
@@ -193,11 +194,12 @@ namespace Shesha.Web.FormsDesigner.Services
 
             if (!await CheckFormPermissionsAsync(dto.Module, dto.Name))
             {
-                dto.Markup = null;
-                dto.CacheMd5 = "";
-            }
-
-            return dto;
+                var clone = ObjectMapper.Map<FormConfigurationDto>(dto);
+                clone.Markup = null;
+                clone.CacheMd5 = "";
+                return clone;
+            } else
+                return dto;
         }
 
         [HttpPost]
@@ -338,13 +340,15 @@ namespace Shesha.Web.FormsDesigner.Services
             // add MD5 to request
             await _clientSideCache.SetCachedMd5Async(FormConfiguration.ItemTypeName, input.Id, dto.CacheMd5);
 
-            if (!await CheckFormPermissionsAsync(form.Module?.Name, form.Name))
+            if (!await CheckFormPermissionsAsync(dto.Module, dto.Name))
             {
-                dto.Markup = null;
-                dto.CacheMd5 = "";
+                var clone = ObjectMapper.Map<FormConfigurationDto>(dto);
+                clone.Markup = null;
+                clone.CacheMd5 = "";
+                return clone;
             }
-
-            return dto;
+            else
+                return dto;
         }
 
         private string GetMd5(FormConfigurationDto dto)
