@@ -203,18 +203,27 @@ export class ConfigurationLoader implements IConfigurationLoader {
     return Promise.resolve();
   };
 
-  getCacheKeyByFullName = (module: string | null, name: string): string => {
-    return `${isNullOrWhiteSpace(module) ? null : module}:${name}`;
+  getCacheKeyByFullName = (type: string, module: string | null, name: string): string => {
+    const key = `${isNullOrWhiteSpace(module) ? null : module}:${name}`;
+    return type === 'form'
+      ? key.toLowerCase()
+      : key;
+  };
+
+  getCacheKeyByUid = (type: string, uid: string): string => {
+    return type === 'form'
+      ? uid.toLowerCase()
+      : uid;
   };
 
   getConfigLookupAsync = async (type: string, id: ConfigurableItemFullName): Promise<ConfigurationLookup | undefined> => {
     const cache = this.getLookupCache(type);
     if (isConfigurableItemFullName(id)) {
-      const key = this.getCacheKeyByFullName(id.module, id.name);
+      const key = this.getCacheKeyByFullName(type, id.module, id.name);
       return await cache.getItem<ConfigurationLookup>(key) ?? undefined;
     }
     if (isConfigurableItemRawId(id)) {
-      const key = id;
+      const key = this.getCacheKeyByUid(type, id);
       const rawIdLookup = await cache.getItem<ConfigurationRawIdLookup>(key) ?? undefined;
       return rawIdLookup && rawIdLookup.module && rawIdLookup.name
         ? await this.getConfigLookupAsync(type, { module: rawIdLookup.module, name: rawIdLookup.name })
@@ -224,7 +233,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
   };
 
   getConfigRawIdLookupAsync = async (type: string, id: ConfigurableItemUid): Promise<ConfigurableItemFullName | undefined> => {
-    const key = id;
+    const key = this.getCacheKeyByUid(type, id);
     const cache = this.getLookupCache(type);
     const rawIdLookup = await cache.getItem<ConfigurationRawIdLookup>(key);
     return rawIdLookup && !isNullOrWhiteSpace(rawIdLookup.module) && !isNullOrWhiteSpace(rawIdLookup.name)
@@ -233,7 +242,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
   };
 
   setConfigRawIdLookupAsync = async (type: string, rawId: ConfigurableItemUid, fullName: ConfigurableItemFullName): Promise<void> => {
-    const key = rawId;
+    const key = this.getCacheKeyByUid(type, rawId);
     const cache = this.getLookupCache(type);
     await cache.setItem(key, { module: fullName.module, name: fullName.name });
   };
@@ -265,7 +274,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
   setConfigLookupAsync = async (type: string, id: ConfigurableItemIdentifier, configuration: ConfigurationDto, topLevelModule?: string): Promise<void> => {
     const cache = this.getLookupCache(type);
     if (isConfigurableItemFullName(id)) {
-      const key = this.getCacheKeyByFullName(id.module, id.name);
+      const key = this.getCacheKeyByFullName(type, id.module, id.name);
       const lookup = await cache.getItem<ConfigurationLookup>(key);
       const resolvedModule = configuration.module;
 
@@ -315,7 +324,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
 
   cleanConfigFullNameLookupAsync = async (type: string, id: ConfigurableItemFullName): Promise<void> => {
     const cache = this.getLookupCache(type);
-    const key = this.getCacheKeyByFullName(id.module, id.name);
+    const key = this.getCacheKeyByFullName(type, id.module, id.name);
     await cache.removeItem(key);
   };
 
@@ -350,7 +359,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
       const lookupModule = await this.getConfigLookupModuleAsync(type, id, topLevelModule);
       const resolvedModule = lookupModule ?? module;
 
-      const key = this.getCacheKeyByFullName(resolvedModule, name);
+      const key = this.getCacheKeyByFullName(type, resolvedModule, name);
       return (await cache.getItem<IConfigurationItemDto<TConfigDto>>(key)) as IConfigurationItemDto<TConfigDto> | undefined;
     }
 
@@ -368,7 +377,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
     const { module, name } = configuration;
     const cache = this.getItemsCache(type);
 
-    const key = this.getCacheKeyByFullName(module, name);
+    const key = this.getCacheKeyByFullName(type, module, name);
     await cache.setItem<IConfigurationItemDto<TConfigDto>>(key, { cacheMd5, configuration });
 
     await this.setConfigLookupAsync(type, id, configuration, topLevelModule);
