@@ -1,14 +1,10 @@
 import { SettingsMigrationContext } from "@/interfaces";
 import { nanoid } from "@/utils/uuid";
 import { isConfigurableFormComponent } from "@/providers/form/models";
-import { IContainerComponentProps } from "@/designer-components/container/interfaces";
 import { createHeaderTitle, HEADER_LAYOUT_NAME } from "@/designer-components/headerTitle/utils";
-import { addTitleHeader, getExtraAreaStyles, getHeaderLayoutStyles } from "@/designer-components/headerTitle/layout";
+import { addTitleHeader, createHeaderRow, getExtraAreaStyles, getHeaderLayoutStyles } from "@/designer-components/headerTitle/layout";
 import { isDefined } from "@/utils/nullables";
 import { ICardComponentProps } from "../interfaces";
-
-/** Latest version of the containers created here, so they are not migrated again as legacy ones. */
-const CONTAINER_VERSION = 9;
 
 export const CARD_HEADER_LAYOUT_NAME = HEADER_LAYOUT_NAME;
 
@@ -18,7 +14,7 @@ const CARD_TITLE_NAME = 'cardLabel';
  * Turns the card's heading into a configurable header, as a panel's (see the panel's `migrateV9toV10`):
  * the header container holds a `headerLayout` row with the heading as a header title on the left and
  * the components previously in the header (antd's `extra`) in an `extraArea` on the right. A new card gets
- * just its title in the header.
+ * a row holding just its title. The components in the header are always kept.
  */
 export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: SettingsMigrationContext): ICardComponentProps => {
   const { flatStructure } = context;
@@ -31,13 +27,15 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
     }));
   if (alreadyMigrated) return prev;
 
+  // Only a plain text heading carries over to the title.
+  const heading = typeof prev.label === 'string' ? prev.label : '';
+
   if (context.isNew === true)
-    return { ...prev, header: addTitleHeader(flatStructure, header?.id ?? nanoid(), CARD_TITLE_NAME, prev.label ?? '') };
+    return { ...prev, header: addTitleHeader(flatStructure, header?.id ?? nanoid(), CARD_TITLE_NAME, heading) };
 
   // An existing card with no heading and nothing in its header showed no header: keep it that way.
   const existingCount = isDefined(header) ? (flatStructure.componentRelations[header.id] ?? header.components ?? []).length : 0;
-  const hasHeading = isDefined(prev.label) && prev.label !== '';
-  if (!hasHeading && existingCount === 0) return prev;
+  if (heading === '' && existingCount === 0) return prev;
 
   const headerId = header?.id ?? nanoid();
   const headerLayoutId = nanoid();
@@ -54,43 +52,10 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
     .filter(isConfigurableFormComponent)
     .map((c) => ({ ...c, parentId: extraAreaId }));
 
-  // The heading keeps its value as-is (a plain string or a JS setting). It is a header title, not a Text:
-  // its font is the header's (Header Style over the theme's Header Defaults), not the theme's Text defaults.
-  const labelText = createHeaderTitle({ id: labelTextId, parentId: headerLayoutId, name: CARD_TITLE_NAME, content: prev.label ?? '' });
+  const labelText = createHeaderTitle({ id: labelTextId, parentId: headerLayoutId, name: CARD_TITLE_NAME, content: heading });
 
-  const extraArea = {
-    id: extraAreaId,
-    type: 'container',
-    propertyName: 'extraArea',
-    componentName: 'extraArea',
-    label: 'Extra Area',
-    labelAlign: 'right',
-    parentId: headerLayoutId,
-    hidden: false,
-    isDynamic: false,
-    components: existingComponents,
-    desktop: { ...extraAreaStyles },
-    tablet: { ...extraAreaStyles },
-    mobile: { ...extraAreaStyles },
-    version: CONTAINER_VERSION,
-  } satisfies IContainerComponentProps;
-
-  const headerLayout = {
-    id: headerLayoutId,
-    type: 'container',
-    propertyName: CARD_HEADER_LAYOUT_NAME,
-    componentName: CARD_HEADER_LAYOUT_NAME,
-    label: 'Header Layout',
-    labelAlign: 'right',
-    parentId: headerId,
-    hidden: false,
-    isDynamic: false,
-    components: [labelText, extraArea],
-    desktop: { ...headerLayoutStyles },
-    tablet: { ...headerLayoutStyles },
-    mobile: { ...headerLayoutStyles },
-    version: CONTAINER_VERSION,
-  } satisfies IContainerComponentProps;
+  const extraArea = { ...createHeaderRow(extraAreaId, headerLayoutId, 'extraArea', existingComponents, extraAreaStyles), label: 'Extra Area' };
+  const headerLayout = createHeaderRow(headerLayoutId, headerId, CARD_HEADER_LAYOUT_NAME, [labelText, extraArea], headerLayoutStyles);
 
   flatStructure.allComponents[labelTextId] = labelText;
   flatStructure.allComponents[extraAreaId] = extraArea;

@@ -1,13 +1,12 @@
 import { Form } from 'antd';
 import { FC, useMemo } from 'react';
 import { ConfigurableForm } from '@/components/configurableForm';
-import { DEFAULT_FORM_SETTINGS, FormMarkupWithSettings } from '@/providers/form/models';
+import { DEFAULT_FORM_SETTINGS, FALLBACK_FORM_LAYOUT, FormMarkupWithSettings } from '@/providers/form/models';
 import { IConfigurableTheme } from '@/providers/theme/contexts';
 import { IFontValue } from '@/designer-components/_settings/utils/font/interfaces';
 import { useFormBuilderFactory } from '@/form-factory/hooks';
 import { useStyles } from './styles/styles';
 
-const DEFAULT_LABEL_SPAN = 6;
 const GRID_COLUMNS = 24;
 
 const hiddenUnlessHorizontal = { _code: 'return getSettingValue(data?.layout) !== "horizontal";', _mode: 'code' as const, _value: false };
@@ -111,10 +110,10 @@ export const FormLayoutSettingsPanel: FC<IFormLayoutSettingsPanelProps> = ({ val
 
   const initialModel = useMemo((): FormLayoutModel => ({
     // An unset theme layout is what forms fall back to (see resolveFormLayout), so show that rather than nothing.
-    layout: theme.layout ?? 'horizontal',
-    labelSpan: theme.labelSpan ?? DEFAULT_LABEL_SPAN,
+    layout: theme.layout ?? FALLBACK_FORM_LAYOUT.layout,
+    labelSpan: theme.labelSpan ?? FALLBACK_FORM_LAYOUT.labelCol.span,
     labelAlign: theme.labelAlign,
-    colon: theme.colon ?? true,
+    colon: theme.colon ?? FALLBACK_FORM_LAYOUT.colon,
     labelFont: theme.componentGroups?.input?.labelFont,
   }), [theme.layout, theme.labelSpan, theme.labelAlign, theme.colon, theme.componentGroups?.input?.labelFont]);
 

@@ -72,7 +72,7 @@ const ThemeProvider: FC<PropsWithChildren<ThemeProviderProps>> = ({
     document.documentElement.style.colorScheme = resolvedTheme;
   }, [resolvedTheme]);
 
-  // The base font (lowest style layer) also drives Ant Design's token and the inherited page font.
+  // The application font also drives Ant Design's token and the inherited page font.
   const fontFamily = useMemo(() => getThemeFontStack(state.theme.font?.type), [state.theme.font?.type]);
 
   // Components on the default font reference this variable (see `withFontFallback`), so a theme font

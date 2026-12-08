@@ -15,7 +15,6 @@ import { useStyles } from './styles';
 import { removeComponents } from '../_common-migrations/removeComponents';
 import { defaultHeaderStyles, defaultStyles, legacyHeaderStyles } from './utils';
 import { migrateCardHeaderLayout } from './migrations/migrateHeaderLayout';
-import { shaHeaderComponentsContainer } from '@/components/panel/styles/styles';
 import { getHeaderGroupStyle } from '../_common/styles/headerStyles';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { isDefined } from '@/utils';
@@ -61,7 +60,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
             containerId={header.id}
             name={getContainerName(model, 'Header')}
             dynamicComponents={model.isDynamic === true ? headerComponents : []}
-            className={shaHeaderComponentsContainer}
+            className={styles.shaCardHeaderComponentsContainer}
             additionalDomProperties={headerEvents}
           />
         )
@@ -103,7 +102,7 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
     label: 'Card',
     hidden: false,
     version: 'latest',
-    header: createTitleHeader('card-preview-header', 'card-preview-header-title', 'cardLabel', 'Card'),
+    header: createTitleHeader('card-preview-header', 'card-preview-header-row', 'card-preview-header-title', 'cardLabel', 'Card'),
     content: { id: 'card-preview-content', components: [getPreviewSampleText('card-preview-text', 'card-preview-content', 'Card content')] },
   },
   customContainerNames: ['header', 'content'],

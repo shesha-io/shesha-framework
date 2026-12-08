@@ -13,7 +13,7 @@ import ParentProvider from '@/providers/parentProvider/index';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { removeComponents } from '../_common-migrations/removeComponents';
 import { getSettings } from './settingsForm';
-import { defaultCardStyles, defaultStyles, tabPosition2TabPlacement } from './utils';
+import { defaultCardStyles, defaultStyles, legacyCardStyles, tabPosition2TabPlacement } from './utils';
 import { getHeaderGroupStyle } from '../_common/styles/headerStyles';
 import { useStyles } from './styles';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
@@ -230,6 +230,13 @@ const TabsComponent: TabsComponentDefinition = {
       const matchContent = (styles: (IStyleValue & ICardProps) | undefined): (IStyleValue & ICardProps) | undefined =>
         isDefined(styles) ? { ...styles, card: { ...styles.card, activeMatchesContent: true } } : styles;
       return { ...prev, card: { ...prev.card, activeMatchesContent: true }, desktop: matchContent(prev.desktop), tablet: matchContent(prev.tablet), mobile: matchContent(prev.mobile) };
+    })
+    // Existing tabs keep their tab cards' look, whatever the theme's Layout Components header says.
+    .add<ITabsComponentProps>(13, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
+      const pinCard = (styles: (IStyleValue & ICardProps) | undefined): IStyleValue & ICardProps =>
+        ({ ...styles, card: { ...legacyCardStyles(prev, styles), ...styles?.card } });
+      return { ...prev, desktop: pinCard(prev.desktop), tablet: pinCard(prev.tablet), mobile: pinCard(prev.mobile) };
     }),
   settingsFormMarkup: getSettings,
   // Tabs render nothing without a tab, so the theme preview gets two sample tabs: one active and one not,

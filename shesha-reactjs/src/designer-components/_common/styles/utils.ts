@@ -170,14 +170,29 @@ export const borderRadiusStyles = (model: IBorderValue | undefined, important: b
   return sb.build();
 };
 
+export type BorderSide = 'top' | 'right' | 'bottom' | 'left';
+export type BorderCorner = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
+
+/** One side of a border as it is drawn: the `all` line, or the side's own line. */
+export const borderSideOf = (model: IBorderValue | undefined, side: BorderSide): BorderStyle | undefined =>
+  model?.borderType === 'all' ? model.border?.all : model?.border?.[side];
+
+/** One corner radius of a border as it is drawn: the `all` radius, or the corner's own. */
+export const borderCornerOf = (model: IBorderValue | undefined, corner: BorderCorner): string | number | undefined =>
+  model?.radiusType === 'all' ? model.radius?.all : model?.radius?.[corner];
+
 export const borderLinesStyles = (model: IBorderValue | undefined, important: boolean = false): string => {
   if (!model) return '';
   const sb = new StringBuilder();
-  if (model.borderType === 'all' && model.border?.all) sb.append(`border: ${borderCss(model.border.all)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.top) sb.append(`border-top: ${borderCss(model.border.top)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.right) sb.append(`border-right: ${borderCss(model.border.right)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.bottom) sb.append(`border-bottom: ${borderCss(model.border.bottom)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.left) sb.append(`border-left: ${borderCss(model.border.left)} ${important === true ? '!important' : ''};`);
+  const suffix = important === true ? '!important' : '';
+  if (model.borderType === 'all') {
+    if (model.border?.all) sb.append(`border: ${borderCss(model.border.all)} ${suffix};`);
+    return sb.build();
+  }
+  (['top', 'right', 'bottom', 'left'] as const).forEach((side) => {
+    const line = borderSideOf(model, side);
+    if (line) sb.append(`border-${side}: ${borderCss(line)} ${suffix};`);
+  });
   return sb.build();
 };
 

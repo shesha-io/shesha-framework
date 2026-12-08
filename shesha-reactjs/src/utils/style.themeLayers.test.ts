@@ -2,7 +2,7 @@ import { IConfigurableFormComponent, IStyleValue, IToolboxComponent } from '@/in
 import { IConfigurableTheme } from '@/providers/theme/contexts';
 import { IBackgroundValue } from '@/designer-components/_settings/utils/background/interfaces';
 // The style utilities load the toolbox (and with it the header helpers) first, as the app does.
-import { getEffectiveStyle, getGroupStyleForComponent, getThemeBaseStyle, isEmptyBackground } from './style';
+import { getEffectiveStyle, getGroupStyleForComponent, isEmptyBackground } from './style';
 import { getHeaderGroupStyle } from '@/designer-components/_common/styles/headerStyles';
 
 const component = (getDefaultStyles: () => IStyleValue): IToolboxComponent =>
@@ -11,23 +11,6 @@ const component = (getDefaultStyles: () => IStyleValue): IToolboxComponent =>
 const model = (desktop?: IStyleValue): IConfigurableFormComponent =>
   ({ id: '1', type: 'testComponent', propertyName: 'test', desktop }) as unknown as IConfigurableFormComponent;
 
-describe('getThemeBaseStyle', () => {
-  it('is undefined when the theme has no base font', () => {
-    expect(getThemeBaseStyle(undefined)).toBeUndefined();
-    expect(getThemeBaseStyle({})).toBeUndefined();
-    expect(getThemeBaseStyle({ font: { type: '', size: undefined } })).toBeUndefined();
-  });
-
-  it('carries the parts of the base font the theme set', () => {
-    expect(getThemeBaseStyle({ font: { type: 'Roboto', color: '' } })).toEqual({ font: { type: 'Roboto' } });
-  });
-
-  it('gives the base font to the nested style values that inherit the group style (e.g. headers)', () => {
-    const panel = { nestedGroupStyles: { headerStyles: () => ({}) } };
-    expect(getThemeBaseStyle({ font: { type: 'Roboto' } }, panel)).toEqual({ font: { type: 'Roboto' }, headerStyles: { font: { type: 'Roboto' } } });
-  });
-});
-
 describe('getEffectiveStyle theme layers', () => {
   const theme: IConfigurableTheme = {
     font: { type: 'Roboto', color: '#111' },
@@ -35,20 +18,19 @@ describe('getEffectiveStyle theme layers', () => {
     components: { testComponent: { font: { weight: '600' } } },
   };
 
-  it('fills what no other layer sets from the theme base font', () => {
+  it('does not copy the application font into the component style', () => {
     const style = getEffectiveStyle(model(), 'desktop', theme, component(() => ({ font: { size: 14 } })));
-    expect(style.font).toEqual({ type: 'Roboto', color: '#111', size: 13, weight: '600' });
+    expect(style.font).toEqual({ type: 'Inter Variable', color: '#000', size: 13, weight: '600' });
   });
 
-  it('lets component defaults, group, per-type and instance override the base, in that order', () => {
+  it('lets component defaults, group, per-type and instance override each other, in that order', () => {
     const style = getEffectiveStyle(
       model({ font: { color: '#999' } }),
       'desktop',
       theme,
       component(() => ({ font: { type: 'Inter Variable', size: 14, weight: '400' } })),
     );
-    // The Input Components font inherits the base font's type over the component's own default.
-    expect(style.font).toEqual({ type: 'Roboto', color: '#999', size: 13, weight: '600' });
+    expect(style.font).toEqual({ type: 'Inter Variable', color: '#999', size: 13, weight: '600' });
   });
 
   it('never applies the theme to settings forms', () => {
@@ -70,12 +52,12 @@ describe('getEffectiveStyle theme layers for headers', () => {
     getDefaultStyles: () => ({ headerStyles: { font: { size: 14 } } }),
   } as unknown as IToolboxComponent;
 
-  it('lets a header inherit the base font, under the group header defaults', () => {
+  it('lets a header take the group header font over its defaults, without the application font', () => {
     const style = getEffectiveStyle(model(), 'desktop', {
       font: { type: 'Roboto', color: '#111' },
       componentGroups: { layout: { headerStyles: { font: { color: '#222' } } } },
     }, panel) as IStyleValue & { headerStyles?: IStyleValue };
-    expect(style.headerStyles?.font).toEqual({ type: 'Roboto', color: '#222', size: 14 });
+    expect(style.headerStyles?.font).toEqual({ color: '#222', size: 14 });
     expect(style).not.toHaveProperty('headerStyles.headerStyles');
   });
 

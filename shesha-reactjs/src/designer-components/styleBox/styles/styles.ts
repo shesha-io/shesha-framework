@@ -70,6 +70,14 @@ export const useStyles = createStyles(({ css, cx, token }) => {
         display: block;
       }
 
+      &.sha-style-box-no-margin {
+        height: 100px;
+
+        .sha-style-box-padding-container {
+          width: 100%;
+        }
+      }
+
       .sha-style-box-ptb {
         height: 33%;
         display: flex;

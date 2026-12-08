@@ -25,12 +25,15 @@ const withoutDefaultSpan = (col: ColProps | undefined, defaultSpan: ColProps['sp
  * by DEFAULT_FORM_SETTINGS and by migration 8 - so every form looked like it overrode the theme. Clear,
  * field by field, the values that still equal those defaults so the form follows the theme's Form Span
  * settings, whose own defaults are the same values. Any other value is a real override and is kept, and
- * since this runs once, a value saved afterwards (even one equal to a default) stays an override.
+ * since this runs once, a value saved afterwards (even one equal to a default) stays an override. The two
+ * spans go together: a form that changed one of them keeps both, so a 6/12 form doesn't become theme/12.
  */
 const migrateLayoutToThemeDefaults = (prev: IFormSettings): IFormSettings => {
   const { layout, colon, labelCol, wrapperCol, ...rest } = prev;
-  const ownLabelCol = withoutDefaultSpan(labelCol, FALLBACK_FORM_LAYOUT.labelCol.span);
-  const ownWrapperCol = withoutDefaultSpan(wrapperCol, FALLBACK_FORM_LAYOUT.wrapperCol.span);
+  const areSpansDefault = (labelCol?.span ?? FALLBACK_FORM_LAYOUT.labelCol.span) === FALLBACK_FORM_LAYOUT.labelCol.span &&
+    (wrapperCol?.span ?? FALLBACK_FORM_LAYOUT.wrapperCol.span) === FALLBACK_FORM_LAYOUT.wrapperCol.span;
+  const ownLabelCol = areSpansDefault ? withoutDefaultSpan(labelCol, FALLBACK_FORM_LAYOUT.labelCol.span) : labelCol;
+  const ownWrapperCol = areSpansDefault ? withoutDefaultSpan(wrapperCol, FALLBACK_FORM_LAYOUT.wrapperCol.span) : wrapperCol;
   // The layout follows the theme only when layout and both spans are the built-in defaults: a form with
   // its own spans chose its horizontal layout, so it keeps it.
   const isBuiltInDefaultLayout = layout === FALLBACK_FORM_LAYOUT.layout &&

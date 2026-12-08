@@ -12,8 +12,8 @@ import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { removeComponents } from '../_common-migrations/removeComponents';
 import { getSettings } from './settingsForm';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
-import { migrateV9toV10, PANEL_TITLE_NAME } from './migrations/migrate-v10';
-import { migrateV11toV12 } from './migrations/migrate-v12';
+import { migrateV9toV10 } from './migrations/migrate-v10';
+import { migrateV11toV12, PANEL_TITLE_NAME } from './migrations/migrate-v12';
 import { createTitleHeader } from '../headerTitle/layout';
 import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 import { isDefined } from '@/utils/nullables';
@@ -216,7 +216,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
     version: 'latest',
     collapsible: 'icon',
     overflow: true,
-    header: createTitleHeader('panel-preview-header', 'panel-preview-header-title', PANEL_TITLE_NAME, 'Panel'),
+    header: createTitleHeader('panel-preview-header', 'panel-preview-header-row', 'panel-preview-header-title', PANEL_TITLE_NAME, 'Panel'),
     content: { id: 'panel-preview-content', components: [getPreviewSampleText('panel-preview-text', 'panel-preview-content', 'Panel content')] },
   } satisfies ICollapsiblePanelComponentProps,
   customContainerNames: ['header', 'content'],

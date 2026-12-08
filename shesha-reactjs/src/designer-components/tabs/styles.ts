@@ -1,6 +1,6 @@
 import { createStyles } from '@/styles';
 import { ITabsComponentProps } from './models';
-import { backgroundCss, backgroundStyles, borderCss, borderLinesStyles, borderRadiusStyles, cssPropertiesToString, dimensionsStyles, fontStyles, marginStyles, paddingStyles, shadowStyles } from '../_common/styles/utils';
+import { backgroundCss, backgroundStyles, borderCornerOf, borderCss, borderLinesStyles, borderSideOf, borderRadiusStyles, cssPropertiesToString, dimensionsStyles, fontStyles, marginStyles, paddingStyles, shadowStyles } from '../_common/styles/utils';
 import { IBorderValue } from '../_settings/utils';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
 import { addPx } from '@/utils/style';
@@ -10,8 +10,7 @@ type Corners = { topLeft?: string | number | undefined; topRight?: string | numb
 
 const cornersFromBorder = (border: IBorderValue | undefined): Corners | undefined => {
   if (!isDefined(border)) return undefined;
-  const corner = (name: keyof Corners): string | number | undefined => border.radiusType === 'custom' ? border.radius?.[name] : border.radius?.all;
-  return { topLeft: corner('topLeft'), topRight: corner('topRight'), bottomLeft: corner('bottomLeft'), bottomRight: corner('bottomRight') };
+  return { topLeft: borderCornerOf(border, 'topLeft'), topRight: borderCornerOf(border, 'topRight'), bottomLeft: borderCornerOf(border, 'bottomLeft'), bottomRight: borderCornerOf(border, 'bottomRight') };
 };
 
 /**
@@ -57,20 +56,20 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
   const borderRadius: IBorderValue = {
     radiusType: 'custom',
     radius: {
-      topLeft: isTop || isLeft ? 0 : model.border?.radiusType === 'custom' ? model.border.radius?.topLeft : model.border?.radius?.all,
-      topRight: isTop || isRight ? 0 : model.border?.radiusType === 'custom' ? model.border.radius?.topRight : model.border?.radius?.all,
-      bottomLeft: isBottom || isLeft ? 0 : model.border?.radiusType === 'custom' ? model.border.radius?.bottomLeft : model.border?.radius?.all,
-      bottomRight: isBottom || isRight ? 0 : model.border?.radiusType === 'custom' ? model.border.radius?.bottomRight : model.border?.radius?.all,
+      topLeft: isTop || isLeft ? 0 : borderCornerOf(model.border, 'topLeft'),
+      topRight: isTop || isRight ? 0 : borderCornerOf(model.border, 'topRight'),
+      bottomLeft: isBottom || isLeft ? 0 : borderCornerOf(model.border, 'bottomLeft'),
+      bottomRight: isBottom || isRight ? 0 : borderCornerOf(model.border, 'bottomRight'),
     },
   };
 
   const toBorderLines = (border: IBorderValue | undefined): IBorderValue => ({
     borderType: 'custom',
     border: {
-      top: border?.borderType === 'custom' ? border.border?.top : border?.border?.all,
-      right: border?.borderType === 'custom' ? border.border?.right : border?.border?.all,
-      bottom: border?.borderType === 'custom' ? border.border?.bottom : border?.border?.all,
-      left: border?.borderType === 'custom' ? border.border?.left : border?.border?.all,
+      top: borderSideOf(border, 'top'),
+      right: borderSideOf(border, 'right'),
+      bottom: borderSideOf(border, 'bottom'),
+      left: borderSideOf(border, 'left'),
     },
   });
   const borderLines = toBorderLines(model.border);

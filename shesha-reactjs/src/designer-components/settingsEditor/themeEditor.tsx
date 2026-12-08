@@ -71,7 +71,7 @@ const ThemeEditorComponent: IToolboxComponent = {
       };
     });
 
-    // The saved theme with the label/input font defaults filled in, so they show here and are saved with it.
+    // The saved theme with legacy fonts upgraded, so it is saved in the new shape.
     const themeValue = useMemo(() => applyThemeDefaults(form.formData ?? EMPTY_THEME), [form.formData]);
 
     useEffect(() => {

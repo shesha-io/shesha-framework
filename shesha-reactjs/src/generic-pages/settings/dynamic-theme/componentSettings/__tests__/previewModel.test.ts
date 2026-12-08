@@ -231,10 +231,14 @@ describe('getPreviewComponentModel - layout components', () => {
     return definition;
   };
 
-  it.each(['card', 'collapsiblePanel'])('%s has a header title in its header and sample content in its body', (type) => {
+  it.each(['card', 'collapsiblePanel'])('%s has a header title in its header row and sample content in its body', (type) => {
     const model = getPreviewComponentModel(definitionOf(type)) as Layout;
+    const rowId = model.header?.components?.[0]?.id;
     // Not a Text: the title takes the header's font, not the theme's Text defaults.
-    expect(model.header?.components).toEqual([expect.objectContaining({ type: 'headerTitle', content: definitionOf(type).name, parentId: model.header?.id })]);
+    expect(model.header?.components).toEqual([expect.objectContaining({
+      type: 'container', parentId: model.header?.id,
+      components: [expect.objectContaining({ type: 'headerTitle', content: definitionOf(type).name, parentId: rowId })],
+    })]);
     expect(model.content?.components).toEqual([expect.objectContaining({ type: 'text', parentId: model.content?.id })]);
   });
 

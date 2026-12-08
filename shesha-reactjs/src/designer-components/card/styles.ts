@@ -1,17 +1,18 @@
 import { createStyles } from '@/styles';
 import { ICardComponentProps } from './interfaces';
-import { backgroundStyles, borderCss, borderStyles, dimensionsStyles, fontStyles, marginStyles, paddingStyles, shadowStyles } from '../_common/styles/utils';
+import { backgroundStyles, borderCss, borderSideOf, borderStyles, dimensionsStyles, fontStyles, marginStyles, paddingStyles, shadowStyles } from '../_common/styles/utils';
 import { isDefined } from '@/utils/nullables';
 import { getFullSizeComponentDimensions } from '@/components/formDesigner/utils/stylingUtils';
-import { shaHeaderComponentsContainer } from '@/components/panel/styles/styles';
 
 export const useStyles = createStyles(({ css, cx, prefixCls }, model: ICardComponentProps) => {
+  const shaCardHeaderComponentsContainer = 'sha-card-header-components-container';
+
   const header = model.headerStyles;
   // The heading bar sits inside the card's own border, so its border is drawn as the line under it.
   // Hide Border wins: no line under the header at all.
   const headerBorder = header?.border?.hideBorder === true
     ? undefined
-    : header?.border?.borderType === 'custom' ? header.border.border?.bottom : header?.border?.border?.all;
+    : borderSideOf(header?.border, 'bottom');
   // The header always spans the card, so only its heights apply.
   const headerDimensions = dimensionsStyles({ ...header?.dimensions, width: undefined, minWidth: undefined, maxWidth: undefined });
   const headerBackground = backgroundStyles(header?.background);
@@ -44,8 +45,17 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, model: ICardCompo
           overflow: visible;
           white-space: normal;
 
-          > .${shaHeaderComponentsContainer} {
+          > .${shaCardHeaderComponentsContainer} {
+            display: flex;
+            align-items: center;
             width: 100%;
+            > .sha-drop-hint {
+              height: 100% !important;
+            }
+
+            > .sha-components-container-inner {
+              width: 100%;
+            }
           }
         }
       }
@@ -60,5 +70,6 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, model: ICardCompo
   return {
     hideWhenEmpty,
     shaCardComponent,
+    shaCardHeaderComponentsContainer,
   };
 });

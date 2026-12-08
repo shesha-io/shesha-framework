@@ -45,10 +45,7 @@ export interface IConfigurableTheme {
   sidebarBackground?: string | undefined;
   layoutBackground?: string | undefined;
   text?: ITextTheme | undefined;
-  /**
-   * Application-wide base font: the lowest style layer (see `getEffectiveStyle`). Every component, group
-   * and label inherits the parts it does not set itself. Unset `type` means the default font (Inter).
-   */
+  /** Application font. Only `type` is used: components on the default font follow it through the theme CSS variable. */
   font?: IFontValue | undefined;
   /**
    * @deprecated Saved by earlier versions as the application font type name; read into `font.type`
@@ -89,7 +86,7 @@ export const GROUP_HEADER_STYLES_KEY = 'headerStyles';
 export type IThemeGroupStyle = IStyleValue & {
   /** Header defaults of components that have a header (card, panel, tabs). */
   [GROUP_HEADER_STYLES_KEY]?: IStyleValue | undefined;
-  /** Font of form item labels (Input Components group); unset parts inherit the base `font`. */
+  /** Font of form item labels (Input Components group); unset parts take the label defaults. */
   labelFont?: IFontValue | undefined;
 };
 

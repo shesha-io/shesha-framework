@@ -87,7 +87,9 @@ describe('form settings migration to theme defaults', () => {
 
   it('keeps the horizontal layout of a form with its own spans', () => {
     expect(migrate({ layout: 'horizontal', labelCol: { span: 8 }, wrapperCol: { span: 16 } })).toMatchObject({ layout: 'horizontal', labelCol: { span: 8 } });
-    expect(migrate({ layout: 'horizontal', labelCol: { span: 6 }, wrapperCol: { span: 12 } })).toMatchObject({ layout: 'horizontal', wrapperCol: { span: 12 } });
+    expect(migrate({ layout: 'horizontal', labelCol: { span: 6 }, wrapperCol: { span: 12 } }))
+      .toMatchObject({ layout: 'horizontal', labelCol: { span: 6 }, wrapperCol: { span: 12 } });
+    expect(migrate({ labelCol: { span: 8 }, wrapperCol: { span: 18 } })).toMatchObject({ labelCol: { span: 8 }, wrapperCol: { span: 18 } });
   });
 
   it('keeps the other column settings of a default span', () => {

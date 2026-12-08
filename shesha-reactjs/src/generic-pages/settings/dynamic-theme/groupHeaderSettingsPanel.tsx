@@ -11,6 +11,19 @@ import { deepCopyViaJson, deepMergeValues } from '@/utils/object';
 import { useStyles } from './styles/styles';
 import { CardTitle } from './cardTitle';
 
+/** The form's data as stored: a changed value merged into the overrides, never into the values inherited from the body. */
+export const mergeHeaderFormData = (overrides: IStyleValue | undefined, { values, mergeValues }: ISetFormDataPayload<IStyleValue>): IStyleValue =>
+  mergeValues && overrides ? deepMergeValues(overrides, values) : values;
+
+/** The theme with a group's Header Defaults overrides; values reset back to the body's are dropped. */
+export const applyHeaderDefaultsChange = (theme: IConfigurableTheme, group: ThemeComponentGroup, overrides: IStyleValue): IConfigurableTheme => ({
+  ...theme,
+  componentGroups: {
+    ...theme.componentGroups,
+    [group]: { ...theme.componentGroups?.[group], [GROUP_HEADER_STYLES_KEY]: deepCopyViaJson(overrides) },
+  },
+});
+
 interface IHeaderStylesFormProps {
   group: ThemeComponentGroup;
   markup: FormMarkupWithSettings;
@@ -28,16 +41,11 @@ const HeaderStylesForm: FC<IHeaderStylesFormProps> = ({ group, markup, overrides
   const { styles } = useStyles();
   const defaultModel = useDefaultModelActionsOrUndefined<IStyleValue>();
 
-  const getMergedOrValue = (payload: ISetFormDataPayload<IStyleValue>): IStyleValue => {
-    const { values, mergeValues } = payload;
-    const data = defaultModel?.getModel();
-    return mergeValues && data ? deepMergeValues(data, values) : values;
-  };
+  const getMergedOrValue = (payload: ISetFormDataPayload<IStyleValue>): IStyleValue => mergeHeaderFormData(defaultModel?.getModel(), payload);
 
-  // Saves only the overrides: the form's data has the values inherited from the body merged in, and
-  // storing those would turn them into overrides. JSON copy drops values reset back to the body's.
+  // Saves only the overrides: the form's data has the values inherited from the body merged in.
   const handleChange = (): void => {
-    onChange(deepCopyViaJson(defaultModel?.getModel() ?? {}));
+    onChange(defaultModel?.getModel() ?? {});
   };
 
   return (
@@ -90,15 +98,7 @@ export const GroupHeaderSettingsPanel: FC<IGroupHeaderSettingsPanelProps> = ({ g
   // What the header shows where it is not overridden: the body's style.
   const fromBody = useMemo(() => getHeaderStyleFromBody(groupStyle ?? {}), [groupStyle]);
 
-  const handleChange = (headerStyles: IStyleValue): void => {
-    onChange({
-      ...theme,
-      componentGroups: {
-        ...theme.componentGroups,
-        [group]: { ...groupStyle, [GROUP_HEADER_STYLES_KEY]: headerStyles },
-      },
-    });
-  };
+  const handleChange = (headerStyles: IStyleValue): void => onChange(applyHeaderDefaultsChange(theme, group, headerStyles));
 
   // A section of the group's Defaults card, so the group's settings scroll as one area.
   return (

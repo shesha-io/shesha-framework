@@ -8,27 +8,18 @@ import { useSheshaApplication } from '@/providers';
 import { convertRowBorderStyleToBorder, convertRowDimensionsToHeight, convertRowPaddingFieldsToPadding, convertRowStylingBoxToPadding } from './utils';
 import { isDefined } from '@/utils/nullables';
 import { useStyles } from './styles';
+import { addPx } from '@/utils/style';
+import { TableStyleProps } from '@/components/reactTable/interfaces';
+
+type AppearanceStyleProps = 'backgroundColor' | 'headerFontFamily' | 'headerFontSize' | 'headerFontWeight' | 'headerTextColor' |
+  'headerTextAlign' | 'bodyTextAlign' | 'bodyFontFamily' | 'bodyFontSize' | 'bodyFontWeight' | 'bodyFontColor' |
+  'rowHeight' | 'rowPadding' | 'rowBorder' | 'boxShadow';
 
 /** A Data Table's resolved appearance, see {@link useTableAppearance}. */
-export interface TableAppearance {
+export type TableAppearance = Required<Pick<TableStyleProps, AppearanceStyleProps>> & {
   wrapperClassName: string;
   wrapperStyle: CSSProperties;
-  backgroundColor: string | undefined;
-  headerFontFamily: string | undefined;
-  headerFontSize: string | undefined;
-  headerFontWeight: string | undefined;
-  headerTextColor: string | undefined;
-  headerTextAlign: string | undefined;
-  bodyTextAlign: string | undefined;
-  bodyFontFamily: string | undefined;
-  bodyFontSize: string | undefined;
-  bodyFontWeight: string | undefined;
-  bodyFontColor: string | undefined;
-  rowHeight: string | undefined;
-  rowPadding: string | undefined;
-  rowBorder: string | undefined;
-  boxShadow: string | undefined;
-}
+};
 
 /**
  * The appearance of a Data Table, resolved from its model (theme and component styles included):
@@ -165,14 +156,15 @@ export const useTableAppearance = (props: ITableComponentProps): TableAppearance
     return parts.length > 0 ? parts.join(' ') : undefined;
   }, [props.background, storedFileBackgroundUrl]);
 
+  const { fontSize } = allStyles.fontStyles;
   const { styles } = useStyles({
     // Use resolved font styles from allStyles to properly handle device-specific styling
     fontFamily: allStyles.fontStyles.fontFamily ?? withFontFallback(props.font?.type),
     fontWeight: allStyles.fontStyles.fontWeight ?? props.font?.weight,
     textAlign: allStyles.fontStyles.textAlign ?? props.font?.align,
     color: allStyles.fontStyles.color ?? props.font?.color,
-    fontSize: allStyles.fontStyles.fontSize
-      ? parseInt(allStyles.fontStyles.fontSize as string, 10)
+    fontSize: isDefined(fontSize) && fontSize !== ''
+      ? (typeof fontSize === 'number' ? fontSize : parseInt(fontSize, 10))
       : props.font?.size,
     striped: props.striped ?? false,
     hoverHighlight: props.hoverHighlight ?? false,
@@ -269,11 +261,9 @@ export const useTableAppearance = (props: ITableComponentProps): TableAppearance
   }, [props.enableStyleOnReadonly, props.readOnly, allStyles, props.border]);
 
   const bodyFontFamily = allStyles.fontStyles.fontFamily ?? withFontFallback(props.font?.type);
-  const bodyFontSize = allStyles.fontStyles.fontSize
-    ? (allStyles.fontStyles.fontSize as string)
-    : (props.font?.size ? `${props.font.size}px` : undefined);
-  const bodyFontWeight = (allStyles.fontStyles.fontWeight ?? props.font?.weight) as string | undefined;
-  const bodyFontColor = allStyles.fontStyles.color ?? props.font?.color as string;
+  const bodyFontSize = addPx(fontSize) ?? (props.font?.size ? `${props.font.size}px` : undefined);
+  const bodyFontWeight = allStyles.fontStyles.fontWeight ?? props.font?.weight;
+  const bodyFontColor = allStyles.fontStyles.color ?? props.font?.color;
 
   return {
     wrapperClassName: styles.dataTable,

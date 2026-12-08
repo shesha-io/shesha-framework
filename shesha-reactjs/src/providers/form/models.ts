@@ -670,11 +670,11 @@ export interface IFormValidationRulesOptions<TData = unknown> {
  * used to be created with, so a theme that was never configured keeps forms looking the way they did.
  */
 export const FALLBACK_FORM_LAYOUT = {
-  layout: 'horizontal' as const,
+  layout: 'horizontal',
   colon: true,
-  labelCol: { span: 6 } as ColProps,
-  wrapperCol: { span: 18 } as ColProps,
-};
+  labelCol: { span: 6 },
+  wrapperCol: { span: 18 },
+} as const satisfies { layout: FormLayout; colon: boolean; labelCol: ColProps; wrapperCol: ColProps };
 
 /**
  * Default form settings. New forms carry no layout of their own (layout, spans, colon), so they follow
@@ -729,7 +729,7 @@ const resolveFormCol = (col: ColProps | undefined, inheritedSpan: NonNullable<Co
  */
 const resolveFallbackLabelCol = (col: ColProps | undefined, wrapperCol: ColProps): ColProps => {
   if (isDefined(col) && (isDefined(col.flex) || isDefined(col.span))) return col;
-  const fallbackSpan = Number(FALLBACK_FORM_LAYOUT.labelCol.span ?? 6);
+  const fallbackSpan = FALLBACK_FORM_LAYOUT.labelCol.span;
   if (isDefined(wrapperCol.flex)) return { ...col, span: fallbackSpan };
   const used = Number(col?.offset ?? 0) + Number(wrapperCol.span ?? 0) + Number(wrapperCol.offset ?? 0);
   const span = Math.min(fallbackSpan, GRID_COLUMNS - used);
@@ -748,7 +748,7 @@ export const resolveFormLayout = (
 ): IResolvedFormLayout => {
   const own = settings ?? {};
   if (own.isSettingsForm === true || !isDefined(theme)) {
-    const wrapperCol = resolveFormCol(own.wrapperCol, FALLBACK_FORM_LAYOUT.wrapperCol.span ?? GRID_COLUMNS - 6);
+    const wrapperCol = resolveFormCol(own.wrapperCol, FALLBACK_FORM_LAYOUT.wrapperCol.span);
     return withOptional({
       layout: own.layout ?? FALLBACK_FORM_LAYOUT.layout,
       labelCol: resolveFallbackLabelCol(own.labelCol, wrapperCol),
@@ -756,7 +756,7 @@ export const resolveFormLayout = (
     }, { colon: own.colon });
   }
 
-  const themeLabelSpan = theme.labelSpan ?? FALLBACK_FORM_LAYOUT.labelCol.span ?? 6;
+  const themeLabelSpan = theme.labelSpan ?? FALLBACK_FORM_LAYOUT.labelCol.span;
   const themeComponentSpan = theme.componentSpan ?? GRID_COLUMNS - Number(themeLabelSpan);
 
   return withOptional({
