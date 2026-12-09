@@ -15,6 +15,7 @@ import { ComponentsContainerForm } from '../formDesigner/containers/componentsCo
 import { IConfigurableFormRendererProps } from './models';
 import { useStyles } from './styles/styles';
 import { extractErrorInfo } from '@/utils/errors';
+import { useIsInFormDesigner } from '@/providers/formDesigner';
 
 export const ConfigurableFormRenderer = <Values extends object = object>({
   children,
@@ -37,6 +38,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
   const { styles } = useStyles();
   const { anyOfPermissionsGranted } = useSheshaApplication();
   const { theme } = useThemeState();
+  const isInDesigner = useIsInFormDesigner();
 
   const onValuesChangeInternal = (_changedValues: Partial<Values>, values: Values): void => {
     shaForm.setFormData({ values: values, mergeValues: true });
@@ -70,7 +72,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
     ...(formLayout.colon !== undefined ? { colon: formLayout.colon } : {}),
   };
 
-  if (formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions || [])) {
+  if (!isInDesigner && formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions || [])) {
     return (
       <Result
         status="403"
