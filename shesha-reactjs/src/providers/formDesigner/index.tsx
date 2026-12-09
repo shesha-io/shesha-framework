@@ -201,6 +201,11 @@ const useFormDesignerIsModified = (): boolean => {
   return useFormDesigner().isDataModified;
 };
 
+const useIsInFormDesigner = (): boolean => {
+  const formDesigner = useFormDesignerOrUndefined();
+  return isDefined(formDesigner);
+};
+
 /**
  * What `select` picks from the drag state of the designer. Unlike useFormDesignerSubscription, it re-renders only when the
  * picked value changes: every component on the form reads the drag state, and most of them aren't affected by a change.
@@ -285,4 +290,5 @@ export {
   useFormDesignerRefusedDrop,
   useFormDesignerDragPointer,
   useFormDesignerIsDragging,
+  useIsInFormDesigner,
 };
