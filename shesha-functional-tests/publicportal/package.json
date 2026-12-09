@@ -50,7 +50,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "moment": "^2.31.0",
-    "next": "^16.4.2",
+    "next": "^16.5.1",
     "next-navigation-guard": "^0.2.0",
     "qs": "^6.14.0",
     "react": "^19.3.1",
