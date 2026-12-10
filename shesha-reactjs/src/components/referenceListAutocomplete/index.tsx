@@ -1,4 +1,3 @@
-import { HelpTextPopover } from '@/components/helpTextPopover';
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { extractAjaxResponse, IAjaxResponse, IErrorInfo } from '@/interfaces';
 import { GetAllResponse, IGenericGetAllPayload } from '@/interfaces/gql';
@@ -9,8 +8,8 @@ import { GENERIC_ENTITIES_ENDPOINT, LEGACY_REFERENCE_LISTS_MODULE_NAME } from '@
 import { buildUrl } from '@/utils';
 import { isNonEmptyArray } from '@/utils/array';
 import { makeErrorWithMessage } from '@/utils/errors';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
-import { AutoComplete, Empty, Input, Spin, Typography } from 'antd';
+import { isDefined } from '@/utils/nullables';
+import { AutoComplete, Empty, Input, Spin } from 'antd';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import {
   ComponentProps,
@@ -23,6 +22,7 @@ import {
   useState,
 } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
+import { ItemLabel } from '../configurableItemAutocomplete/itemLabel';
 
 interface IReferenceListAutocompleteRuntimeProps {
   value?: IReferenceListIdentifier | null | undefined;
@@ -132,28 +132,6 @@ interface IResponseItem {
   description?: string | undefined;
 };
 
-interface IConfigurationItemProps {
-  name: string;
-  label?: string | undefined;
-  description?: string | undefined;
-}
-
-const RefListLabel: FC<IConfigurationItemProps> = ({ name, description, label }) => {
-  const displayLabel = !isNullOrWhiteSpace(label) && label !== name
-    ? label
-    : null;
-  return (
-    <div>
-      <HelpTextPopover content={description}>
-        <span>{name}</span>
-      </HelpTextPopover>
-      {!isNullOrWhiteSpace(displayLabel) && (
-        <><br /><Typography.Text type="secondary" ellipsis={true}>{displayLabel}</Typography.Text></>
-      )}
-    </div>
-  );
-};
-
 const getDisplayText = (item: IResponseItem | undefined): string => {
   if (!item)
     return "";
@@ -237,7 +215,7 @@ const ReferenceListAutocomplete: FC<IReferenceListAutocompleteRuntimeProps> = (p
 
         const opt: IOption = {
           label: (
-            <RefListLabel
+            <ItemLabel
               name={item.name}
               label={item.label}
               description={item.description}

@@ -1,35 +1,13 @@
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { ConfigurableItemFullName } from '@/interfaces';
-import { Empty, Select, SelectProps, Spin, Typography } from 'antd';
+import { Empty, Select, SelectProps, Spin } from 'antd';
 import { useGet } from '@/hooks';
 import { AbpWrappedResponse } from '@/interfaces/gql';
 import { useDebouncedCallback } from 'use-debounce';
-import { HelpTextPopover } from '../helpTextPopover';
 import { SizeType } from 'antd/es/config-provider/SizeContext';
 import { getEntityTypeName, isEntityTypeIdEqual } from '@/providers/metadataDispatcher/entities/utils';
 import { isDefined } from '@/utils/nullables';
-
-interface IConfigurationItemProps {
-  name: string;
-  label?: string | undefined;
-  description?: string | undefined;
-}
-
-const ItemLabel: FC<IConfigurationItemProps> = ({ name, description, label }) => {
-  const displayLabel = label && label !== name
-    ? label
-    : null;
-  return (
-    <div>
-      <HelpTextPopover content={description}>
-        <span>{name}</span>
-      </HelpTextPopover>
-      {displayLabel && (
-        <><br /><Typography.Text type="secondary" ellipsis={true}>{displayLabel}</Typography.Text></>
-      )}
-    </div>
-  );
-};
+import { ItemLabel } from './itemLabel';
 
 interface IMetadataAutocompleteDto
 {

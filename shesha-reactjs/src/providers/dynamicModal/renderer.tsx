@@ -33,7 +33,7 @@ function useDynamicRendererRegistar(id: string, dep: DependencyList): void {
 const DynamicModalRenderer: FC<PropsWithChildren<IDynamicModalRendererProps>> = (props) => {
   useDynamicRendererRegistar(props.id, [props.id]);
 
-  const { instances, removeModal } = useDynamicModals();
+  const { instances } = useDynamicModals();
   const children = useRef<string[]>([]);
 
   const registerChildren = (id: string): void => {
@@ -54,15 +54,7 @@ const DynamicModalRenderer: FC<PropsWithChildren<IDynamicModalRendererProps>> = 
           rendered.push(
             <DynamicModalInstanceContext.Provider
               key={instance.id}
-              value={{
-                instance,
-                close: () => {
-                  const { props, onClose } = instance;
-                  removeModal(instance.id);
-                  if (props.onCancel) props.onCancel();
-                  else if (onClose) onClose(false);
-                },
-              }}
+              value={instance}
             >
               <DynamicModal {...instance.props} key={instance.id} id={instance.id} isVisible={instance.isVisible} />
             </DynamicModalInstanceContext.Provider>,

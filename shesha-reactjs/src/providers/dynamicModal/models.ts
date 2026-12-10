@@ -112,7 +112,7 @@ export type ICommonModalProps<Values extends object = object> = IModalWithConten
 export interface IModalInstance<Values extends object = object> {
   id: string;
   isVisible: boolean;
-  props: ICommonModalProps;
+  props: ICommonModalProps<Values>;
 
   /**
    * Useful if you want to close the latest dialog using an action

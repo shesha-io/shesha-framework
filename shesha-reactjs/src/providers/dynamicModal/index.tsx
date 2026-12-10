@@ -15,10 +15,9 @@ import {
   DynamicModalInstanceContext,
   DynamicModalStateContext,
   IDynamicModalActionsContext,
-  IDynamicModalInstanceContext,
   IDynamicModalStateContext,
 } from './contexts';
-import { ICommonModalProps, IModalProps } from './models';
+import { ICommonModalProps, IModalInstance, IModalProps } from './models';
 import { reducer } from './reducer';
 import { nanoid } from '@/utils/uuid';
 import { DynamicModalRenderer } from './renderer';
@@ -75,6 +74,21 @@ const DynamicModalProvider: FC<PropsWithChildren> = ({ children }) => {
   const removeModal = useCallback((id: string): void => {
     dispatch(removeModalAction(id));
   }, []);
+
+  const closeModal = useCallback((id: string): void => {
+    const instance = state.instances[id];
+    if (!instance) {
+      console.warn(`Modal with id ${id} not found`);
+      return;
+    }
+
+    removeModal(instance.id);
+
+    const { props, onClose } = instance;
+    if (props.onCancel) props.onCancel();
+    else
+      if (onClose) onClose(false);
+  }, [removeModal, state.instances]);
 
   const removeAllModals = useCallback((): void => {
     // Settle any pending Show Dialog promises by invoking each instance's onClose(false)
@@ -186,17 +200,21 @@ const DynamicModalProvider: FC<PropsWithChildren> = ({ children }) => {
   );
   //#endregion
 
-  const open = <TValue extends object = object>(modalProps: ICommonModalProps<TValue>): void => {
+  const open = useCallback(<TValue extends object = object>(modalProps: ICommonModalProps<TValue>): void => {
     dispatch(openAction(modalProps as ICommonModalProps));
-  };
+  }, []);
 
-  const modalExists = (id: string): boolean => {
+  const modalExists = useCallback((id: string): boolean => {
     return Boolean(state.instances[id]);
-  };
+  }, [state]);
+
+  const actions = useMemo<IDynamicModalActionsContext>(() => {
+    return { open, createModal, closeModal, removeModal, removeAllModals, modalExists };
+  }, [open, createModal, closeModal, removeModal, removeAllModals, modalExists]);
 
   return (
     <DynamicModalStateContext.Provider value={state}>
-      <DynamicModalActionsContext.Provider value={{ open, createModal, removeModal, removeAllModals, modalExists }}>
+      <DynamicModalActionsContext.Provider value={actions}>
         <DynamicModalRenderer id="root">
           {children}
         </DynamicModalRenderer>
@@ -257,7 +275,7 @@ const useModal = <Values extends object = object>(modalProps: IModalProps<Values
   return instance;
 };
 
-const useClosestModal = (): IDynamicModalInstanceContext | undefined => useContext(DynamicModalInstanceContext);
+const useClosestModal = (): IModalInstance | undefined => useContext(DynamicModalInstanceContext);
 
 /**
  * Hook to get the modal API for use in scripts and code
