@@ -1,6 +1,5 @@
 import { CSSProperties, FC } from 'react';
 import { Radio, RadioChangeEvent, RadioGroupProps } from 'antd';
-import { nanoid } from '@/utils/uuid';
 import { ReferenceListItemDto } from '@/apis/referenceList';
 import classNames from 'classnames';
 import { useReferenceList } from '@/providers/referenceListDispatcher';
@@ -73,11 +72,11 @@ const RefListRadioButtons: FC<IRefListRadioButtonsProps> = ({
 
   return (
     <Radio.Group onChange={handleChange} {...radioProps} className={styles.shaRefListRadioButtons}>
-      {options?.map(({ item, itemValue }) => (
+      {options?.map(({ item, itemValue, id }) => (
         <RadioType
           value={itemValue}
           style={radioStyle}
-          key={nanoid()}
+          key={id}
           className={classNames({ [styles.buttonsVertical]: orientation === 'vertical' && optionType === 'button' })}
         >
           {item}

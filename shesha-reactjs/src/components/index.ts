@@ -56,7 +56,6 @@ export {
 export {
   DatatableColumnsSelector,
 } from './dataTable/columnsSelector';
-export { default as IndexToolbar, type IIndexToolbarProps } from './indexToolbar';
 export { default as LayoutHeading, type ILayoutHeadingProps } from './layoutHeading';
 export { default as MainLayout, type IMainLayoutProps } from './mainLayout';
 export { default as HorizontalLayout, type IHorizontalLayoutProps } from './horizontalLayout';
