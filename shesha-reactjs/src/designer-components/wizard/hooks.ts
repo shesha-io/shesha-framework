@@ -9,7 +9,7 @@ import { useDeepCompareMemo } from '@/hooks';
 import { useFormExpression } from '@/hooks';
 import { useFormDesignerComponents } from '@/providers/form/hooks';
 import { useValidator } from '@/providers/validateProvider';
-import { useClosestModal } from '@/providers/dynamicModal';
+import { useClosestModal, useDynamicModals } from '@/providers/dynamicModal';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 import { ValidateErrorEntity } from '../..';
@@ -52,6 +52,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
   const toolbox = useFormDesignerComponents();
   const validator = useValidator(false);
   const closestModal = useClosestModal();
+  const { closeModal } = useDynamicModals();
 
   const formMode = useForm().formMode;
 
@@ -272,7 +273,9 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
   };
 
   const close = (): void => {
-    closestModal?.close();
+    if (closestModal) {
+      closeModal(closestModal.id);
+    }
   };
 
   const cancel = (): void =>
