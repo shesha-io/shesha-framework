@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 
 export interface IToolbarItem {
-  id?: string;
+  id: string;
   className?: string;
   title: ReactNode;
   icon?: ReactNode;

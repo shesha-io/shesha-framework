@@ -38,6 +38,7 @@ const SaveConfirmationFooter: FC<SaveConfirmationFooterProps> = ({ onResponse, d
     } catch (error) {
       console.error('Failed to save document', error);
       message.error('Failed to save document. Please try again.');
+    } finally {
       setIsSaving(false);
     }
   };

@@ -66,6 +66,7 @@ export const ConfigurationItemsImport: FC<IConfigurationItemsImportProps> = (pro
     } catch (error) {
       console.error(error);
       payload.onError?.(error instanceof Error ? error : new Error("Unknown error"));
+    } finally {
       setIsPackLoading(false);
     }
   };

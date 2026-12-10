@@ -1,6 +1,5 @@
 import Checkbox from 'antd/lib/checkbox/Checkbox';
 import Search from 'antd/lib/input/Search';
-import { nanoid } from '@/utils/uuid';
 import { ChangeEvent, FC, useState } from 'react';
 import { useDataTableStore } from '@/providers';
 import { getSafelyTrimmedString } from '@/utils';
@@ -34,7 +33,7 @@ export const DatatableColumnsSelector: FC = () => {
           : visibleColumns
         ).map(({ header, show, id }) => {
           return (
-            <div key={nanoid()} className={styles.columnName} onClick={() => toggleColumnVisibility(id)}>
+            <div key={id} className={styles.columnName} onClick={() => toggleColumnVisibility(id)}>
               <Checkbox checked={show === true}>{header}</Checkbox>
             </div>
           );

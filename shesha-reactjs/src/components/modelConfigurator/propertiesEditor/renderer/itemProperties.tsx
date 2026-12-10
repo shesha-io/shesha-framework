@@ -1,7 +1,6 @@
 import { FC, ReactNode, useEffect, useState } from 'react';
 import { ConfigurableForm } from '../../..';
 import { Empty } from 'antd';
-import { nanoid } from '@/utils/uuid';
 import { useDebouncedCallback } from 'use-debounce';
 import { usePropertiesEditor } from '../provider';
 import { useShaFormRef } from '@/providers/form/providers/shaFormProvider';
@@ -51,7 +50,6 @@ export const ToolbarItemProperties: FC = () => {
       return (
         <div>
           <ConfigurableForm
-            key={nanoid()}
             size="small"
             layout="horizontal"
             labelCol={{ span: 24 }}

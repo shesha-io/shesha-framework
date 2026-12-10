@@ -123,8 +123,9 @@ export const ValueRenderer: FC<ValueRendererProps> = ({ meta, value }) => {
         } catch (err) {
           if (isMounted) {
             setError(makeErrorWithMessage(err, "Error loading metadata"));
-            setLoading(false);
           }
+        } finally {
+          setLoading(false);
         }
       };
 
