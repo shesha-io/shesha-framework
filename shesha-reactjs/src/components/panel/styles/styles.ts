@@ -1,7 +1,7 @@
 import { createStyles, sheshaStyles } from '@/styles';
 import { ICollapsiblePanelProps } from '..';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
-import { backgroundStyles, borderCss, borderLinesStyles, borderRadiusStyles, dimensionsStyles, fontStyles, marginStyles, paddingStyles, paddingValue, shadowStyles } from '@/designer-components/_common/styles/utils';
+import { backgroundStyles, borderCss, borderLinesStyles, borderSideOf, borderRadiusStyles, dimensionsStyles, fontStyles, marginStyles, paddingStyles, paddingValue, shadowStyles } from '@/designer-components/_common/styles/utils';
 import { StyleBoxValue } from '@/providers';
 import { getFullSizeComponentDimensions } from '@/components/formDesigner/utils/stylingUtils';
 
@@ -18,9 +18,7 @@ export const useStyles = createStyles(({ css, cx, token, prefixCls }, model: ICo
   const noContentPadding = "no-content-padding";
   const hideWhenEmpty = "hide-empty";
 
-  const borderValue = model.border?.border;
-  const hasBorder = (model.border?.borderType === 'all' && isG0(borderValue?.all?.width)) ||
-    (model.border?.borderType === 'custom' && (isG0(borderValue?.top?.width) || isG0(borderValue?.right?.width) || isG0(borderValue?.bottom?.width) || isG0(borderValue?.left?.width)));
+  const hasBorder = (['top', 'right', 'bottom', 'left'] as const).some((side) => isG0(borderSideOf(model.border, side)?.width));
 
   const dimensions = dimensionsStyles(getFullSizeComponentDimensions(model.dimensions));
   const padding = paddingStyles(model.stylingBoxJson ?? defaultPadding);
@@ -109,7 +107,9 @@ export const useStyles = createStyles(({ css, cx, token, prefixCls }, model: ICo
       align-items: center !important;
       ${collapsedBorderRadius} 
 
-      .ant-collapse-header-text {
+      /* The header's font, inherited by the title (a header title component, see designer-components/headerTitle).
+         antd 6 renders the header content in -collapse-title (-collapse-header-text before). */
+      .ant-collapse-header-text, .ant-collapse-title {
         ${fontStyles(model.headerStyles?.font)}
         align-self: center;
       }
@@ -119,8 +119,16 @@ export const useStyles = createStyles(({ css, cx, token, prefixCls }, model: ICo
         overflow: auto;
         height: 100%;
 
-        > .${shaHeaderComponentsContainer} > .sha-drop-hint {
-          height: 100% !important;
+        > .${shaHeaderComponentsContainer} {
+         display: flex;
+         align-items: center;
+         width: 100%;
+          > .sha-drop-hint {
+            height: 100% !important;
+          }
+          > .sha-components-container-inner {
+            width: 100%;
+          }
         }
       }
 
@@ -173,7 +181,7 @@ export const useStyles = createStyles(({ css, cx, token, prefixCls }, model: ICo
     --primary-color: ${token.colorPrimary};
     ${marginStyles(model.stylingBoxJson ?? defaultMargin)}
 
-    > .ant-collapse-item > .ant-collapse-header-text {
+    > .ant-collapse-item > .ant-collapse-header .ant-collapse-title {
       ${fontStyles(model.headerStyles?.font)}
     }
 

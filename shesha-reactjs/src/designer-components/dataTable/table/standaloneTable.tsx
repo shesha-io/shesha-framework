@@ -1,100 +1,100 @@
-import { FC } from 'react';
-import * as React from 'react';
+import { CSSProperties, FC } from 'react';
+import classNames from 'classnames';
 import { ITableComponentProps } from './models';
 import { SearchOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { useMainStyles, useStyles } from '@/components/reactTable/styles/styles';
+import { DEFAULT_ACTION_COLUMN_WIDTH } from '@/providers/dataTable/contexts';
+import { useTableAppearance } from './useTableAppearance';
 
-// Ignore any configured items to ensure clean state when dragged outside
 const columns = [
   { header: 'Heading 1', accessor: 'col1' },
   { header: 'Heading 2', accessor: 'col2' },
-];
+] as const;
 
-// Create dummy data rows that match the mockup exactly
 const dummyRows = [
   { col1: 'Record 1', col2: 'Placeholder Info' },
   { col1: 'Record 2', col2: 'Placeholder Info' },
 ];
 
-export const StandaloneTable: FC<ITableComponentProps> = (_props) => {
-  const tableStyle: React.CSSProperties = {
-    width: '100%',
-    borderCollapse: 'collapse',
-    backgroundColor: '#fff',
-    fontSize: '14px',
-  };
+const actionIcons = [SearchOutlined, EditOutlined, DeleteOutlined];
 
-  const headerStyle: React.CSSProperties = {
-    padding: '12px 16px',
-    backgroundColor: '#fafafa',
-    border: '1px solid #e8e8e8',
-    textAlign: 'left',
-    fontWeight: 500,
-    fontSize: '14px',
-    color: '#262626',
-  };
+const COLUMN_WIDTH = 150;
+const rowStyle: CSSProperties = { display: 'flex' };
+const actionCellStyle: CSSProperties = { boxSizing: 'border-box', flex: `0 0 auto`, width: DEFAULT_ACTION_COLUMN_WIDTH };
+const dataCellStyle: CSSProperties = { boxSizing: 'border-box', flex: `${COLUMN_WIDTH} 0 auto`, width: COLUMN_WIDTH };
 
-  const cellStyle: React.CSSProperties = {
-    padding: '12px 16px',
-    border: '1px solid #e8e8e8',
-    color: '#595959',
-    fontSize: '14px',
-  };
-
-  const actionCellStyle: React.CSSProperties = {
-    ...cellStyle,
-    textAlign: 'center',
-    width: '20px',
-  };
-
-  const iconStyle: React.CSSProperties = {
-    margin: '0 4px',
-    color: '#1890ff',
-  };
+/** The table drawn outside a Data Context, where it has no data: sample columns and rows, styled and laid out as the live table. */
+export const StandaloneTable: FC<ITableComponentProps> = (props) => {
+  const appearance = useTableAppearance(props);
+  const { styles } = useStyles();
+  const { styles: mainStyles } = useMainStyles({
+    rowBackgroundColor: props.rowBackgroundColor,
+    rowAlternateBackgroundColor: props.rowAlternateBackgroundColor,
+    rowHoverBackgroundColor: props.rowHoverBackgroundColor,
+    rowSelectedBackgroundColor: props.rowSelectedBackgroundColor,
+    border: props.border,
+    dimensions: props.dimensions,
+    headerBackgroundColor: props.headerBackgroundColor,
+    rowBorderStyle: props.rowBorderStyle,
+    striped: props.striped,
+    cellBorderColor: props.cellBorderColor,
+    cellBorders: props.cellBorders,
+    headerBorder: props.headerBorder,
+    cellBorder: props.cellBorder,
+    headerShadow: props.headerShadow,
+    rowShadow: props.rowShadow,
+    rowDividers: props.rowDividers,
+    actionIconSize: props.actionIconSize,
+    actionIconColor: props.actionIconColor,
+    headerFontFamily: appearance.headerFontFamily,
+    headerFontSize: appearance.headerFontSize,
+    headerFontWeight: appearance.headerFontWeight,
+    headerTextColor: appearance.headerTextColor,
+    headerTextAlign: appearance.headerTextAlign,
+    bodyTextAlign: appearance.bodyTextAlign,
+    bodyFontFamily: appearance.bodyFontFamily,
+    bodyFontSize: appearance.bodyFontSize,
+    bodyFontWeight: appearance.bodyFontWeight,
+    bodyFontColor: appearance.bodyFontColor,
+    backgroundColor: appearance.backgroundColor,
+    rowHeight: appearance.rowHeight,
+    rowPadding: appearance.rowPadding,
+    rowBorder: appearance.rowBorder,
+    boxShadow: appearance.boxShadow,
+  });
 
   return (
-    <div
-      className="sha-standalone-table-wrapper"
-      style={{
-        padding: '16px',
-        borderRadius: '6px',
-        backgroundColor: '#fafafa',
-        position: 'relative',
-      }}
-    >
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            <th style={{ ...headerStyle, width: '20px' }}></th>
-            <th style={{ ...headerStyle, width: '20px' }}></th>
-            <th style={{ ...headerStyle, width: '20px' }}></th>
-            {columns.map((column, index) => (
-              <th key={index} style={headerStyle}>
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {dummyRows.map((_, rowIndex) => (
-            <tr key={rowIndex} style={{ backgroundColor: rowIndex % 2 === 0 ? '#fff' : '#fafafa' }}>
-              <td style={actionCellStyle}>
-                <SearchOutlined style={iconStyle} />
-              </td>
-              <td style={actionCellStyle}>
-                <EditOutlined style={iconStyle} />
-              </td>
-              <td style={actionCellStyle}>
-                <DeleteOutlined style={iconStyle} />
-              </td>
-              {columns.map((_column, colIndex) => (
-                <td key={colIndex} style={cellStyle}>
-                  {colIndex === 0 ? `Record ${rowIndex + 1}` : 'Placeholder Info'}
-                </td>
+    <div className="sha-standalone-table-wrapper sha-datatable-wrapper">
+      <div className={appearance.wrapperClassName} style={appearance.wrapperStyle}>
+        <div className={mainStyles.shaReactTable}>
+          <div className={styles.shaTable}>
+            <div className={styles.thead}>
+              <div className={classNames(styles.tr, styles.trHead)} style={rowStyle}>
+                {actionIcons.map((_, index) => (
+                  <div key={index} className={styles.th} style={actionCellStyle} />
+                ))}
+                {columns.map((column) => (
+                  <div key={column.accessor} className={styles.th} style={dataCellStyle}>{column.header}</div>
+                ))}
+              </div>
+            </div>
+            <div className={styles.tbody}>
+              {dummyRows.map((row, rowIndex) => (
+                <div key={rowIndex} className={classNames(styles.tr, styles.trBody, { [styles.trOdd]: props.striped === true && rowIndex % 2 === 0 })}>
+                  {actionIcons.map((Icon, index) => (
+                    <div key={index} className={classNames(styles.td, styles.shaActionCell)} style={actionCellStyle}>
+                      <span className={styles.shaSpanCenterVertically}><Icon /></span>
+                    </div>
+                  ))}
+                  {columns.map((column) => (
+                    <div key={column.accessor} className={styles.td} style={dataCellStyle}>{row[column.accessor]}</div>
+                  ))}
+                </div>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

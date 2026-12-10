@@ -1,5 +1,6 @@
 import { nanoid } from "@/utils/uuid";
-import { ITabPaneProps } from "./models";
+import { ITabPaneProps, ITabsComponentProps } from "./models";
+import { deepCopyViaJson } from "@/utils/object";
 import { IStyleValue } from "@/providers/form/models";
 import { BorderStyle } from "../_settings/utils/border/interfaces";
 import { TabPlacement } from "antd/es/tabs";
@@ -41,6 +42,30 @@ export const defaultCardStyles: IStyleValue = {
   },
   dimensions: { width: 'auto', height: 'auto', minHeight: '0px', maxHeight: 'auto', minWidth: '0px', maxWidth: 'auto' },
   background: { type: 'color', color: 'rgba(0,0,0,0.02)', repeat: 'repeat', size: 'cover', position: 'center' },
+};
+
+type TabSpacing = readonly [vertical: number, horizontal: number];
+
+/** antd's tab padding (`cardPadding*`, `horizontalItemPadding*`, `verticalItemPadding`) for the default theme tokens. */
+const antdTabPadding = (tabType: ITabsComponentProps['tabType'], tabPosition: ITabsComponentProps['tabPosition'], size: ITabsComponentProps['size']): TabSpacing => {
+  if ((tabType ?? 'card') === 'card')
+    return size === 'small' ? [4, 8] : size === 'large' ? [11, 16] : [8, 16];
+  if (tabPosition === 'left' || tabPosition === 'right') return [8, 24];
+  return size === 'small' ? [8, 0] : size === 'large' ? [16, 0] : [12, 0];
+};
+
+/**
+ * Card style pinned on tabs created before the tab cards followed the theme's Layout Components header, so they
+ * keep their look whatever the theme says: the default card font, background and dimensions, the border of the
+ * tabs themselves and antd's padding. The tabs' own Card Styles go over it.
+ */
+export const legacyCardStyles = (model: ITabsComponentProps, device: IStyleValue & { tabPosition?: ITabsComponentProps['tabPosition'] } | undefined): IStyleValue => {
+  const [vertical, horizontal] = antdTabPadding(model.tabType, device?.tabPosition ?? model.tabPosition, model.size);
+  return {
+    ...deepCopyViaJson(defaultCardStyles),
+    border: deepCopyViaJson(device?.border ?? model.border ?? defaultStyles.border),
+    stylingBoxJson: { _type: 'styleBox', paddingTop: `${vertical}`, paddingBottom: `${vertical}`, paddingLeft: `${horizontal}`, paddingRight: `${horizontal}` },
+  };
 };
 
 export const onAddNewItem = (items: ITabPaneProps[]): ITabPaneProps => {

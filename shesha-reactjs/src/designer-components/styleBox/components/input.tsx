@@ -13,12 +13,13 @@ interface IProps {
   direction: keyof IInputDirection;
   onChange?: (value: Partial<StyleBoxValue>) => void;
   readOnly?: boolean;
+  disabled?: boolean | undefined;
   type: keyof IValue;
   value?: StyleBoxValue | undefined;
   propertyName?: string;
 }
 
-const BoxInput: FC<IProps> = ({ direction, onChange, readOnly, type, value, propertyName: parentPropertyName }) => {
+const BoxInput: FC<IProps> = ({ direction, onChange, readOnly, disabled, type, value, propertyName: parentPropertyName }) => {
   const { styles } = useStyles();
 
   const { namePrefix } = useFormItem();
@@ -53,6 +54,7 @@ const BoxInput: FC<IProps> = ({ direction, onChange, readOnly, type, value, prop
         label=""
         propertyName={fullName}
         readOnly={readOnly}
+        disabled={disabled}
         width="30px"
         placeholder="0"
       />

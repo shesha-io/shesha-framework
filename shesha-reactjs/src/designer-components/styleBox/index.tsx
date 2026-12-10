@@ -33,7 +33,7 @@ const StyleBox: StyleBoxDefinition = {
           {(value, onChange) => {
             const json = getStyleBoxValue(value);
             const internalOnChange = (newValue: StyleBoxValue | undefined): void => onChange(model.format === 'json' ? newValue : JSON.stringify(newValue));
-            return <Box value={json} onChange={internalOnChange} readOnly={model.readOnly ?? false} propertyName={model.propertyName ?? ''} />;
+            return <Box value={json} onChange={internalOnChange} readOnly={model.readOnly ?? false} propertyName={model.propertyName ?? ''} noMargin={model.noMargin} />;
           }}
         </ConfigurableFormItem>
       );

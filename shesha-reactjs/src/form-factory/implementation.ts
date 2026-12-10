@@ -592,6 +592,11 @@ export class FormBuilderImplementation implements FormBuilder, StandardFormBuild
     return this;
   };
 
+  stdPaddingPanel = (propertyName: string = 'stylingBoxJson', panelTitle: string = 'Padding'): FormBuilder => {
+    this.stdCollapsiblePanel(panelTitle, (f) => f.addStyleBox({ label: 'Padding', hideLabel: true, propertyName: propertyName, format: 'json', jsSetting: false, noMargin: true }));
+    return this;
+  };
+
   stdCustomStylePanel = (isResponsive?: boolean, propertyName: string = 'style', panelTitle: string = 'Custom Styles', visibleJs?: string): FormBuilder => {
     this.stdCollapsiblePanel(panelTitle, (f) => f
       .addSettingsInput({
