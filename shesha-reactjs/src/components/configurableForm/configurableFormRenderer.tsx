@@ -115,7 +115,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
             }
             : {})}
         >
-          <ComponentsContainer containerId={ROOT_COMPONENT_KEY} />
+          <ComponentsContainer containerId={ROOT_COMPONENT_KEY} name="form" />
           {children}
         </Form>
       </ShaSpin>

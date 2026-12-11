@@ -118,6 +118,8 @@ namespace Shesha
                     Alphabet = OtpDefaults.DefaultAlphabet,
                     PasswordLength = OtpDefaults.DefaultPasswordLength,
                     DefaultLifetime = OtpDefaults.DefaultLifetime,
+                    MaxVerifyAttempts = OtpDefaults.DefaultMaxVerifyAttempts,
+                    MaxSendsPerDestinationPerHour = OtpDefaults.DefaultMaxSendsPerDestinationPerHour,
                     DefaultSubjectTemplate = OtpDefaults.DefaultSubjectTemplate,
                     DefaultBodyTemplate = OtpDefaults.DefaultBodyTemplate,
                     DefaultEmailSubjectTemplate = OtpDefaults.DefaultEmailSubjectTemplate,
@@ -156,6 +158,8 @@ namespace Shesha
 
             IocManager.RegisterIfNot<INotificationChannelSender, EmailChannelSender>(DependencyLifeStyle.Transient);
             IocManager.RegisterIfNot<INotificationChannelSender, SmsChannelSender>(DependencyLifeStyle.Transient);
+
+            IocManager.Register(typeof(IEntityGqlHelper<,>), typeof(EntityGqlHelper<,>), DependencyLifeStyle.Transient);
 
             var thisAssembly = Assembly.GetExecutingAssembly();
             IocManager.RegisterAssemblyByConvention(thisAssembly);
