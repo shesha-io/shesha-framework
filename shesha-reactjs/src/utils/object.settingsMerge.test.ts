@@ -43,3 +43,26 @@ describe('deepMergeValues with JS-enabled settings', () => {
     expect(after.condition).toEqual(next);
   });
 });
+
+/** Refs #3358: unticking NOT used to deep-merge the new `{and}` into the old `{'!'}` document, keeping both operators. */
+describe('deepMergeValues with JsonLogic filter documents', () => {
+  const rule = { '==': [{ var: 'primaryOrganisation' }, 'X'] };
+
+  it('replaces a negated filter when NOT is unticked', () => {
+    const before = { permanentFilter: { '!': { and: [rule] } } };
+    const after = deepMergeValues(before, { permanentFilter: { and: [rule] } });
+    expect(after.permanentFilter).toEqual({ and: [rule] });
+  });
+
+  it('replaces the root conjunction when it changes', () => {
+    const before = { permanentFilter: { and: [rule] } };
+    const after = deepMergeValues(before, { permanentFilter: { or: [rule] } });
+    expect(after.permanentFilter).toEqual({ or: [rule] });
+  });
+
+  it('keeps a negated document intact when a rule inside changes', () => {
+    const before = { permanentFilter: { '!': { and: [{ '==': [{ var: 'a' }, 1] }] } } };
+    const after = deepMergeValues(before, { permanentFilter: { '!': { and: [{ '==': [{ var: 'a' }, 2] }] } } });
+    expect(after.permanentFilter).toEqual({ '!': { and: [{ '==': [{ var: 'a' }, 2] }] } });
+  });
+});

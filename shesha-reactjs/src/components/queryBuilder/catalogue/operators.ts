@@ -6,6 +6,7 @@ type OperatorCardinality = 0 | 1 | 2;
 export interface OperatorDef {
   key: string;
   label: string;
+  /* @description: The number of arguments this operator takes. */
   cardinality: OperatorCardinality;
   kinds: FieldKind[];
   sources: ValueSource[];
@@ -37,8 +38,9 @@ export const OPERATORS: OperatorDef[] = [
   { key: 'less_or_equal', label: 'is at most', cardinality: 1, kinds: COMPARABLE, sources: ALL_SOURCES },
   { key: 'between', label: 'is between', cardinality: 2, kinds: COMPARABLE, sources: ALL_SOURCES },
   { key: 'between_exclusive', label: 'is strictly between', cardinality: 2, kinds: COMPARABLE, sources: ALL_SOURCES },
-  { key: 'any_of', label: 'is any of', cardinality: 1, kinds: ['refList', 'entityReference', 'text', 'number'], sources: VALUE_ONLY, list: true },
-  { key: 'none_of', label: 'is none of', cardinality: 1, kinds: ['refList', 'entityReference', 'text', 'number'], sources: VALUE_ONLY, list: true },
+  // entity references are excluded: the backend desugars `in [field, array]` into Equal(field, item) chains (similar to 0.43)
+  { key: 'any_of', label: 'is any of', cardinality: 1, kinds: ['refList', 'text', 'number'], sources: VALUE_ONLY, list: true },
+  { key: 'none_of', label: 'is none of', cardinality: 1, kinds: ['refList', 'text', 'number'], sources: VALUE_ONLY, list: true },
   { key: 'is_satisfied', label: 'is satisfied', cardinality: 0, kinds: ['specification'], sources: VALUE_ONLY },
   { key: 'is_satisfied_when', label: 'is satisfied when', cardinality: 1, kinds: ['specification'], sources: ['expression'], expressionLanguage: 'javascript' },
 ];
