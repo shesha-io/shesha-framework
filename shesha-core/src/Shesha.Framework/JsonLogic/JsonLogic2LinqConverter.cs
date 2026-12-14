@@ -419,7 +419,13 @@ namespace Shesha.JsonLogic
                             var arg = ParseTree<T>(@operator.Arguments[0], param);
 
                             if (arg is MemberExpression memberExpr)
+                            {
+                                if (memberExpr.Type == typeof(bool))
+                                    return Expression.Not(memberExpr);
+                                if (IsNonNullableValueType(memberExpr))
+                                    return Expression.Constant(false);
                                 return Expression.Equal(memberExpr, Expression.Constant(null));
+                            }
 
                             return Expression.Not(arg);
                         }
@@ -432,6 +438,10 @@ namespace Shesha.JsonLogic
 
                             if (arg is MemberExpression memberExpr)
                             {
+                                if (memberExpr.Type == typeof(bool))
+                                    return memberExpr;
+                                if (IsNonNullableValueType(memberExpr))
+                                    return Expression.Constant(true);
                                 return memberExpr.Type == typeof(string)
                                     ? Expression.AndAlso(
                                         Expression.NotEqual(memberExpr, Expression.Constant(null)),
@@ -463,6 +473,9 @@ namespace Shesha.JsonLogic
 
                             if (@operator.Arguments[1] is JArray arrayArg)
                             {
+                                if (!arrayArg.Any())
+                                    return Expression.Constant(false);
+
                                 var parsedArray = arrayArg.Select(i => ParseTree<T>(i, param)).ToArray();
                                 var arg = ParseTree<T>(@operator.Arguments[0], param);
                                 if (arg is MemberExpression memberExpr && memberExpr.Member.IsReferenceListProperty())
@@ -1007,6 +1020,9 @@ namespace Shesha.JsonLogic
                 pair =>
             {
                 var rightIsNullConst = pair.Right is ConstantExpression constantExpr && constantExpr.Value == null;
+                var leftIsNullConst = pair.Left is ConstantExpression leftConstantExpr && leftConstantExpr.Value == null;
+                if (rightIsNullConst && IsNonNullableValueType(pair.Left) || leftIsNullConst && IsNonNullableValueType(pair.Right))
+                    return Expression.Constant(false);
                 if (!rightIsNullConst)
                 {
                     if (IsDateTimeMember(pair.Left) && pair.Right.NodeType == ExpressionType.Constant)
@@ -1059,6 +1075,9 @@ namespace Shesha.JsonLogic
                 return Expression.Equal(convertedPair.Left, convertedPair.Right);
             });
         }
+
+        private static bool IsNonNullableValueType(Expression expression) =>
+            expression.Type.IsValueType && Nullable.GetUnderlyingType(expression.Type) == null;
 
         private Expression SafeNullable(Expression left, Expression right, Binder binder)
         {

@@ -228,7 +228,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
 
         .sha-query-builder-group-header {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-columns: auto minmax(0, 1fr) auto;
             align-items: center;
             gap: 12px;
             width: 100%;
@@ -345,6 +345,11 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             min-width: max-content;
         }
 
+        .sha-query-builder-value-editor.is-range .sha-query-builder-function-editor > .sha-query-builder-function-call {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
         .sha-query-builder-function-call {
             display: inline-flex;
             align-items: stretch;
@@ -442,12 +447,14 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             width: 140px;
             min-width: 100px;
             max-width: 180px;
+            flex: 1 1 auto !important;
         }
 
         .sha-query-builder-function-arg-field {
             display: inline-flex;
             min-width: 120px;
             max-width: 200px;
+            flex: 1 1 auto !important;
         }
 
         .sha-query-builder-function-arg-field .${prefixCls}-select {
@@ -567,7 +574,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             width: 100%;
             min-width: 0;
             display: grid;
-            grid-template-columns: minmax(min-content, 1fr) 32px 32px;
+            grid-template-columns: 32px minmax(min-content, 1fr) 32px;
             align-items: stretch;
             column-gap: 0;
             min-height: 58px;
@@ -619,8 +626,8 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
         /* A function needs room for its own selector plus an argument editor underneath. */
         .sha-query-builder-rule-row > .sha-query-builder-value-shell.is-function,
         .sha-query-builder-rule-row > .sha-query-builder-value-shell:has(.sha-query-builder-value-editor-slot.is-function) {
-            flex: 1 1 460px;
-            min-width: 440px;
+            flex: 1 1 500px;
+            min-width: 480px;
         }
 
         /* A range with a function at both ends carries two pickers and two skip boxes; below this it wraps to its own line. */
@@ -651,8 +658,9 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             cursor: pointer;
         }
 
-        .sha-query-builder-item-action + .sha-query-builder-item-action {
-            border-left-color: ${token.colorBorderSecondary};
+        .sha-query-builder-item-shell > .sha-query-builder-item-action--drag {
+            border-left: 0;
+            border-right: 1px solid ${token.colorBorderSecondary};
         }
 
         .sha-query-builder-item-action .anticon {
@@ -841,7 +849,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             min-width: 0 !important;
         }
 
-        .sha-query-builder-control-slot .${prefixCls}-select-selection-item,
+        .sha-query-builder-control-slot .${prefixCls}-select-single .${prefixCls}-select-selection-item,
         .sha-query-builder-control-slot .${prefixCls}-select-selection-placeholder {
             width: 100%;
             min-width: 0;
@@ -853,9 +861,27 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             line-height: 30px !important;
         }
 
-        .sha-query-builder-control-slot .${prefixCls}-select-selection-item > * {
+        .sha-query-builder-control-slot .${prefixCls}-select-single .${prefixCls}-select-selection-item > * {
             min-width: 0;
             max-width: 100%;
+        }
+
+        .sha-query-builder-control-slot .${prefixCls}-input-affix-wrapper {
+            width: 100% !important;
+            min-width: 0;
+            height: 32px;
+            min-height: 32px;
+            padding: 0 4px;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            display: flex;
+            align-items: center;
+        }
+
+        .sha-query-builder-control-slot .${prefixCls}-input-affix-wrapper .${prefixCls}-input {
+            padding: 0;
         }
 
         .sha-query-builder-operator-slot {
@@ -955,6 +981,25 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }) => {
             grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
             gap: 4px;
             align-items: center;
+        }
+
+        .sha-query-builder-value-editor.is-range:has(.sha-query-builder-value-editor-slot.is-function) {
+            grid-template-columns: minmax(0, 1fr);
+            height: auto;
+            min-height: 32px;
+            align-items: stretch;
+            row-gap: 4px;
+            padding: 4px 8px;
+        }
+
+        .sha-query-builder-value-editor.is-range:has(.sha-query-builder-value-editor-slot.is-function) .sha-query-builder-value-range-separator {
+            height: auto;
+            line-height: 20px;
+            justify-content: flex-start;
+        }
+
+        .sha-query-builder-value-editor.is-range:has(.sha-query-builder-value-editor-slot.is-function) .sha-query-builder-value-editor-slot {
+            min-height: 32px;
         }
 
         .sha-query-builder-value-range-separator {

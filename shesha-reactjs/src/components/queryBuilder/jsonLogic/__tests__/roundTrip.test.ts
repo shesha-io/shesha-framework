@@ -119,6 +119,11 @@ describe('catalogue coverage', () => {
     expect(exportToJsonLogic(rule('', 'is', [v(1)]))).toBeUndefined();
   });
 
+  it('treats an emptied list as an incomplete rule instead of emitting in with no items', () => {
+    expect(exportToJsonLogic(rule('f', 'any_of', [v([])]))).toBeUndefined();
+    expect(exportToJsonLogic(rule('f', 'none_of', [v([])]))).toBeUndefined();
+  });
+
   it('never emits an operator outside the backend contract', () => {
     for (const [operator, values] of samples) {
       const used = operatorsUsed(exportToJsonLogic(rule('f', operator, values)));

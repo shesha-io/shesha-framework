@@ -69,11 +69,11 @@ const QueryBuilderItem: React.FC<ItemProps> = ({ node, parent, index, depth, dra
           <QueryBuilderGroup group={node} depth={depth} canDelete={canDelete} canDrag={canDrag} drag={drag} />
         ) : (
           <div className="sha-query-builder-item-shell">
+            <ItemAction action="drag" disabled={!canDrag} onDragStart={drag.onStartDrag(node.id)} onDragEnd={drag.onFinishDrag} />
             <div className="sha-query-builder-rule-scroll">
               {isRawRuleNode(node) ? <RawRule json={node.json} reason={node.reason} /> : <RuleRow rule={node} />}
             </div>
             <ItemAction action="delete" disabled={!canDelete} onDelete={() => dispatch({ type: 'remove', id: node.id })} />
-            <ItemAction action="drag" disabled={!canDrag} onDragStart={drag.onStartDrag(node.id)} onDragEnd={drag.onFinishDrag} />
           </div>
         )}
       </div>
@@ -143,6 +143,17 @@ export const QueryBuilderGroup: React.FC<GroupProps> = ({ group, depth, canDelet
       onDragLeave={drag.onDragLeaveItem}
     >
       <div className="sha-query-builder-group-header">
+        <Button
+          type="text"
+          icon={<HolderOutlined />}
+          draggable={canDrag}
+          disabled={!canDrag}
+          onDragStart={drag.onStartDrag(group.id)}
+          onDragEnd={drag.onFinishDrag}
+          className="sha-query-builder-group-action-button sha-query-builder-group-action-button--drag"
+          aria-label="Drag Group"
+          title="Drag Group"
+        />
         <div className="sha-query-builder-group-heading" title={getGroupLogicLabel(group)}>
           {getGroupLogicLabel(group)}
         </div>
@@ -169,17 +180,6 @@ export const QueryBuilderGroup: React.FC<GroupProps> = ({ group, depth, canDelet
             className="sha-query-builder-group-action-button sha-query-builder-group-action-button--danger"
             aria-label="Delete Group"
             title="Delete Group"
-          />
-          <Button
-            type="text"
-            icon={<HolderOutlined />}
-            draggable={canDrag}
-            disabled={!canDrag}
-            onDragStart={drag.onStartDrag(group.id)}
-            onDragEnd={drag.onFinishDrag}
-            className="sha-query-builder-group-action-button sha-query-builder-group-action-button--drag"
-            aria-label="Drag Group"
-            title="Drag Group"
           />
         </div>
       </div>

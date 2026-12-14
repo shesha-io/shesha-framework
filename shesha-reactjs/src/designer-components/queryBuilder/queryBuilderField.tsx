@@ -173,8 +173,8 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
               <CodeEditor
                 readOnly={true}
                 value={inlineJsonInput}
-                language="javascript"
-                style={{ marginTop: 8 }}
+                language="json"
+                style={{ marginTop: 8, height: 240, minHeight: 120 }}
               />
             ),
           },

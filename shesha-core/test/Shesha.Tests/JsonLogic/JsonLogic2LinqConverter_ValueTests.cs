@@ -1544,5 +1544,49 @@ namespace Shesha.Tests.JsonLogic
         }
 
         #endregion
+
+        #region null comparisons on non-nullable members
+
+        [Theory]
+        [InlineData("BoolNotNull", @"{""and"":[{""!="":[{""var"":""isDeleted""},null]}]}", "ent => Not(False)")]
+        [InlineData("BoolIsNull", @"{""and"":[{""=="":[{""var"":""isDeleted""},null]}]}", "ent => False")]
+        [InlineData("BoolIsNullReversed", @"{""and"":[{""=="":[null,{""var"":""isDeleted""}]}]}", "ent => False")]
+        [InlineData("GuidIsNull", @"{""and"":[{""=="":[{""var"":""id""},null]}]}", "ent => False")]
+        [InlineData("DateTimeIsNull", @"{""and"":[{""=="":[{""var"":""creationTime""},null]}]}", "ent => False")]
+        [InlineData("DateTimeNotNull", @"{""and"":[{""!="":[{""var"":""creationTime""},null]}]}", "ent => Not(False)")]
+        [InlineData("GuidIsEmpty", @"{""and"":[{""!"":{""var"":""id""}}]}", "ent => False")]
+        [InlineData("GuidIsNotEmpty", @"{""and"":[{""!!"":{""var"":""id""}}]}", "ent => True")]
+        [InlineData("BoolNegation", @"{""and"":[{""!"":{""var"":""isDeleted""}}]}", "ent => Not(ent.IsDeleted)")]
+        [InlineData("BoolTruthy", @"{""and"":[{""!!"":{""var"":""isDeleted""}}]}", "ent => ent.IsDeleted")]
+        public void NonNullableField_NullComparison_Convert(string name, string jsonLogicExpression, string expectation)
+        {
+            Console.WriteLine($"Test: '{name}'");
+
+            var linqExpression = ConvertToExpression<Person>(jsonLogicExpression);
+            Assert.Equal(expectation, linqExpression?.ToInvariantString());
+        }
+
+        [Fact]
+        public void In_EmptyArray_Convert()
+        {
+            var linqExpression = ConvertToExpression<Person>(@"{""and"":[{""in"":[{""var"":""firstName""},[]]}]}");
+            Assert.Equal("ent => False", linqExpression?.ToInvariantString());
+        }
+
+        [Theory]
+        [InlineData("BoolNotNull", @"{""and"":[{""!="":[{""var"":""isDeleted""},null]}]}")]
+        [InlineData("GuidIsEmpty", @"{""and"":[{""!"":{""var"":""id""}}]}")]
+        [InlineData("DateTimeIsNull", @"{""and"":[{""=="":[{""var"":""creationTime""},null]}]}")]
+        [InlineData("BoolNegation", @"{""and"":[{""!"":{""var"":""isDeleted""}}]}")]
+        [InlineData("InEmptyArray", @"{""and"":[{""in"":[{""var"":""firstName""},[]]}]}")]
+        public async Task NonNullableField_NullComparison_FetchAsync(string name, string jsonLogicExpression)
+        {
+            Console.WriteLine($"Test: '{name}'");
+
+            var data = await TryFetchDataAsync<Person, Guid>(jsonLogicExpression);
+            Assert.NotNull(data);
+        }
+
+        #endregion
     }
 }
