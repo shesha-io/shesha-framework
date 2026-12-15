@@ -1,5 +1,5 @@
 /** Spans every Sub Form used to be created with; they forced the nested form's spans over its own and the theme's. */
-export const LEGACY_DEFAULT_SPANS = { labelCol: 8, wrapperCol: 16 } as const;
+const LEGACY_DEFAULT_SPANS = { labelCol: 8, wrapperCol: 16 } as const;
 
 /**
  * Drops spans still on the old creation defaults, so the nested form follows its own spans or the theme's.
