@@ -1,10 +1,13 @@
 import { IRequiredParent } from '@/interfaces/formDesigner';
 import { IConfigurableFormComponent, IFlatComponentsStructure } from '@/providers/form/models';
-import { getContainerAncestorTypes, getRequiredParentViolation, getUnmetRequirement, getUnmetRequirementInside } from '../requiredParent';
+import { getContainerAncestors, getRequiredParentViolation, getUnmetRequirement, getUnmetRequirementInside, IContainerAncestor, RequiredParentDefinitionGetter } from '../requiredParent';
 
 const MESSAGE = 'A Data Table must be placed inside a Data Context.';
 const tableRequirement: IRequiredParent = { types: ['dataContext', 'datatableContext'], message: MESSAGE };
-const getRequiredParent = (type: string): IRequiredParent | undefined => (type === 'datatable' ? tableRequirement : undefined);
+const getRequiredParent: RequiredParentDefinitionGetter = (type) => (type === 'datatable' ? { requiredParent: tableRequirement } : undefined);
+
+/** Ancestors that are components, from their types. */
+const of = (...types: string[]): IContainerAncestor[] => types.map((type) => ({ type }));
 
 const component = (id: string, type: string): IConfigurableFormComponent =>
   ({ id, type, propertyName: id }) as IConfigurableFormComponent;
@@ -28,11 +31,11 @@ const markup = (
 
 describe('getUnmetRequirement', () => {
   it('is met by any ancestor of an allowed type', () => {
-    expect(getUnmetRequirement('datatable', ['panel', 'dataContext'], getRequiredParent)).toBeUndefined();
+    expect(getUnmetRequirement('datatable', of('panel', 'dataContext'), getRequiredParent)).toBeUndefined();
   });
 
   it('returns the requirement when no ancestor meets it', () => {
-    expect(getUnmetRequirement('datatable', ['panel'], getRequiredParent)).toBe(tableRequirement);
+    expect(getUnmetRequirement('datatable', of('panel'), getRequiredParent)).toBe(tableRequirement);
   });
 
   it('ignores components without a requirement', () => {
@@ -40,7 +43,7 @@ describe('getUnmetRequirement', () => {
   });
 });
 
-describe('getContainerAncestorTypes', () => {
+describe('getContainerAncestors', () => {
   const flat = markup(
     [component('ctx', 'dataContext'), component('tabs1', 'tabs'), component('panel1', 'panel')],
     { root: ['ctx'], ctx: ['tabs1'], tabA: ['panel1'], panel1: [] },
@@ -48,15 +51,15 @@ describe('getContainerAncestorTypes', () => {
   );
 
   it('starts with the container itself when it is a component', () => {
-    expect(getContainerAncestorTypes(flat, 'panel1')).toEqual(['panel', 'tabs', 'dataContext']);
+    expect(getContainerAncestors(flat, 'panel1', getRequiredParent)).toEqual(of('panel', 'tabs', 'dataContext'));
   });
 
   it('follows a container of its own, such as a tab, to its component', () => {
-    expect(getContainerAncestorTypes(flat, 'tabA')).toEqual(['tabs', 'dataContext']);
+    expect(getContainerAncestors(flat, 'tabA', getRequiredParent)).toEqual(of('tabs', 'dataContext'));
   });
 
   it('is empty for the root of the form', () => {
-    expect(getContainerAncestorTypes(flat, 'root')).toEqual([]);
+    expect(getContainerAncestors(flat, 'root', getRequiredParent)).toEqual([]);
   });
 });
 
@@ -107,7 +110,7 @@ describe('getUnmetRequirementInside', () => {
     );
 
     expect(getUnmetRequirementInside(loaded, 'tabs1', [], getRequiredParent)).toBe(tableRequirement);
-    expect(getUnmetRequirementInside(loaded, 'tabs1', ['dataContext'], getRequiredParent)).toBeUndefined();
+    expect(getUnmetRequirementInside(loaded, 'tabs1', of('dataContext'), getRequiredParent)).toBeUndefined();
     // the Data Context takes the Tabs and its Data Table along
     expect(getUnmetRequirementInside(loaded, 'ctx', [], getRequiredParent)).toBeUndefined();
   });
@@ -118,11 +121,11 @@ describe('getUnmetRequirementInside', () => {
   );
 
   it('finds a table nested inside the moved component, through containers of their own', () => {
-    expect(getUnmetRequirementInside(flat, 'panel1', ['panel'], getRequiredParent)).toBe(tableRequirement);
+    expect(getUnmetRequirementInside(flat, 'panel1', of('panel'), getRequiredParent)).toBe(tableRequirement);
   });
 
   it('is met when the container the component goes into is inside a data context', () => {
-    expect(getUnmetRequirementInside(flat, 'panel1', ['panel', 'dataContext'], getRequiredParent)).toBeUndefined();
+    expect(getUnmetRequirementInside(flat, 'panel1', of('panel', 'dataContext'), getRequiredParent)).toBeUndefined();
   });
 
   it('is met by a data context moved together with its table', () => {
@@ -130,6 +133,56 @@ describe('getUnmetRequirementInside', () => {
   });
 
   it('checks the moved component itself', () => {
-    expect(getUnmetRequirementInside(flat, 'table2', ['panel'], getRequiredParent)).toBe(tableRequirement);
+    expect(getUnmetRequirementInside(flat, 'table2', of('panel'), getRequiredParent)).toBe(tableRequirement);
+  });
+});
+
+describe('a container of its own as a required parent', () => {
+  const TITLE_MESSAGE = 'A Header Title must be placed in the header of a Card or Panel.';
+  const titleRequirement: IRequiredParent = { types: [{ type: 'card', container: 'header' }, { type: 'collapsiblePanel', container: 'header' }], message: TITLE_MESSAGE };
+  const getTitleRequirement: RequiredParentDefinitionGetter = (type) => type === 'headerTitle'
+    ? { requiredParent: titleRequirement }
+    : type === 'card' ? { customContainerNames: ['header', 'content'] } : undefined;
+
+  const card = { ...component('card1', 'card'), header: { id: 'cardHeader', components: [] }, content: { id: 'cardBody', components: [] } };
+  const flat = markup(
+    [card, component('layout1', 'container'), component('title1', 'headerTitle'), component('title2', 'headerTitle')],
+    { root: ['card1'], cardHeader: ['layout1'], layout1: ['title1'], cardBody: ['title2'] },
+    { cardHeader: 'card1', cardBody: 'card1' },
+  );
+
+  it('lists the container with its component', () => {
+    expect(getContainerAncestors(flat, 'layout1', getTitleRequirement)).toEqual([{ type: 'container' }, { type: 'card', container: 'header' }, { type: 'card' }]);
+    expect(getContainerAncestors(flat, 'cardBody', getTitleRequirement)).toEqual([{ type: 'card', container: 'content' }, { type: 'card' }]);
+  });
+
+  it('accepts a header title anywhere in a card header', () => {
+    expect(getRequiredParentViolation(flat, 'title1', getTitleRequirement)).toBeUndefined();
+  });
+
+  it('refuses a header title in the body of a card', () => {
+    expect(getRequiredParentViolation(flat, 'title2', getTitleRequirement)).toBe(TITLE_MESSAGE);
+    expect(getUnmetRequirementInside(flat, 'title1', getContainerAncestors(flat, 'cardBody', getTitleRequirement), getTitleRequirement)).toBe(titleRequirement);
+  });
+
+  it('is not met by the component alone, outside the named container', () => {
+    expect(getUnmetRequirement('headerTitle', of('card'), getTitleRequirement)).toBe(titleRequirement);
+  });
+
+  it('ignores properties that are not registered containers', () => {
+    const cardWithStray = { ...card, stray: { id: 'strayBox', components: [] } };
+    const stray = markup([cardWithStray, component('title3', 'headerTitle')], { root: ['card1'], strayBox: ['title3'] }, { strayBox: 'card1' });
+    expect(getContainerAncestors(stray, 'strayBox', getTitleRequirement)).toEqual([{ type: 'card' }]);
+    expect(getRequiredParentViolation(stray, 'title3', getTitleRequirement)).toBe(TITLE_MESSAGE);
+  });
+
+  it('checks the header of a moved card', () => {
+    expect(getUnmetRequirementInside(flat, 'card1', [], getTitleRequirement)).toBe(titleRequirement);
+    const withoutBodyTitle = markup(
+      [card, component('layout1', 'container'), component('title1', 'headerTitle')],
+      { root: ['card1'], cardHeader: ['layout1'], layout1: ['title1'] },
+      { cardHeader: 'card1', cardBody: 'card1' },
+    );
+    expect(getUnmetRequirementInside(withoutBodyTitle, 'card1', [], getTitleRequirement)).toBeUndefined();
   });
 });

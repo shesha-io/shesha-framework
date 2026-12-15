@@ -9,10 +9,12 @@ interface IProps {
   readOnly: boolean;
   value: StyleBoxValue | undefined;
   propertyName: string;
+  /** Disables the margin, for a part that takes no margin (e.g. a header). */
+  noMargin?: boolean | undefined;
   onChange?: ((newValue: StyleBoxValue | undefined) => void) | undefined;
 }
 
-const Box: FC<IProps> = ({ onChange, readOnly, value, propertyName }) => {
+const Box: FC<IProps> = ({ onChange, readOnly, value, propertyName, noMargin = false }) => {
   const { styles } = useStyles();
 
   // need to store the value locally because internal components may not be rendered and will use the old value
@@ -31,16 +33,17 @@ const Box: FC<IProps> = ({ onChange, readOnly, value, propertyName }) => {
   };
 
   const commonProps = { onChange: onChangeInternal, readOnly, value, propertyName };
+  const marginProps = { ...commonProps, disabled: noMargin };
 
   return (
     <div className={styles.shaStyleBox}>
       <div className={classNames('sha-style-box-margin', 'sha-style-box-mtb')}>
         <span className="sha-style-box-text">Margin</span>
-        <BoxInput {...commonProps} type="margin" direction="top" />
+        <BoxInput {...marginProps} type="margin" direction="top" />
       </div>
       <div className="sha-style-box-center">
         <div className={classNames('sha-style-box-margin', 'sha-style-box-mlr')}>
-          <BoxInput {...commonProps} type="margin" direction="left" />
+          <BoxInput {...marginProps} type="margin" direction="left" />
         </div>
         <div className="sha-style-box-padding-container">
           <div className={classNames('sha-style-box-padding', 'sha-style-box-ptb')}>
@@ -61,11 +64,11 @@ const Box: FC<IProps> = ({ onChange, readOnly, value, propertyName }) => {
           </div>
         </div>
         <div className={classNames('sha-style-box-margin', 'sha-style-box-mlr')}>
-          <BoxInput {...commonProps} type="margin" direction="right" />
+          <BoxInput {...marginProps} type="margin" direction="right" />
         </div>
       </div>
       <div className={classNames('sha-style-box-margin', 'sha-style-box-mtb')}>
-        <BoxInput {...commonProps} type="margin" direction="bottom" />
+        <BoxInput {...marginProps} type="margin" direction="bottom" />
       </div>
     </div>
   );
