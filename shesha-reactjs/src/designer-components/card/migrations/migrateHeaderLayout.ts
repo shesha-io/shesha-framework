@@ -10,12 +10,7 @@ export const CARD_HEADER_LAYOUT_NAME = HEADER_LAYOUT_NAME;
 
 const CARD_TITLE_NAME = 'cardLabel';
 
-/**
- * Turns the card's heading into a configurable header, as a panel's (see the panel's `migrateV9toV10`):
- * the header container holds a `headerLayout` row with the heading as a header title on the left and
- * the components previously in the header (antd's `extra`) in an `extraArea` on the right. A new card gets
- * a row holding just its title. The components in the header are always kept.
- */
+// Moves the heading into a header title and the header's components (antd `extra`) into an `extraArea`, as the panel's migrateV9toV10.
 export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: SettingsMigrationContext): ICardComponentProps => {
   const { flatStructure } = context;
   const header = prev.header;
@@ -27,13 +22,12 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
     }));
   if (alreadyMigrated) return prev;
 
-  // Only a plain text heading carries over to the title.
   const heading = typeof prev.label === 'string' ? prev.label : '';
 
   if (context.isNew === true)
     return { ...prev, header: addTitleHeader(flatStructure, header?.id ?? nanoid(), CARD_TITLE_NAME, heading) };
 
-  // An existing card with no heading and nothing in its header showed no header: keep it that way.
+  // A card with no heading and nothing in its header showed no header.
   const existingCount = isDefined(header) ? (flatStructure.componentRelations[header.id] ?? header.components ?? []).length : 0;
   if (heading === '' && existingCount === 0) return prev;
 
@@ -45,7 +39,6 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
   const extraAreaStyles = getExtraAreaStyles();
   const headerLayoutStyles = getHeaderLayoutStyles();
 
-  // The components already in the header: from the flat structure (designer / stored markup), else the tree.
   const existingIds = flatStructure.componentRelations[headerId] ?? header?.components?.map((c) => c.id) ?? [];
   const existingComponents = existingIds
     .map((id) => flatStructure.allComponents[id] ?? header?.components?.find((c) => c.id === id))

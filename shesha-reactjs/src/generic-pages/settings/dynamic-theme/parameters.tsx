@@ -222,7 +222,6 @@ const ThemeParameters: FC<ThemeParametersProps> = ({ value: theme, onChange, rea
       {section === 'input' && (
         <>
           <div className={styles.groupEditors}>
-            {/* One card, so the form layout and the input defaults scroll as one area. */}
             <Card
               title={(
                 <CardTitle
@@ -240,10 +239,8 @@ const ThemeParameters: FC<ThemeParametersProps> = ({ value: theme, onChange, rea
       )}
       {(section === 'inline' || section === 'standard' || section === 'layout') && (
         <>
-          {/* The editors scroll on their own, so the preview below stays in view. */}
           <div className={styles.groupEditors}>
             <GroupSettingsPanel group={section} value={theme} onChange={changeThemeInternal} readOnly={readOnly}>
-              {/* Cards, panels and tabs have a header, which follows the body unless overridden here. */}
               {section === 'layout' && <GroupHeaderSettingsPanel group={section} value={theme} onChange={changeThemeInternal} readOnly={readOnly} />}
             </GroupSettingsPanel>
           </div>

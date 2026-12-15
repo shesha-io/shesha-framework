@@ -56,9 +56,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
 
   useDeepCompareEffect(() => {
     if (Boolean(toolboxComponent.allowInherit)) {
-      // The theme tiers do not depend on the model, so each is registered for desktop and, when the
-      // designer shows another device, for that device too: registering a name replaces it, so a
-      // desktop-only registration (e.g. on a theme change) would drop the device tier.
+      // Registering a name replaces it, so each tier covers desktop and the designer device together.
       const deviceLayer = (device: DeviceTypes, value: unknown): DefaultModelLayer<TModel> =>
         device === 'desktop' ? { desktop: value } : device === 'tablet' ? { tablet: value } : { mobile: value };
       const tiers = (style: IStyleValue): DefaultModelLayer<TModel> => ({ ...deviceLayer(designerDevice, style), desktop: style });
@@ -72,7 +70,6 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
         ? withoutEmptyBackgrounds(getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent)) ?? {}
         : {};
       defaultModel?.setDefaultModel('Theme group Style', tiers(groupStyle));
-      // With what its nested styles (e.g. tab cards) inherit from it, as at runtime (see getEffectiveStyle).
       const themeStyle = getComponentThemeStyle(withoutEmptyBackgrounds(asStyleValue(getComponentStyle(toolboxComponent.type))), toolboxComponent) ?? {};
       defaultModel?.setDefaultModel('Theme component Style', tiers(themeStyle));
 

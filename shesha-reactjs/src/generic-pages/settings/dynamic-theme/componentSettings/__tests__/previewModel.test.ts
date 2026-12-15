@@ -209,8 +209,6 @@ describe('preview styles come from the theme', () => {
     expect(table.desktop).toBeUndefined();
   });
 
-  // Every other component previewed on a style-group tab (see GROUP_PREVIEW_TYPES) sets its preview up itself;
-  // the Data Table is previewed as the designer creates it.
   it.each(['textField', 'textArea', 'numberField', 'button', 'statusTag', 'card', 'collapsiblePanel', 'tabs'])('%s declares a preview configuration', (type) => {
     expect(getComponentDefinitions().get(type)?.previewConfiguration).toBeDefined();
   });
@@ -234,7 +232,6 @@ describe('getPreviewComponentModel - layout components', () => {
   it.each(['card', 'collapsiblePanel'])('%s has a header title in its header row and sample content in its body', (type) => {
     const model = getPreviewComponentModel(definitionOf(type)) as Layout;
     const rowId = model.header?.components?.[0]?.id;
-    // Not a Text: the title takes the header's font, not the theme's Text defaults.
     expect(model.header?.components).toEqual([expect.objectContaining({
       type: 'container', parentId: model.header?.id,
       components: [expect.objectContaining({ type: 'headerTitle', content: definitionOf(type).name, parentId: rowId })],

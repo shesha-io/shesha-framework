@@ -4,10 +4,8 @@ import { getComponentsChain } from '@/providers/form/utils';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { unsafeGetValueByPropertyName } from '@/utils/object';
 
-/** The parts of a component's definition the required parent checks need. */
 export type RequiredParentDefinitionGetter = (type: string) => Pick<IToolboxComponent, 'requiredParent' | 'customContainerNames'> | undefined;
 
-/** A component a container sits in, with the container of its own (see `customContainerNames`) when it's one. */
 export interface IContainerAncestor {
   type: string;
   container?: string | undefined;
@@ -18,7 +16,6 @@ const meets = (ancestor: IContainerAncestor) => (required: string | IRequiredPar
     ? !isDefined(ancestor.container) && ancestor.type === required
     : ancestor.type === required.type && ancestor.container === required.container;
 
-/** The required parent (see `IToolboxComponent.requiredParent`) a component of `type` misses among `ancestors`. */
 export const getUnmetRequirement = (type: string, ancestors: readonly IContainerAncestor[], getDefinition: RequiredParentDefinitionGetter): IRequiredParent | undefined => {
   const requirement = getDefinition(type)?.requiredParent;
   if (!requirement) return undefined;
@@ -27,7 +24,6 @@ export const getUnmetRequirement = (type: string, ancestors: readonly IContainer
 
 const isContainerWithId = (value: unknown, id: string): boolean => isObjectWithStringId(value) && value.id === id;
 
-/** The component owning a container of its own and the name it's registered under, or undefined for any other id. */
 const getOwnContainer = (markup: IFlatComponentsStructure, containerId: string, getDefinition: RequiredParentDefinitionGetter): IContainerAncestor | undefined => {
   const ownerId = markup.parents[containerId];
   const owner = isDefined(ownerId) ? markup.allComponents[ownerId] : undefined;
@@ -39,11 +35,7 @@ const getOwnContainer = (markup: IFlatComponentsStructure, containerId: string, 
   return isDefined(container) ? { type: owner.type, container } : undefined;
 };
 
-/**
- * The components a container sits in, the closest first: the component itself when the container is one (a Container),
- * then the components above it. Containers of their own (a tab, a card's header) point at their component in `parents`,
- * so they are followed too, and listed with their name.
- */
+// Containers of their own (a tab, a card's header) are followed through `parents` and listed with their name.
 export const getContainerAncestors = (markup: IFlatComponentsStructure, containerId: string, getDefinition: RequiredParentDefinitionGetter): IContainerAncestor[] => {
   const ancestors: IContainerAncestor[] = [];
   const visited = new Set<string>();

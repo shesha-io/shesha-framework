@@ -6,7 +6,6 @@ const MESSAGE = 'A Data Table must be placed inside a Data Context.';
 const tableRequirement: IRequiredParent = { types: ['dataContext', 'datatableContext'], message: MESSAGE };
 const getRequiredParent: RequiredParentDefinitionGetter = (type) => (type === 'datatable' ? { requiredParent: tableRequirement } : undefined);
 
-/** Ancestors that are components, from their types. */
 const of = (...types: string[]): IContainerAncestor[] => types.map((type) => ({ type }));
 
 const component = (id: string, type: string): IConfigurableFormComponent =>

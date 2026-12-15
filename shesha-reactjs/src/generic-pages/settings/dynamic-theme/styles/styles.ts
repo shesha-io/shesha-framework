@@ -119,13 +119,11 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
         }
       }
 
-      /* The settings' own cards, not a Card component in a preview: these would replace its configured
-         padding and header look (a Card component is .sha-card-component, see designer-components/card). */
+      /* Not a previewed Card component, whose configured look must stay. */
       .ant-card:not(.sha-card-component):not(.theme-card-menu) {
         height: 100%;
         max-height: 450px;
-        /* The body scrolls, not the card: a scroll box's padding scrolls with its content, so content
-           would slide over the card's padding. The head and the padding stay put around the body. */
+        /* The body scrolls, not the card, so content does not slide over the card's padding. */
         display: flex;
         flex-direction: column;
         overflow-y: hidden;
@@ -231,15 +229,13 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
     'preview-section',
     css`
       padding: 16px;
-      /* On a short screen the tab scrolls instead of squeezing the preview. */
       min-height: 250px;
       background: ${theme?.layoutBackground ?? CANVAS_PREVIEW_BACKGROUND};
       border-radius: 8px;
       border: 1px solid ${CANVAS_PREVIEW_BORDER};
       color: ${CANVAS_PREVIEW_TEXT};
 
-      /* Only this frame's own head and body: a previewed Card component sits inside it and must keep
-         its configured appearance. */
+      /* Direct children only: a previewed Card component inside must keep its look. */
       > .ant-card-head {
         color: ${CANVAS_PREVIEW_TEXT};
         border-bottom-color: ${CANVAS_PREVIEW_BORDER};
@@ -251,8 +247,6 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
     `,
   );
 
-  /* The Components tab's editor card: shrinks to make room for the preview, as the group editors do
-     (its height cap and body scrolling come from the settings card rule above). */
   const themeCardSettings = cx(
     'theme-card',
     css`
@@ -260,9 +254,6 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
     `,
   );
 
-  /* The Components tab's editor and preview, laid out like a group tab (see the tab body rule above):
-     the editor keeps its size (350px to 450px), and the preview gets the height left after it and the
-     gap, with its body scrolling (see the settings card rule). */
   const componentEditors = cx(
     'theme-component-editors',
     css`
@@ -281,8 +272,6 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
     `,
   );
 
-  /* The editors of a group tab scroll on their own, as the Components tab's editor does, so the
-     preview below them always stays in view. */
   const groupEditors = cx(
     'theme-group-editors',
     css`
@@ -300,7 +289,6 @@ export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurable
     `,
   );
 
-  /* A further section of a settings card (e.g. Header Defaults in the Layout Defaults card). */
   const groupSettingsSection = cx(
     'theme-group-settings-section',
     css`

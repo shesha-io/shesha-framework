@@ -9,7 +9,6 @@ interface IProps {
   readOnly: boolean;
   value: StyleBoxValue | undefined;
   propertyName: string;
-  /** Disables the margin, for a part that takes no margin (e.g. a header). */
   noMargin?: boolean | undefined;
   onChange?: ((newValue: StyleBoxValue | undefined) => void) | undefined;
 }

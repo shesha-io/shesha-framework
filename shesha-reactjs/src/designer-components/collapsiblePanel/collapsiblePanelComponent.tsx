@@ -35,7 +35,6 @@ import { getContainerName } from '@/components/formDesigner/containers/container
 const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
   styleGroup: 'common-containers',
   themeGroup: 'layout',
-  // The header follows the Layout Components theme: the body's style, unless the theme's Header Defaults override it.
   nestedGroupStyles: { headerStyles: getHeaderGroupStyle },
   allowInherit: true,
   type: 'collapsiblePanel',
@@ -202,10 +201,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
       })
       .add<ICollapsiblePanelComponentProps>(10, migrateV9toV10)
       .add<ICollapsiblePanelComponentProps>(11, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
-      // The title becomes a header title: a Text took the theme's Text defaults, not the header's font.
       .add<ICollapsiblePanelComponentProps>(12, migrateV11toV12),
-  // Theme preview: a panel as the designer creates it - its title in the header - with sample
-  // content in its body, so the body's padding shows. No styles: the preview takes them from the theme.
   previewConfiguration: {
     type: 'collapsiblePanel',
     id: 'panel-preview',

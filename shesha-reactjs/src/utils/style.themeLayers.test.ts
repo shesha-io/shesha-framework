@@ -12,7 +12,6 @@ const component = (getDefaultStyles: () => IStyleValue): IToolboxComponent =>
 const model = (desktop?: IStyleValue): IConfigurableFormComponent =>
   ({ id: '1', type: 'testComponent', propertyName: 'test', desktop }) as unknown as IConfigurableFormComponent;
 
-/** A layout component with a nested `card` style that inherits the body's background, as a tab card does. */
 const withCard = (getDefaultStyles: () => IStyleValue = () => ({})): IToolboxComponent => ({
   type: 'testComponent',
   themeGroup: 'layout',
@@ -54,7 +53,6 @@ describe('getEffectiveStyle theme layers', () => {
 });
 
 describe('getEffectiveStyle theme layers for nested styles', () => {
-  // Precedence: instance > theme component > theme group, for a nested style as for the body.
   const red = { type: 'color', color: 'red' } as IBackgroundValue;
   const blue = { type: 'color', color: 'blue' } as IBackgroundValue;
   const green = { type: 'color', color: 'green' } as IBackgroundValue;

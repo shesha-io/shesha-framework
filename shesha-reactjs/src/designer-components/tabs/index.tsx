@@ -40,9 +40,6 @@ const previewText = (tabId: string, content: string): IConfigurableFormComponent
 
 const TabsComponent: TabsComponentDefinition = {
   themeGroup: 'layout',
-  // The tab cards (`card`, selected and not) follow the Layout Components theme's header, like a panel's
-  // header: the body's border, background and padding, unless the theme's Header Defaults override them.
-  // The component's own Card Styles override both.
   nestedGroupStyles: { card: getHeaderGroupStyle },
   allowInherit: true,
   type: 'tabs',
@@ -224,14 +221,13 @@ const TabsComponent: TabsComponentDefinition = {
         }) };
       return migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(newModel)));
     })
-    // Existing tabs keep the selected tab's old look: the content's background and font.
+    // Existing tabs keep the selected tab's old look.
     .add<ITabsComponentProps>(12, (prev, ctx) => {
       if (ctx.isNew === true) return prev;
       const matchContent = (styles: (IStyleValue & ICardProps) | undefined): (IStyleValue & ICardProps) | undefined =>
         isDefined(styles) ? { ...styles, card: { ...styles.card, activeMatchesContent: true } } : styles;
       return { ...prev, card: { ...prev.card, activeMatchesContent: true }, desktop: matchContent(prev.desktop), tablet: matchContent(prev.tablet), mobile: matchContent(prev.mobile) };
     })
-    // Existing tabs keep their tab cards' look, whatever the theme's Layout Components header says.
     .add<ITabsComponentProps>(13, (prev, ctx) => {
       if (ctx.isNew === true) return prev;
       const pinCard = (styles: (IStyleValue & ICardProps) | undefined): IStyleValue & ICardProps =>
@@ -239,8 +235,7 @@ const TabsComponent: TabsComponentDefinition = {
       return { ...prev, desktop: pinCard(prev.desktop), tablet: pinCard(prev.tablet), mobile: pinCard(prev.mobile) };
     }),
   settingsFormMarkup: getSettings,
-  // Tabs render nothing without a tab, so the theme preview gets two sample tabs: one active and one not,
-  // so the tab strip's header styling shows in both states.
+  // Two sample tabs, so the tab strip shows both states.
   previewConfiguration: {
     type: 'tabs',
     id: 'tabs-preview',
@@ -251,7 +246,6 @@ const TabsComponent: TabsComponentDefinition = {
     tabPosition: 'top',
     defaultActiveKey: 'tabs-preview-1',
     tabs: [
-      // Content in the tabs, so the tab body's padding shows.
       { id: 'tabs-preview-1', key: 'tabs-preview-1', name: 'tab1', title: 'Tab 1', visible: true, editMode: 'inherited', components: [previewText('tabs-preview-1', 'Tab 1 content')] },
       { id: 'tabs-preview-2', key: 'tabs-preview-2', name: 'tab2', title: 'Tab 2', visible: true, editMode: 'inherited', components: [previewText('tabs-preview-2', 'Tab 2 content')] },
     ],

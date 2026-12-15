@@ -32,8 +32,6 @@ const CARD_EVENTS = ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 
 
 const CardComponent: IToolboxComponent<ICardComponentProps> = {
   themeGroup: 'layout',
-  // The header follows the Layout Components theme: the body's style, unless the theme's Header Defaults
-  // override it. The component's Header Style overrides both.
   nestedGroupStyles: { headerStyles: getHeaderGroupStyle },
   allowInherit: true,
   type: 'card',
@@ -92,8 +90,6 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
   }),
   getDefaultStyles: () => ({ ...defaultStyles(), headerStyles: defaultHeaderStyles() }),
   settingsFormMarkup: getSettings,
-  // Theme preview: a card as the designer creates it - its title in the header - with sample content
-  // in its body, so the body's padding shows. No styles: the preview takes them from the theme.
   previewConfiguration: {
     type: 'card',
     id: 'card-preview',
@@ -120,9 +116,8 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
         mobile: { ...prev.mobile, dimensions: { ...prev.mobile?.dimensions, width: 'auto', height: 'fit-content' } },
       })
     .add<ICardComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
-    // Configurable header, as a panel's: the heading becomes a Text component in the header container.
     .add<ICardComponentProps>(6, migrateCardHeaderLayout)
-    // Existing cards keep antd's header look, whatever the theme's Header Defaults say; it can be changed in Header Style.
+    // Existing cards keep antd's header look.
     .add<ICardComponentProps>(7, (prev, ctx) => ctx.isNew === true
       ? prev
       : {

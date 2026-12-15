@@ -182,7 +182,6 @@ export const getPreviewComponentModel = (
     hidden: false,
     version: 'latest',
   };
-  // The component's own preview model, else the model the designer creates for it, else a generic one.
   const baseModel: IConfigurableFormComponent = componentDefinition.previewConfiguration ??
     (PREVIEW_AS_NEW_COMPONENT.has(componentType) ? createNewComponentModel(componentDefinition, genericModel) : genericModel);
 

@@ -173,11 +173,9 @@ export const borderRadiusStyles = (model: IBorderValue | undefined, important: b
 export type BorderSide = 'top' | 'right' | 'bottom' | 'left';
 export type BorderCorner = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
 
-/** One side of a border as it is drawn: the `all` line, or the side's own line. */
 export const borderSideOf = (model: IBorderValue | undefined, side: BorderSide): BorderStyle | undefined =>
   model?.borderType === 'all' ? model.border?.all : model?.border?.[side];
 
-/** One corner radius of a border as it is drawn: the `all` radius, or the corner's own. */
 export const borderCornerOf = (model: IBorderValue | undefined, corner: BorderCorner): string | number | undefined =>
   model?.radiusType === 'all' ? model.radius?.all : model?.radius?.[corner];
 

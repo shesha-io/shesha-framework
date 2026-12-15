@@ -9,7 +9,6 @@ const panel = (): ICollapsiblePanelComponentProps => ({
   content: { id: 'content', components: [] },
 });
 
-/** A panel as `migrateV9toV10` leaves it: its title a Text in the header layout. */
 const withHeaderLayout = (flat: IFlatComponentsStructure, isNew?: boolean): ICollapsiblePanelComponentProps =>
   migrateV9toV10(panel(), { flatStructure: flat, componentId: 'panel', isNew });
 

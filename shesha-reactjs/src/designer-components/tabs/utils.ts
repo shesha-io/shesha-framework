@@ -46,7 +46,7 @@ export const defaultCardStyles: IStyleValue = {
 
 type TabSpacing = readonly [vertical: number, horizontal: number];
 
-/** antd's tab padding (`cardPadding*`, `horizontalItemPadding*`, `verticalItemPadding`) for the default theme tokens. */
+// antd's tab padding for the default theme tokens.
 const antdTabPadding = (tabType: ITabsComponentProps['tabType'], tabPosition: ITabsComponentProps['tabPosition'], size: ITabsComponentProps['size']): TabSpacing => {
   if ((tabType ?? 'card') === 'card')
     return size === 'small' ? [4, 8] : size === 'large' ? [11, 16] : [8, 16];
@@ -54,11 +54,7 @@ const antdTabPadding = (tabType: ITabsComponentProps['tabType'], tabPosition: IT
   return size === 'small' ? [8, 0] : size === 'large' ? [16, 0] : [12, 0];
 };
 
-/**
- * Card style pinned on tabs created before the tab cards followed the theme's Layout Components header, so they
- * keep their look whatever the theme says: the default card font, background and dimensions, the border of the
- * tabs themselves and antd's padding. The tabs' own Card Styles go over it.
- */
+// Pinned on tabs created before tab cards followed the theme, so they keep their look.
 export const legacyCardStyles = (model: ITabsComponentProps, device: IStyleValue & { tabPosition?: ITabsComponentProps['tabPosition'] } | undefined): IStyleValue => {
   const [vertical, horizontal] = antdTabPadding(model.tabType, device?.tabPosition ?? model.tabPosition, model.size);
   return {

@@ -11,7 +11,6 @@ export interface IDefaultModelValueInfo {
   latestDefaultModelName: string;
 }
 
-/** A layer of default values: any of the model's properties, e.g. the styles of some devices only. */
 export type DefaultModelLayer<T> = { [K in keyof T]?: unknown };
 
 export interface IDefaultModelInstance<T extends object = object> {

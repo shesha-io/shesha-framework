@@ -25,9 +25,7 @@ export interface IGroupSettingsPanelProps {
   value?: IConfigurableTheme;
   onChange?: (theme: IConfigurableTheme) => void;
   readOnly?: boolean;
-  /** More settings of the group shown in the same card, below the shared appearance (e.g. Header Defaults). */
   children?: ReactNode;
-  /** Render as a section of an enclosing settings card instead of a card of its own. */
   asSection?: boolean;
 }
 

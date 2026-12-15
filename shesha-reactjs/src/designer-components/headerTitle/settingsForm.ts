@@ -1,7 +1,6 @@
 import { FormLayout } from 'antd/lib/form/Form';
 import { SettingsFormMarkupFactory } from '@/interfaces';
 
-/** Only the title itself: its font comes from the header (Header Style), not from the title. */
 export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => ({
   components: fbf('root')
     .addSettingsInput({ inputType: 'textField', propertyName: 'componentName', label: 'Component Name', size: 'small', validate: { required: true }, jsSetting: false })

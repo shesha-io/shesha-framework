@@ -20,9 +20,6 @@ export { isEmptyBackground };
  */
 export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
   if (!isDefined(groupStyle)) return undefined;
-  // Parts of the group style that are not a style of the component itself never reach it: the label
-  // font, and the header defaults, which reach a header only through the component's
-  // `nestedGroupStyles` (see getHeaderGroupStyle).
   const ownGroupStyle: IStyleValue & Record<string, unknown> = { ...groupStyle };
   GROUP_NON_COMPONENT_STYLE_KEYS.forEach((key) => delete ownGroupStyle[key]);
   const nested = toolboxComponent?.nestedGroupStyles;
@@ -34,35 +31,23 @@ export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefin
   return result;
 };
 
-/** A style value stored without a type (e.g. a theme's per-component style), or undefined when it is not one. */
 export const asStyleValue = (value: unknown): IStyleValue | undefined =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? value : undefined;
 
-/**
- * A theme component style with what its nested styles inherit from it (see `nestedGroupStyles`): a tab
- * card or a header inherits the component's own border, background and padding, as it does the group's.
- * So the component's theme layer wins over the group's for nested styles too, and the component's own
- * nested values (e.g. its Card Styles) still win over what they inherit.
- */
+// Nested styles inherit the component's theme body as they do the group's, so the component layer wins for them too.
 export const getComponentThemeStyle = (componentStyle: IStyleValue | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
   const nested = toolboxComponent?.nestedGroupStyles;
   if (!isDefined(componentStyle) || !isDefined(nested)) return componentStyle;
   const inherited: IStyleValue & Record<string, unknown> = {};
   Object.entries(nested).forEach(([propertyName, pick]) => {
-    // Only what the component's body passes down: its own nested values are merged over this below.
     const body: IThemeGroupStyle = omit(componentStyle, propertyName);
-    // A copy: the merge below writes into it, and it may share objects with the component style.
+    // The merge below mutates its target.
     inherited[propertyName] = deepCopyViaJson(pick(body));
   });
   return deepMergeValues(inherited, deepCopyViaJson(componentStyle), deepMergeSkipUndefinedFunc);
 };
 
-/**
- * A theme style layer without the backgrounds that draw nothing (see {@link isEmptyBackground}) - its own
- * and those of its nested style values (e.g. a panel's `headerStyles`) - so an empty background stored on
- * a theme layer does not replace the background inherited from the layers below it: a Panel's Component
- * Defaults holding `{ type: 'color' }` would otherwise reset the Layout Components gradient to the default white.
- */
+// An empty background (e.g. `{ type: 'color' }`) must not replace the one inherited from lower layers.
 export const withoutEmptyBackgrounds = <T extends object | undefined>(style: T): T => {
   if (!isDefined(style)) return style;
   let result: T | undefined;

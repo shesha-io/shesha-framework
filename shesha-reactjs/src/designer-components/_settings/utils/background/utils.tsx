@@ -154,11 +154,7 @@ const hasValue = (value: unknown): boolean => {
   return true;
 };
 
-/**
- * Whether a background value draws nothing: a type is chosen but the value that type needs (colour,
- * gradient colours, image) is not set. The Background editor stores such values as soon as a type button
- * is clicked, e.g. `{ type: 'color' }`.
- */
+// The Background editor stores `{ type }` as soon as a type is picked, before its value is set.
 const isBackgroundValue = (value: unknown): value is IBackgroundValue =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 

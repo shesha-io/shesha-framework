@@ -12,7 +12,6 @@ const theme: IConfigurableTheme = {
   componentGroups: { layout: { ...body, headerStyles: { font: { color: '#111' } } } },
 };
 
-/** The panel's default model: the saved overrides over what the header inherits from the body. */
 const headerModel = (): DefaultModelInstance<IStyleValue> => {
   const instance = new DefaultModelInstance<IStyleValue>(() => undefined);
   instance.setDefaultModel('Body defaults', getHeaderStyleFromBody(body));

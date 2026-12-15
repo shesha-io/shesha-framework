@@ -48,7 +48,6 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
                   .stdBackgroundPanel(removeStyleRouter !== true)
                   .stdShadowPanel()
                   .stdMarginPaddingPanel()
-                  // The header's own style, as a panel's: over the theme's Header Defaults (Layout Components).
                   .stdCollapsiblePanel('Header Style', (h) => h
                     .stdFontPanel(undefined, 'headerStyles.font')
                     .stdDimensionsPanel('headerStyles.dimensions', ['width', 'minWidth', 'maxWidth'])

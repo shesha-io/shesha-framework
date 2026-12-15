@@ -21,10 +21,6 @@ export interface ICardComponentProps extends IConfigurableFormComponent<ICardDev
   border?: IBorderValue | undefined;
   shadow?: IShadowValue | undefined;
   background?: IBackgroundValue | undefined;
-  /**
-   * Style of the card's header: the component's Header Style over the Layout Components theme's Header
-   * Defaults (see `getHeaderGroupStyle`) over the component defaults.
-   */
   headerStyles?: IStyleValue | undefined;
   headerEvents?: IComponentEventHandlers | undefined;
 }

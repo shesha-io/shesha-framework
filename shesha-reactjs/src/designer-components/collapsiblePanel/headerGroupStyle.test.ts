@@ -35,7 +35,6 @@ describe('getHeaderGroupStyle', () => {
     });
     expect(header.background?.color).toBe('#abcdef');
     expect(header.font?.size).toBe(18);
-    // Not overridden, so still the body's.
     expect(header.border).toEqual(layoutGroup.border);
     expect(header.stylingBoxJson?.paddingLeft).toBe('12');
   });
@@ -65,7 +64,6 @@ describe('panel header theme inheritance', () => {
     const group = { ...layoutGroup, headerStyles: { background: { type: 'color' as const, color: '#abcdef' } } };
     const style = getEffectiveStyle(model, 'desktop', { componentGroups: { layout: group } }, panel) as PanelStyle;
     expect(style.headerStyles?.background?.color).toBe('#abcdef');
-    // The header defaults are only for the header, never the body.
     expect(style.background?.color).toBe('#123456');
     expect(style).not.toHaveProperty('headerStyles.headerStyles');
   });

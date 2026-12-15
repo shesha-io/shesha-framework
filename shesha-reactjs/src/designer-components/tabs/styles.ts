@@ -13,10 +13,7 @@ const cornersFromBorder = (border: IBorderValue | undefined): Corners | undefine
   return { topLeft: borderCornerOf(border, 'topLeft'), topRight: borderCornerOf(border, 'topRight'), bottomLeft: borderCornerOf(border, 'bottomLeft'), bottomRight: borderCornerOf(border, 'bottomRight') };
 };
 
-/**
- * The values of a CSS border-radius before any `/` (the elliptical part is ignored), split on whitespace
- * outside parentheses, so a function such as `calc(8px + 2px)` stays one value.
- */
+// Values before any `/`, split outside parentheses so `calc(8px + 2px)` stays one value.
 const radiusValues = (value: string): string[] => {
   const values: string[] = [];
   let current = '';
@@ -36,7 +33,6 @@ const radiusValues = (value: string): string[] => {
   return values;
 };
 
-/** The corners of a CSS border-radius value (one to four values, in CSS order). */
 export const cornersFromCss = (value: CSSProperties['borderRadius']): Corners | undefined => {
   if (value === undefined || value === '') return undefined;
   const [first, second = first, third = first, fourth = second] = radiusValues(typeof value === 'number' ? `${value}px` : value);
@@ -49,7 +45,6 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
 
   const isLeft = model.tabPosition === 'left';
   const isRight = model.tabPosition === 'right';
-  // Unset renders at the top (see the component's Factory).
   const isTop = (model.tabPosition ?? 'top') === 'top';
   const isBottom = model.tabPosition === 'bottom';
 
@@ -73,7 +68,6 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
     },
   });
   const borderLines = toBorderLines(model.border);
-  // Tab cards use their own border (theme Header Defaults / Card Styles), falling back to the body's.
   // antd draws a tab card's border from one line, so take the side that faces the content.
   const cardBorderLines = isDefined(model.card?.border) ? toBorderLines(model.card.border) : borderLines;
   const cardEdge = isLeft ? cardBorderLines.border?.left : isRight ? cardBorderLines.border?.right
@@ -94,9 +88,7 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
     },
   };
 
-  // A tab card is rounded only on its outer side: the corners facing the content stay square, as the
-  // content's own corners on that side do (see borderRadius above).
-  // A border-radius from the card's Style or Active Card Style wins over the Card Styles border.
+  // Corners facing the content stay square; a radius from the card's Style or Active Card Style wins.
   const outerCorners = (corners: Corners | undefined): IBorderValue | undefined => isDefined(corners)
     ? {
       radiusType: 'custom',
@@ -131,8 +123,7 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
         ${marginStyles(model.stylingBoxJson)}
         ${dimensionsStyles(model.dimensions)}
 
-        ${/* Card padding applies to every tab card (selected and not); a tab header takes no margin. The extra
-             specificity beats antd's gutter rules (e.g. '.ant-tabs-card.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab'). */ ''}
+        ${/* Extra specificity beats antd's tab gutter rules. */ ''}
         > .ant-tabs-nav .ant-tabs-tab {
           ${tabType === 'card' ? borderRadiusStyles(cardRadius) : ''}
           ${paddingStyles(model.card?.stylingBoxJson)}
@@ -180,7 +171,6 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
           .ant-tabs-nav-wrap {
               overflow: visible; /* to make shadow visible */
 
-              ${/* Every tab card, selected or not, takes the card styles (which inherit the theme's Header Defaults). */ ''}
               .ant-tabs-tab {
                   --ant-tabs-card-bg: ${cardBackground};
                   ${isDefined(model.card?.font?.color) ? `--ant-tabs-item-hover-color: ${model.card.font.color} !important;` : ''}
