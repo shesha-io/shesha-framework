@@ -20,6 +20,7 @@ import { useMemo } from 'react';
 import { useStyles } from './styles';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { GetFormDataAction, PostFormDataAction, UpdateFormDataAction } from '@/providers/subForm/configurableActions';
+import { migrateDefaultSpans } from './migrations/migrateDefaultSpans';
 
 export interface ISubFormComponentProps extends Omit<ISubFormProviderProps, 'labelCol' | 'wrapperCol'>, IConfigurableFormComponent {
   labelCol?: number;
@@ -85,8 +86,9 @@ const SubFormComponent: IToolboxComponent<ISubFormComponentProps> = {
     const { namePrefix } = useFormItem();
     const { styles } = useStyles();
 
-    const labelCol = useMemo(() => ({ span: model.hideLabel === true ? 0 : model.labelCol ?? 0 }), [model.hideLabel, model.labelCol]);
-    const wrapperCol = useMemo(() => ({ span: model.hideLabel === true ? 24 : model.wrapperCol ?? 0 }), [model.hideLabel, model.wrapperCol]);
+    // Unset spans follow the form's layout.
+    const labelCol = useMemo(() => (model.hideLabel === true ? { span: 0 } : isDefined(model.labelCol) ? { span: model.labelCol } : undefined), [model.hideLabel, model.labelCol]);
+    const wrapperCol = useMemo(() => (model.hideLabel === true ? { span: 24 } : isDefined(model.wrapperCol) ? { span: model.wrapperCol } : undefined), [model.hideLabel, model.wrapperCol]);
 
     if (model.hidden === true) return null;
 
@@ -115,15 +117,14 @@ const SubFormComponent: IToolboxComponent<ISubFormComponentProps> = {
       onUpdated: migrateFormApi.withoutFormData(prev.onUpdated),
     }))
     .add<ISubFormComponentProps>(4, (prev) => ({ ...prev, hideLabel: true }))
-    .add<ISubFormComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev)))),
+    .add<ISubFormComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
+    .add<ISubFormComponentProps>(6, (prev) => migrateDefaultSpans(prev)),
   settingsFormMarkup: getSettings,
   initModel: (model) => {
     const customProps: ISubFormComponentProps = {
       ...model,
       dataSource: 'form',
       apiMode: 'entityName',
-      labelCol: 8,
-      wrapperCol: 16,
     };
     return customProps;
   },
