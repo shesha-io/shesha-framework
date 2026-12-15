@@ -2,6 +2,7 @@ import { IConfigurableFormComponent, IStyleValue, IToolboxComponent } from '@/in
 import { IConfigurableTheme } from '@/providers/theme/contexts';
 import { IBackgroundValue } from '@/designer-components/_settings/utils/background/interfaces';
 import { getEffectiveStyle, getGroupStyleForComponent, isEmptyBackground } from './style';
+import { getHeaderGroupStyle } from '@/designer-components/_common/styles/headerStyles';
 
 type WithCard = IStyleValue & { card?: IStyleValue };
 
@@ -84,9 +85,38 @@ describe('getEffectiveStyle theme layers for nested styles', () => {
   });
 });
 
+describe('getEffectiveStyle theme layers for headers', () => {
+  const panel = {
+    type: 'testComponent',
+    themeGroup: 'layout',
+    nestedGroupStyles: { headerStyles: getHeaderGroupStyle },
+    getDefaultStyles: () => ({ headerStyles: { font: { size: 14 } } }),
+  } as unknown as IToolboxComponent;
+
+  it('lets a header take the group header font over its defaults, without the application font', () => {
+    const style = getEffectiveStyle(model(), 'desktop', {
+      font: { type: 'Roboto', color: '#111' },
+      componentGroups: { layout: { headerStyles: { font: { color: '#222' } } } },
+    }, panel) as IStyleValue & { headerStyles?: IStyleValue };
+    expect(style.headerStyles?.font).toEqual({ color: '#222', size: 14 });
+    expect(style).not.toHaveProperty('headerStyles.headerStyles');
+  });
+
+  it('passes only border, background and padding from the theme component body to the header', () => {
+    const blue = { type: 'color', color: 'blue' } as IBackgroundValue;
+    const theme: IConfigurableTheme = {
+      componentGroups: { layout: { background: { type: 'color', color: 'red' }, headerStyles: { font: { color: 'red' } } } },
+      components: { testComponent: { background: blue, font: { color: 'blue' } } },
+    };
+    const style = getEffectiveStyle(model(), 'desktop', theme, panel) as IStyleValue & { headerStyles?: IStyleValue };
+    expect(style.headerStyles?.background).toMatchObject(blue);
+    expect(style.headerStyles?.font?.color).toBe('red');
+  });
+});
+
 describe('getGroupStyleForComponent', () => {
   it('drops the parts of the group style that are not a component style', () => {
-    expect(getGroupStyleForComponent({ font: { size: 13 }, labelFont: { size: 20 } }, undefined)).toEqual({ font: { size: 13 } });
+    expect(getGroupStyleForComponent({ font: { size: 13 }, labelFont: { size: 20 }, headerStyles: { font: { size: 18 } } }, undefined)).toEqual({ font: { size: 13 } });
   });
 });
 

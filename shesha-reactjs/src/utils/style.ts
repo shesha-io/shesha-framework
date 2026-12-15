@@ -20,7 +20,9 @@ export { isEmptyBackground };
  */
 export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
   if (!isDefined(groupStyle)) return undefined;
-  // Parts of the group style that are not a style of the component itself (the label font) never reach it.
+  // Parts of the group style that are not a style of the component itself never reach it: the label
+  // font, and the header defaults, which reach a header only through the component's
+  // `nestedGroupStyles` (see getHeaderGroupStyle).
   const ownGroupStyle: IStyleValue & Record<string, unknown> = { ...groupStyle };
   GROUP_NON_COMPONENT_STYLE_KEYS.forEach((key) => delete ownGroupStyle[key]);
   const nested = toolboxComponent?.nestedGroupStyles;

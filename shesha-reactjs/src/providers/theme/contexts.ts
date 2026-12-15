@@ -73,17 +73,25 @@ export interface IConfigurableTheme {
 }
 
 /**
+ * Key of a theme group style's header defaults (Layout Components tab > Header Defaults). Only the
+ * overrides are stored there: a header otherwise follows the body's style (see `getHeaderGroupStyle`).
+ */
+export const GROUP_HEADER_STYLES_KEY = 'headerStyles';
+
+/**
  * Style of a theme component group. Besides the style its components inherit, a group carries styles
- * for parts that are not components themselves - the label font - which are kept out of the
- * components' own style (see `getGroupStyleForComponent`).
+ * for parts that are not components themselves - header defaults, the label font - which are kept out
+ * of the components' own style (see `getGroupStyleForComponent`).
  */
 export type IThemeGroupStyle = IStyleValue & {
+  /** Header defaults of components that have a header (card, panel, tabs). */
+  [GROUP_HEADER_STYLES_KEY]?: IStyleValue | undefined;
   /** Font of form item labels (Input Components group); unset parts take the label defaults. */
   labelFont?: IFontValue | undefined;
 };
 
 /** Keys of {@link IThemeGroupStyle} that style something other than the group's components. */
-export const GROUP_NON_COMPONENT_STYLE_KEYS = ['labelFont'] as const;
+export const GROUP_NON_COMPONENT_STYLE_KEYS = [GROUP_HEADER_STYLES_KEY, 'labelFont'] as const;
 
 export interface IThemeStateContext {
   readonly theme: IConfigurableTheme;
