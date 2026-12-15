@@ -26,6 +26,7 @@ using Shesha.Elmah;
 using Shesha.Exceptions;
 using Shesha.Extensions;
 using Shesha.GraphQL;
+using Shesha.HealthChecks;
 using Shesha.Identity;
 using Shesha.Notifications;
 using Shesha.Notifications.SMS;
@@ -66,6 +67,8 @@ namespace Boxfusion.SheshaFunctionalTests.Web.Host.Startup
             services.AddSheshaElmah(_appConfiguration);
 
             services.AddSheshaRateLimiting(opts => _appConfiguration.GetSection("RateLimiting").Bind(opts));
+
+            services.AddSheshaHealthChecks();
 
             services.AddMvcCore(options =>
             {
@@ -189,6 +192,7 @@ namespace Boxfusion.SheshaFunctionalTests.Web.Host.Startup
                 endpoints.MapHub<AbpCommonHub>("/signalr");
                 endpoints.MapControllers();
                 endpoints.MapSignalRHubs();
+                endpoints.MapSheshaHealthChecks();
             });
 
             // Block access to Swagger UI when the setting is disabled
