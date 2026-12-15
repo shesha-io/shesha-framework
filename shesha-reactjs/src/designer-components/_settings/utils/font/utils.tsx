@@ -48,6 +48,20 @@ export const withFontFallback = (family: string | null | undefined): string | un
   return withInterFallback(family);
 };
 
+const FONT_PARTS: readonly (keyof IFontValue)[] = ['size', 'type', 'weight', 'color', 'align', 'transform'];
+
+/** The parts of `font` that are set (not undefined, null or empty) and differ from `except`; undefined when none are. */
+export const definedFontParts = (font: IFontValue | undefined, except?: IFontValue): IFontValue | undefined => {
+  if (!isDefined(font)) return undefined;
+  const result: IFontValue = {};
+  const copy = <K extends keyof IFontValue>(key: K): void => {
+    const value = font[key];
+    if (isDefined(value) && value !== '' && String(value) !== String(except?.[key])) result[key] = value;
+  };
+  FONT_PARTS.forEach(copy);
+  return Object.keys(result).length > 0 ? result : undefined;
+};
+
 export const getFontStyle = (input?: IFontValue): CSSProperties => {
   if (!input) return {};
 
