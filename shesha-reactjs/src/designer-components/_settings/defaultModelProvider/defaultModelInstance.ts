@@ -11,17 +11,20 @@ export interface IDefaultModelValueInfo {
   latestDefaultModelName: string;
 }
 
+/** A layer of default values: any of the model's properties, e.g. the styles of some devices only. */
+export type DefaultModelLayer<T> = { [K in keyof T]?: unknown };
+
 export interface IDefaultModelInstance<T extends object = object> {
   subscribePropertyUpdate(propertyName: string, callback: (dfi: IDefaultModelInstance<T>) => void): () => void;
   subscribe(type: DefaultModelSubscriptionType, callback: (dfi: IDefaultModelInstance<T>) => void, data?: Record<string, unknown>): () => void;
   notifySubscribers(type: DefaultModelSubscriptionType): void;
 
   setModel: (model: T | undefined) => void;
-  setDefaultModel: (name: string, model: T) => void;
+  setDefaultModel: (name: string, model: DefaultModelLayer<T>) => void;
   removeDefaultModel: (name: string) => void;
   getMergedModel: () => T | undefined;
   getModel: () => T;
-  getDefaultModel: (name?: string) => T | undefined;
+  getDefaultModel: (name?: string) => DefaultModelLayer<T> | undefined;
   getValueInfo: (propName: string) => IDefaultModelValueInfo | undefined;
   overrideValue: (propName: string) => void;
   setCurrentValueAdditionalInfo: (propName: string, additionalInfo: string | ReactElement | undefined) => void;
@@ -64,7 +67,7 @@ const defaultModelSubscriptionFuncs = new Map<DefaultModelSubscriptionType, (sub
 export class DefaultModelInstance<T extends object = object> implements IDefaultModelInstance<T> {
   private model: T = {} as T;
 
-  private defaultModels: Map<string, T>;
+  private defaultModels: Map<string, DefaultModelLayer<T>>;
 
   private defaultModel: T = {} as T;
 
@@ -81,7 +84,7 @@ export class DefaultModelInstance<T extends object = object> implements IDefault
   private forceUpdate: () => void;
 
   constructor(forceUpdate: () => void) {
-    this.defaultModels = new Map<string, T>();
+    this.defaultModels = new Map<string, DefaultModelLayer<T>>();
     this.subscriptions = new Map<DefaultModelSubscriptionType, Set<DefaultModelSubscription<T>>>();
     this.valueInfo = new Map<string, IDefaultModelValueInfo>();
     this.needUpdateInfo = new Map<string, boolean>();
@@ -151,8 +154,8 @@ export class DefaultModelInstance<T extends object = object> implements IDefault
     // this.forceUpdate();
   };
 
-  setDefaultModel = (name: string, model: T): void => {
-    this.defaultModels.set(name, deepCopyViaJson(model as T));
+  setDefaultModel = (name: string, model: DefaultModelLayer<T>): void => {
+    this.defaultModels.set(name, deepCopyViaJson(model));
     this.#needUpdateAllInfo();
     this.#updateDefaultModel();
     this.#updateMergedModel();
@@ -175,7 +178,7 @@ export class DefaultModelInstance<T extends object = object> implements IDefault
     return this.model as T;
   };
 
-  getDefaultModel = (name?: string): T | undefined => {
+  getDefaultModel = (name?: string): DefaultModelLayer<T> | undefined => {
     return isNullOrWhiteSpace(name) ? this.defaultModel : this.defaultModels.get(name);
   };
 

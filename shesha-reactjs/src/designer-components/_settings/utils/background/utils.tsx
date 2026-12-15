@@ -1,6 +1,6 @@
 import * as React from "react";
 import { IBackgroundValue, IDropdownOption, IRadioOption } from "./interfaces";
-import { isDefined } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace } from "@/utils/nullables";
 
 /**
  * Reads gradient colour stops as an ordered array.
@@ -145,3 +145,31 @@ export const positionOptions: IDropdownOption[] = [
   { value: 'top right', label: 'Top right' },
   { value: 'bottom left', label: 'Bottom left' },
   { value: 'bottom right', label: 'Bottom right' }];
+
+const hasValue = (value: unknown): boolean => {
+  if (!isDefined(value)) return false;
+  if (typeof value === 'string') return isNotNullOrWhiteSpace(value);
+  if (Array.isArray(value)) return value.some(hasValue);
+  if (typeof value === 'object') return Object.values(value).some(hasValue);
+  return true;
+};
+
+/**
+ * Whether a background value draws nothing: a type is chosen but the value that type needs (colour,
+ * gradient colours, image) is not set. The Background editor stores such values as soon as a type button
+ * is clicked, e.g. `{ type: 'color' }`.
+ */
+const isBackgroundValue = (value: unknown): value is IBackgroundValue =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export const isEmptyBackground = (background: unknown): boolean => {
+  if (!isBackgroundValue(background)) return true;
+  switch (background.type) {
+    case 'color': return !hasValue(background.color);
+    case 'gradient': return !hasValue(background.gradient?.colors);
+    case 'image': return !hasValue(background.uploadFile);
+    case 'url': return !hasValue(background.url);
+    case 'storedFile': return !hasValue(background.storedFile?.id);
+    default: return true;
+  }
+};
