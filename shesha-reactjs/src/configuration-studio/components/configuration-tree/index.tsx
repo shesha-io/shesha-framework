@@ -228,6 +228,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
         const [lo, hi] = anchorIdx <= clickedIdx ? [anchorIdx, clickedIdx] : [clickedIdx, anchorIdx];
         const rangeKeys = flatVisibleNodes.slice(lo, hi + 1).map((n) => n.key.toString());
         rangeFocusKeyRef.current = clickedKey;
+        setActiveKey(clickedKey);
         void cs.setMultiSelection(rangeKeys);
       }
     } else if (isCtrl) {
