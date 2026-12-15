@@ -28,6 +28,7 @@ type MenuItems = Required<MenuProps>['items'];
 type OnDragStart = TreeProps<TreeNode>['onDragStart'];
 type OnDragEnd = TreeProps<TreeNode>['onDragEnd'];
 type OnExpand = Required<TreeProps<TreeNode>>['onExpand'];
+type OnActiveChange = TreeProps<TreeNode>['onActiveChange'];
 
 const isNodeDraggable: IsDraggable = (node): boolean => {
   // Also gates onDragEnter/onDragOver/onDrop, so the placeholder (filter.ts) must return true here to receive drops.
@@ -58,13 +59,10 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   const { isDragging, setIsDragging } = useCsTreeDnd();
   // Anchor for shift+click/shift+arrow range selection: the last node clicked without shift.
   const lastClickedKeyRef = useRef<React.Key | null>(null);
-  // Moving end of the shift-selection range (null = the anchor). A ref, not Tree's `activeKey`: rc-tree
-  // clears its internal active key on row hover/blur and then scrolls back to a controlled `activeKey`,
-  // which would pin the view to the clicked node.
+  // Moving end of the shift-selection range (null = the anchor). Kept apart from `activeKey`, which rc-tree
+  // clears on row hover/blur.
   const rangeFocusKeyRef = useRef<React.Key | null>(null);
-  // Drives Tree's controlled `activeKey` only while shift+arrow is extending the range (null = uncontrolled),
-  // so the range end is scrolled into view; released as soon as Shift is let go.
-  const [keyboardActiveKey, setKeyboardActiveKey] = useState<React.Key | null>(null);
+  const [activeKey, setActiveKey] = useState<React.Key | null>(null);
   const [contextNode, setContextNode] = useState<TreeNode | null>(null);
   const { styles, prefixCls, theme } = useStyles();
   const [dndState, setDndState] = useState<DndState>();
@@ -340,10 +338,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     const isRangeArrow = e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp');
 
     if (!isRangeArrow) {
-      if (e.key !== 'Shift') {
-        rangeFocusKeyRef.current = null;
-        if (keyboardActiveKey !== null) setKeyboardActiveKey(null);
-      }
+      if (e.key !== 'Shift') rangeFocusKeyRef.current = null;
       return;
     }
 
@@ -367,19 +362,15 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     const nextFocusNode = flatVisibleNodes[nextFocusIdx];
     if (!nextFocusNode) return;
     rangeFocusKeyRef.current = nextFocusNode.key;
-    setKeyboardActiveKey(nextFocusNode.key);
+    setActiveKey(nextFocusNode.key);
 
     const [lo, hi] = anchorIdx <= nextFocusIdx ? [anchorIdx, nextFocusIdx] : [nextFocusIdx, anchorIdx];
     const rangeKeys = flatVisibleNodes.slice(lo, hi + 1).map((n) => n.key.toString());
     void cs.setMultiSelection(rangeKeys);
   };
 
-  // Hand the active key back to rc-tree once Shift is released, so hovering or scrolling afterwards
-  // can't snap the list back to the range end. The range end itself is kept in rangeFocusKeyRef.
-  const handleTreeKeyUpCapture: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
-    if (e.key === 'Shift' && keyboardActiveKey !== null)
-      setKeyboardActiveKey(null);
-  };
+  // rc-tree reports null on hover/blur, despite its `Key` typing.
+  const handleActiveChange: OnActiveChange = (key: React.Key | null) => setActiveKey(key ?? null);
 
   const allowNodeDropWrapper: AllowDrop = ({ dragNode, dropNode, dropPosition }) => {
     const container = getDropContainer(dropNode);
@@ -487,7 +478,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
             />
             <TreeFilterButton />
           </div>
-          <div ref={treeContainerRef} className={styles.csNavPanelTree} onKeyDownCapture={handleTreeKeyDownCapture} onKeyUpCapture={handleTreeKeyUpCapture} onDragLeave={handleTreeDragLeave}>
+          <div ref={treeContainerRef} className={styles.csNavPanelTree} onKeyDownCapture={handleTreeKeyDownCapture} onDragLeave={handleTreeDragLeave}>
             {dropHighlightCss !== '' && <style>{dropHighlightCss}</style>}
             <Dropdown
               menu={{ items: nodeContextMenuItems }}
@@ -518,7 +509,8 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
                 onSelect={handleSelect}
                 selectedKeys={selectedKeys ?? []}
                 onExpand={handleExpand}
-                {...(keyboardActiveKey !== null ? { activeKey: keyboardActiveKey } : {})}
+                activeKey={activeKey}
+                onActiveChange={handleActiveChange}
                 tabIndex={0}
               />
             </Dropdown>
