@@ -235,10 +235,12 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
       void cs.setMultiSelection(keys.map((k) => k.toString()));
       lastClickedKeyRef.current = clickedKey;
       rangeFocusKeyRef.current = clickedKey;
+      setActiveKey(clickedKey);
     } else {
       // Plain click: single selection + navigation.
       lastClickedKeyRef.current = clickedKey;
       rangeFocusKeyRef.current = clickedKey;
+      setActiveKey(clickedKey);
       if (keys.length > 0)
         void cs.selectTreeNode(info.node);
     }
