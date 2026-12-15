@@ -1,4 +1,4 @@
-import { applyThemeDefaults, DEFAULT_INPUT_FONT, DEFAULT_LABEL_FONT, getEffectiveLabelFont, getThemeGroupStyle, upgradeLegacyThemeFonts } from '../defaults';
+import { applyThemeDefaults, DEFAULT_INPUT_FONT, DEFAULT_LABEL_FONT, getEffectiveLabelFont, getThemeGroupStyle, hasLegacyThemeFonts, upgradeLegacyThemeFonts } from '../defaults';
 
 describe('applyThemeDefaults', () => {
   it('stores no font defaults', () => {
@@ -58,6 +58,19 @@ describe('upgradeLegacyThemeFonts', () => {
   it('leaves a theme without legacy fonts as it is', () => {
     const current = { font: { type: 'Lato' }, layoutBackground: '#fff' };
     expect(upgradeLegacyThemeFonts(current)).toEqual(current);
+  });
+});
+
+describe('hasLegacyThemeFonts', () => {
+  it('detects legacy font keys, even when empty', () => {
+    expect(hasLegacyThemeFonts({ fontFamily: 'Roboto' })).toBe(true);
+    expect(hasLegacyThemeFonts({ labelFont: { size: 12 } })).toBe(true);
+    expect(hasLegacyThemeFonts({ fontFamily: undefined })).toBe(true);
+  });
+
+  it('is false for an upgraded theme', () => {
+    expect(hasLegacyThemeFonts(undefined)).toBe(false);
+    expect(hasLegacyThemeFonts(upgradeLegacyThemeFonts({ fontFamily: 'Roboto', labelFont: { size: 12 } }))).toBe(false);
   });
 });
 

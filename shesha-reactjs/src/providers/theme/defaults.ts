@@ -20,6 +20,10 @@ const fontOver = (under: IFontValue | undefined, font: IFontValue | undefined): 
  * already in the new place wins. The legacy keys are dropped, so the theme is saved in the new shape.
  * Earlier versions saved the label and input font defaults with the theme; those parts are dropped.
  */
+/** Whether the theme still holds fonts in the shape saved by earlier versions (see {@link upgradeLegacyThemeFonts}). */
+export const hasLegacyThemeFonts = (theme: IConfigurableTheme | undefined): boolean =>
+  isDefined(theme) && (Object.hasOwn(theme, 'fontFamily') || Object.hasOwn(theme, 'labelFont'));
+
 export const upgradeLegacyThemeFonts = (theme: IConfigurableTheme): IConfigurableTheme => {
   const { fontFamily, labelFont, ...rest } = theme;
   if (isNullOrWhiteSpace(fontFamily) && !isDefined(labelFont)) return rest;

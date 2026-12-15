@@ -7,7 +7,7 @@ import { useShaFormDataUpdate, useShaFormInstance } from '@/providers/form/provi
 
 import { useSheshaApplication } from '@/providers/sheshaApplication';
 import { IConfigurableTheme, useTheme } from '@/providers/theme';
-import { applyThemeDefaults } from '@/providers/theme/defaults';
+import { applyThemeDefaults, hasLegacyThemeFonts } from '@/providers/theme/defaults';
 import { EditOutlined } from '@ant-design/icons';
 import { useEffect, useMemo, useRef } from 'react';
 import settingsFormJson from './settingsForm.json';
@@ -73,6 +73,12 @@ const ThemeEditorComponent: IToolboxComponent = {
 
     // The saved theme with legacy fonts upgraded, so it is saved in the new shape.
     const themeValue = useMemo(() => applyThemeDefaults(form.formData ?? EMPTY_THEME), [form.formData]);
+
+    // Edits are merged into the form data, so legacy font keys left there would be saved again and, once the
+    // new value is cleared, read back over it. Replace the form data with the upgraded theme before editing.
+    useEffect(() => {
+      if (hasLegacyThemeFonts(form.formData)) form.setFormData({ values: themeValue, mergeValues: false });
+    }, [form, themeValue]);
 
     useEffect(() => {
       if (form.formData) {
