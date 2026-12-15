@@ -63,6 +63,12 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   // clears on row hover/blur.
   const rangeFocusKeyRef = useRef<React.Key | null>(null);
   const [activeKey, setActiveKey] = useState<React.Key | null>(null);
+  // Last non-null active key, so plain arrows resume there after rc-tree clears `activeKey` on pointer move.
+  const lastActiveKeyRef = useRef<React.Key | null>(null);
+  const activateKey = (key: React.Key): void => {
+    lastActiveKeyRef.current = key;
+    setActiveKey(key);
+  };
   const [contextNode, setContextNode] = useState<TreeNode | null>(null);
   const { styles, prefixCls, theme } = useStyles();
   const [dndState, setDndState] = useState<DndState>();
@@ -228,7 +234,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
         const [lo, hi] = anchorIdx <= clickedIdx ? [anchorIdx, clickedIdx] : [clickedIdx, anchorIdx];
         const rangeKeys = flatVisibleNodes.slice(lo, hi + 1).map((n) => n.key.toString());
         rangeFocusKeyRef.current = clickedKey;
-        setActiveKey(clickedKey);
+        activateKey(clickedKey);
         void cs.setMultiSelection(rangeKeys);
       }
     } else if (isCtrl) {
@@ -236,12 +242,12 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
       void cs.setMultiSelection(keys.map((k) => k.toString()));
       lastClickedKeyRef.current = clickedKey;
       rangeFocusKeyRef.current = clickedKey;
-      setActiveKey(clickedKey);
+      activateKey(clickedKey);
     } else {
       // Plain click: single selection + navigation.
       lastClickedKeyRef.current = clickedKey;
       rangeFocusKeyRef.current = clickedKey;
-      setActiveKey(clickedKey);
+      activateKey(clickedKey);
       if (keys.length > 0)
         void cs.selectTreeNode(info.node);
     }
@@ -342,6 +348,17 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
 
     if (!isRangeArrow) {
       if (e.key !== 'Shift') rangeFocusKeyRef.current = null;
+      const isPlainArrow = (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (isPlainArrow && activeKey === null) {
+        const fromIdx = flatVisibleNodes.findIndex((n) => n.key === lastActiveKeyRef.current);
+        if (fromIdx >= 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          const nextIdx = Math.min(Math.max(e.key === 'ArrowDown' ? fromIdx + 1 : fromIdx - 1, 0), flatVisibleNodes.length - 1);
+          const nextNode = flatVisibleNodes[nextIdx];
+          if (nextNode) activateKey(nextNode.key);
+        }
+      }
       return;
     }
 
@@ -365,7 +382,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     const nextFocusNode = flatVisibleNodes[nextFocusIdx];
     if (!nextFocusNode) return;
     rangeFocusKeyRef.current = nextFocusNode.key;
-    setActiveKey(nextFocusNode.key);
+    activateKey(nextFocusNode.key);
 
     const [lo, hi] = anchorIdx <= nextFocusIdx ? [anchorIdx, nextFocusIdx] : [nextFocusIdx, anchorIdx];
     const rangeKeys = flatVisibleNodes.slice(lo, hi + 1).map((n) => n.key.toString());
@@ -373,7 +390,10 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   };
 
   // rc-tree reports null on hover/blur, despite its `Key` typing.
-  const handleActiveChange: OnActiveChange = (key: React.Key | null) => setActiveKey(key ?? null);
+  const handleActiveChange: OnActiveChange = (key: React.Key | null) => {
+    if (key !== null) lastActiveKeyRef.current = key;
+    setActiveKey(key ?? null);
+  };
 
   const allowNodeDropWrapper: AllowDrop = ({ dragNode, dropNode, dropPosition }) => {
     const container = getDropContainer(dropNode);
