@@ -24,7 +24,8 @@ export type QueryPreviewState =
   { status: 'idle' } |
   { status: 'loading' } |
   { status: 'ready'; totalCount: number } |
-  { status: 'failed'; error: string; detail: string };
+  { status: 'failed'; error: string; detail: string } |
+  { status: 'unverifiable'; detail: string };
 
 export const hasRuntimeExpressions = (logic: unknown): boolean => {
   if (Array.isArray(logic)) return logic.some(hasRuntimeExpressions);
@@ -42,7 +43,7 @@ export const extractTotalCount = (data: unknown): number | undefined => {
   return typeof totalCount === 'number' ? totalCount : undefined;
 };
 
-const GENERIC_PREVIEW_ERROR = 'The query could not be checked';
+const GENERIC_PREVIEW_ERROR = 'the server returned an unexpected response';
 
 const toReason = (message: string): string =>
   (message.split(/Inner Exception:\s*/).pop() ?? message)
@@ -67,7 +68,7 @@ export const extractPreviewError = (payload: unknown): { error: string; detail: 
       const detail = [message, details ?? validationMessages.join('\n')].filter(isDefined).filter((part) => part !== '').join('\n');
       const sources = validationMessages.length > 0 ? validationMessages : details !== undefined ? [details] : [];
       const reasons = Array.from(new Set(sources.map(toReason).filter((reason) => reason !== '')));
-      if (reasons.length > 0) return { error: `The query isn't valid: ${reasons.join('; ')}`, detail };
+      if (reasons.length > 0) return { error: reasons.join('; '), detail };
       if (detail !== '') return { error: detail, detail };
     }
   }
@@ -106,21 +107,47 @@ export const useQueryPreview = ({ logic, enabled, hasErrors }: UseQueryPreviewAr
       if (isDefined(idParams.module)) queryParams.module = idParams.module;
       if (isDefined(idParams.entityType)) queryParams.entityType = idParams.entityType;
       if (logicKey) queryParams.filter = logicKey;
+
+      const settle = (state: QueryPreviewState): void => setRequestState({ key: requestKey, state });
+      const unverifiable = (failure: { error: string; detail: string }): QueryPreviewState =>
+        ({ status: 'unverifiable', detail: failure.detail });
+
+      const classifyFailure = (payload: unknown): void => {
+        const failure = extractPreviewError(payload);
+        if (!logicKey) {
+          settle(unverifiable(failure));
+          return;
+        }
+        const baselineParams: EntitiesGetAllQueryParams = { ...queryParams };
+        delete baselineParams.filter;
+        refetch({ queryParams: baselineParams, signal: controller.signal })
+          .then((baseline) => {
+            if (isAborted()) return;
+            settle(extractTotalCount(baseline) !== undefined
+              ? { status: 'failed', error: `The query isn't valid: ${failure.error}`, detail: failure.detail }
+              : unverifiable(failure));
+          })
+          .catch(() => {
+            if (isAborted()) return;
+            settle(unverifiable(failure));
+          });
+      };
+
       refetch({ queryParams, signal: controller.signal })
         .then(async (data) => {
           if (isAborted()) return;
           const totalCount = extractTotalCount(data);
           if (totalCount !== undefined) {
-            setRequestState({ key: requestKey, state: { status: 'ready', totalCount } });
+            settle({ status: 'ready', totalCount });
             return;
           }
           const payload: unknown = data instanceof Response ? await data.json().catch(() => undefined) : data;
           if (isAborted()) return;
-          setRequestState({ key: requestKey, state: { status: 'failed', ...extractPreviewError(payload) } });
+          classifyFailure(payload);
         })
         .catch((error: unknown) => {
           if (isAborted()) return;
-          setRequestState({ key: requestKey, state: { status: 'failed', ...extractPreviewError(error) } });
+          classifyFailure(error);
         });
     }, PREVIEW_DEBOUNCE_MS);
 

@@ -201,7 +201,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div
               style={{ flex: 1, minWidth: 0, textAlign: 'left' }}
-              {...(preview.status === 'failed' ? { 'data-preview-error': preview.detail } : {})}
+              {...(preview.status === 'failed' || preview.status === 'unverifiable' ? { 'data-preview-error': preview.detail } : {})}
             >
               <QueryPreviewLine state={preview} />
             </div>

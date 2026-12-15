@@ -1,5 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import { extractPreviewError, extractTotalCount, hasRuntimeExpressions } from '../queryPreview';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { extractPreviewError, extractTotalCount, hasRuntimeExpressions, useQueryPreview } from '../queryPreview';
+
+const refetchMock = vi.fn();
+
+vi.mock('@/hooks/useGet', () => ({
+  useGet: () => ({ refetch: refetchMock }),
+}));
+
+vi.mock('@/providers', () => ({
+  useMetadataOrUndefined: () => ({ metadata: { dataType: 'entity', entityType: 'Shesha.Domain.Person' } }),
+}));
 
 describe('hasRuntimeExpressions', () => {
   it('finds an evaluate node at any depth', () => {
@@ -54,25 +65,76 @@ describe('extractPreviewError', () => {
 
   it('surfaces the reason behind the converter wrapping, as the backend actually returns it', () => {
     const payload = abpError("Error trying to resolve field 'personList'.\r\nInner Exception: Operator `frobnicate` is not supported");
-    expect(extractPreviewError(payload).error).toBe("The query isn't valid: Operator `frobnicate` is not supported");
+    expect(extractPreviewError(payload).error).toBe('Operator `frobnicate` is not supported');
   });
 
   it('keeps the full backend error in the detail', () => {
     const payload = abpError("Error trying to resolve field 'personList'.\r\nInner Exception: 'noSuchProp' is not a member of type 'Shesha.Domain.Person' (Parameter 'propertyOrFieldName')");
     const { error, detail } = extractPreviewError(payload);
-    expect(error).toBe("The query isn't valid: 'noSuchProp' is not a member of type 'Shesha.Domain.Person' (Parameter 'propertyOrFieldName')");
+    expect(error).toBe("'noSuchProp' is not a member of type 'Shesha.Domain.Person' (Parameter 'propertyOrFieldName')");
     expect(detail).toContain('Your request is not valid!');
     expect(detail).toContain("Error trying to resolve field 'personList'");
   });
 
   it('uses the details when there are no inner exceptions to unwrap', () => {
     const payload = { result: null, error: { message: 'Your request is not valid!', details: 'Operator `datetime_add` is not supported' } };
-    expect(extractPreviewError(payload).error).toBe("The query isn't valid: Operator `datetime_add` is not supported");
+    expect(extractPreviewError(payload).error).toBe('Operator `datetime_add` is not supported');
   });
 
   it('falls back to the message, then to a generic text', () => {
     expect(extractPreviewError({ error: { message: 'Your request is not valid!' } }).error).toBe('Your request is not valid!');
-    expect(extractPreviewError({}).error).toBe('The query could not be checked');
+    expect(extractPreviewError({}).error).toBe('the server returned an unexpected response');
     expect(extractPreviewError(new Error('network down')).error).toBe('network down');
+  });
+});
+
+describe('useQueryPreview failure framing', () => {
+  const entityFailure = {
+    error: {
+      message: 'Your request is not valid!',
+      details: 'DefaultAppServiceType is not set for entity of type Test.Member',
+    },
+  };
+  const logic = { and: [{ '==': [{ var: 'firstName' }, 'Bob'] }] };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    refetchMock.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const errorOf = (state: ReturnType<typeof useQueryPreview>): string =>
+    state.status === 'failed' ? state.error : '';
+
+  it('blames the query only when the same request succeeds without the filter', async () => {
+    refetchMock.mockImplementation((args: { queryParams: { filter?: string } }) =>
+      args.queryParams.filter !== undefined
+        ? Promise.reject(entityFailure)
+        : Promise.resolve({ result: { totalCount: 3 } }));
+
+    const { result } = renderHook(() => useQueryPreview({ logic, enabled: true, hasErrors: false }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+
+    expect(result.current.status).toBe('failed');
+    expect(errorOf(result.current)).toBe("The query isn't valid: DefaultAppServiceType is not set for entity of type Test.Member");
+  });
+
+  it('stays silent apart from the diagnostic detail when the entity cannot be queried even without the filter', async () => {
+    refetchMock.mockRejectedValue(entityFailure);
+
+    const { result } = renderHook(() => useQueryPreview({ logic, enabled: true, hasErrors: false }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+
+    const state = result.current;
+    expect(state.status).toBe('unverifiable');
+    expect(state.status === 'unverifiable' ? state.detail : '').toContain('DefaultAppServiceType is not set for entity of type Test.Member');
+    expect('error' in state).toBe(false);
   });
 });
