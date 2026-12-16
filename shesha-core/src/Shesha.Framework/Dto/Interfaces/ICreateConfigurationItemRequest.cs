@@ -11,10 +11,16 @@ namespace Shesha.Dto.Interfaces
         /// Module Id
         /// </summary>
         Guid ModuleId { get; }
+
         /// <summary>
         /// Containing folder Id
         /// </summary>
         Guid? FolderId { get; }
+
+        /// <summary>
+        /// Front-end application id
+        /// </summary>
+        Guid? FrontEndAppId { get; set; }
 
         /// <summary>
         /// Item type
@@ -27,8 +33,13 @@ namespace Shesha.Dto.Interfaces
         string Name { get; }
 
         /// <summary>
-        /// Optional Id of previous Configuration Item. If specified a new item will be inserted after item with the specified <see cref="PrevItemId"/>
+        /// User-friendly label
         /// </summary>
-        public Guid? PrevItemId { get; set; }
+        string? Label { get; set; }
+
+        /// <summary>
+        /// Description
+        /// </summary>
+        string? Description { get; set; }
     }
 }

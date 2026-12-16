@@ -228,7 +228,7 @@ namespace Shesha.Utilities
 
         #region from SocialCrm V2
         private static readonly Regex WebUrlExpression = new Regex(@"(http|https)://([\w-]+\.)+[\w-]+(/[\w- ./?%&=]*)?", RegexOptions.Singleline | RegexOptions.Compiled);
-        private static readonly Regex EmailExpression = new Regex(@"^([0-9a-zA-Z]+[-._+&])*[0-9a-zA-Z]+@([-0-9a-zA-Z]+[.])+[a-zA-Z]{2,6}$", RegexOptions.Singleline | RegexOptions.Compiled);
+        private static readonly Regex EmailExpression = new Regex(@"\A([0-9a-zA-Z]+[-._+&])*[0-9a-zA-Z]+@(([-0-9a-zA-Z]+\.)+[a-zA-Z]{2,6}|local)\z", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex StripHTMLExpression = new Regex("<\\S[^><]*>", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Multiline | RegexOptions.CultureInvariant | RegexOptions.Compiled);
         private static readonly Regex StripHTMLStyleExpression = new Regex("\\<style[^<]*\\<\\/style\\>", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Multiline | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 

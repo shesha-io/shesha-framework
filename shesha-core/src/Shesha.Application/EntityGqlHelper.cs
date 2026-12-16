@@ -2,10 +2,12 @@
 using Abp.Dependency;
 using Abp.Domain.Entities;
 using Abp.Extensions;
+using Abp.Reflection;
 using Abp.Runtime.Validation;
 using GraphQL;
 using Shesha.Application.Services.Dto;
 using Shesha.Configuration.Runtime;
+using Shesha.Domain;
 using Shesha.DynamicEntities.Cache;
 using Shesha.DynamicEntities.Dtos;
 using Shesha.Exceptions;
@@ -39,6 +41,7 @@ namespace Shesha
         public ISchemaContainer SchemaContainer { get; set; }
         public IEntityConfigCache EntityConfigCache { get; set; }
         public IEntityTypeConfigurationStore EntityConfigurationStore { get; set; }
+        public ITypeFinder TypeFinder { get; set; }
 
         public async Task<GraphQLDataResult<PagedResultDto<TEntity>>> QueryAllAsync(PropsFilteredPagedAndSortedResultRequestDto input)
         {
@@ -209,7 +212,9 @@ namespace Shesha
                         i++;
                     }
                     if (propConfig == null
-                        || propConfig.DataType == DataTypes.EntityReference && propConfig.EntityFullClassName.IsNullOrWhiteSpace())
+                        || propConfig.DataType == DataTypes.EntityReference && propConfig.EntityFullClassName.IsNullOrWhiteSpace()
+                        || propConfig.DataType == DataTypes.Object && IsConfigurationItemIdentifier(propConfig.EntityFullClassName)
+                        )
                         sb.Append(prop + " { " + string.Join(" ", innerProps) + " } ");
                     else
                     {
@@ -232,6 +237,12 @@ namespace Shesha
                     sb.Append($"{prop} ");
                 i++;
             }
+        }
+
+        private bool IsConfigurationItemIdentifier(string typeName)
+        {
+            var type = TypeFinder?.Find(t => t.FullName == typeName).FirstOrDefault();
+            return type != null && typeof(ConfigurationItemIdentifier).IsAssignableFrom(type);
         }
 
         private List<string> ExtractPropertiesInDotNotation(string properties)
