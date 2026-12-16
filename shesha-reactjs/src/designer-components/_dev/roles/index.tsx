@@ -23,6 +23,7 @@ export const RoleAppointmentEditorComponent: RoleAppointmentEditorComponentDefin
         <Form.Item name={model.propertyName ?? ""} labelCol={{ span: 0 }} wrapperCol={{ span: 24 }} noStyle>
           <RoleAppointmentEditor
             roleId={model.roleId}
+            readOnly={model.readOnly}
           />
         </Form.Item>
       )
@@ -32,7 +33,7 @@ export const RoleAppointmentEditorComponent: RoleAppointmentEditorComponentDefin
   },
 
   validateModel: (model, addModelError) => {
-    if (isValidGuid(model.roleId))
+    if (!isValidGuid(model.roleId))
       addModelError('roleId', ROLE_ID_NOT_PROVIDED);
   },
   settingsFormMarkup: getSettings,

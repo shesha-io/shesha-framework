@@ -40,7 +40,7 @@ const KnownFormComponent: FC<KnownFormComponentProps> = ({ componentModel, toolb
 
   const control = useMemo(() => {
     return (
-      <CustomErrorBoundary>
+      <CustomErrorBoundary componentId={componentModel.id} componentName={componentModel.componentName} componentType={componentModel.type}>
         <toolboxComponent.Factory
           form={shaForm}
           model={componentModel}

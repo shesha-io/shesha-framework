@@ -356,7 +356,7 @@ const createRepository = (args: ICreateBackendRepositoryArgs): IBackendRepositor
     supportsReordering,
     supportsGrouping,
     fetchingSettingsHash: getFetcherHash(),
-    canFecth: isValidEntityType(args.entityType),
+    canFecth: !isNullOrWhiteSpace(args.getListUrl) || isValidEntityType(args.entityType),
   };
   return repository;
 };

@@ -440,7 +440,7 @@ namespace Shesha.ConfigurationItems
                 ? await ApplicationRepository.GetAsync(request.FrontEndAppId.Value)
                 : null;
 
-            var folder = request.FolderId != null
+            input.Folder = request.FolderId != null
                 ? await FolderRepository.GetAsync(request.FolderId.Value)
                 : null;
 

@@ -1,7 +1,7 @@
 /* eslint @typescript-eslint/strict-boolean-expressions: "error" */
 import React, { useMemo } from 'react';
 import { getSettings } from './tableSettings';
-import { ColumnsItemProps, IConfigurableColumnsProps, IDataColumnsProps, isActionColumnProps, isDataColumn } from '@/providers/datatableColumnsConfigurator/models';
+import { IConfigurableColumnsProps, IDataColumnsProps, isActionColumnProps, isDataColumn } from '@/providers/datatableColumnsConfigurator/models';
 import { ITableComponentProps, TableComponentDefinition } from './models';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateNavigateAction } from '@/designer-components/_common-migrations/migrate-navigate-action';
@@ -103,7 +103,7 @@ const TableComponent: TableComponentDefinition = {
     const fetchTableDataError = store?.fetchTableDataError;
     const repositoryType = store?.getRepository().repositoryType;
     const isEntitySource = repositoryType === BackendRepositoryType;
-    const configuredColumns = useMemo(() => flattenConfiguredColumns(model.items as ColumnsItemProps[]), [model.items]);
+    const configuredColumns = useMemo(() => flattenConfiguredColumns(model.items), [model.items]);
     const metadataProperties = useMemo(() => (metadata && isPropertiesArray(metadata.metadata?.properties) ? metadata.metadata.properties : []), [metadata]);
     const metadataPropertyNameSet = useMemo(() => new Set(collectMetadataPropertyPaths(metadataProperties)), [metadataProperties]);
     const dataColumns = useMemo(() => configuredColumns.filter((column) => column.columnType === 'data'), [configuredColumns]);
@@ -204,7 +204,7 @@ const TableComponent: TableComponentDefinition = {
     if (!hasColumns) {
       addModelError('items', 'Configure at least one column in the settings panel');
     } else {
-      const dataColumns = model.items.filter(isDataColumn);
+      const dataColumns = flattenConfiguredColumns(model.items).filter(isDataColumn);
       const duplicateColumns = dataColumns.filter(function (column, i) {
         return dataColumns.findIndex(function (d) {
           return d.propertyName === column.propertyName;

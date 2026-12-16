@@ -584,9 +584,12 @@ namespace Shesha.CodeGeneration
 
                     // apply helper
                     sb.AppendLine();
-                    sb.Append($@"                .WithColumn(""{moduleColumn}"").AsString(200).Nullable()");
+                    var method = statement == DdlStatement.Create
+                        ? nameof(ICreateTableWithColumnSyntax.WithColumn)
+                        : nameof(IAlterTableAddColumnOrAlterColumnSyntax.AddColumn);
+                    sb.Append($@"                .{method}(""{moduleColumn}"").AsString(200).Nullable()");
                     sb.AppendLine();
-                    sb.Append($@"                .WithColumn(""{nameColumn}"").AsString(200).Nullable()");
+                    sb.Append($@"                .{method}(""{nameColumn}"").AsString(200).Nullable()");
                 }
 
                 if (propUnderlyingType == typeof(GenericEntityReference))

@@ -47,6 +47,7 @@ export const ConfigurableItemAutocompleteComponent: IToolboxComponent<IConfigura
     entityType: metadata.dataType === "object" && isKnownCiType(metadata.entityType)
       ? EntityTypeByIdType[metadata.entityType]
       : "",
+    mode: 'single',
   }),
   Factory: ({ model }) => {
     const { filter } = model;
