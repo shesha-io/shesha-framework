@@ -48,6 +48,7 @@ export interface IConfigurableFormRendererProps<Values extends object = object> 
   onSubmitted?: ((values: Values, response?: unknown, options?: object) => void) | undefined;
 
   form?: FormInstance<Values> | undefined;
+  formComponent?: false | string | undefined;
   actions?: IFormActions | undefined;
   sections?: IFormSections | undefined;
 

@@ -1703,7 +1703,12 @@ export const createComponentModelForDataProperty = (
       components,
       (c) =>
         isDefined(c.dataTypeSupported) &&
-        c.dataTypeSupported({ dataType: propertyMetadata.dataType, dataFormat: propertyMetadata.dataFormat ?? undefined }),
+        c.dataTypeSupported({
+          dataType: propertyMetadata.dataType,
+          dataFormat: propertyMetadata.dataFormat ?? undefined,
+          entityType: propertyMetadata.entityType,
+          entityModule: propertyMetadata.entityModule,
+        }),
     );
 
   if (!toolboxComponent) return undefined;

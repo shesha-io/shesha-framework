@@ -210,6 +210,7 @@ export const SUPPORTED_FETCH_DATA_TYPES = [
   DataTypes.guid,
   DataTypes.time,
   DataTypes.entityReference,
+  DataTypes.array,
 ];
 
 /** Item forms bind more fields than a grid shows, so the 20-column cap is too low. */

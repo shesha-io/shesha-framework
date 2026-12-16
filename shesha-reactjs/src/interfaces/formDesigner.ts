@@ -213,7 +213,7 @@ export type IToolboxComponentBase = {
   /**
    * Return true to indicate that the data type is supported by the component
    */
-  dataTypeSupported?: (dataTypeInfo: { dataType: string; dataFormat: string | undefined }) => boolean;
+  dataTypeSupported?: (dataTypeInfo: { dataType: string; dataFormat: string | undefined; entityType?: string | undefined; entityModule?: string | undefined }) => boolean;
 
   editorAdapter?: IEditorAdapter;
 

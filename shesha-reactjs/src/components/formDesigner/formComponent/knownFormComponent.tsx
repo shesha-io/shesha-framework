@@ -12,6 +12,7 @@ import { ErrorIconPopover } from '../../componentErrors/errorIconPopover';
 import { isValidGuid } from '../components/utils';
 import { useShaComponentStyles } from '../styles/shaComponentStyles';
 import { isNonEmptyArray } from '@/utils/array';
+import { CustomErrorBoundary } from '@/components/customErrorBoundary';
 
 type CustomHtmlAttributes = {
   "data-sha-c-id"?: string | undefined;
@@ -39,14 +40,16 @@ const KnownFormComponent: FC<KnownFormComponentProps> = ({ componentModel, toolb
 
   const control = useMemo(() => {
     return (
-      <toolboxComponent.Factory
-        form={shaForm}
-        model={componentModel}
-        calculatedModel={calculatedModel}
-        shaApplication={shaApplication}
-        apiContext={apiContext}
-        key={componentModel.id}
-      />
+      <CustomErrorBoundary>
+        <toolboxComponent.Factory
+          form={shaForm}
+          model={componentModel}
+          calculatedModel={calculatedModel}
+          shaApplication={shaApplication}
+          apiContext={apiContext}
+          key={componentModel.id}
+        />
+      </CustomErrorBoundary>
     );
   }, [toolboxComponent, shaForm, componentModel, calculatedModel, shaApplication, apiContext]);
 

@@ -1,7 +1,7 @@
 /* eslint @typescript-eslint/strict-boolean-expressions: "error" */
 import React, { useMemo } from 'react';
 import { getSettings } from './tableSettings';
-import { ColumnsItemProps, IConfigurableColumnsProps, IDataColumnsProps, isActionColumnProps } from '@/providers/datatableColumnsConfigurator/models';
+import { ColumnsItemProps, IConfigurableColumnsProps, IDataColumnsProps, isActionColumnProps, isDataColumn } from '@/providers/datatableColumnsConfigurator/models';
 import { ITableComponentProps, TableComponentDefinition } from './models';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateNavigateAction } from '@/designer-components/_common-migrations/migrate-navigate-action';
@@ -203,6 +203,17 @@ const TableComponent: TableComponentDefinition = {
     const hasColumns = isNonEmptyArray(model.items);
     if (!hasColumns) {
       addModelError('items', 'Configure at least one column in the settings panel');
+    } else {
+      const dataColumns = model.items.filter(isDataColumn);
+      const duplicateColumns = dataColumns.filter(function (column, i) {
+        return dataColumns.findIndex(function (d) {
+          return d.propertyName === column.propertyName;
+        }) !== i;
+      });
+      if (duplicateColumns.length > 0) {
+        const duplicateColumnsText = duplicateColumns.map((d) => d.propertyName).join(', ');
+        addModelError('items', `Duplicate columns found: "${duplicateColumnsText}"`);
+      }
     }
 
     // Note: DataContext validation is now handled via useComponentValidation hook in the Factory function

@@ -9,10 +9,27 @@ import { useAsyncDeepCompareMemo } from '@/hooks/useAsyncMemo';
 import { evaluateDynamicFilters } from '@/utils/datatable';
 import { useNestedPropertyMetadatAccessor } from '@/providers';
 import { ConfigItemAutocomplete } from '@/components/configurableItemAutocomplete';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { validateConfigurationItemReference } from './utils';
 
 const settingsForm = settingsFormJson as FormMarkup;
+
+const KNOWN_CI_TYPES = [
+  "Shesha.Domain.EntityTypeIdentifier",
+  "Shesha.Domain.FormIdentifier",
+  "Shesha.Domain.ReferenceListIdentifier",
+  "Shesha.Domain.NotificationIdentifier",
+  "Shesha.Domain.NotificationChannelIdentifier",
+] as const;
+type KnownCiTypes = typeof KNOWN_CI_TYPES[number];
+const isKnownCiType = (value: string | undefined): value is KnownCiTypes => !isNullOrWhiteSpace(value) && KNOWN_CI_TYPES.includes(value as KnownCiTypes);
+const EntityTypeByIdType: Record<typeof KNOWN_CI_TYPES[number], string> = {
+  "Shesha.Domain.EntityTypeIdentifier": "Shesha.Domain.EntityConfig",
+  "Shesha.Domain.FormIdentifier": "Shesha.Domain.FormConfiguration",
+  "Shesha.Domain.ReferenceListIdentifier": "Shesha.Domain.ReferenceList",
+  "Shesha.Domain.NotificationIdentifier": "Shesha.Domain.NotificationTypeConfig",
+  "Shesha.Domain.NotificationChannelIdentifier": "Shesha.Domain.NotificationChannelConfig",
+};
 
 export const ConfigurableItemAutocompleteComponent: IToolboxComponent<IConfigurableItemAutocompleteComponentProps> = {
   type: 'configurableItemAutocomplete',
@@ -22,6 +39,15 @@ export const ConfigurableItemAutocompleteComponent: IToolboxComponent<IConfigura
   isOutput: true,
   canBeJsSetting: true,
   preserveDimensionsInDesigner: true,
+  dataTypeSupported: ({ dataType, entityType }) => {
+    return dataType === "object" && isKnownCiType(entityType);
+  },
+  linkToModelMetadata: (model, metadata) => ({
+    ...model,
+    entityType: metadata.dataType === "object" && isKnownCiType(metadata.entityType)
+      ? EntityTypeByIdType[metadata.entityType]
+      : "",
+  }),
   Factory: ({ model }) => {
     const { filter } = model;
     const allData = useAvailableConstantsData();
@@ -114,7 +140,11 @@ export const ConfigurableItemAutocompleteComponent: IToolboxComponent<IConfigura
       },
     ];
   },
-
+  getFieldsToFetch: (propertyName) => {
+    return !isNullOrWhiteSpace(propertyName)
+      ? [`${propertyName}.module`, `${propertyName}.name`]
+      : [];
+  },
   migrator: (m) => m
     .add<IConfigurableItemAutocompleteComponentProps>(0, (prev) => ({
       ...prev,

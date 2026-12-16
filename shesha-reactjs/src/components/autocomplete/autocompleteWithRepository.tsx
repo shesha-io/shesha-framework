@@ -137,6 +137,7 @@ export const AutocompleteWithRepository = <TValue = unknown>(props: Autocomplete
     return cols;
   }, [props.fields, repository]);
 
+
   const getSortingExpression = (): IColumnSorting[] | undefined => {
     const result: IColumnSorting[] = [];
     if (isDefined(repository.supportsGrouping) && repository.supportsGrouping({ sortMode: "standard" }) && isDefined(grouping)) {
@@ -167,7 +168,7 @@ export const AutocompleteWithRepository = <TValue = unknown>(props: Autocomplete
   const selectionRef = useLiveRef(selection);
 
   useEffect(() => {
-    if (!isEmptyValue(value) && isNonEmptyArray(dataColumns)) {
+    if (!isEmptyValue(value) && isNonEmptyArray(dataColumns) && repository.canFecth) {
       const fetchSelectionAsync = async (): Promise<void> => {
         const selectedFilter = filterKeysFunc(value);
 

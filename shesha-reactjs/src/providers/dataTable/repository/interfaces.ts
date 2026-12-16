@@ -28,6 +28,7 @@ export interface IRepository<TCreateOptions extends DefaultCreateOptions = Defau
   performDelete: <TData extends ITableRowData = ITableRowData>(rowIndex: number, data: TData, options?: TDeleteOptions) => Promise<TData>;
   entityType?: string | IEntityTypeIdentifier | undefined;
   fetchingSettingsHash: string;
+  canFecth: boolean;
 };
 
 export interface IHasModelType {
