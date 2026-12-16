@@ -7,7 +7,7 @@ import { HttpClientApi, IHasEntityDataSourceConfig, useHttpClient, useMetadataDi
 import { IConfigurableColumnsProps, IDataColumnsProps } from "@/providers/datatableColumnsConfigurator/models";
 import { convertDotNotationPropertiesToGraphQL } from "@/providers/form/utils";
 import { IMetadataDispatcher } from "@/providers/metadataDispatcher/contexts";
-import { getEntityTypeIdentifierQueryParams, isEntityTypeId } from "@/providers/metadataDispatcher/entities/utils";
+import { getEntityTypeIdentifierQueryParams, isEntityTypeId, isValidEntityType } from "@/providers/metadataDispatcher/entities/utils";
 import { IEntityTypeIdentifier } from "@/providers/sheshaApplication/publicApi/entities/models";
 import { GENERIC_ENTITIES_ENDPOINT } from "@/shesha-constants";
 import { buildUrl } from "@/utils";
@@ -356,6 +356,7 @@ const createRepository = (args: ICreateBackendRepositoryArgs): IBackendRepositor
     supportsReordering,
     supportsGrouping,
     fetchingSettingsHash: getFetcherHash(),
+    canFecth: !isNullOrWhiteSpace(args.getListUrl) || isValidEntityType(args.entityType),
   };
   return repository;
 };

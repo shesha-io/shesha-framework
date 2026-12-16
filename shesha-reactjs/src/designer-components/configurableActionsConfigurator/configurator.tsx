@@ -42,6 +42,7 @@ const parseActionFullName = (fullName: string | null): IActionIdentifier | null 
 const FORM_ARGUMENTS_FIELD = 'actionArguments';
 const ACTION_FULL_NAME_FIELD = 'actionFullName';
 
+
 export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorProps> = (props) => {
   const [form] = Form.useForm();
   const { formSettings } = useForm();

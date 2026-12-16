@@ -56,25 +56,25 @@ namespace Shesha.Notifications
 
             var smtpSettings = await _emailSettings.SmtpSettings.GetValueAsync();
 
-            using (var mail = BuildMessageWith(smtpSettings, sender?.GetAddress(this), toAddress, message.Subject, message.Message, message.Cc))
+            try
             {
-                if (attachments != null)
+                using (var mail = BuildMessageWith(smtpSettings, sender?.GetAddress(this), toAddress, message.Subject, message.Message, message.Cc))
                 {
-                    foreach (var attachment in attachments)
+                    if (attachments != null)
                     {
-                        mail.Attachments.Add(new Attachment(attachment.Stream, attachment.FileName));
+                        foreach (var attachment in attachments)
+                        {
+                            mail.Attachments.Add(new Attachment(attachment.Stream, attachment.FileName));
+                        }
                     }
-                }
-                try
-                {
                     await SendEmailAsync(mail, smtpSettings);
                     return SendStatus.Success();
                 }
-                catch (Exception e)
-                {
-                    Logger.Error("Failed to send email", e);
-                    return SendStatus.Failed(e.Message);
-                }
+            }
+            catch (Exception e)
+            {
+                Logger.Error("Failed to send email", e);
+                return SendStatus.Failed(e.Message);
             }
         }
 

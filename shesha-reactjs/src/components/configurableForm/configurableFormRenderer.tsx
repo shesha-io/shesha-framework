@@ -15,6 +15,7 @@ import { ComponentsContainerForm } from '../formDesigner/containers/componentsCo
 import { IConfigurableFormRendererProps } from './models';
 import { useStyles } from './styles/styles';
 import { extractErrorInfo } from '@/utils/errors';
+import { isDefined, isNullOrWhiteSpace } from '@/utils';
 import { useIsInFormDesigner } from '@/providers/formDesigner';
 
 export const ConfigurableFormRenderer = <Values extends object = object>({
@@ -27,6 +28,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
   onFinishFailed,
   onSubmittedFailed,
   showDataSubmitIndicator = true,
+  formComponent,
   ...props
 }: PropsWithChildren<IConfigurableFormRendererProps<Values>>): ReactNode => {
   const { getPayload: getDelayedUpdates } = useDelayedUpdateOrUndefined() ?? {};
@@ -101,6 +103,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
     <ComponentsContainerProvider ContainerComponent={ComponentsContainerForm}>
       <ShaSpin spinning={showDataSubmitIndicator && dataSubmitState.status === 'loading'} tip="Saving data...">
         <Form
+          {...(isDefined(formComponent) ? { component: formComponent } : {})}
           {...(form ? { form } : {})}
           labelWrap
           size={props.size}
@@ -110,12 +113,8 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
           {...(initialValues ? { initialValues } : {})}
           className={classNames(styles.shaForm, { [styles.shaConfiguredForm]: !followsAppTheme }, props.className)}
           {...mergedProps}
-          {...(shaForm.form
-            ? {
-              "data-sha-form-id": shaForm.form.id,
-              "data-sha-form-name": `${shaForm.form.module}/${shaForm.form.name}`,
-            }
-            : {})}
+          {...(shaForm.form && !isNullOrWhiteSpace(shaForm.form.id) ? { "data-sha-form-id": shaForm.form.id } : {})}
+          {...(shaForm.form && !isNullOrWhiteSpace(shaForm.form.module) && !isNullOrWhiteSpace(shaForm.form.name) ? { "data-sha-form-name": `${shaForm.form.module}/${shaForm.form.name}` } : {})}
         >
           <ComponentsContainer containerId={ROOT_COMPONENT_KEY} name="form" />
           {children}

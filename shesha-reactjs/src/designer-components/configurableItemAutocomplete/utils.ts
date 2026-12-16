@@ -41,19 +41,20 @@ export const validateConfigurationItemReference = async (entityType: string, val
 
 export const validateEntityReference = async (value: ArrayOrSingle<ConfigurableItemFullName | string>, context: IFormValidationRulesOptions): Promise<Error[]> => {
   const allErrors: Error[] = [];
+  if (isDefined(value)) {
+    const values = Array.isArray(value) ? value : [value];
 
-  const values = Array.isArray(value) ? value : [value];
-
-  const metadataDispatcher = isDefined(context.appContext) ? context.appContext.metadataDispatcher : undefined;
-  if (isDefined(metadataDispatcher)) {
-    for (const item of values) {
-      const isEntity = await metadataDispatcher.isEntityType(item);
-      context.dependencies.addEntityReference(item, isEntity);
-      if (!isEntity)
-        allErrors.push(new ComponentValidationError(`Unknown entity type '${configurableItemIdentifierToString(item)}'`, context.path, ''));
-    }
-  } else
-    console.warn("Can't validate entity reference. MetadataDispatcher is not defined");
+    const metadataDispatcher = isDefined(context.appContext) ? context.appContext.metadataDispatcher : undefined;
+    if (isDefined(metadataDispatcher)) {
+      for (const item of values) {
+        const isEntity = await metadataDispatcher.isEntityType(item);
+        context.dependencies.addEntityReference(item, isEntity);
+        if (!isEntity)
+          allErrors.push(new ComponentValidationError(`Unknown entity type '${configurableItemIdentifierToString(item)}'`, context.path, ''));
+      }
+    } else
+      console.warn("Can't validate entity reference. MetadataDispatcher is not defined");
+  }
 
   return allErrors;
 };

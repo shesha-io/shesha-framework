@@ -137,6 +137,7 @@ export const FOLDER_DRAFT_NODE_KEY = '__cs-folder-draft__';
 export const ITEM_TYPES = {
   FORM: 'form',
   ROLE: 'role',
+  ROLE_TYPE: 'role-type',
   ENTITY: 'entity',
   PERMISSION: 'permission-definition',
   REFLIST: 'reference-list',

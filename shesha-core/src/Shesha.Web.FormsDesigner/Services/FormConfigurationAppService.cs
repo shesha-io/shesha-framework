@@ -33,9 +33,6 @@ namespace Shesha.Web.FormsDesigner.Services
     [SheshaAuthorize(RefListPermissionedAccess.RequiresPermissions, PermissionNames.Application_Configure, IsConfigurable = false)]
     public class FormConfigurationAppService : SheshaCrudServiceBase<FormConfiguration, FormConfigurationDto, Guid, FilteredPagedAndSortedResultRequestDto, CreateFormConfigurationRequest, UpdateFormConfigurationDto, GetFormByIdInput>
     {
-        private readonly IRepository<ConfigurationItemFolder, Guid> _folderRepository;
-        private readonly IRepository<Module, Guid> _moduleRepository;
-        private readonly IRepository<FrontEndApp, Guid> _applicationRepository;
         private readonly IRepository<FormConfigurationDependency, Guid> _dependencyRepository;
         private readonly IFormManager _formManager;
         private readonly IPermissionedObjectManager _permissionedObjectManager;
@@ -44,19 +41,13 @@ namespace Shesha.Web.FormsDesigner.Services
 
         public FormConfigurationAppService(
             IRepository<FormConfiguration, Guid> repository,
-            IRepository<Module, Guid> moduleRepository,
-            IRepository<FrontEndApp, Guid> applicationRepository,
             IRepository<FormConfigurationDependency, Guid> dependencyRepository,
-            IRepository<ConfigurationItemFolder, Guid> folderRepository,
             IFormManager formManager,
             IPermissionedObjectManager permissionedObjectManager,
             IVersionedFieldManager versionedFieldManager
         ) : base(repository)
         {
-            _moduleRepository = moduleRepository;
-            _applicationRepository = applicationRepository;
             _dependencyRepository = dependencyRepository;
-            _folderRepository = folderRepository;
             _formManager = formManager;
             _permissionedObjectManager = permissionedObjectManager;
             _versionedFieldManager = versionedFieldManager;
@@ -90,30 +81,13 @@ namespace Shesha.Web.FormsDesigner.Services
 
         public override async Task<FormConfigurationDto> CreateAsync(CreateFormConfigurationRequest input)
         {
-            var module = await _moduleRepository.GetAsync(input.ModuleId);
-            module.EnsureEditable();
+            var formInput = new CreateFormInput();
+            await _formManager.PrepareCreateInputAsync(input, formInput);
 
-            var application = input.FrontEndAppId != null
-                ? await _applicationRepository.GetAsync(input.FrontEndAppId.Value)
-                : null;
-
-            var folder = input.FolderId != null
-                ? await _folderRepository.GetAsync(input.FolderId.Value)
-                : null;
-
-            var formInput = new CreateFormInput
-            {
-                Module = module,
-                Application = application,
-                Folder = folder,
-                Name = input.Name,
-                Description = input.Description,
-                Label = input.Label,
-                Markup = input.Markup,
-                ModelType = input.ModelType,
-                GenerationLogicExtensionJson = input.GenerationLogicExtensionJson,
-                TemplateId = input.TemplateId,
-            };
+            formInput.Markup = input.Markup;
+            formInput.ModelType = input.ModelType;
+            formInput.GenerationLogicExtensionJson = input.GenerationLogicExtensionJson;
+            formInput.TemplateId = input.TemplateId;
 
             var form = await _formManager.CreateFormAsync(formInput);
             return await MapToEntityDtoAsync(form);

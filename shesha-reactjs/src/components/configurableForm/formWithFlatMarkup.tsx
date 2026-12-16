@@ -12,6 +12,7 @@ import { isDefined } from '@/utils/nullables';
 
 export type IFormWithFlatMarkupProps<TValues extends object = object> = Omit<IConfigurableFormRuntimeProps<TValues>, 'shaForm'> & {
   shaForm: IShaFormInstance<TValues>;
+  formComponent?: false | string | undefined;
   formFlatMarkup: IFlatComponentsStructure;
   formSettings: IFormSettings;
   persistedFormProps?: IPersistedFormProps | undefined;

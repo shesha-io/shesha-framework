@@ -172,7 +172,7 @@ const isGlobalUrl = (url: string): boolean => {
   return !isNullOrWhiteSpace(url) && Boolean(url.match(/^(http|https):\/\//gi));
 };
 
-/** True when `url`'s effective destination is this app's own backend, reached over HTTPS.
+/** True when `url`'s effective destination is this app's own backend, reached over the same protocol.
  * Resolves `url` against `backendUrl` as the base — the same rule a browser (and axios's own
  * `isAbsoluteURL` check) uses for any URL reference — then compares origins. Standard headers
  * (including the current user's Authorization bearer token) must never be forwarded anywhere
@@ -185,17 +185,13 @@ const isGlobalUrl = (url: string): boolean => {
  * still resolved as an absolute, cross-origin reference by both browsers and axios's own
  * `isAbsoluteURL` (whose scheme group is optional). Resolving through `new URL(url, backendUrl)`
  * handles a plain relative path, a protocol-relative URL, and a fully-qualified absolute URL
- * uniformly, so none of those shapes can slip past this check.
- *
- * Requiring `https:` on top of the origin match closes a second gap: an origin match alone
- * doesn't rule out cleartext transport — an http backendUrl (or an http URL that happens to
- * resolve to the same origin) would still expose the bearer token to anyone on the network path. */
+ * uniformly, so none of those shapes can slip past this check. */
 const isApprovedDestination = (url: string, backendUrl: string): boolean => {
   if (isNullOrWhiteSpace(backendUrl)) return false;
   try {
     const resolved = new URL(url, backendUrl);
     const backend = new URL(backendUrl);
-    return resolved.protocol === 'https:' && backend.protocol === 'https:' && resolved.origin === backend.origin;
+    return resolved.protocol === backend.protocol && resolved.origin === backend.origin;
   } catch {
     return false;
   }

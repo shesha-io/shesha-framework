@@ -73,7 +73,7 @@ namespace Shesha.Reflection
         /// <returns></returns>
         public static bool HasAttribute<T>(this MemberInfo memberInfo, bool inherit = false) where T : Attribute
         {
-            return memberInfo.GetAttributeOrNull<T>() != null;
+            return memberInfo.GetAttributeOrNull<T>(inherit) != null;
         }
 
         /// <summary>

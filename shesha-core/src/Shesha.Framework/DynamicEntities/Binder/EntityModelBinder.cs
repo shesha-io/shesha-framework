@@ -401,20 +401,33 @@ namespace Shesha.DynamicEntities.Binder
                                         break;
                                     if (jproperty.Value is JObject jObject)
                                     {
-                                        var r = true;
-                                        var childObject = property.GetValue(entity);
-                                        if (!jObject.IsNullOrEmpty())
+                                        // TODO: convert to generic
+                                        if (typeof(IIdentifierFactory).IsAssignableFrom(property.PropertyType))
                                         {
-                                            if (childObject != null && !(childObject is JObject))
-                                                r = await BindPropertiesAsync(jObject, childObject, context, null, childFormFields);
-                                            else
-                                            {
-                                                childObject = await GetObjectOrObjectReferenceAsync(property.PropertyType, jObject as JObject, context, childFormFields);
-                                                r = childObject != null;
-                                            }
+                                            if (!jObject.IsNull()) {
+                                                var module = jproperty.Value["module"]?.ToString();
+                                                var name = jproperty.Value["name"]?.ToString();
+                                                var newValue = IdentifierFactoryActivator.New(property.PropertyType, module, name ?? "");
+                                                property.SetValue(entity, newValue);
+                                            } else
+                                                property.SetValue(entity, null);
                                         }
-                                        if (childObject == null || (await _objectValidatorManager.ValidateObjectAsync(childObject, context.LocalValidationResult)) && r)
-                                            property.SetValue(entity, childObject);
+                                        else {
+                                            var r = true;
+                                            var childObject = property.GetValue(entity);
+                                            if (!jObject.IsNullOrEmpty())
+                                            {
+                                                if (childObject != null && !(childObject is JObject))
+                                                    r = await BindPropertiesAsync(jObject, childObject, context, null, childFormFields);
+                                                else
+                                                {
+                                                    childObject = await GetObjectOrObjectReferenceAsync(property.PropertyType, jObject as JObject, context, childFormFields);
+                                                    r = childObject != null;
+                                                }
+                                            }
+                                            if (childObject == null || (await _objectValidatorManager.ValidateObjectAsync(childObject, context.LocalValidationResult)) && r)
+                                                property.SetValue(entity, childObject);
+                                        }                                        
                                     }
                                     else
                                     {

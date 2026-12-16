@@ -5,6 +5,7 @@ import { NotificationChannelDocumentDefinition } from './notification-channel';
 import { PermissionDocumentDefinition } from './permission-definition';
 import { ReferenceListDocumentDefinition } from './reference-list';
 import { RoleDocumentDefinition } from './role';
+import { RoleTypeDocumentDefinition } from './role-type';
 import { SettingDocumentDefinition } from './setting';
 import { HomeDocumentDefinition } from './special-home';
 import { SettingsDocumentDefinition } from './special-settings';
@@ -22,5 +23,6 @@ export const SheshaDocumentDefinitions = [
   PermissionDocumentDefinition,
   ReferenceListDocumentDefinition,
   RoleDocumentDefinition,
+  RoleTypeDocumentDefinition,
   SettingDocumentDefinition,
 ];

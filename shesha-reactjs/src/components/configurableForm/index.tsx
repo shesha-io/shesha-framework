@@ -20,6 +20,7 @@ import { isDefined } from '@/utils/nullables';
 
 export type ConfigurableFormProps<Values extends object = object> = Omit<IConfigurableFormProps<Values>, 'form' | 'formRef' | 'shaForm'> & {
   form?: FormInstance<Values>;
+  formComponent?: false | string | undefined;
   formRef?: RefObject<IFormActionsContext<Values> | undefined> | undefined;
   // TODO: merge with formRef
   shaFormRef?: RefObject<IShaFormInstance<Values> | undefined> | undefined;
@@ -51,6 +52,7 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
     isActionsOwner,
     externalShaForm,
     dataSource,
+    formComponent,
   } = props;
 
   // memoize initial values once to avoid unnecessary form initialization
@@ -187,6 +189,7 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
                             shaForm={shaForm}
                             actions={actions}
                             sections={sections}
+                            formComponent={formComponent}
                           />
                         )
                         : (

@@ -8,6 +8,7 @@ namespace Shesha.Tests.StringHelper
         [InlineData("rob@test.com", true)]
         [InlineData("rob@test.africa", true)]
         [InlineData("rob+dep@test.africa", true)]
+        [InlineData("rob@local", true)]
         //Invalid email addresses
         [InlineData("rob", false)]
         [InlineData("rob@", false)]
