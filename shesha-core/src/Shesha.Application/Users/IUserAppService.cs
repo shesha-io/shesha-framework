@@ -24,5 +24,8 @@ namespace Shesha.Users
 
         Task<bool> ResetPasswordUsingTokenAsync(ResetPasswordUsingTokenInput input);
         Task<ResetPasswordVerifyOtpResponse> ResetPasswordVerifyOtpAsync(ResetPasswordVerifyOtpInput input);
+
+        Task<bool> ChangePasswordAsync(ChangePasswordDto input);
+        Task<bool> ChangePasswordUsingCredentialsAsync(ChangePasswordUsingCredentialsInput input);
     }
 }

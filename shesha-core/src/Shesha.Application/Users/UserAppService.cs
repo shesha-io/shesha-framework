@@ -4,6 +4,7 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Linq.Extensions;
+using Abp.MultiTenancy;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Microsoft.AspNetCore.Authorization;
@@ -51,6 +52,8 @@ namespace Shesha.Users
         private readonly IRepository<User, long> _userRepository;
         private readonly ISecuritySettings _securitySettings;
         private readonly IRepository<QuestionAssignment, Guid> _questionRepository;
+        private readonly ITenantCache _tenantCache;
+        private readonly ShaLoginResultTypeHelper _loginResultTypeHelper;
 
 
         public UserAppService(
@@ -64,7 +67,9 @@ namespace Shesha.Users
             IOtpManager otpManager,
             ISecuritySettings securitySettings,
             IRepository<User, long> userRepository,
-            IRepository<QuestionAssignment, Guid> questionRepository)
+            IRepository<QuestionAssignment, Guid> questionRepository,
+            ITenantCache tenantCache,
+            ShaLoginResultTypeHelper loginResultTypeHelper)
             : base(repository)
         {
             _userManager = userManager;
@@ -77,6 +82,8 @@ namespace Shesha.Users
             _userRepository = userRepository;
             _securitySettings = securitySettings;
             _questionRepository = questionRepository;
+            _tenantCache = tenantCache;
+            _loginResultTypeHelper = loginResultTypeHelper;
         }
 
         public override async Task<UserDto> CreateAsync(CreateUserDto input)
@@ -807,6 +814,12 @@ namespace Shesha.Users
 
         #endregion
 
+        /// <summary>
+        /// Self-service: the logged-in user changes their own password
+        /// </summary>
+        [HttpPost]
+        [SheshaAuthorize(RefListPermissionedAccess.AnyAuthenticated)]
+        [EnableRateLimiting(SheshaRateLimitingPolicies.Auth)]
         public async Task<bool> ChangePasswordAsync(ChangePasswordDto input)
         {
             if (_abpSession.UserId == null)
@@ -815,29 +828,74 @@ namespace Shesha.Users
             }
 
             long userId = _abpSession.UserId.Value;
-            var user = await _userManager.GetUserByIdAsync(userId);
-            var loginAsync = await _logInManager.LoginAsync(user.UserName, input.CurrentPassword, shouldLockout: false);
-            if (loginAsync.Result != ShaLoginResultType.Success)
-            {
+            // only the username is read here, so a stale user isn't saved after LoginAsync updates it in its own unit of work
+            var userName = await (await _userRepository.GetAllAsync()).Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefaultAsync()
+                ?? throw new UserFriendlyException("Please log in before attempting to change your password.");
+            var tenancyName = await GetCurrentTenancyNameAsync();
+
+            var loginResult = await _logInManager.LoginAsync(userName, input.CurrentPassword, tenancyName: tenancyName, shouldLockout: true);
+            if (loginResult.Result == ShaLoginResultType.InvalidPassword)
                 throw new UserFriendlyException("Your 'Existing Password' did not match the one on record.  Please try again or contact an administrator for assistance in resetting your password.");
+            if (loginResult.Result != ShaLoginResultType.Success)
+                throw _loginResultTypeHelper.CreateExceptionForFailedLoginAttempt(loginResult.Result, userName, tenancyName);
+
+            var user = await _userManager.GetUserByIdAsync(userId);
+            await ChangeUserPasswordAsync(user, input.NewPassword);
+            return true;
+        }
+
+        /// <summary>
+        /// Self-service: a user who is not logged in changes their password by providing their username and current password.
+        /// Failed attempts count towards the account lockout, the same as a failed login.
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost]
+        [EnableRateLimiting(SheshaRateLimitingPolicies.Auth)]
+        public async Task<bool> ChangePasswordUsingCredentialsAsync(ChangePasswordUsingCredentialsInput input)
+        {
+            var tenancyName = await GetCurrentTenancyNameAsync();
+
+            var loginResult = await _logInManager.LoginAsync(input.Username, input.CurrentPassword, tenancyName: tenancyName, shouldLockout: true);
+            if (loginResult.Result != ShaLoginResultType.Success || loginResult.User == null)
+                throw _loginResultTypeHelper.CreateExceptionForFailedLoginAttempt(loginResult.Result, input.Username, tenancyName);
+
+            // LoginAsync runs in its own unit of work, so reload the user into the current one
+            using (CurrentUnitOfWork.SetTenantId(loginResult.TenantId))
+            {
+                var user = await _userManager.GetUserByIdAsync(loginResult.User.Id);
+                await ChangeUserPasswordAsync(user, input.NewPassword);
             }
+            return true;
+        }
+
+        private async Task<string?> GetCurrentTenancyNameAsync()
+        {
+            return AbpSession.TenantId.HasValue
+                ? (await _tenantCache.GetAsync(AbpSession.TenantId.Value)).TenancyName
+                : null;
+        }
+
+        private async Task ChangeUserPasswordAsync(User user, string newPassword)
+        {
             // validate password against configured policy
-            await _userManager.InitializeOptionsAsync(AbpSession.TenantId);
+            await _userManager.InitializeOptionsAsync(user.TenantId);
             foreach (var validator in _userManager.PasswordValidators)
             {
-                CheckErrors(await validator.ValidateAsync(_userManager, user, input.NewPassword));
+                CheckErrors(await validator.ValidateAsync(_userManager, user, newPassword));
             }
 
             user.AddHistoryEvent("Password changed", "Password changed");
             (await _personRepository.FirstOrDefaultAsync(x => x.User == user))?.AddHistoryEvent("Password changed", "Password changed");
 
-            user.Password = _passwordHasher.HashPassword(user, input.NewPassword);
+            user.Password = _passwordHasher.HashPassword(user, newPassword);
             user.RequireChangePassword = false;
 
             await CurrentUnitOfWork.SaveChangesAsync();
-            return true;
         }
 
+        /// <summary>
+        /// Admin: resets the password of another user
+        /// </summary>
         [SheshaAuthorize(RefListPermissionedAccess.RequiresPermissions, PermissionNames.User_Manage, PermissionNames.User_ResetPassword)]
         public async Task ResetPasswordAsync(ResetPasswordDto input)
         {
