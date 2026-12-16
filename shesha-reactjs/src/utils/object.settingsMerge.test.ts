@@ -29,4 +29,40 @@ describe('deepMergeValues with JS-enabled settings', () => {
     expect(after.font).toEqual({ size: 14, weight: 400 });
     expect(after.formId).toEqual({ _mode: 'code', _value: pickedForm });
   });
+
+  it('merges a settings bag field by field even when its key matches an operator name', () => {
+    const before = { options: { filter: { enabled: true, mode: 'all' } } };
+    const after = deepMergeValues(before, { options: { filter: { enabled: false } } });
+    expect(after.options).toEqual({ filter: { enabled: false, mode: 'all' } });
+  });
+
+  it('still replaces a real negated expression as a whole', () => {
+    const before = { condition: { '!': { and: [{ '==': [{ var: 'a' }, 1] }] } } };
+    const next = { '!!': { var: 'b' } };
+    const after = deepMergeValues(before, { condition: next });
+    expect(after.condition).toEqual(next);
+  });
+});
+
+/** Refs #3358: unticking NOT used to deep-merge the new `{and}` into the old `{'!'}` document, keeping both operators. */
+describe('deepMergeValues with JsonLogic filter documents', () => {
+  const rule = { '==': [{ var: 'primaryOrganisation' }, 'X'] };
+
+  it('replaces a negated filter when NOT is unticked', () => {
+    const before = { permanentFilter: { '!': { and: [rule] } } };
+    const after = deepMergeValues(before, { permanentFilter: { and: [rule] } });
+    expect(after.permanentFilter).toEqual({ and: [rule] });
+  });
+
+  it('replaces the root conjunction when it changes', () => {
+    const before = { permanentFilter: { and: [rule] } };
+    const after = deepMergeValues(before, { permanentFilter: { or: [rule] } });
+    expect(after.permanentFilter).toEqual({ or: [rule] });
+  });
+
+  it('keeps a negated document intact when a rule inside changes', () => {
+    const before = { permanentFilter: { '!': { and: [{ '==': [{ var: 'a' }, 1] }] } } };
+    const after = deepMergeValues(before, { permanentFilter: { '!': { and: [{ '==': [{ var: 'a' }, 2] }] } } });
+    expect(after.permanentFilter).toEqual({ '!': { and: [{ '==': [{ var: 'a' }, 2] }] } });
+  });
 });

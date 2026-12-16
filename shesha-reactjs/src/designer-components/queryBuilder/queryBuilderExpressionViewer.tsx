@@ -1,5 +1,4 @@
 import { CodeEditor } from '@/components/codeEditor/codeEditor';
-import { useAvailableStandardConstantsMetadata } from '@/utils/metadata/hooks';
 import { FC } from 'react';
 
 type JsonPrimitive = string | number | boolean | null;
@@ -10,20 +9,13 @@ interface IQueryBuilderExpressionViewerProps {
 }
 
 const QueryBuilderExpressionViewer: FC<IQueryBuilderExpressionViewerProps> = (props) => {
-  const availableConstants = useAvailableStandardConstantsMetadata();
-
   return (
     <CodeEditor
       readOnly={true}
       value={props.value === undefined ? '' : JSON.stringify(props.value, null, 2)}
-      language="typescript"
+      language="json"
       fileName="queryExpression"
-      wrapInTemplate={true}
-      templateSettings={{
-        functionName: 'executeScriptAsync',
-        useAsyncDeclaration: true,
-      }}
-      availableConstants={availableConstants}
+      style={{ height: 240, minHeight: 120 }}
     />
   );
 };

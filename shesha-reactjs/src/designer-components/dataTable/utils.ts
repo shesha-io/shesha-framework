@@ -1,5 +1,5 @@
 import { IModelValidation } from "@/utils/errors";
-import { IErrorInfo, IValidationErrorInfo } from "@/interfaces/errorInfo";
+import { IErrorInfo, isErrorInfo, IValidationErrorInfo } from "@/interfaces/errorInfo";
 import { isAjaxErrorResponse, isAxiosResponse, IAjaxErrorResponse } from "@/interfaces/ajaxResponse";
 import axios, { AxiosError } from "axios";
 import { isNonEmptyArray } from "@/utils/array";
@@ -43,11 +43,13 @@ export const parseFetchError = (error: unknown): Array<{ propertyName: string; e
       ? error.data.error
       : isAjaxErrorResponse(error)
         ? error.error
-        : error instanceof Error
-          ? { message: error.message }
-          : typeof error === 'string'
-            ? { message: error }
-            : undefined;
+        : isErrorInfo(error)
+          ? error
+          : error instanceof Error
+            ? { message: error.message }
+            : typeof error === 'string'
+              ? { message: error }
+              : undefined;
   }
 
   if (!errorInfo) {

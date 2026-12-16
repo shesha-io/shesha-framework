@@ -252,7 +252,7 @@ namespace Shesha.Metadata
                 return Task.FromResult(new List<SpecificationDto>());
 
             var specifications = _specificationsFinder.AllSpecifications
-                .Where(s => entityType.IsAssignableFrom(s.EntityType) /* include base classes */ && !s.IsGlobal)
+                .Where(s => s.EntityType.IsAssignableFrom(entityType) /* include base classes */ && !s.IsGlobal)
                 .OrderBy(s => s.FriendlyName)
                 .ToList();
 
