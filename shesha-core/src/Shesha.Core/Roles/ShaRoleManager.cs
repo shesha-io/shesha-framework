@@ -315,9 +315,9 @@ namespace Shesha.Roles
             if (result.Succeeded == false) return result;
 
             // Check existing appointments
-            var existAppointment = await (await _roleAppointedPersonRepo.GetAllAsync()).Where(a => a.Role == role && a.Person == person).FirstOrDefaultAsync();
-            if (existAppointment != null)
-                return result.AddError(existAppointment, $"Person {person?.FullName} already in the Role {role?.Name}");
+            var alreadyAppointed = person != null && role != null && await IsInRoleAsync(person, role);
+            if (alreadyAppointed)
+                return result.AddError($"Person {person?.FullName} already in the Role {role?.Name}");
 
             var appointment = new ShaRoleAppointedPerson() { Role = role.NotNull(), Person = person };
 

@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 
 namespace Shesha.ShaRoles
 {
-    [SheshaAuthorize(Domain.Enums.RefListPermissionedAccess.RequiresPermissions, PermissionNames.Application_Configure, PermissionNames.Role_Manage, IsConfigurable = false)]
+    [SheshaAuthorize(Domain.Enums.RefListPermissionedAccess.RequiresPermissions, PermissionNames.Role_Manage, IsConfigurable = false)]
     public class ShaRoleAppService : SheshaCrudServiceBase<ShaRole, ShaRoleDto, Guid, FilteredPagedAndSortedResultRequestDto, CreateShaRoleDto, ShaRoleDto>, IShaRoleAppService
     {
         private readonly IShaPermissionChecker _shaPermissionChecker;
@@ -140,6 +140,10 @@ namespace Shesha.ShaRoles
                 validationResults.Add(new ValidationResult("Role Appointment not found"));
             if (role == null)
                 validationResults.Add(new ValidationResult("Role not found"));
+            if (appointment != null && role != null && appointment.Role != role && appointment.Person != null) {
+                if (await _roleManager.IsInRoleAsync(appointment.Person, role))
+                    validationResults.Add(new ValidationResult($"Person {appointment.Person.FullName} already in the Role {role.Name}"));
+            }            
             validationResults.ThrowValidationExceptionIfAny(L);
 
             var @params = input.Params.ToDictionary(e => e.Key, e => e.Value as IScopeParameterValueModel);
@@ -156,6 +160,11 @@ namespace Shesha.ShaRoles
                 validationResults.Add(new ValidationResult("Role Appointment not found"));
             if (person == null)
                 validationResults.Add(new ValidationResult("Person not found"));
+            if (appointment != null && person != null && appointment.Person != person)
+            {
+                if (await _roleManager.IsInRoleAsync(person, appointment.Role))
+                    validationResults.Add(new ValidationResult($"Person {person.FullName} already in the Role {appointment.Role.Name}"));
+            }
             validationResults.ThrowValidationExceptionIfAny(L);
 
             var @params = input.Params.ToDictionary(e => e.Key, e => e.Value as IScopeParameterValueModel);

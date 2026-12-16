@@ -457,22 +457,14 @@ class Authenticator implements IAuthenticator {
 }
 
 export const useAuthenticatorInstance = (args: AuthenticatorArgs): [IAuthenticator] => {
-  const authenticatorRef = useRef<IAuthenticator>(undefined);
   const [, forceUpdate] = useState({});
 
-  if (!authenticatorRef.current) {
+  const [authenticator] = useState<IAuthenticator>(() => {
     const forceReRender = (): void => {
       forceUpdate({});
     };
-
-    const instance = new Authenticator(args, forceReRender);
-
-    authenticatorRef.current = instance as IAuthenticator;
-  }
-
-  const authenticator = authenticatorRef.current;
-  if (!isDefined(authenticator))
-    throw new Error("Failed to create authenticator");
+    return new Authenticator(args, forceReRender);
+  });
 
   return [authenticator];
 };

@@ -55,7 +55,7 @@ namespace Shesha.Authorization
                 return false;
 
             var items = await _roleManager.GetPersonScopeAppointmentsAsync(person, parameterName, value);
-            return items.Any();
+            return items.Any(e => e.Role.Permissions.Any(p => p.Permission == permissionName && p.IsGranted));
         }
     }
 }

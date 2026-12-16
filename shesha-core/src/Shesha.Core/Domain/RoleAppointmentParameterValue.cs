@@ -1,6 +1,7 @@
 ﻿using Abp.Domain.Entities.Auditing;
 using Shesha.Authorization.Roles;
 using Shesha.Domain.Attributes;
+using Shesha.Domain.Enums;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -14,6 +15,7 @@ namespace Shesha.Domain
     [SnakeCaseNaming]
     [Discriminator(DiscriminatorColumn = "value_type")]
     [Table("role_appointment_param_values", Schema = "frwk")]
+    [Entity(CrudActions = CrudActions.None, IsConfigurable = false)]
     public class RoleAppointmentParameterValue: FullAuditedEntity<Guid>
     {
         [ReadonlyProperty]
@@ -27,6 +29,7 @@ namespace Shesha.Domain
 
     [SnakeCaseNaming]
     [DiscriminatorValue(ValueTypeValue)]
+    [Entity(CrudActions = CrudActions.None, IsConfigurable = false)]
     public class RoleAppointmentParameterStaticValue : RoleAppointmentParameterValue 
     {
         public const string ValueTypeValue = "value";
@@ -36,6 +39,7 @@ namespace Shesha.Domain
 
     [SnakeCaseNaming]
     [DiscriminatorValue(ValueTypeValue)]
+    [Entity(CrudActions = CrudActions.None, IsConfigurable = false)]
     public class RoleAppointmentParameterGlobal : RoleAppointmentParameterValue
     {
         public const string ValueTypeValue = "global";
