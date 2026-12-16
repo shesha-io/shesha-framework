@@ -1,5 +1,4 @@
-﻿using Abp.Collections.Extensions;
-using Abp.Domain.Repositories;
+﻿using Abp.Domain.Repositories;
 using Abp.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Shesha.Authorization;
@@ -201,13 +200,7 @@ namespace Shesha.Permissions
         [SheshaAuthorize(Domain.Enums.RefListPermissionedAccess.AnyAuthenticated)]
         public Task<bool> IsPermissionGrantedAsync(IsPermissionGrantedInput input)
         {
-            if (input.PermissionedEntityId.IsNullOrEmpty() || input.PermissionedEntityClass.IsNullOrEmpty())
-                return _permissionChecker.IsGrantedAsync(input.PermissionName);
-
-            return _permissionChecker.IsGrantedAsync(
-                input.PermissionName,
-                new EntityReferenceDto<string>(input.PermissionedEntityId, input.PermissionedEntityClass)
-            );
+            return _permissionChecker.IsGrantedAsync(input.PermissionName);
         }
     }
 }

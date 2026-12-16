@@ -1,12 +1,9 @@
-﻿using Abp.Auditing;
-using Abp.Domain.Repositories;
+﻿using Abp.Domain.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shesha.Authorization;
-using Shesha.AutoMapper.Dto;
 using Shesha.Domain;
 using Shesha.DynamicEntities.ErrorHandler;
-using Shesha.Extensions;
 using Shesha.Sessions.Dto;
 using System;
 using System.Collections.Generic;
@@ -100,37 +97,19 @@ namespace Shesha.Sessions
                         grantedPermissions.Add(new GrantedPermissionDto
                         {
                             Permission = permissionName,
+                            /* TODO(permissions): replace with scope params
                             PermissionedEntity = permissionRoles.Any(x => !x.PermissionedEntities.Any())
                                 ? new List<EntityReferenceDto<string>>()
                                 : permissionRoles.SelectMany(x => x.PermissionedEntities).Distinct()
                                     .Select(x => new EntityReferenceDto<string>(x.Id, x._className, x._displayName))
                                     .ToList()
+                            */
                         });
                     }
                 }
             }
 
             return grantedPermissions;
-        }
-
-        /// <summary>
-        /// I am using this method to get user roles and it is being used on login of a user and also when changing work Order Type, Please contact me(Moses) before removing it
-        /// </summary>
-        /// <returns></returns>
-        [DisableAuditing]
-        public async Task<List<string>> GetGrantedShaRolesAsync()
-        {
-            var currentUser = AbpSession.UserId.HasValue
-                ? await GetCurrentPersonAsync()
-                : null;
-            if (currentUser == null)
-                return new List<string>();
-            var roles = await (await _roleAppointmentRepository.GetAllAsync())
-                .Where(a => a.Person == currentUser)
-                .Select(a => a.Role.Name)
-                .Distinct()
-                .ToListAsync();
-            return roles;
         }
 
         /// <summary>

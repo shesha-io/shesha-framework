@@ -4,6 +4,7 @@ import { HttpClientApi, useHttpClient } from "@/providers";
 import { useCallback } from "react";
 import { extractAjaxResponse, IAjaxResponse } from "@/interfaces";
 import { buildUrl } from "@/utils";
+import camelcase from "camelcase";
 
 const URLS = {
   GET_AVAILABLE_PARAMS: "/api/services/app/ShaRole/GetAvailableScopeParameters",
@@ -19,7 +20,9 @@ export const useAvailableRoleParams = (id: string): SWRResponse<RoleScopeParamet
   const httpClient = useHttpClient();
 
   const fetcher = useCallback(async (id: string): Promise<RoleScopeParameterModel[]> => {
-    return await fetchRoleParamsAsync(httpClient, { id });
+    const result = await fetchRoleParamsAsync(httpClient, { id });
+    const paramsWithBinding = result.map((p) => ({ ...p, bindingName: camelcase(p.name) }));
+    return paramsWithBinding;
   }, [httpClient]);
 
   return useSWR(id, fetcher, { refreshInterval: 0, revalidateOnFocus: false });

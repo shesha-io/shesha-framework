@@ -1,5 +1,6 @@
 ﻿using Abp.Domain.Entities;
 using Shesha.Authorization;
+using Shesha.Authorization.Roles;
 using Shesha.Domain.Attributes;
 using Shesha.Domain.Constants;
 using Shesha.Domain.Enums;
@@ -51,5 +52,9 @@ namespace Shesha.Domain
             HardLinkToApplication = value;
         }
 
+        /// <summary>
+        /// Role Type Config
+        /// </summary>
+        public virtual RoleTypeConfig? RoleType { get; set; }
     }
 }

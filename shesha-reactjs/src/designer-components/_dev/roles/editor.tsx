@@ -18,9 +18,9 @@ export const RoleAppointmentEditor: FC<RoleAppointmentEditorProps> = (props) => 
 
     const newValue = { ...value };
     if (isDefined(newParamValue))
-      newValue[parameter.name] = newParamValue;
+      newValue[parameter.bindingName] = newParamValue;
     else
-      delete newValue[parameter.name];
+      delete newValue[parameter.bindingName];
 
     onChange(newValue);
   };
@@ -32,7 +32,7 @@ export const RoleAppointmentEditor: FC<RoleAppointmentEditorProps> = (props) => 
         <>
           {data.map((parameter) => {
             const paramValue = isDefined(value)
-              ? value[parameter.name]
+              ? value[parameter.bindingName]
               : undefined;
 
             return (

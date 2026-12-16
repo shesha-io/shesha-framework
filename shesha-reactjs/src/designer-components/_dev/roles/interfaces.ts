@@ -23,6 +23,7 @@ export type RoleAppointmentEditorComponentDefinition = ComponentDefinition<"role
 export type RoleScopeParameterModel = {
   id: string;
   name: string;
+  bindingName: string;
   description: string | null;
   allowGlobalAppointments: boolean;
   entityType: ConfigurableItemFullName;
