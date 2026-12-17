@@ -208,6 +208,7 @@ namespace Shesha.Roles
             {
                 Id = e.Id,
                 Name = e.Parameter.Name,
+                NormalizedName = e.Parameter.NormalizedName,
                 Description = e.Parameter.Description,
                 AllowGlobalAppointments = e.Parameter.AllowGlobalAppointments,
                 EntityType = e.Parameter.EntityType,
@@ -220,7 +221,7 @@ namespace Shesha.Roles
             var allDbValues = await (await _roleAppParamValueRepo.GetAllAsync()).Where(e => e.Appointment == roleAppointment).ToListAsync();
             var availableParams = await (await QueryRoleParametersAsync(roleAppointment.Role)).ToListAsync();
 
-            var toDelete = allDbValues.Where(e => !parameters.Keys.Any(v => v == e.Parameter.Name) || !availableParams.Any(ap => ap.Parameter == e.Parameter)).ToList();
+            var toDelete = allDbValues.Where(e => !parameters.Keys.Any(v => v == e.Parameter.NormalizedName) || !availableParams.Any(ap => ap.Parameter == e.Parameter)).ToList();
             foreach (var item in toDelete) {
                 await _roleAppParamValueRepo.DeleteAsync(item);
                 allDbValues.Remove(item);
@@ -230,11 +231,11 @@ namespace Shesha.Roles
             {
                 var postedValue = parameters[parameter];
 
-                var param = availableParams.FirstOrDefault(e => e.Parameter.Name == parameter);
+                var param = availableParams.FirstOrDefault(e => e.Parameter.NormalizedName == parameter);
                 if (param == null)
                     continue;
 
-                var dbValues = allDbValues.Where(e => e.Parameter.Name == parameter).ToList();
+                var dbValues = allDbValues.Where(e => e.Parameter.NormalizedName == parameter).ToList();
 
                 var staticValues = dbValues.OfType<RoleAppointmentParameterStaticValue>().ToList();
                 var isGlobalValues = dbValues.OfType<RoleAppointmentParameterGlobal>().ToList();
@@ -343,7 +344,7 @@ namespace Shesha.Roles
 
         public async Task UpdateScopeParameterValueAsync(ShaRoleAppointedPerson roleAppointment, string parameterName, List<Guid> values)
         {
-            var parameter = await (await QueryRoleParametersAsync(roleAppointment.Role)).FirstOrDefaultAsync(e => e.Parameter.Name == parameterName);
+            var parameter = await (await QueryRoleParametersAsync(roleAppointment.Role)).FirstOrDefaultAsync(e => e.Parameter.NormalizedName == parameterName);
             if (parameter == null)
                 throw new ArgumentException($"Parameter '{parameterName}' not found in role '{roleAppointment.Role.Name}'");
 
@@ -375,12 +376,12 @@ namespace Shesha.Roles
         private async Task<IQueryable<RoleAppointmentParameterStaticValue>> QueryStaticParameterValuesAsync(ShaRoleAppointment roleAppointment, string parameterName) 
         {
             var query = await _staticRoleAppParamValueRepo.GetAllAsync();
-            return query.Where(e => e.Appointment == roleAppointment && e.Parameter.Name == parameterName);
+            return query.Where(e => e.Appointment == roleAppointment && e.Parameter.NormalizedName == parameterName);
         }
         private async Task<IQueryable<RoleAppointmentParameterGlobal>> QueryGlobalParameterValuesAsync(ShaRoleAppointment roleAppointment, string parameterName)
         {
             var query = await _globalRoleAppParamValueRepo.GetAllAsync();
-            return query.Where(e => e.Appointment == roleAppointment && e.Parameter.Name == parameterName);
+            return query.Where(e => e.Appointment == roleAppointment && e.Parameter.NormalizedName == parameterName);
         }
 
         public async Task<IScopeParameterValueModel> GetScopeParameterValueAsync(ShaRoleAppointedPerson roleAppointment, string parameterName)

@@ -28,6 +28,7 @@ export const ParameterEditor: FC<IParameterEditorProps> = ({ parameter, readOnly
       mode: 'multiple',
       dataSourceType: 'entitiesList',
       entityType: parameter.entityType,
+      valueFormat: 'simple',
       visibleJs: "return !data.is_global;",
     });
     return builder.toJson();

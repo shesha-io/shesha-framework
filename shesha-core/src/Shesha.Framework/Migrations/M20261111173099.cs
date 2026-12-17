@@ -103,12 +103,14 @@ cross apply (
         json_query(
             coalesce(
                 '{' + string_agg(
-                    '""' + string_escape(psp.name, 'json') + '"":'
-                    + '{""is_global"":'
-                    + case when a.is_global = 1 then 'true' else 'false' end
-                    + ',""values"":'
-                    + coalesce(a.values_list, '[]')          -- already JSON, do not escape
-                    + '}',
+                    cast(
+                        '""' + string_escape(psp.name, 'json') + '"":'
+                        + '{""is_global"":'
+                        + case when a.is_global = 1 then 'true' else 'false' end
+                        + ',""values"":'
+                        + coalesce(a.values_list, '[]')          -- already JSON, do not escape
+                        + '}'
+                    as varchar(max)),
                     ','
                 ) + '}',
                 '{}'

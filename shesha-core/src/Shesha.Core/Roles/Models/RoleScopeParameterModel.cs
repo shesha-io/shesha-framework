@@ -10,6 +10,7 @@ namespace Shesha.Roles.Models
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
+        public string NormalizedName { get; set; }
         /// <summary>
         /// If true, this scope parameter supports `Is Global` appointments on role level
         /// </summary>

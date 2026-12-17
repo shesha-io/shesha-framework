@@ -27,6 +27,7 @@ namespace Shesha.RoleTypes
                 {
                     Id = x.Id,
                     Name = x.Name,
+                    NormalizedName = x.NormalizedName,
                     Description = x.Description,
                     EditFormId = x.EditForm,
                 })
