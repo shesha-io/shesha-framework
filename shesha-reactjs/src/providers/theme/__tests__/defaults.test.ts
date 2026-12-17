@@ -1,3 +1,4 @@
+import { IConfigurableTheme } from '../contexts';
 import { applyThemeDefaults, DEFAULT_INPUT_FONT, DEFAULT_LABEL_FONT, getEffectiveLabelFont, getThemeGroupStyle, hasLegacyThemeFonts, upgradeLegacyThemeFonts } from '../defaults';
 
 describe('applyThemeDefaults', () => {
@@ -62,10 +63,14 @@ describe('upgradeLegacyThemeFonts', () => {
 });
 
 describe('hasLegacyThemeFonts', () => {
-  it('detects legacy font keys, even when empty', () => {
+  it('detects legacy fonts with a value', () => {
     expect(hasLegacyThemeFonts({ fontFamily: 'Roboto' })).toBe(true);
     expect(hasLegacyThemeFonts({ labelFont: { size: 12 } })).toBe(true);
-    expect(hasLegacyThemeFonts({ fontFamily: undefined })).toBe(true);
+  });
+
+  it('ignores the empty legacy keys the backend sends with every theme', () => {
+    expect(hasLegacyThemeFonts({ fontFamily: null, labelFont: null } as unknown as IConfigurableTheme)).toBe(false);
+    expect(hasLegacyThemeFonts({ fontFamily: '' })).toBe(false);
   });
 
   it('is false for an upgraded theme', () => {

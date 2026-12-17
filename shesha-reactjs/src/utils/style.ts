@@ -10,7 +10,6 @@ import { GROUP_NON_COMPONENT_STYLE_KEYS, IThemeGroupStyle } from "@/providers/th
 import { DeviceTypes } from "@/providers/canvas/contexts";
 import { getThemeGroupStyle } from "@/providers/theme/defaults";
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues } from "@/utils/object";
-import { isPlainObject, omit } from "lodash";
 
 export { isEmptyBackground };
 
@@ -33,8 +32,8 @@ export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefin
 };
 
 // The theme's components entry is free-form JSON per component type, so only its plain-object shape is checked.
-export const asStyleValue = (value: unknown): (Record<string, unknown> & IStyleValue) | undefined =>
-  isPlainObject(value) ? value as Record<string, unknown> & IStyleValue : undefined;
+export const isStyleValue = (value: unknown): value is IStyleValue =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Nested styles inherit the component's theme body as they do the group's, so the component layer wins for them too.
 export const getComponentThemeStyle = (componentStyle: IStyleValue | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
@@ -42,7 +41,8 @@ export const getComponentThemeStyle = (componentStyle: IStyleValue | undefined, 
   if (!isDefined(componentStyle) || !isDefined(nested)) return componentStyle;
   const inherited: IStyleValue & Record<string, unknown> = {};
   Object.entries(nested).forEach(([propertyName, pick]) => {
-    const body: IThemeGroupStyle = omit(componentStyle, propertyName);
+    const body: IThemeGroupStyle & Record<string, unknown> = { ...componentStyle };
+    delete body[propertyName];
     // The merge below mutates its target.
     inherited[propertyName] = deepCopyViaJson(pick(body));
   });
@@ -60,8 +60,8 @@ export const withoutEmptyBackgrounds = <T extends object | undefined>(style: T):
     if (cleaned !== value) cleanedNested[key] = cleaned;
   });
   if (!dropBackground && Object.keys(cleanedNested).length === 0) return style;
-  const base: object = dropBackground ? omit(style, 'background') : style;
-  const result: object = { ...base, ...cleanedNested };
+  const result: Record<string, unknown> = Object.assign({}, style, cleanedNested);
+  if (dropBackground) delete result['background'];
   return result as T;
 };
 
@@ -83,8 +83,9 @@ export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDe
     : defStyle;
 
   // + Theme component styles (per-type override wins over the group default)
+  const componentThemeStyle: unknown = theme?.components?.[model.type];
   const themeDefStyle: IStyleValue = isDefined(theme?.components)
-    ? deepMergeValues(groupDefStyle, getComponentThemeStyle(withoutEmptyBackgrounds(asStyleValue(theme.components[model.type])), toolboxComponent), deepMergeSkipUndefinedFunc)
+    ? deepMergeValues(groupDefStyle, getComponentThemeStyle(withoutEmptyBackgrounds(isStyleValue(componentThemeStyle) ? componentThemeStyle : undefined), toolboxComponent), deepMergeSkipUndefinedFunc)
     : groupDefStyle;
 
   // Default styles + Theme component styles + Desktop component styles

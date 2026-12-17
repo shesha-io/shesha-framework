@@ -11,7 +11,7 @@ export interface IDefaultModelValueInfo {
   latestDefaultModelName: string;
 }
 
-export type DefaultModelLayer<T> = { [K in keyof T]?: unknown };
+export type DefaultModelLayer<T> = { [K in keyof T]?: T[K] | object };
 
 export interface IDefaultModelInstance<T extends object = object> {
   subscribePropertyUpdate(propertyName: string, callback: (dfi: IDefaultModelInstance<T>) => void): () => void;

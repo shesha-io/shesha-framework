@@ -23,7 +23,7 @@ import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { migrateHiddenToVisible, migrateStylingBoxToJson } from '../_common-migrations';
 import { useEvents } from '@/components/formDesigner/components/eventsAndApiValueProcessor';
-import { getComponentEvents } from '../_common/events';
+import { EventsObject, getComponentEvents } from '../_common/events';
 import { useMemo } from 'react';
 import { createTitleHeader } from '../headerTitle/layout';
 import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
@@ -45,7 +45,17 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
     const { styles } = useStyles(model);
     const handleEvent = useEvents<void>(model.componentName);
     const events = useMemo(() => getComponentEvents<void>(model, CARD_EVENTS, { handleEvent }), [handleEvent, model]);
-    const headerEvents = useMemo(() => getComponentEvents<void>(model, CARD_EVENTS, { handleEvent }, undefined, undefined, 'headerEvents'), [handleEvent, model]);
+    // A configured header event doesn't also run the card's own.
+    const headerEvents = useMemo(() => {
+      const result: EventsObject = {};
+      Object.entries(getComponentEvents<void>(model, CARD_EVENTS, { handleEvent }, undefined, undefined, 'headerEvents')).forEach(([event, handler]) => {
+        result[event as keyof EventsObject] = (e) => {
+          if (isDefined(e) && 'stopPropagation' in e) e.stopPropagation();
+          handler(e);
+        };
+      });
+      return result;
+    }, [handleEvent, model]);
     if (model.hidden === true) return null;
 
     const { header } = model;

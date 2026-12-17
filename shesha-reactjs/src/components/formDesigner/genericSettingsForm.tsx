@@ -18,7 +18,7 @@ import { OnFormFinishFailedHandler, OnFormValuesChangeHandler } from '../configu
 import { IStyleValue, useThemeActions } from '@/providers';
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { getStyleBoxValue } from '@/designer-components/styleBox/utils';
-import { asStyleValue, getComponentThemeStyle, getGroupStyleForComponent, withoutEmptyBackgrounds } from '@/utils/style';
+import { getComponentThemeStyle, getGroupStyleForComponent, isStyleValue, withoutEmptyBackgrounds } from '@/utils/style';
 
 interface IProps<TModel extends IConfigurableFormComponent> {
   readOnly: boolean;
@@ -57,7 +57,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
   useDeepCompareEffect(() => {
     if (Boolean(toolboxComponent.allowInherit)) {
       // Registering a name replaces it, so each tier covers desktop and the designer device together.
-      const deviceLayer = (device: DeviceTypes, value: unknown): DefaultModelLayer<TModel> =>
+      const deviceLayer = (device: DeviceTypes, value: object): DefaultModelLayer<TModel> =>
         device === 'desktop' ? { desktop: value } : device === 'tablet' ? { tablet: value } : { mobile: value };
       const tiers = (style: IStyleValue): DefaultModelLayer<TModel> => ({ ...deviceLayer(designerDevice, style), desktop: style });
       const defaultComponentStyle = toolboxComponent.getDefaultStyles?.() ?? {};
@@ -70,7 +70,8 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
         ? withoutEmptyBackgrounds(getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent)) ?? {}
         : {};
       defaultModel?.setDefaultModel('Theme group Style', tiers(groupStyle));
-      const themeStyle = getComponentThemeStyle(withoutEmptyBackgrounds(asStyleValue(getComponentStyle(toolboxComponent.type))), toolboxComponent) ?? {};
+      const componentThemeStyle: unknown = getComponentStyle(toolboxComponent.type);
+      const themeStyle = getComponentThemeStyle(withoutEmptyBackgrounds(isStyleValue(componentThemeStyle) ? componentThemeStyle : undefined), toolboxComponent) ?? {};
       defaultModel?.setDefaultModel('Theme component Style', tiers(themeStyle));
 
       if (designerDevice !== 'desktop' && designerDevice !== currentDevice.current) {

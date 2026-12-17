@@ -5,7 +5,6 @@ import { IBorderValue } from '../_settings/utils';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
 import { addPx } from '@/utils/style';
 import { CSSProperties } from 'react';
-import { omit } from 'lodash';
 
 type Corners = { topLeft?: string | number | undefined; topRight?: string | number | undefined; bottomLeft?: string | number | undefined; bottomRight?: string | number | undefined };
 
@@ -150,7 +149,12 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
   const cardRadius = outerCorners(cardCorners);
   const activeCardRadius = Object.keys(activeOwnCorners).length > 0 ? outerCorners({ ...cardCorners, ...activeOwnCorners }) : undefined;
   // Card tabs get the radius from the corner rules, with the content-facing corners square; line tabs keep their own.
-  const customCss = (style: CSSProperties | undefined): string => cssPropertiesToString(tabType === 'card' ? omit(style, RADIUS_PROPERTIES) : style);
+  const customCss = (style: CSSProperties | undefined): string => {
+    if (tabType !== 'card') return cssPropertiesToString(style);
+    const withoutRadius: CSSProperties = { ...style };
+    RADIUS_PROPERTIES.forEach((property) => delete withoutRadius[property]);
+    return cssPropertiesToString(withoutRadius);
+  };
   const cardCustomCss = customCss(cardStyleCss);
   const activeCardCustomCss = customCss(activeCardStyleCss);
 
@@ -174,7 +178,7 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
         ${marginStyles(model.stylingBoxJson)}
         ${dimensionsStyles(model.dimensions)}
 
-        ${/* Extra specificity beats antd's tab gutter rules. */ ''}
+        /* Extra specificity beats antd's tab gutter rules. */
         > .ant-tabs-nav .ant-tabs-tab {
           ${tabType === 'card' ? cornerRadiusStyles(cardRadius) : ''}
           ${paddingStyles(model.card?.stylingBoxJson)}

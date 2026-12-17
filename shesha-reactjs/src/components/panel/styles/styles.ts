@@ -119,9 +119,9 @@ export const useStyles = createStyles(({ css, cx, token, prefixCls }, model: ICo
         height: 100%;
 
         > .${shaHeaderComponentsContainer} {
-         display: flex;
-         align-items: center;
-         width: 100%;
+          display: flex;
+          align-items: center;
+          width: 100%;
           > .sha-drop-hint {
             height: 100% !important;
           }

@@ -18,7 +18,6 @@ const HeaderTitleComponent: IToolboxComponent<IHeaderTitleComponentProps> = {
   icon: <FontSizeOutlined />,
   isInput: false,
   isOutput: true,
-  isHidden: true,
   requiredParent: {
     types: [{ type: 'card', container: 'header' }, { type: 'collapsiblePanel', container: 'header' }],
     message: 'A Header Title must be placed in the header of a layout component.',
