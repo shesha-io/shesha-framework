@@ -14,8 +14,10 @@ describe('cornersFromCss', () => {
     });
   });
 
-  it('ignores the elliptical part after a slash', () => {
-    expect(cornersFromCss('10px 5px / 20px')).toEqual({ topLeft: '10px', topRight: '5px', bottomRight: '10px', bottomLeft: '5px' });
+  it('keeps both radii of elliptical corners', () => {
+    expect(cornersFromCss('10px 5px / 20px')).toEqual({ topLeft: '10px 20px', topRight: '5px 20px', bottomRight: '10px 20px', bottomLeft: '5px 20px' });
+    expect(cornersFromCss('1px 2px 3px 4px / 5px 6px 7px 8px')).toEqual({ topLeft: '1px 5px', topRight: '2px 6px', bottomRight: '3px 7px', bottomLeft: '4px 8px' });
+    expect(cornersFromCss('calc(100% / 4) / 2px')).toEqual({ topLeft: 'calc(100% / 4) 2px', topRight: 'calc(100% / 4) 2px', bottomRight: 'calc(100% / 4) 2px', bottomLeft: 'calc(100% / 4) 2px' });
   });
 
   it('is undefined when nothing is set', () => {

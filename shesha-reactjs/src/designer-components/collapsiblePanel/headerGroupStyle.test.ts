@@ -39,6 +39,11 @@ describe('getHeaderGroupStyle', () => {
     expect(header.stylingBoxJson?.paddingLeft).toBe('12');
   });
 
+  it('keeps the body background when the header defaults only picked a background type', () => {
+    const header = getHeaderGroupStyle({ ...layoutGroup, headerStyles: { background: { type: 'gradient' } } });
+    expect(header.background).toEqual(layoutGroup.background);
+  });
+
   it('does not change the theme it reads from', () => {
     const group = { ...layoutGroup, headerStyles: { border: { border: { all: { color: '#00ff00' } } } } };
     getHeaderGroupStyle(group);

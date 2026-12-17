@@ -1,4 +1,5 @@
 import { nanoid } from '@/utils/uuid';
+import { borderStyles } from '@/designer-components/_settings/utils/border/utils';
 import { FormLayout } from 'antd/lib/form/Form';
 import { SettingsFormMarkupFactory } from '@/interfaces';
 
@@ -51,7 +52,15 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
                   .stdCollapsiblePanel('Header Style', (h) => h
                     .stdFontPanel(undefined, 'headerStyles.font')
                     .stdDimensionsPanel('headerStyles.dimensions', ['width', 'minWidth', 'maxWidth'])
-                    .stdBorderPanel(removeStyleRouter !== true, 'headerStyles.border', 'radius')
+                    .stdCollapsiblePanel('Border', (b) => b
+                      .addSettingsInputRow({ id: nanoid(), inline: true,
+                        inputs: [
+                          { id: nanoid(), type: 'textField', label: 'Width', hideLabel: true, placeholder: '0', propertyName: 'headerStyles.border.border.bottom.width', width: 85,
+                            tooltip: 'The line under the header' },
+                          { id: nanoid(), type: 'dropdown', label: 'Style', hideLabel: true, placeholder: 'Solid', propertyName: 'headerStyles.border.border.bottom.style', width: 60, dropdownOptions: borderStyles },
+                          { id: nanoid(), type: 'colorPicker', label: 'Color', hideLabel: true, propertyName: 'headerStyles.border.border.bottom.color' },
+                        ],
+                      }))
                     .stdBackgroundPanel(removeStyleRouter !== true, 'headerStyles.background')
                     .stdPaddingPanel('headerStyles.stylingBoxJson'),
                   true,

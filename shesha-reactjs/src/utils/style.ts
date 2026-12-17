@@ -31,8 +31,12 @@ export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefin
   return result;
 };
 
-export const asStyleValue = (value: unknown): IStyleValue | undefined =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? value : undefined;
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// The theme's components entry is free-form JSON per component type, so only its plain-object shape is checked.
+export const asStyleValue = (value: unknown): (Record<string, unknown> & IStyleValue) | undefined =>
+  isPlainObject(value) ? value as Record<string, unknown> & IStyleValue : undefined;
 
 // Nested styles inherit the component's theme body as they do the group's, so the component layer wins for them too.
 export const getComponentThemeStyle = (componentStyle: IStyleValue | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
@@ -50,24 +54,17 @@ export const getComponentThemeStyle = (componentStyle: IStyleValue | undefined, 
 // An empty background (e.g. `{ type: 'color' }`) must not replace the one inherited from lower layers.
 export const withoutEmptyBackgrounds = <T extends object | undefined>(style: T): T => {
   if (!isDefined(style)) return style;
-  let result: T | undefined;
+  const dropBackground = 'background' in style && isEmptyBackground(style.background);
+  const cleanedNested: Record<string, object> = {};
   Object.entries(style).forEach(([key, value]: [string, unknown]) => {
-    if (key === 'background') {
-      if (isEmptyBackground(value)) {
-        result ??= { ...style };
-        Reflect.deleteProperty(result, key);
-      }
-      return;
-    }
-    if (isDefined(value) && typeof value === 'object' && !Array.isArray(value) && 'background' in value) {
-      const cleaned = withoutEmptyBackgrounds(value);
-      if (cleaned !== value) {
-        result ??= { ...style };
-        Reflect.set(result, key, cleaned);
-      }
-    }
+    if (key === 'background' || !isDefined(value) || typeof value !== 'object' || Array.isArray(value) || !('background' in value)) return;
+    const cleaned = withoutEmptyBackgrounds(value);
+    if (cleaned !== value) cleanedNested[key] = cleaned;
   });
-  return result ?? style;
+  if (!dropBackground && Object.keys(cleanedNested).length === 0) return style;
+  const base: object = dropBackground ? omit(style, 'background') : style;
+  const result: object = { ...base, ...cleanedNested };
+  return result as T;
 };
 
 export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDevice: DeviceTypes, theme?: IConfigurableTheme | undefined, toolboxComponent?: IToolboxComponent | undefined, isSettingsForm: boolean = false): IStyleValue => {

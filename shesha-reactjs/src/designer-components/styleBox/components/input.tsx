@@ -53,7 +53,7 @@ const BoxInput: FC<IProps> = ({ direction, onChange, readOnly, disabled, type, v
         onChange={internalOnChange}
         label=""
         propertyName={fullName}
-        readOnly={readOnly}
+        readOnly={readOnly === true || disabled === true}
         disabled={disabled}
         width="30px"
         placeholder="0"

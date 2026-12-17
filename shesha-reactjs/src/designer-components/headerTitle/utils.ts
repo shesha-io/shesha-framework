@@ -1,15 +1,18 @@
+import { ValueOrCodeEvaluator } from '@/providers/form/models';
 import { HEADER_TITLE_TYPE, IHeaderTitleComponentProps } from './models';
 
 export const HEADER_LAYOUT_NAME = 'headerLayout';
+
+type HeaderTitleContent = ValueOrCodeEvaluator<string> | undefined;
 
 interface IHeaderTitleArgs {
   id: string;
   parentId: string;
   name: string;
-  content: string | undefined;
+  content: HeaderTitleContent;
 }
 
-export const createHeaderTitle = ({ id, parentId, name, content }: IHeaderTitleArgs): IHeaderTitleComponentProps => ({
+export const createHeaderTitle = ({ id, parentId, name, content }: IHeaderTitleArgs): Omit<IHeaderTitleComponentProps, 'content'> & { content: HeaderTitleContent } => ({
   id,
   type: HEADER_TITLE_TYPE,
   propertyName: name,

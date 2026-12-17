@@ -226,13 +226,14 @@ const TabsComponent: TabsComponentDefinition = {
       if (ctx.isNew === true) return prev;
       const matchContent = (styles: (IStyleValue & ICardProps) | undefined): (IStyleValue & ICardProps) | undefined =>
         isDefined(styles) ? { ...styles, card: { ...styles.card, activeMatchesContent: true } } : styles;
-      return { ...prev, card: { ...prev.card, activeMatchesContent: true }, desktop: matchContent(prev.desktop), tablet: matchContent(prev.tablet), mobile: matchContent(prev.mobile) };
+      return { ...prev, card: { ...prev.card, activeMatchesContent: true }, desktop: matchContent(prev.desktop ?? {}), tablet: matchContent(prev.tablet), mobile: matchContent(prev.mobile) };
     })
     .add<ITabsComponentProps>(13, (prev, ctx) => {
       if (ctx.isNew === true) return prev;
-      const pinCard = (styles: (IStyleValue & ICardProps) | undefined): IStyleValue & ICardProps =>
-        ({ ...styles, card: { ...legacyCardStyles(prev, styles), ...styles?.card } });
-      return { ...prev, desktop: pinCard(prev.desktop), tablet: pinCard(prev.tablet), mobile: pinCard(prev.mobile) };
+      // Tablet and mobile fall back to desktop, so their pinned look starts from it.
+      const pinCard = (styles: (IStyleValue & ICardProps) | undefined, inherited?: IStyleValue & ICardProps): IStyleValue & ICardProps =>
+        ({ ...styles, card: { ...legacyCardStyles(prev, { ...inherited, ...styles }), ...inherited?.card, ...styles?.card } });
+      return { ...prev, desktop: pinCard(prev.desktop), tablet: pinCard(prev.tablet, prev.desktop), mobile: pinCard(prev.mobile, prev.desktop) };
     }),
   settingsFormMarkup: getSettings,
   // Two sample tabs, so the tab strip shows both states.

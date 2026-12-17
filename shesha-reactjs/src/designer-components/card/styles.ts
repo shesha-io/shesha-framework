@@ -8,10 +8,9 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, model: ICardCompo
   const shaCardHeaderComponentsContainer = 'sha-card-header-components-container';
 
   const header = model.headerStyles;
-  // The header sits inside the card's border, so its border is drawn as the line under it.
-  const headerBorder = header?.border?.hideBorder === true
-    ? undefined
-    : borderSideOf(header?.border, 'bottom');
+  // The header sits inside the card's border, so its border is drawn as the line under it; the editor sets only that side.
+  const headerBottom = { ...borderSideOf(header?.border, 'bottom'), ...Object.fromEntries(Object.entries(header?.border?.border?.bottom ?? {}).filter(([, v]) => isDefined(v))) };
+  const headerBorder = header?.border?.hideBorder === true || Object.keys(headerBottom).length === 0 ? undefined : headerBottom;
   const headerDimensions = dimensionsStyles({ ...header?.dimensions, width: undefined, minWidth: undefined, maxWidth: undefined });
   const headerBackground = backgroundStyles(header?.background);
   const shaCardComponent = cx("sha-card-component", css`

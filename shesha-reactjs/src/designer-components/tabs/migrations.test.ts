@@ -33,6 +33,28 @@ describe('tabs migrator', () => {
     expect((model.tablet as ITabsComponentProps).card?.background).toEqual(defaultCardStyles.background);
   });
 
+  it('keeps the selected tab looking like the content on existing tabs saved without desktop styles', () => {
+    const { desktop: _desktop, ...noDesktop } = tabs(11);
+    const model = upgradeComponent(noDesktop as IConfigurableFormComponent, tabsDefinition, undefined, getEmptyFlatMarkup()) as ITabsComponentProps;
+    expect((model.desktop as ITabsComponentProps).card?.activeMatchesContent).toBe(true);
+  });
+
+  it('pins tablet and mobile cards from desktop where they have no styles of their own', () => {
+    const background = { type: 'color', color: '#123456' } as const;
+    const border = { borderType: 'all', border: { all: { width: '3px', style: 'solid', color: '#00ff00' } } } as const;
+    const model = upgradeComponent({
+      ...tabs(12),
+      desktop: { border, card: { background } },
+      mobile: { card: { font: { size: 18 } } },
+    } as unknown as IConfigurableFormComponent, tabsDefinition, undefined, getEmptyFlatMarkup()) as ITabsComponentProps;
+    const tablet = (model.tablet as ITabsComponentProps).card;
+    const mobile = (model.mobile as ITabsComponentProps).card;
+    expect(tablet?.background).toEqual(background);
+    expect(tablet?.border).toEqual(border);
+    expect(mobile?.background).toEqual(background);
+    expect(mobile?.font).toEqual({ size: 18 });
+  });
+
   it('leaves the tab cards of new tabs to the theme', () => {
     const model = upgradeComponent(tabs(-1), tabsDefinition, undefined, getEmptyFlatMarkup(), true) as ITabsComponentProps;
     expect((model.desktop as ITabsComponentProps).card?.stylingBoxJson).toBeUndefined();

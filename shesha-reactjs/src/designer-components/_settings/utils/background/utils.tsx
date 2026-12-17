@@ -155,8 +155,11 @@ const hasValue = (value: unknown): boolean => {
 };
 
 // The Background editor stores `{ type }` as soon as a type is picked, before its value is set.
+const BACKGROUND_TYPES: ReadonlyArray<string> = ['color', 'gradient', 'image', 'url', 'storedFile'] satisfies Array<IBackgroundValue['type']>;
+
 const isBackgroundValue = (value: unknown): value is IBackgroundValue =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !Array.isArray(value) &&
+  'type' in value && typeof value.type === 'string' && BACKGROUND_TYPES.includes(value.type);
 
 export const isEmptyBackground = (background: unknown): boolean => {
   if (!isBackgroundValue(background)) return true;

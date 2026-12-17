@@ -5,6 +5,7 @@ import { IBorderValue } from '../_settings/utils';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
 import { addPx } from '@/utils/style';
 import { CSSProperties } from 'react';
+import { omit } from 'lodash';
 
 type Corners = { topLeft?: string | number | undefined; topRight?: string | number | undefined; bottomLeft?: string | number | undefined; bottomRight?: string | number | undefined };
 
@@ -13,32 +14,68 @@ const cornersFromBorder = (border: IBorderValue | undefined): Corners | undefine
   return { topLeft: borderCornerOf(border, 'topLeft'), topRight: borderCornerOf(border, 'topRight'), bottomLeft: borderCornerOf(border, 'bottomLeft'), bottomRight: borderCornerOf(border, 'bottomRight') };
 };
 
-// Values before any `/`, split outside parentheses so `calc(8px + 2px)` stays one value.
-const radiusValues = (value: string): string[] => {
-  const values: string[] = [];
+// Horizontal and vertical radii, split outside parentheses so `calc(8px + 2px)` stays one value.
+const radiusValues = (value: string): [string[], string[]] => {
+  const horizontal: string[] = [];
+  const vertical: string[] = [];
+  let values = horizontal;
   let current = '';
   let depth = 0;
+  const flush = (): void => {
+    if (current !== '') values.push(current);
+    current = '';
+  };
   for (const char of value) {
     if (char === '(') depth++;
     if (char === ')') depth = Math.max(0, depth - 1);
-    if (depth === 0 && char === '/') break;
-    if (depth === 0 && /\s/.test(char)) {
-      if (current !== '') values.push(current);
-      current = '';
+    if (depth === 0 && char === '/') {
+      flush();
+      values = vertical;
+    } else if (depth === 0 && /\s/.test(char)) {
+      flush();
     } else {
       current += char;
     }
   }
-  if (current !== '') values.push(current);
-  return values;
+  flush();
+  return [horizontal, vertical];
 };
+
+// CSS order: top-left, top-right, bottom-right, bottom-left.
+const expandCorners = ([first, second = first, third = first, fourth = second]: string[]): string[] | undefined =>
+  first === undefined || second === undefined || third === undefined || fourth === undefined ? undefined : [first, second, third, fourth];
 
 export const cornersFromCss = (value: CSSProperties['borderRadius']): Corners | undefined => {
   if (value === undefined || value === '') return undefined;
-  const [first, second = first, third = first, fourth = second] = radiusValues(typeof value === 'number' ? `${value}px` : value);
-  if (first === undefined) return undefined;
-  return { topLeft: first, topRight: second, bottomRight: third, bottomLeft: fourth };
+  const [horizontal, vertical] = radiusValues(typeof value === 'number' ? `${value}px` : value);
+  const h = expandCorners(horizontal);
+  if (!isDefined(h)) return undefined;
+  const v = expandCorners(vertical);
+  // An elliptical corner keeps both radii, as its longhand takes them.
+  const corner = (index: number): string => isDefined(v) ? `${h[index]} ${v[index]}` : h[index] ?? '';
+  return { topLeft: corner(0), topRight: corner(1), bottomRight: corner(2), bottomLeft: corner(3) };
 };
+
+const definedCorners = (corners: Corners): Corners =>
+  Object.fromEntries(Object.entries(corners).filter(([, value]) => isDefined(value) && value !== ''));
+
+const cornersFromLonghands = (style: CSSProperties | undefined): Corners => definedCorners({
+  topLeft: style?.borderTopLeftRadius, topRight: style?.borderTopRightRadius, bottomRight: style?.borderBottomRightRadius, bottomLeft: style?.borderBottomLeftRadius,
+});
+
+const cornerCss = (value: string | number | undefined): string =>
+  typeof value === 'string' && /\s/.test(value.trim()) ? value : addPx(value ?? 0) ?? String(value);
+
+const cornerRadiusStyles = (corners: Corners | undefined): string => isDefined(corners)
+  ? `
+    border-top-left-radius: ${cornerCss(corners.topLeft)};
+    border-top-right-radius: ${cornerCss(corners.topRight)};
+    border-bottom-right-radius: ${cornerCss(corners.bottomRight)};
+    border-bottom-left-radius: ${cornerCss(corners.bottomLeft)};
+  `
+  : '';
+
+const RADIUS_PROPERTIES = ['borderRadius', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'] as const;
 
 export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss, activeCardStyleCss }: { model: ITabsComponentProps; cardStyleCss?: CSSProperties | undefined; activeCardStyleCss?: CSSProperties | undefined }) => {
   const tabType = model.tabType ?? 'card';
@@ -89,19 +126,24 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
   };
 
   // Corners facing the content stay square; a radius from the card's Style or Active Card Style wins.
-  const outerCorners = (corners: Corners | undefined): IBorderValue | undefined => isDefined(corners)
+  const outerCorners = (corners: Corners): Corners | undefined => Object.keys(corners).length > 0
     ? {
-      radiusType: 'custom',
-      radius: {
-        topLeft: isBottom || isRight ? 0 : corners.topLeft,
-        topRight: isBottom || isLeft ? 0 : corners.topRight,
-        bottomLeft: isTop || isRight ? 0 : corners.bottomLeft,
-        bottomRight: isTop || isLeft ? 0 : corners.bottomRight,
-      },
+      topLeft: isBottom || isRight ? 0 : corners.topLeft,
+      topRight: isBottom || isLeft ? 0 : corners.topRight,
+      bottomLeft: isTop || isRight ? 0 : corners.bottomLeft,
+      bottomRight: isTop || isLeft ? 0 : corners.bottomRight,
     }
     : undefined;
-  const cardRadius = outerCorners(cornersFromCss(cardStyleCss?.borderRadius) ?? cornersFromBorder(model.card?.border ?? model.border));
-  const activeCardRadius = outerCorners(cornersFromCss(activeCardStyleCss?.borderRadius));
+  const cardCorners: Corners = {
+    ...(cornersFromCss(cardStyleCss?.borderRadius) ?? cornersFromBorder(model.card?.border ?? model.border)),
+    ...cornersFromLonghands(cardStyleCss),
+  };
+  const activeOwnCorners: Corners = { ...cornersFromCss(activeCardStyleCss?.borderRadius), ...cornersFromLonghands(activeCardStyleCss) };
+  const cardRadius = outerCorners(cardCorners);
+  const activeCardRadius = Object.keys(activeOwnCorners).length > 0 ? outerCorners({ ...cardCorners, ...activeOwnCorners }) : undefined;
+  // The radius is applied above, with the content-facing corners square.
+  const cardCustomCss = cssPropertiesToString(omit(cardStyleCss, RADIUS_PROPERTIES));
+  const activeCardCustomCss = cssPropertiesToString(omit(activeCardStyleCss, RADIUS_PROPERTIES));
 
   const cardBackground = backgroundCss(model.card?.background);
   const activeMatchesContent = model.card?.activeMatchesContent === true;
@@ -125,12 +167,15 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
 
         ${/* Extra specificity beats antd's tab gutter rules. */ ''}
         > .ant-tabs-nav .ant-tabs-tab {
-          ${tabType === 'card' ? borderRadiusStyles(cardRadius) : ''}
+          ${tabType === 'card' ? cornerRadiusStyles(cardRadius) : ''}
           ${paddingStyles(model.card?.stylingBoxJson)}
+          ${cardCustomCss}
         }
 
         > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
-          ${tabType === 'card' ? borderRadiusStyles(activeCardRadius) : ''}
+          ${tabType === 'card' ? cornerRadiusStyles(activeCardRadius) : ''}
+          ${activeLook}
+          ${activeCardCustomCss}
         }
       }
 
@@ -183,8 +228,6 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
                   ${tabType === 'card' ? backgroundStyles(model.card?.background) : ''}
                   ${tabType === 'card' ? shadowStyles(model.shadow) : ''}
 
-                  ${cssPropertiesToString(cardStyleCss)}
-
                   .ant-tabs-tab-btn {
                       width: 100%;
                   }
@@ -197,9 +240,7 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
                   ${isBottom ? 'border-top-width: 0px;' : ''}
 
                   --primary-color: ${token.colorPrimary} !important;
-                  ${activeLook}
                   z-index: 2;
-                  ${cssPropertiesToString(activeCardStyleCss)}
               }
 
               .ant-tabs-tab.ant-tabs-tab-disabled {

@@ -1,7 +1,8 @@
 import { defaultStyles as containerDefaultStyles } from '@/designer-components/container/data';
-import { IComponentsContainer, IConfigurableFormComponent, IFlatComponentsStructure, IStyleValue } from '@/providers/form/models';
+import { IComponentsContainer, IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFormComponent, IStyleValue, ValueOrCodeEvaluator } from '@/providers/form/models';
 import { IContainerComponentProps } from '@/designer-components/container/interfaces';
 import { nanoid } from '@/utils/uuid';
+import { isDefined } from '@/utils/nullables';
 import { createHeaderTitle, HEADER_LAYOUT_NAME } from './utils';
 
 const isContainerWithComponents = (c: IConfigurableFormComponent): c is IConfigurableFormComponent & { components: IConfigurableFormComponent[] } =>
@@ -39,10 +40,22 @@ export const createHeaderRow = (id: string, parentId: string, name: string, comp
   version: HEADER_CONTAINER_VERSION,
 });
 
-export const createTitleHeader = (headerId: string, rowId: string, titleId: string, titleName: string, title: string): IComponentsContainer => ({
+export const createTitleHeader = (headerId: string, rowId: string, titleId: string, titleName: string, title: ValueOrCodeEvaluator<string>, rowName: string = HEADER_LAYOUT_NAME): IComponentsContainer => ({
   id: headerId,
-  components: [createHeaderRow(rowId, headerId, HEADER_LAYOUT_NAME, [createHeaderTitle({ id: titleId, parentId: rowId, name: titleName, content: title })], getTitleRowStyles())],
+  components: [createHeaderRow(rowId, headerId, rowName, [createHeaderTitle({ id: titleId, parentId: rowId, name: titleName, content: title })], getTitleRowStyles())],
 });
+
+// Component APIs are looked up by name, so a generated name must not take one already used in the form.
+export const uniqueComponentName = (flatStructure: IFlatComponentsStructure, baseName: string): string => {
+  const taken = new Set(Object.values(flatStructure.allComponents).map((c) => isConfigurableFormComponent(c) ? c.componentName : undefined));
+  if (!taken.has(baseName)) return baseName;
+  let index = 2;
+  while (taken.has(`${baseName}${index}`)) index++;
+  return `${baseName}${index}`;
+};
+
+export const isHeaderLayoutName = (name: string | undefined): boolean =>
+  isDefined(name) && new RegExp(`^${HEADER_LAYOUT_NAME}\\d*$`).test(name);
 
 const removeContents = (flatStructure: IFlatComponentsStructure, containerId: string): void => {
   (flatStructure.componentRelations[containerId] ?? []).forEach((id) => {
@@ -53,22 +66,24 @@ const removeContents = (flatStructure: IFlatComponentsStructure, containerId: st
   });
 };
 
-const register = (flatStructure: IFlatComponentsStructure, parentId: string, components: IConfigurableFormComponent[]): void => {
+// Components already in the markup keep their own subtree, which earlier migrations may have changed.
+export const registerInFlatMarkup = (flatStructure: IFlatComponentsStructure, parentId: string, components: IConfigurableFormComponent[]): void => {
   flatStructure.componentRelations[parentId] = components.map((c) => c.id);
   components.forEach((c) => {
+    const isNew = !isDefined(flatStructure.allComponents[c.id]);
     flatStructure.allComponents[c.id] = c;
     flatStructure.parents[c.id] = parentId;
-    register(flatStructure, c.id, isContainerWithComponents(c) ? c.components : []);
+    if (isNew) registerInFlatMarkup(flatStructure, c.id, isContainerWithComponents(c) ? c.components : []);
   });
 };
 
-export const replaceWithTitleHeader = (flatStructure: IFlatComponentsStructure, headerId: string, titleName: string, title: string): IComponentsContainer => {
+export const replaceWithTitleHeader = (flatStructure: IFlatComponentsStructure, headerId: string, titleName: string, title: ValueOrCodeEvaluator<string>): IComponentsContainer => {
   removeContents(flatStructure, headerId);
   return addTitleHeader(flatStructure, headerId, titleName, title);
 };
 
-export const addTitleHeader = (flatStructure: IFlatComponentsStructure, headerId: string, titleName: string, title: string): IComponentsContainer => {
-  const header = createTitleHeader(headerId, nanoid(), nanoid(), titleName, title);
-  register(flatStructure, headerId, header.components);
+export const addTitleHeader = (flatStructure: IFlatComponentsStructure, headerId: string, titleName: string, title: ValueOrCodeEvaluator<string>): IComponentsContainer => {
+  const header = createTitleHeader(headerId, nanoid(), nanoid(), uniqueComponentName(flatStructure, titleName), title, uniqueComponentName(flatStructure, HEADER_LAYOUT_NAME));
+  registerInFlatMarkup(flatStructure, headerId, header.components);
   return header;
 };
