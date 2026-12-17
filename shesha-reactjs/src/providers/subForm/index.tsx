@@ -46,7 +46,8 @@ import { AxiosResponse } from 'axios';
 import { ConfigurableItemIdentifier, configurableItemIdentifierToString, isConfigurableItemFullName } from '@/interfaces/configurableItems';
 import { IErrorInfo } from '@/interfaces/errorInfo';
 import { extractAjaxResponse, IAjaxResponse, IAjaxResponseBase } from '@/interfaces/ajaxResponse';
-import { getEntityTypeIdentifierQueryParams, getEntityTypeName, isEntityTypeIdEqual, isEntityTypeIdentifier } from '../metadataDispatcher/entities/utils';
+import { getEntityTypeIdentifierQueryParams, getEntityTypeName, isEntityTypeId, isEntityTypeIdEqual, isEntityTypeIdentifier } from '../metadataDispatcher/entities/utils';
+import { getEntityTypeFromMetadata } from './utils';
 import { IEntityTypeIdentifier } from '../sheshaApplication/publicApi/entities/models';
 import { IEntity, IGenericGetPayload } from '@/interfaces/gql';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
@@ -305,6 +306,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
     queryParams,
     onChange,
     entityType,
+    propertyName,
   } = props;
 
   const componentApi = useComponentApiProvider();
@@ -353,12 +355,23 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
     () => props.apiMode === 'entityName' ? entityType : classNameFromValue,
     [props.apiMode, entityType, classNameFromValue],
   );
-  // `apiMode` decides where the data comes from and only exists for the `api` data source. With the `form`
-  // data source the dynamic mode resolves from the configured/linked entity type, falling back to the type
-  // of the bound value. Scoped to the form resolution only, data fetching keeps using `internalEntityType`
+  // the bound property's type lets the dynamic mode resolve the form before data loads (e.g. in the designer)
+  const hostMetadata = useMetadataOrUndefined();
+  const configuredEntityType = isEntityTypeId(entityType) ? entityType : undefined;
+  const boundEntityType = useDeepCompareMemo(
+    () => isDefined(hostMetadata?.metadata) && !isNullOrWhiteSpace(propertyName)
+      ? getEntityTypeFromMetadata(propertyName, hostMetadata.metadata)
+      : undefined,
+    [hostMetadata?.metadata, propertyName],
+  );
+  // form resolution only, data fetching keeps using `internalEntityType`
   const dynamicFormEntityType = useDeepCompareMemo(
-    () => dataSource === 'form' ? (entityType ?? classNameFromValue) : internalEntityType,
-    [dataSource, entityType, classNameFromValue, internalEntityType],
+    () => dataSource === 'api' && props.apiMode === 'entityName'
+      ? internalEntityType
+      : dataSource === 'api'
+        ? (classNameFromValue ?? configuredEntityType ?? boundEntityType)
+        : (configuredEntityType ?? classNameFromValue ?? boundEntityType),
+    [dataSource, props.apiMode, configuredEntityType, classNameFromValue, internalEntityType, boundEntityType],
   );
   const prevRenderedEntityTypeForm = useRef<IRenderedDynamicForm | null>(null);
 

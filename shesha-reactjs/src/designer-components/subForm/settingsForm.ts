@@ -36,7 +36,8 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
                 visibleJs: apiDataSourceJs,
               })
               .addSettingsInput({ inputType: "entityTypeAutocomplete", propertyName: "entityType", label: "Entity Type", jsSetting: true,
-                visibleJs: 'return getSettingValue(data?.apiMode) === "entityName" && (getSettingValue(data?.dataSource) === "api" || getSettingValue(data?.formSelectionMode) === "dynamic");',
+                tooltip: "With 'Form Selection Mode' = 'Dynamic' the form is picked from the views of this entity type. Leave it empty to use the type of the bound property or of the loaded data",
+                visibleJs: 'return getSettingValue(data?.formSelectionMode) === "dynamic" || (getSettingValue(data?.dataSource) === "api" && getSettingValue(data?.apiMode) === "entityName");',
               })
               .addSettingsInput({ inputType: "codeEditor", propertyName: "properties", label: "Properties", language: "graphql", description: "Properties in GraphQL-like syntax",
                 jsSetting: true, mode: "inline", wrapInTemplate: false, visibleJs: 'return getSettingValue(data?.dataSource) === "api" && Boolean(getSettingValue(data?.entityType));',
