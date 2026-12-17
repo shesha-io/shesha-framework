@@ -62,8 +62,7 @@ namespace Shesha.Roles
             var result = await InternalAddToRoleAsync(person, role, new Dictionary<string, IScopeParameterValueModel>());
             if (!result.Succeeded) return result;
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            if (person.User != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(person.User.Id, person.User.TenantId);
+            await ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -101,6 +100,11 @@ namespace Shesha.Roles
             return await (await QueryAppointmentsAsync(person)).AnyAsync(a => a.Role == role);
         }
 
+        private async Task<ShaRoleAppointedPerson?> FindAppointmentAsync(Person person, ShaRole role)
+        {
+            return await (await QueryAppointmentsAsync(person)).FirstOrDefaultAsync();
+        }
+
         private async Task<ShaRoleResult<ShaRoleAppointedPerson>> InternalRemoveFromRoleAsync(Person person, ShaRole role)
         {
             var result = new ShaRoleResult<ShaRoleAppointedPerson>();
@@ -124,8 +128,7 @@ namespace Shesha.Roles
             var result = await InternalRemoveFromRoleAsync(person, role);
             if (!result.Succeeded) return result;
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            if (person.User != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(person.User.Id, person.User.TenantId);
+            await ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -144,8 +147,7 @@ namespace Shesha.Roles
             }
 
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            if (person.User != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(person.User.Id, person.User.TenantId);
+            await ClearPermissionsCacheAsync(person);
 
             return result;
         }
@@ -158,8 +160,7 @@ namespace Shesha.Roles
             var person = appointment.Person;
             await _roleAppointedPersonRepo.DeleteAsync(appointment.Id);
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            if (person?.User != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(person.User.Id, person.User.TenantId);
+            await ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -303,8 +304,7 @@ namespace Shesha.Roles
                 return result;
 
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            if (person.User != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(person.User.Id, person.User.TenantId);
+            await ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -316,9 +316,11 @@ namespace Shesha.Roles
             if (result.Succeeded == false) return result;
 
             // Check existing appointments
-            var alreadyAppointed = person != null && role != null && await IsInRoleAsync(person, role);
-            if (alreadyAppointed)
-                return result.AddError($"Person {person?.FullName} already in the Role {role?.Name}");
+            var existingAppointment = person != null && role != null
+                ? await FindAppointmentAsync(person, role)
+                : null;
+            if (existingAppointment != null)
+                return result.AddError(existingAppointment, $"Person {person?.FullName} already in the Role {role?.Name}");
 
             var appointment = new ShaRoleAppointedPerson() { Role = role.NotNull(), Person = person };
 
@@ -371,6 +373,10 @@ namespace Shesha.Roles
                     await _roleAppParamValueRepo.InsertAsync(newItem);
                 }
             }
+
+            await _unitOfWorkManager.Current.SaveChangesAsync();
+            
+            await ClearPermissionsCacheAsync(roleAppointment);
         }
 
         private async Task<IQueryable<RoleAppointmentParameterStaticValue>> QueryStaticParameterValuesAsync(ShaRoleAppointment roleAppointment, string parameterName) 
@@ -409,5 +415,19 @@ namespace Shesha.Roles
         }
 
         #endregion
+
+        private async Task ClearPermissionsCacheAsync(Person? person) 
+        {
+            var user = person?.User;
+
+            if (user != null)
+                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(user.Id, user.TenantId);
+        }
+        private async Task ClearPermissionsCacheAsync(ShaRoleAppointedPerson appointment)
+        {
+            var user = appointment.Person?.User;
+            if (user != null)
+                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(user.Id, user.TenantId);
+        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Shesha.Dto.Interfaces;
+﻿using Shesha.Domain.Attributes;
+using Shesha.Dto.Interfaces;
 using System;
 using System.ComponentModel.DataAnnotations;
 
@@ -12,7 +13,7 @@ namespace Shesha.Dto
         /// <summary>
         /// Module id
         /// </summary>
-        [Required]
+        [RequiredGuid]
         public Guid ModuleId { get; set; }
 
         /// <summary>
