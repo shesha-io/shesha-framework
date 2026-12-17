@@ -349,7 +349,9 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     if (!isRangeArrow) {
       if (e.key !== 'Shift') rangeFocusKeyRef.current = null;
       const isPlainArrow = (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey;
-      if (isPlainArrow && activeKey === null) {
+      const target = e.target;
+      const isEditableTarget = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable);
+      if (isPlainArrow && !isEditableTarget && activeKey === null) {
         const fromIdx = flatVisibleNodes.findIndex((n) => n.key === lastActiveKeyRef.current);
         if (fromIdx >= 0) {
           e.preventDefault();
