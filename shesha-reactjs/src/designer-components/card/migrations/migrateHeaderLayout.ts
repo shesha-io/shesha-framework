@@ -1,9 +1,8 @@
 import { SettingsMigrationContext } from "@/interfaces";
 import { nanoid } from "@/utils/uuid";
-import { isConfigurableFormComponent, ValueOrCodeEvaluator } from "@/providers/form/models";
-import { createHeaderTitle, HEADER_LAYOUT_NAME } from "@/designer-components/headerTitle/utils";
+import { isConfigurableFormComponent } from "@/providers/form/models";
+import { createHeaderTitle, getHeaderTitleContent, HEADER_LAYOUT_NAME } from "@/designer-components/headerTitle/utils";
 import { addTitleHeader, createHeaderRow, getExtraAreaStyles, getHeaderLayoutStyles, isHeaderLayoutName, registerInFlatMarkup, uniqueComponentName } from "@/designer-components/headerTitle/layout";
-import { isPropertySettings } from "@/designer-components/_settings/utils/utils";
 import { isDefined } from "@/utils/nullables";
 import { ICardComponentProps } from "../interfaces";
 
@@ -19,13 +18,11 @@ export const migrateCardHeaderLayout = (prev: ICardComponentProps, context: Sett
   const alreadyMigrated = header?.components?.some((c) => c.type === 'container' && isHeaderLayoutName(c.componentName)) === true ||
     (isDefined(header) && (flatStructure.componentRelations[header.id] ?? []).some((id) => {
       const component = flatStructure.allComponents[id];
-      return isConfigurableFormComponent(component) && isHeaderLayoutName(component.componentName);
+      return isConfigurableFormComponent(component) && component.type === 'container' && isHeaderLayoutName(component.componentName);
     }));
   if (alreadyMigrated) return prev;
 
-  // A JS-configured heading is moved as is, so the title still evaluates it.
-  const label: unknown = prev.label;
-  const heading: ValueOrCodeEvaluator<string> = typeof label === 'string' || isPropertySettings<string>(label) ? label : '';
+  const heading = getHeaderTitleContent(prev.label);
 
   const headerId = header?.id ?? nanoid();
   if (!isDefined(header)) flatStructure.parents[headerId] = prev.id;

@@ -10,7 +10,7 @@ import { GROUP_NON_COMPONENT_STYLE_KEYS, IThemeGroupStyle } from "@/providers/th
 import { DeviceTypes } from "@/providers/canvas/contexts";
 import { getThemeGroupStyle } from "@/providers/theme/defaults";
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues } from "@/utils/object";
-import { omit } from "lodash";
+import { isPlainObject, omit } from "lodash";
 
 export { isEmptyBackground };
 
@@ -20,6 +20,7 @@ export { isEmptyBackground };
  */
 export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
   if (!isDefined(groupStyle)) return undefined;
+  // Parts of the group style that are not a style of the component itself (the label font) never reach it.
   const ownGroupStyle: IStyleValue & Record<string, unknown> = { ...groupStyle };
   GROUP_NON_COMPONENT_STYLE_KEYS.forEach((key) => delete ownGroupStyle[key]);
   const nested = toolboxComponent?.nestedGroupStyles;
@@ -30,9 +31,6 @@ export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefin
   });
   return result;
 };
-
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // The theme's components entry is free-form JSON per component type, so only its plain-object shape is checked.
 export const asStyleValue = (value: unknown): (Record<string, unknown> & IStyleValue) | undefined =>

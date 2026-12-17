@@ -103,8 +103,8 @@ const TextFieldComponent: TextFieldComponentDefinition = {
     const inputProps: InputProps = {
       className: `sha-input ${styles.textField}`,
       placeholder: model.placeholder,
-      prefix: <>{isNotNullOrWhiteSpace(model.prefixIcon) && <ShaIcon iconName={model.prefixIcon} style={{ color: 'rgba(0,0,0,.45)' }} />}{model.prefix}</>,
-      suffix: <>{model.suffix}{isNotNullOrWhiteSpace(model.suffixIcon) && <ShaIcon iconName={model.suffixIcon as IconType} style={{ color: 'rgba(0,0,0,.45)' }} />}</>,
+      prefix: <>{isNotNullOrWhiteSpace(model.prefixIcon) && <ShaIcon iconName={model.prefixIcon} />}{model.prefix}</>,
+      suffix: <>{model.suffix}{isNotNullOrWhiteSpace(model.suffixIcon) && <ShaIcon iconName={model.suffixIcon as IconType} />}</>,
       size: model.size,
       disabled: model.disabled === true,
       spellCheck: model.spellCheck ?? false,

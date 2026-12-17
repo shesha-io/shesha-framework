@@ -105,3 +105,27 @@ describe('existing layout components keep their header look', () => {
     expect(style[nested]?.background).not.toMatchObject(color('#333333'));
   });
 });
+
+describe('card header line', () => {
+  const definition = getComponentDefinitions().get('card');
+  if (!definition) throw new Error('card is not registered');
+  const card = (own: Partial<IConfigurableFormComponent> = {}): IConfigurableFormComponent => upgradeComponent(
+    { id: 'card', type: 'card', propertyName: 'card', componentName: 'card', hidden: false, ...own } as IConfigurableFormComponent,
+    definition, undefined, getEmptyFlatMarkup(), true,
+  );
+  const headerBorder = (model: IConfigurableFormComponent, theme: IConfigurableTheme): IStyleValue['border'] =>
+    (getEffectiveStyle(model, 'desktop', theme, definition) as IStyleValue & { headerStyles?: IStyleValue }).headerStyles?.border;
+  const theme: IConfigurableTheme = { componentGroups: { layout: { headerStyles: { border: allBorder('#222222') } } } };
+
+  it('takes the theme header border over its default divider', () => {
+    const border = headerBorder(card(), theme);
+    expect(border?.borderType).toBe('all');
+    expect(border?.border?.all).toMatchObject({ color: '#222222' });
+    expect(border?.border?.bottom).toBeUndefined();
+  });
+
+  it('keeps its own bottom line over the theme header border', () => {
+    const own = { desktop: { headerStyles: { border: { border: { bottom: { color: '#ff0000' } } } } } } as Partial<IConfigurableFormComponent>;
+    expect(headerBorder(card(own), theme)?.border?.bottom).toMatchObject({ color: '#ff0000' });
+  });
+});

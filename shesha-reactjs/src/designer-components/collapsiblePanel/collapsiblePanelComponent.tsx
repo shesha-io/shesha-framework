@@ -35,6 +35,7 @@ import { getContainerName } from '@/components/formDesigner/containers/container
 const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
   styleGroup: 'common-containers',
   themeGroup: 'layout',
+  // The header follows the Layout Components theme as well as the body.
   nestedGroupStyles: { headerStyles: getHeaderGroupStyle },
   allowInherit: true,
   type: 'collapsiblePanel',

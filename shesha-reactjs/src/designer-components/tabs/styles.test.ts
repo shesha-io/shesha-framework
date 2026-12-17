@@ -1,4 +1,4 @@
-import { cornersFromCss } from './styles';
+import { cornersFromCss, cornersFromStyle } from './styles';
 
 describe('cornersFromCss', () => {
   it('expands one to four values in CSS order', () => {
@@ -24,5 +24,17 @@ describe('cornersFromCss', () => {
     expect(cornersFromCss(undefined)).toBeUndefined();
     expect(cornersFromCss('')).toBeUndefined();
     expect(cornersFromCss('   ')).toBeUndefined();
+  });
+});
+
+describe('cornersFromStyle', () => {
+  it('lets whichever radius is declared last win, as CSS does', () => {
+    expect(cornersFromStyle({ borderTopLeftRadius: 20, borderRadius: 5 })).toEqual({ topLeft: '5px', topRight: '5px', bottomRight: '5px', bottomLeft: '5px' });
+    expect(cornersFromStyle({ borderRadius: 5, borderTopLeftRadius: 20 })).toEqual({ topLeft: 20, topRight: '5px', bottomRight: '5px', bottomLeft: '5px' });
+  });
+
+  it('is empty when the style sets no radius', () => {
+    expect(cornersFromStyle({ color: 'red' })).toEqual({});
+    expect(cornersFromStyle(undefined)).toEqual({});
   });
 });

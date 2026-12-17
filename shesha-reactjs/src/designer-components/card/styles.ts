@@ -2,6 +2,7 @@ import { createStyles } from '@/styles';
 import { ICardComponentProps } from './interfaces';
 import { backgroundStyles, borderCss, borderSideOf, borderStyles, dimensionsStyles, fontStyles, marginStyles, paddingStyles, shadowStyles } from '../_common/styles/utils';
 import { isDefined } from '@/utils/nullables';
+import { removeUndefinedProperties } from '@/utils/array';
 import { getFullSizeComponentDimensions } from '@/components/formDesigner/utils/stylingUtils';
 
 export const useStyles = createStyles(({ css, cx, prefixCls }, model: ICardComponentProps) => {
@@ -9,7 +10,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, model: ICardCompo
 
   const header = model.headerStyles;
   // The header sits inside the card's border, so its border is drawn as the line under it; the editor sets only that side.
-  const headerBottom = { ...borderSideOf(header?.border, 'bottom'), ...Object.fromEntries(Object.entries(header?.border?.border?.bottom ?? {}).filter(([, v]) => isDefined(v))) };
+  const headerBottom = { ...borderSideOf(header?.border, 'bottom'), ...removeUndefinedProperties(header?.border?.border?.bottom ?? {}) };
   const headerBorder = header?.border?.hideBorder === true || Object.keys(headerBottom).length === 0 ? undefined : headerBottom;
   const headerDimensions = dimensionsStyles({ ...header?.dimensions, width: undefined, minWidth: undefined, maxWidth: undefined });
   const headerBackground = backgroundStyles(header?.background);

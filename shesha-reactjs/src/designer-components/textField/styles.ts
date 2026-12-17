@@ -15,7 +15,9 @@ export const useStyles = createStyles(({ css, cx, token }, model: ITextFieldComp
       ${fontStyles(model.font, model.styleCss)}
       ${inputBoxStyles}
 
-      .ant-input {
+      .ant-input,
+      .ant-input-prefix,
+      .ant-input-suffix {
         ${fontStyles(model.font, model.styleCss)}
       }
 

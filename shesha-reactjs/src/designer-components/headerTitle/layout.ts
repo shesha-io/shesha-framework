@@ -1,12 +1,9 @@
 import { defaultStyles as containerDefaultStyles } from '@/designer-components/container/data';
-import { IComponentsContainer, IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFormComponent, IStyleValue, ValueOrCodeEvaluator } from '@/providers/form/models';
+import { IComponentsContainer, IConfigurableFormComponent, IFlatComponentsStructure, isComponentsContainer, isConfigurableFormComponent, IStyleValue, ValueOrCodeEvaluator } from '@/providers/form/models';
 import { IContainerComponentProps } from '@/designer-components/container/interfaces';
 import { nanoid } from '@/utils/uuid';
 import { isDefined } from '@/utils/nullables';
 import { createHeaderTitle, HEADER_LAYOUT_NAME } from './utils';
-
-const isContainerWithComponents = (c: IConfigurableFormComponent): c is IConfigurableFormComponent & { components: IConfigurableFormComponent[] } =>
-  'components' in c && Array.isArray(c.components);
 
 export const getHeaderLayoutStyles = (): IStyleValue => containerDefaultStyles({
   display: 'flex', direction: 'horizontal', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between', gap: '8', width: '100%',
@@ -73,7 +70,7 @@ export const registerInFlatMarkup = (flatStructure: IFlatComponentsStructure, pa
     const isNew = !isDefined(flatStructure.allComponents[c.id]);
     flatStructure.allComponents[c.id] = c;
     flatStructure.parents[c.id] = parentId;
-    if (isNew) registerInFlatMarkup(flatStructure, c.id, isContainerWithComponents(c) ? c.components : []);
+    if (isNew) registerInFlatMarkup(flatStructure, c.id, isComponentsContainer(c) ? c.components : []);
   });
 };
 

@@ -56,12 +56,23 @@ export const cornersFromCss = (value: CSSProperties['borderRadius']): Corners | 
   return { topLeft: corner(0), topRight: corner(1), bottomRight: corner(2), bottomLeft: corner(3) };
 };
 
-const definedCorners = (corners: Corners): Corners =>
-  Object.fromEntries(Object.entries(corners).filter(([, value]) => isDefined(value) && value !== ''));
+const LONGHAND_CORNERS: Record<string, keyof Corners> = {
+  borderTopLeftRadius: 'topLeft', borderTopRightRadius: 'topRight', borderBottomRightRadius: 'bottomRight', borderBottomLeftRadius: 'bottomLeft',
+};
 
-const cornersFromLonghands = (style: CSSProperties | undefined): Corners => definedCorners({
-  topLeft: style?.borderTopLeftRadius, topRight: style?.borderTopRightRadius, bottomRight: style?.borderBottomRightRadius, bottomLeft: style?.borderBottomLeftRadius,
-});
+// Read in declaration order, so a later shorthand or longhand wins as it would in CSS.
+export const cornersFromStyle = (style: CSSProperties | undefined): Corners => {
+  let corners: Corners = {};
+  Object.entries(style ?? {}).forEach(([property, value]: [string, unknown]) => {
+    if (property === 'borderRadius') {
+      corners = { ...corners, ...cornersFromCss(typeof value === 'number' || typeof value === 'string' ? value : undefined) };
+      return;
+    }
+    const corner = LONGHAND_CORNERS[property];
+    if (isDefined(corner) && (typeof value === 'number' || (typeof value === 'string' && value !== ''))) corners[corner] = value;
+  });
+  return corners;
+};
 
 const cornerCss = (value: string | number | undefined): string =>
   typeof value === 'string' && /\s/.test(value.trim()) ? value : addPx(value ?? 0) ?? String(value);
@@ -134,16 +145,14 @@ export const useStyles = createStyles(({ css, cx, token }, { model, cardStyleCss
       bottomRight: isTop || isLeft ? 0 : corners.bottomRight,
     }
     : undefined;
-  const cardCorners: Corners = {
-    ...(cornersFromCss(cardStyleCss?.borderRadius) ?? cornersFromBorder(model.card?.border ?? model.border)),
-    ...cornersFromLonghands(cardStyleCss),
-  };
-  const activeOwnCorners: Corners = { ...cornersFromCss(activeCardStyleCss?.borderRadius), ...cornersFromLonghands(activeCardStyleCss) };
+  const cardCorners: Corners = { ...cornersFromBorder(model.card?.border ?? model.border), ...cornersFromStyle(cardStyleCss) };
+  const activeOwnCorners = cornersFromStyle(activeCardStyleCss);
   const cardRadius = outerCorners(cardCorners);
   const activeCardRadius = Object.keys(activeOwnCorners).length > 0 ? outerCorners({ ...cardCorners, ...activeOwnCorners }) : undefined;
-  // The radius is applied above, with the content-facing corners square.
-  const cardCustomCss = cssPropertiesToString(omit(cardStyleCss, RADIUS_PROPERTIES));
-  const activeCardCustomCss = cssPropertiesToString(omit(activeCardStyleCss, RADIUS_PROPERTIES));
+  // Card tabs get the radius from the corner rules, with the content-facing corners square; line tabs keep their own.
+  const customCss = (style: CSSProperties | undefined): string => cssPropertiesToString(tabType === 'card' ? omit(style, RADIUS_PROPERTIES) : style);
+  const cardCustomCss = customCss(cardStyleCss);
+  const activeCardCustomCss = customCss(activeCardStyleCss);
 
   const cardBackground = backgroundCss(model.card?.background);
   const activeMatchesContent = model.card?.activeMatchesContent === true;

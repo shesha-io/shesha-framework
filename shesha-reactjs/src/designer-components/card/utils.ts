@@ -1,5 +1,6 @@
 import { IStyleValue } from "@/providers/form/models";
 import { IFontValue } from "@/designer-components/_settings/utils/font/interfaces";
+import { BorderStyle } from "@/designer-components/_settings/utils/border/interfaces";
 import { DEFAULT_FONT_TYPE } from '@/designer-components/_settings/utils/font/utils';
 
 export const defaultStyles = (): IStyleValue => {
@@ -20,12 +21,15 @@ export const defaultStyles = (): IStyleValue => {
   };
 };
 
+const headerDivider = (): BorderStyle => ({ width: '1px', style: 'solid', color: '#f0f0f0' });
+
 const legacyHeadingFont = (): IFontValue => ({ type: DEFAULT_FONT_TYPE, size: 16, weight: '600', color: 'rgba(0, 0, 0, 0.88)', align: 'left' });
 
 export const defaultHeaderStyles = (): IStyleValue => ({
   font: legacyHeadingFont(),
   dimensions: { height: 'auto', minHeight: '56px', maxHeight: 'auto' },
-  border: { borderType: 'custom', radiusType: 'all', border: { bottom: { width: '1px', style: 'solid', color: '#f0f0f0' } } },
+  // Only the bottom side is drawn; as an all-sides value, a theme header border replaces it.
+  border: { borderType: 'all', radiusType: 'all', border: { all: headerDivider() } },
   stylingBoxJson: { _type: 'styleBox', paddingLeft: '24', paddingRight: '24', paddingTop: '0', paddingBottom: '0' },
 });
 
@@ -34,7 +38,7 @@ export const legacyHeaderStyles = (): IStyleValue => {
   const defaults = defaultHeaderStyles();
   return {
     ...defaults,
-    border: { ...defaults.border, hideBorder: false },
+    border: { borderType: 'custom', radiusType: 'all', border: { bottom: headerDivider() }, hideBorder: false },
     background: { type: 'color', color: 'transparent' },
   };
 };

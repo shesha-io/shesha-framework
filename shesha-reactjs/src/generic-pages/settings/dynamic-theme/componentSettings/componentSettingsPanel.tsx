@@ -116,6 +116,7 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
     const hardcodedDefaults = typeof componentDef?.getDefaultStyles === 'function' ? componentDef.getDefaultStyles() : {};
     // Only apply theme group styles if the component has an explicit themeGroup property
     const groupStyle = componentDef?.themeGroup !== undefined
+      // As at runtime: the Input Components font over its defaults, without the group's label font.
       ? getGroupStyleForComponent(getThemeGroupStyle(theme, componentDef.themeGroup), componentDef) ?? {}
       : {};
     return deepMergeValues(deepCopyViaJson(hardcodedDefaults) as object, groupStyle, deepMergeSkipUndefinedFunc);

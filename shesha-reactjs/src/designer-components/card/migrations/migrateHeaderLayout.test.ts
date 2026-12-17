@@ -85,6 +85,16 @@ describe('migrateCardHeaderLayout', () => {
     expect(flat.parents[titleIds[0] ?? '']).toBe(rowId);
   });
 
+  it('migrates a header holding a non-container named like a header layout', () => {
+    const flat = getEmptyFlatMarkup();
+    const lookalike = { ...button, id: 'btn', componentName: 'headerLayout2' } as IConfigurableFormComponent;
+    flat.allComponents['btn'] = lookalike;
+    flat.componentRelations['header'] = ['btn'];
+    const result = migrateCardHeaderLayout({ ...oldCard(), header: { id: 'header', components: [] } }, { flatStructure: flat, componentId: 'card' });
+    expect(result.header?.components?.[0]?.type).toBe('container');
+    expect(flat.allComponents['btn'].parentId).not.toBe('header');
+  });
+
   it('links a header it creates to the card', () => {
     const flat = getEmptyFlatMarkup();
     const { header: _header, ...noHeader } = oldCard();
