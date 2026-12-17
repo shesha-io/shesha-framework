@@ -351,7 +351,8 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
       const isPlainArrow = (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey;
       const target = e.target;
       const isEditableTarget = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable);
-      if (isPlainArrow && !isEditableTarget && activeKey === null) {
+      const isFromTree = target instanceof Node && e.currentTarget.contains(target);
+      if (isPlainArrow && isFromTree && !isEditableTarget && activeKey === null) {
         const fromIdx = flatVisibleNodes.findIndex((n) => n.key === lastActiveKeyRef.current);
         if (fromIdx >= 0) {
           e.preventDefault();
