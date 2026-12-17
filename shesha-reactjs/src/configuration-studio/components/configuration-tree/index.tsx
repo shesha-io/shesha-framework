@@ -345,14 +345,15 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   // Intercepted in the capture phase so rc-tree's own arrow-key focus handling never runs for this event.
   const handleTreeKeyDownCapture: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     const isRangeArrow = e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp');
+    const target = e.target;
+    const isEditableTarget = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable);
+    const isFromTree = target instanceof Node && e.currentTarget.contains(target);
+    const isTreeNavigation = isFromTree && !isEditableTarget;
 
     if (!isRangeArrow) {
       if (e.key !== 'Shift') rangeFocusKeyRef.current = null;
       const isPlainArrow = (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey;
-      const target = e.target;
-      const isEditableTarget = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable);
-      const isFromTree = target instanceof Node && e.currentTarget.contains(target);
-      if (isPlainArrow && isFromTree && !isEditableTarget && activeKey === null) {
+      if (isPlainArrow && isTreeNavigation && activeKey === null) {
         const fromIdx = flatVisibleNodes.findIndex((n) => n.key === lastActiveKeyRef.current);
         if (fromIdx >= 0) {
           e.preventDefault();
@@ -364,6 +365,8 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
       }
       return;
     }
+
+    if (!isTreeNavigation) return;
 
     e.preventDefault();
     e.stopPropagation();
