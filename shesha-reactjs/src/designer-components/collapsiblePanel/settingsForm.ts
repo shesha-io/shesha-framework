@@ -41,7 +41,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
                       .stdDimensionsPanel('headerStyles.dimensions', ['width', 'minWidth', 'maxWidth'])
                       .stdBorderPanel(removeStyleRouter !== true, 'headerStyles.border', 'radius')
                       .stdBackgroundPanel(removeStyleRouter !== true, 'headerStyles.background')
-                      .stdMarginPaddingPanel('headerStyles.stylingBoxJson'),
+                      .stdPaddingPanel('headerStyles.stylingBoxJson'),
                     // .stdCustomStylePanel(undefined, 'headerStyles.style'),
                     true,
                     )
@@ -83,7 +83,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
                     .stdDimensionsPanel('headerStyles.dimensions', ['width', 'minWidth', 'maxWidth'])
                     .stdBorderPanel(removeStyleRouter !== true, 'headerStyles.border', 'radius')
                     .stdBackgroundPanel(removeStyleRouter !== true, 'headerStyles.background')
-                    .stdMarginPaddingPanel('headerStyles.stylingBoxJson'),
+                    .stdPaddingPanel('headerStyles.stylingBoxJson'),
                   // .stdCustomStylePanel(undefined, 'headerStyles.style'),
                   true,
                   )

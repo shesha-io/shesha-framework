@@ -7,7 +7,7 @@ const CANVAS_PREVIEW_BACKGROUND = '#ffffff';
 const CANVAS_PREVIEW_BORDER = '#f0f0f0';
 const CANVAS_PREVIEW_TEXT = 'rgba(0, 0, 0, 0.88)';
 
-export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) => {
+export const useStyles = createStyles(({ css, cx, token }, theme?: IConfigurableTheme) => {
   const appearanceForm = cx(
     'sha-appearance-form',
     css`
@@ -85,6 +85,10 @@ export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) 
         padding: 8px;
       }
 
+      .ant-tabs-nav {
+        margin-bottom: 0px;
+      }
+
       .ant-tabs-body-holder {
         padding: 8px;
 
@@ -115,12 +119,20 @@ export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) 
         }
       }
 
-      .ant-card {
-        padding: 8px;
+      /* Not a previewed Card component, whose configured look must stay. */
+      .ant-card:not(.sha-card-component):not(.theme-card-menu) {
+        height: 100%;
+        max-height: 450px;
+        /* The body scrolls, not the card, so content does not slide over the card's padding. */
+        display: flex;
+        flex-direction: column;
+        overflow-y: hidden;
 
-        .ant-card-head {
+        > .ant-card-head {
+          flex-shrink: 0;
           min-height: 40px;
           padding: 8px;
+          margin-bottom: 4px;
 
           .ant-card-head-title {
             font-size: 14px;
@@ -128,8 +140,13 @@ export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) 
           }
         }
 
-        .ant-card-body {
-          padding: 8px;
+        > .ant-card-body {
+          padding: 16px;
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          ${sheshaStyles.thinScrollbars}
         }
       }
 
@@ -212,17 +229,19 @@ export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) 
     'preview-section',
     css`
       padding: 16px;
+      min-height: 250px;
       background: ${theme?.layoutBackground ?? CANVAS_PREVIEW_BACKGROUND};
       border-radius: 8px;
       border: 1px solid ${CANVAS_PREVIEW_BORDER};
       color: ${CANVAS_PREVIEW_TEXT};
 
-      .ant-card-head {
+      /* Direct children only: a previewed Card component inside must keep its look. */
+      > .ant-card-head {
         color: ${CANVAS_PREVIEW_TEXT};
         border-bottom-color: ${CANVAS_PREVIEW_BORDER};
       }
 
-      .ant-card-body {
+      > .ant-card-body {
         background: transparent;
       }
     `,
@@ -231,15 +250,77 @@ export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) 
   const themeCardSettings = cx(
     'theme-card',
     css`
-      height: 450px;
+      min-height: 350px;
+    `,
+  );
+
+  const componentEditors = cx(
+    'theme-component-editors',
+    css`
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      > .theme-card {
+        flex: 0 1 auto;
+      }
+
+      > .preview-section {
+        flex: 1 1 0;
+      }
+    `,
+  );
+
+  const groupEditors = cx(
+    'theme-group-editors',
+    css`
+      min-height: 350px;
+      max-height: 450px;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      ${sheshaStyles.thinScrollbars}
+
+      > * {
+        flex-shrink: 1;
+      }
+    `,
+  );
+
+  const groupSettingsSection = cx(
+    'theme-group-settings-section',
+    css`
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid ${token.colorBorderSecondary};
     `,
   );
 
   const themeCardMenu = cx(
-    'theme-card',
+    'theme-card-menu',
     css`
-      height: 200px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: hidden;
+      padding: 4px;
+      
+      > .ant-card-head {
+        flex-shrink: 0;
+        min-height: 40px;
+        padding: 4px;
+        margin-bottom: 4px;
+      }
+
+      > .ant-card-body {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          ${sheshaStyles.thinScrollbars}
+        }
     `,
   );
 
@@ -286,6 +367,9 @@ export const useStyles = createStyles(({ css, cx }, theme?: IConfigurableTheme) 
   );
 
   return {
+    groupEditors,
+    componentEditors,
+    groupSettingsSection,
     groupComponentsHelpIcon,
     groupComponentsHelp,
     themeParameters,

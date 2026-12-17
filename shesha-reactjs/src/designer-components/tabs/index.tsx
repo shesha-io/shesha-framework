@@ -2,8 +2,8 @@ import ComponentsContainer from '@/components/formDesigner/containers/components
 import { useState, useEffect } from 'react';
 import { ShaIcon } from '@/components/shaIcon';
 import { FolderOutlined } from '@ant-design/icons';
-import { IFormComponentContainer } from '@/providers/form/models';
-import { ITabPaneProps, ITabsComponentProps, ITabsComponentPropsV0, TabsComponentDefinition } from './models';
+import { IConfigurableFormComponent, IFormComponentContainer, IStyleValue } from '@/providers/form/models';
+import { ICardProps, ITabPaneProps, ITabsComponentProps, ITabsComponentPropsV0, TabsComponentDefinition } from './models';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName, migrateReadOnly, migrateStylingBoxToJson } from '@/designer-components/_common-migrations/migrateSettings';
 import { nanoid } from '@/utils/uuid';
 import { Tabs, TabsProps } from 'antd';
@@ -13,7 +13,8 @@ import ParentProvider from '@/providers/parentProvider/index';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { removeComponents } from '../_common-migrations/removeComponents';
 import { getSettings } from './settingsForm';
-import { defaultCardStyles, defaultStyles, tabPosition2TabPlacement } from './utils';
+import { defaultCardStyles, defaultStyles, legacyCardStyles, tabPosition2TabPlacement } from './utils';
+import { getHeaderGroupStyle } from '../_common/styles/headerStyles';
 import { useStyles } from './styles';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { isNonEmptyArray } from '@/utils/array';
@@ -31,11 +32,15 @@ import { getComponentDisplayName } from '@/components/formDesigner/containers/co
 
 import apiCode from "../../componentsApi/componentApi.ts?raw";
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
+import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 
 type TabItem = Required<TabsProps>['items'][number];
 
+const previewText = (tabId: string, content: string): IConfigurableFormComponent => getPreviewSampleText(`${tabId}-text`, tabId, content);
+
 const TabsComponent: TabsComponentDefinition = {
   themeGroup: 'layout',
+  nestedGroupStyles: { card: getHeaderGroupStyle },
   allowInherit: true,
   type: 'tabs',
   isInput: false,
@@ -215,8 +220,37 @@ const TabsComponent: TabsComponentDefinition = {
           return migratePermissionsToVisiblePermissions(migrateHiddenToVisible<ITabPaneProps>(newTab, true));
         }) };
       return migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(newModel)));
+    })
+    // Existing tabs keep the selected tab's old look.
+    .add<ITabsComponentProps>(12, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
+      const matchContent = (styles: (IStyleValue & ICardProps) | undefined): (IStyleValue & ICardProps) | undefined =>
+        isDefined(styles) ? { ...styles, card: { ...styles.card, activeMatchesContent: true } } : styles;
+      return { ...prev, card: { ...prev.card, activeMatchesContent: true }, desktop: matchContent(prev.desktop ?? {}), tablet: matchContent(prev.tablet), mobile: matchContent(prev.mobile) };
+    })
+    .add<ITabsComponentProps>(13, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
+      // Tablet and mobile fall back to desktop, so their pinned look starts from it.
+      const pinCard = (styles: (IStyleValue & ICardProps) | undefined, inherited?: IStyleValue & ICardProps): IStyleValue & ICardProps =>
+        ({ ...styles, card: { ...legacyCardStyles(prev, { ...inherited, ...styles }), ...inherited?.card, ...styles?.card } });
+      return { ...prev, desktop: pinCard(prev.desktop), tablet: pinCard(prev.tablet, prev.desktop), mobile: pinCard(prev.mobile, prev.desktop) };
     }),
   settingsFormMarkup: getSettings,
+  // Two sample tabs, so the tab strip shows both states.
+  previewConfiguration: {
+    type: 'tabs',
+    id: 'tabs-preview',
+    componentName: 'tabsPreview',
+    propertyName: 'tabsPreview',
+    version: 'latest',
+    tabType: 'card',
+    tabPosition: 'top',
+    defaultActiveKey: 'tabs-preview-1',
+    tabs: [
+      { id: 'tabs-preview-1', key: 'tabs-preview-1', name: 'tab1', title: 'Tab 1', visible: true, editMode: 'inherited', components: [previewText('tabs-preview-1', 'Tab 1 content')] },
+      { id: 'tabs-preview-2', key: 'tabs-preview-2', name: 'tab2', title: 'Tab 2', visible: true, editMode: 'inherited', components: [previewText('tabs-preview-2', 'Tab 2 content')] },
+    ],
+  } satisfies ITabsComponentProps,
   customContainerNames: ['tabs'],
   getContainers: (model) => {
     return model.tabs.map<IFormComponentContainer>((t) => ({ id: t.id }));

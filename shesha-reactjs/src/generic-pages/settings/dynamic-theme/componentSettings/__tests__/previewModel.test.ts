@@ -72,7 +72,6 @@ describe('getPreviewComponentModel', () => {
       displayPropName: 'city',
       fields: ['city'],
       size: 'small',
-      desktop: { size: 'small' },
     });
   });
 
@@ -110,7 +109,7 @@ describe('getPreviewComponentModel', () => {
 
   it('returns the declared preview configuration, at the small size, for a component with no extras', () => {
     expect(getPreviewComponentModel(makeDefinition('textField', textFieldPreviewConfiguration)))
-      .toEqual({ ...textFieldPreviewConfiguration, size: 'small', desktop: { size: 'small' } });
+      .toEqual({ ...textFieldPreviewConfiguration, size: 'small' });
   });
 });
 
@@ -178,6 +177,83 @@ describe('getPreviewComponentModel - variants', () => {
   });
 });
 
+describe('preview styles come from the theme', () => {
+  it('renders every preview at the small size, as a fallback under the defaults and the theme', () => {
+    const model = getPreviewComponentModel(makeDefinition('textField'));
+    expect(model.size).toBe('small');
+    // Not a device style: that would override the theme's size.
+    expect(model.desktop).toBeUndefined();
+  });
+
+  it('drops the per-device styles of a preview configuration, which would override the theme', () => {
+    const styled = { type: 'textField', id: 'x', propertyName: 'x', version: 'latest', desktop: { font: { color: 'red' } }, tablet: { size: 'large' }, mobile: {} } as IConfigurableFormComponent;
+    const model = getPreviewComponentModel(makeDefinition('textField', styled));
+    expect(model).not.toHaveProperty('desktop');
+    expect(model).not.toHaveProperty('tablet');
+    expect(model).not.toHaveProperty('mobile');
+  });
+
+  it('keeps the small size and no device styles on each variant', () => {
+    const [variant] = getPreviewVariants('dropdown') ?? [];
+    const model = getPreviewComponentModel(makeDefinition('dropdown'), variant);
+    expect(model.size).toBe('small');
+    expect(model.desktop).toBeUndefined();
+  });
+
+  it('renders the Data Table on its own, as on the Components tab, with no device styles', () => {
+    const definition = getComponentDefinitions().get('datatable');
+    if (!definition) throw new Error('datatable is not registered');
+    const table = getPreviewComponentModel(definition);
+    expect(table.type).toBe('datatable');
+    expect(table.size).toBe('small');
+    expect(table.desktop).toBeUndefined();
+  });
+
+  it.each(['textField', 'textArea', 'numberField', 'button', 'statusTag', 'card', 'collapsiblePanel', 'tabs'])('%s declares a preview configuration', (type) => {
+    expect(getComponentDefinitions().get(type)?.previewConfiguration).toBeDefined();
+  });
+
+  it.each(['card', 'collapsiblePanel', 'tabs', 'button'])('%s preview configuration holds no styles of its own', (type) => {
+    const configuration = getComponentDefinitions().get(type)?.previewConfiguration as unknown as Record<string, unknown>;
+    ['desktop', 'tablet', 'mobile', 'font', 'border', 'background', 'shadow', 'dimensions', 'stylingBoxJson', 'headerStyles'].forEach((key) =>
+      expect(configuration).not.toHaveProperty(key));
+  });
+});
+
+describe('getPreviewComponentModel - layout components', () => {
+  type Container = { id: string; components?: IConfigurableFormComponent[] };
+  type Layout = IConfigurableFormComponent & { header?: Container; content?: Container; tabs?: Container[] };
+  const definitionOf = (type: string): IToolboxComponent => {
+    const definition = getComponentDefinitions().get(type);
+    if (!definition) throw new Error(`no ${type}`);
+    return definition;
+  };
+
+  it.each(['card', 'collapsiblePanel'])('%s has a header title in its header row and sample content in its body', (type) => {
+    const model = getPreviewComponentModel(definitionOf(type)) as Layout;
+    const rowId = model.header?.components?.[0]?.id;
+    expect(model.header?.components).toEqual([expect.objectContaining({
+      type: 'container', parentId: model.header?.id,
+      components: [expect.objectContaining({ type: 'headerTitle', content: definitionOf(type).name, parentId: rowId })],
+    })]);
+    expect(model.content?.components).toEqual([expect.objectContaining({ type: 'text', parentId: model.content?.id })]);
+  });
+
+  it.each(['card', 'collapsiblePanel', 'tabs'])('%s sample content is black text', (type) => {
+    const model = getPreviewComponentModel(definitionOf(type)) as Layout;
+    const samples = type === 'tabs' ? (model.tabs ?? []).flatMap((tab) => tab.components ?? []) : model.content?.components ?? [];
+    expect(samples.length).toBeGreaterThan(0);
+    samples.forEach((sample) => expect(sample).toMatchObject({ contentType: 'custom', font: { color: '#000' } }));
+  });
+
+  it('tabs have sample content in every tab', () => {
+    const model = getPreviewComponentModel(definitionOf('tabs')) as Layout;
+    model.tabs?.forEach((tab) => {
+      expect(tab.components).toEqual([expect.objectContaining({ type: 'text', parentId: tab.id })]);
+    });
+  });
+});
+
 describe('getDataTablePreviewModel', () => {
   const definition = getComponentDefinitions().get('datatable');
   if (!definition) throw new Error('datatable is not registered');
@@ -196,25 +272,5 @@ describe('getDataTablePreviewModel', () => {
     expect((table?.['items'] as Array<{ propertyName: string }>).map((c) => c.propertyName)).toEqual(['name', 'email', 'city']);
     // A default the table only gets from its initModel/migrations.
     expect(table?.['canEditInline']).toBe('no');
-  });
-});
-
-describe('preview size', () => {
-  it('renders every preview at the small size', () => {
-    const model = getPreviewComponentModel(makeDefinition('textField'));
-    expect(model.size).toBe('small');
-    expect(model.desktop?.size).toBe('small');
-  });
-
-  it('keeps the small size on each variant', () => {
-    const [variant] = getPreviewVariants('dropdown') ?? [];
-    expect(getPreviewComponentModel(makeDefinition('dropdown'), variant).desktop?.size).toBe('small');
-  });
-
-  it('renders the sample Data Table at the small size', () => {
-    const definition = getComponentDefinitions().get('datatable');
-    if (!definition) throw new Error('datatable is not registered');
-    const [table] = (getDataTablePreviewModel(definition) as unknown as { components: IConfigurableFormComponent[] }).components;
-    expect(table?.size).toBe('small');
   });
 });

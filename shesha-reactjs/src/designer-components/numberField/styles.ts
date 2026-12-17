@@ -70,6 +70,7 @@ export const useStyles = createStyles(({ css, cx }, model: INumberFieldComponent
 
       .ant-input-number-suffix {
         ${!hasSuffix && 'display: none;'}
+        ${fontStyles(model.font, model.styleCss)}
         margin-inline-end: unset !important;
         margin-inline-start: 0px !important;
         margin-right: 4px !important;
@@ -84,6 +85,7 @@ export const useStyles = createStyles(({ css, cx }, model: INumberFieldComponent
 
       .ant-input-number-prefix {
         ${!hasPrefix && 'display: none;'}
+        ${fontStyles(model.font, model.styleCss)}
         margin-inline-end: 0px !important;
         margin-left: 8px !important ;
         position: relative !important;

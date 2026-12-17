@@ -72,18 +72,22 @@ export interface IConfigurableTheme {
   componentGroups?: Partial<Record<ThemeComponentGroup, IThemeGroupStyle>>;
 }
 
+/** Only Header Defaults overrides are stored here; headers otherwise follow the body style. */
+export const GROUP_HEADER_STYLES_KEY = 'headerStyles';
+
 /**
  * Style of a theme component group. Besides the style its components inherit, a group carries styles
- * for parts that are not components themselves - the label font - which are kept out of the
- * components' own style (see `getGroupStyleForComponent`).
+ * for parts that are not components themselves - the label font and the header defaults - which are
+ * kept out of the components' own style (see `getGroupStyleForComponent`).
  */
 export type IThemeGroupStyle = IStyleValue & {
+  [GROUP_HEADER_STYLES_KEY]?: IStyleValue | undefined;
   /** Font of form item labels (Input Components group); unset parts take the label defaults. */
   labelFont?: IFontValue | undefined;
 };
 
 /** Keys of {@link IThemeGroupStyle} that style something other than the group's components. */
-export const GROUP_NON_COMPONENT_STYLE_KEYS = ['labelFont'] as const;
+export const GROUP_NON_COMPONENT_STYLE_KEYS = [GROUP_HEADER_STYLES_KEY, 'labelFont'] as const;
 
 export interface IThemeStateContext {
   readonly theme: IConfigurableTheme;

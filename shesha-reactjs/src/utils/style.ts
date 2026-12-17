@@ -4,11 +4,14 @@ import { executeScriptSync } from '@/providers/form/utils';
 import { IPropertySetting } from '..';
 import { getStyleBoxValue } from "@/designer-components/styleBox/utils";
 import { IConfigurableFormComponent, IStyleValue, IToolboxComponent } from "@/interfaces";
+import { isEmptyBackground } from "@/designer-components/_settings/utils/background/utils";
 import { IConfigurableTheme } from "@/providers";
 import { GROUP_NON_COMPONENT_STYLE_KEYS, IThemeGroupStyle } from "@/providers/theme/contexts";
 import { DeviceTypes } from "@/providers/canvas/contexts";
 import { getThemeGroupStyle } from "@/providers/theme/defaults";
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues } from "@/utils/object";
+
+export { isEmptyBackground };
 
 /**
  * A component's theme group style, extended with the parts its nested style values inherit (see
@@ -28,6 +31,40 @@ export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefin
   return result;
 };
 
+// The theme's components entry is free-form JSON per component type, so only its plain-object shape is checked.
+export const isStyleValue = (value: unknown): value is IStyleValue =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// Nested styles inherit the component's theme body as they do the group's, so the component layer wins for them too.
+export const getComponentThemeStyle = (componentStyle: IStyleValue | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
+  const nested = toolboxComponent?.nestedGroupStyles;
+  if (!isDefined(componentStyle) || !isDefined(nested)) return componentStyle;
+  const inherited: IStyleValue & Record<string, unknown> = {};
+  Object.entries(nested).forEach(([propertyName, pick]) => {
+    const body: IThemeGroupStyle & Record<string, unknown> = { ...componentStyle };
+    delete body[propertyName];
+    // The merge below mutates its target.
+    inherited[propertyName] = deepCopyViaJson(pick(body));
+  });
+  return deepMergeValues(inherited, deepCopyViaJson(componentStyle), deepMergeSkipUndefinedFunc);
+};
+
+// An empty background (e.g. `{ type: 'color' }`) must not replace the one inherited from lower layers.
+export const withoutEmptyBackgrounds = <T extends object | undefined>(style: T): T => {
+  if (!isDefined(style)) return style;
+  const dropBackground = 'background' in style && isEmptyBackground(style.background);
+  const cleanedNested: Record<string, object> = {};
+  Object.entries(style).forEach(([key, value]: [string, unknown]) => {
+    if (key === 'background' || !isDefined(value) || typeof value !== 'object' || Array.isArray(value) || !('background' in value)) return;
+    const cleaned = withoutEmptyBackgrounds(value);
+    if (cleaned !== value) cleanedNested[key] = cleaned;
+  });
+  if (!dropBackground && Object.keys(cleanedNested).length === 0) return style;
+  const result: Record<string, unknown> = Object.assign({}, style, cleanedNested);
+  if (dropBackground) delete result['background'];
+  return result as T;
+};
+
 export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDevice: DeviceTypes, theme?: IConfigurableTheme | undefined, toolboxComponent?: IToolboxComponent | undefined, isSettingsForm: boolean = false): IStyleValue => {
   // for settings form components should use their own styles
   if (isSettingsForm === true)
@@ -39,15 +76,16 @@ export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDe
   const defStyle = deepCopyViaJson(toolboxComponent?.getDefaultStyles?.() ?? { styleCss: {} }) as IStyleValue;
   // Only apply theme group styles if the component has an explicit themeGroup property
   const groupStyle = toolboxComponent?.themeGroup !== undefined
-    ? getGroupStyleForComponent(getThemeGroupStyle(theme, toolboxComponent.themeGroup), toolboxComponent)
+    ? withoutEmptyBackgrounds(getGroupStyleForComponent(getThemeGroupStyle(theme, toolboxComponent.themeGroup), toolboxComponent))
     : undefined;
   const groupDefStyle: IStyleValue = isDefined(groupStyle)
     ? deepMergeValues(defStyle, groupStyle, deepMergeSkipUndefinedFunc)
     : defStyle;
 
   // + Theme component styles (per-type override wins over the group default)
+  const componentThemeStyle: unknown = theme?.components?.[model.type];
   const themeDefStyle: IStyleValue = isDefined(theme?.components)
-    ? deepMergeValues(groupDefStyle, theme.components[model.type] as IStyleValue, deepMergeSkipUndefinedFunc)
+    ? deepMergeValues(groupDefStyle, getComponentThemeStyle(withoutEmptyBackgrounds(isStyleValue(componentThemeStyle) ? componentThemeStyle : undefined), toolboxComponent), deepMergeSkipUndefinedFunc)
     : groupDefStyle;
 
   // Default styles + Theme component styles + Desktop component styles
