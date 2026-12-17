@@ -1,4 +1,5 @@
 ﻿using Shesha.ConfigurationItems.Distribution;
+using System.Collections.Generic;
 
 namespace Shesha.Roles.Distribution.Dto
 {
@@ -7,5 +8,6 @@ namespace Shesha.Roles.Distribution.Dto
     /// </summary>
     public class DistributedRoleType : DistributedConfigurableItemBase
     {
+        public List<string>? RequiredPermissions { get; set; }
     }
 }

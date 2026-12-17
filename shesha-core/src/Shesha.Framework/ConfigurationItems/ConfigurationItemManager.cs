@@ -343,7 +343,7 @@ namespace Shesha.ConfigurationItems
         /// <param name="name">Item name</param>
         public async Task<ConfigurationItem?> FindAsync(string module, string name) 
         {
-            return await Repository.GetByByFullName(module, name).FirstOrDefaultAsync();
+            return await Repository.GetQueryByFullName(module, name).FirstOrDefaultAsync();
         }
 
         /// <summary>

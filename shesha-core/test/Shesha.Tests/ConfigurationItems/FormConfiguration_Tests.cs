@@ -256,7 +256,7 @@ namespace Shesha.Tests.ConfigurationItems
             {
                 var dstModule = await GetOrCreateModuleAsync(dstModuleRepo, srcModule.Name);
 
-                var existingForm = await dstFormRepo.GetByByFullName(srcModule.Name, srcForm.Name).FirstOrDefaultAsync();
+                var existingForm = await dstFormRepo.GetQueryByFullName(srcModule.Name, srcForm.Name).FirstOrDefaultAsync();
                 if (existingForm != null)
                 {
                     await dstFormRepo.DeleteAsync(existingForm);
@@ -283,7 +283,7 @@ namespace Shesha.Tests.ConfigurationItems
 
             using (var uow = uowManager.Begin())
             {
-                var dstForm = await dstFormRepo.GetByByFullName(srcModule.Name, srcForm.Name).FirstOrDefaultAsync();
+                var dstForm = await dstFormRepo.GetQueryByFullName(srcModule.Name, srcForm.Name).FirstOrDefaultAsync();
 
                 var formsCountBeforeImport = await dstFormRepo.CountAsync();
                 var revisionsCountBeforeImport = await dstFormRevisionRepo.CountAsync(e => e.ConfigurationItem == dstForm);
