@@ -8,9 +8,7 @@ namespace Shesha.Migrations.ConfigurationStudio
     {
         public override void Up()
         {
-			Execute.Sql("drop view frwk.vw_actual_role_appointment_param_values");
-
-            IfDatabase("SqlServer").Execute.Sql(@"create view frwk.vw_actual_role_appointment_param_values as
+            IfDatabase("SqlServer").Execute.Sql(@"create or alter view frwk.vw_actual_role_appointment_param_values as
 select 
 	pv.id,
 	app.id as appointment_id,
@@ -18,12 +16,12 @@ select
 	rm.name as role_id_module,
 	app.person_id,
 	sp.name as param_name,
-	sp.normalized_name as param_normalized_name,
 	sp.entity_type_module,
 	sp.entity_type_name,
 	pv.value,
 	pv.value_type,
-	(case pv.value_type when 'global' then 1 else 0 end) as is_global
+	(case pv.value_type when 'global' then 1 else 0 end) as is_global,
+    sp.normalized_name as param_normalized_name
 from 
 	frwk.role_appointments app
 	
@@ -43,7 +41,7 @@ where
 	and app.is_deleted = 0
 	and (sp.allow_global_appointments = 1 or pv.value_type <> 'global')");
 
-            IfDatabase("PostgreSql").Execute.Sql(@"create view frwk.vw_actual_role_appointment_param_values as
+            IfDatabase("PostgreSql").Execute.Sql(@"create or replace view frwk.vw_actual_role_appointment_param_values as
 select 
 	pv.id,
 	app.id as appointment_id,
@@ -51,12 +49,12 @@ select
 	rm.name as role_id_module,
 	app.person_id,
 	sp.name as param_name,
-	sp.normalized_name as param_normalized_name,
 	sp.entity_type_module,
 	sp.entity_type_name,
 	pv.value,
 	pv.value_type,
-	(case pv.value_type when 'global' then true else false end) as is_global
+	(case pv.value_type when 'global' then true else false end) as is_global,
+    sp.normalized_name as param_normalized_name
 from 
 	frwk.role_appointments app
 	inner join frwk.roles r on r.id = app.role_id
@@ -125,7 +123,7 @@ cross apply (
     from 
         frwk.role_appointments ra
         left join frwk.roles                   r    on r.id             = ra.role_id
-        left join frwk.role_type_scope_params  rtsp on rtsp.role_type_id = r.role_type_id
+        left join frwk.role_type_scope_params  rtsp on rtsp.role_type_id = r.role_type_id and rtsp.is_deleted = 0
         left join frwk.permission_scope_params psp  on psp.id           = rtsp.parameter_id
         left join rapv_agg                     a    on a.appointment_id = ra.id
                                                   and a.parameter_id   = psp.id
@@ -171,7 +169,7 @@ cross join lateral (
     ) as params
     from frwk.role_appointments ra
     left join frwk.roles                   r    on r.id             = ra.role_id
-    left join frwk.role_type_scope_params  rtsp on rtsp.role_type_id = r.role_type_id
+    left join frwk.role_type_scope_params  rtsp on rtsp.role_type_id = r.role_type_id  and rtsp.is_deleted = false
     left join frwk.permission_scope_params psp  on psp.id           = rtsp.parameter_id
     left join rapv_agg                     a    on a.appointment_id = ra.id
                                               and a.parameter_id   = psp.id

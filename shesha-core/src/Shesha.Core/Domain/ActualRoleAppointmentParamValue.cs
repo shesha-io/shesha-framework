@@ -15,6 +15,7 @@ namespace Shesha.Domain
         public virtual Person Person { get; set; }
         public virtual bool IsGlobal { get; set; }
         public virtual Guid? Value { get; set; }
-        public virtual string ParamName { get; set; }        
+        public virtual string ParamName { get; set; }
+        public virtual string ParamNormalizedName { get; set; }        
     }
 }

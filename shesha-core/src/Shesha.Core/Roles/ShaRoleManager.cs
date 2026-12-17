@@ -102,7 +102,7 @@ namespace Shesha.Roles
 
         private async Task<ShaRoleAppointedPerson?> FindAppointmentAsync(Person person, ShaRole role)
         {
-            return await (await QueryAppointmentsAsync(person)).FirstOrDefaultAsync();
+            return await (await QueryAppointmentsAsync(person)).FirstOrDefaultAsync(a => a.Role == role);
         }
 
         private async Task<ShaRoleResult<ShaRoleAppointedPerson>> InternalRemoveFromRoleAsync(Person person, ShaRole role)
@@ -407,7 +407,7 @@ namespace Shesha.Roles
 
         public async Task<List<ShaRoleAppointedPerson>> GetPersonScopeAppointmentsAsync(Person person, string parameterName, Guid value)
         {
-            var result = await (await _appParamValueRepo.GetAllAsync()).Where(e => e.Person == person && e.ParamName == parameterName && (e.IsGlobal || e.Value == value))
+            var result = await (await _appParamValueRepo.GetAllAsync()).Where(e => e.Person == person && e.ParamNormalizedName == parameterName && (e.IsGlobal || e.Value == value))
                 .Select(e => e.Appointment)
                 .ToListAsync();
 
