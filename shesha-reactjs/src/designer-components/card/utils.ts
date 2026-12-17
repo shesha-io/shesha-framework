@@ -15,7 +15,6 @@ export const defaultStyles = (): IStyleValue => {
       gradient: { direction: 'to right', colors: [] },
       url: '',
     },
-    // A card's font applies to its header title only.
     shadow: { offsetX: 0, offsetY: 0, color: '#000', blurRadius: 0, spreadRadius: 0 },
     stylingBoxJson: { _type: 'styleBox', paddingLeft: '0', paddingBottom: '0', paddingTop: '0', paddingRight: '0', marginLeft: '0', marginBottom: '5', marginTop: '0', marginRight: '0' },
   };
