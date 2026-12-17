@@ -1,6 +1,7 @@
 ﻿using Abp.Dependency;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.Runtime.Validation;
 using Shesha.Authorization;
 using Shesha.Authorization.Roles;
 using Shesha.ConfigurationItems;
@@ -228,6 +229,11 @@ namespace Shesha.Roles
                 allDbValues.Remove(item);
             }
 
+            var roleType = roleAppointment.Role.RoleType;
+            // If the role type was set to null, all orphaned parameters have already been deleted - skip further handling.
+            if (roleType == null)
+                return;
+
             foreach (var parameter in parameters.Keys) 
             {
                 var postedValue = parameters[parameter];
@@ -243,7 +249,10 @@ namespace Shesha.Roles
 
                 if (postedValue.IsGlobal)
                 {
-                    foreach(var item in staticValues)
+                    if (!param.Parameter.AllowGlobalAppointments)
+                        throw new AbpValidationException($"Parameter '{param.Parameter.Name}' doesn't support global appointments");
+
+                    foreach (var item in staticValues)
                         await _roleAppParamValueRepo.DeleteAsync(item);
                     if (!isGlobalValues.Any()) {
                         var globalValue = new RoleAppointmentParameterGlobal { 
@@ -272,6 +281,7 @@ namespace Shesha.Roles
                                 Value = postedValueItem,
                             };
                             await _roleAppParamValueRepo.InsertAsync(newItem);
+                            staticValues.Add(newItem);
                         }
                     }
                 }
