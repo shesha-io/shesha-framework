@@ -1,6 +1,7 @@
 ﻿using Abp.Dependency;
 using Shesha.AutoMapper;
 using Shesha.AutoMapper.Dto;
+using Shesha.Domain;
 using Shesha.DynamicEntities.TypeFinder;
 using Shesha.Extensions;
 using Shesha.Services;
@@ -42,6 +43,7 @@ namespace Shesha.DynamicEntities.Mapper
             {
                 CreateMap(converterInfo.SrcType, converterInfo.DstType).ConvertUsing(converterInfo.ConverterType);
             }
+            CreateMap(typeof(FormIdentifier), typeof(FormIdentifier)).ConvertUsing(typeof(ConfigurationItemIdentifierConverter));
         }
     }
 }

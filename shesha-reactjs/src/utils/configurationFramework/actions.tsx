@@ -3,6 +3,8 @@ import { FC } from 'react';
 import { getFileNameFromResponse } from '@/utils/fetchers';
 import { IErrorInfo } from '@/interfaces/errorInfo';
 import { HttpClientApi } from '@/providers';
+import { isDefined, isNullOrWhiteSpace } from '../nullables';
+import { useIndexedArray } from '@/hooks/useIndexedArray';
 
 //#region validation
 
@@ -11,10 +13,11 @@ interface IErrorDetailsProps {
   showDetails?: boolean;
 }
 export const ErrorDetails: FC<IErrorDetailsProps> = ({ error, showDetails = false }) => {
+  const validationErrors = useIndexedArray(error.validationErrors);
   return (
     <div>
-      {showDetails && error.details && <p>{error.details}</p>}
-      <ul>{error.validationErrors?.map((e, i) => <li key={i}>{e.message}</li>)}</ul>
+      {showDetails && !isNullOrWhiteSpace(error.details) && <p>{error.details}</p>}
+      {isDefined(validationErrors) && <ul>{validationErrors.map((e) => <li key={e.key}>{e.message}</li>)}</ul>}
     </div>
   );
 };

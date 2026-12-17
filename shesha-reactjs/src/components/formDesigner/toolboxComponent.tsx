@@ -8,9 +8,11 @@ import { useStyles } from './styles/styles';
 interface IProps {
   component: IToolboxComponentBase;
   index: number;
+  /** Shows the info icon with the component's tooltip, when it has one. */
+  showTooltip?: boolean | undefined;
 }
 
-const ToolbarComponent: FC<IProps> = ({ component }) => {
+const ToolbarComponent: FC<IProps> = ({ component, showTooltip = true }) => {
   const { styles } = useStyles();
 
   return (
@@ -20,7 +22,7 @@ const ToolbarComponent: FC<IProps> = ({ component }) => {
         <Space size="small">
           <span>{component.name}</span>
 
-          <Show when={Boolean(component.tooltip)}>
+          <Show when={showTooltip && Boolean(component.tooltip)}>
             <Tooltip title={component.tooltip}>
               <InfoCircleOutlined />
             </Tooltip>

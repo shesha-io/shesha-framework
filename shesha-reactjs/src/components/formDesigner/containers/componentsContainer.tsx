@@ -15,6 +15,11 @@ export interface IComponentsContainerProps extends IComponentsContainerBaseProps
   emptyInsertThreshold?: number | undefined;
   showHintWhenEmpty?: boolean | undefined;
   direction?: ContainerDirection | undefined;
+  /**
+   * Direction the items are laid out in by the container's own styles, used by the designer to draw the drop line and
+   * to sort. Defaults to `direction`. Unlike `direction`, it doesn't change the container's layout.
+   */
+  dropDirection?: ContainerDirection | undefined;
   noDefaultStyling?: boolean | undefined;
   additionalDomProperties?: Record<string, unknown> | undefined;
 }

@@ -42,6 +42,8 @@ namespace Shesha.ConfigurationItems
         public IRepository<TItem, Guid> Repository { get; set; }
         public IRepository<ConfigurationItemRevision, Guid> RevisionRepository { get; set; }
         public IRepository<Module, Guid> ModuleRepository { get; set; }
+        public IRepository<FrontEndApp, Guid> ApplicationRepository { get; set; }
+        public IRepository<ConfigurationItemFolder, Guid> FolderRepository { get; set; }        
         public IConfigurationItemHelper ConfigurationItemHelper { get; set; }
         public IModuleHierarchyProvider HierarchyProvider { get; set; }
         public IRepository<ConfigurationItemInheritance, string> InheritanceRepository { get; set; }
@@ -176,6 +178,9 @@ namespace Shesha.ConfigurationItems
                 {
                     revision.Comments = $"Exposed from {item.Module.Name}";
                 });
+
+                item.IsOverriden = true;
+                await Repository.UpdateAsync(item);
 
                 await UnitOfWorkManager.Current.SaveChangesAsync();
 
@@ -332,13 +337,23 @@ namespace Shesha.ConfigurationItems
         }
 
         /// <summary>
+        /// Find configuration item by pair: module and name. Returns null if not found
+        /// </summary>
+        /// <param name="module">Module name</param>
+        /// <param name="name">Item name</param>
+        public async Task<ConfigurationItem?> FindAsync(string module, string name) 
+        {
+            return await Repository.GetByByFullName(module, name).FirstOrDefaultAsync();
+        }
+
+        /// <summary>
         /// Get configuration item by pair: module and name
         /// </summary>
         /// <param name="module">Module name</param>
         /// <param name="name">Item name</param>
         public async Task<ConfigurationItem> GetAsync(string module, string name)
         {
-            var item = await Repository.GetByByFullName(module, name).FirstOrDefaultAsync();
+            var item = await FindAsync(module, name);
             if (item == null)
             {
                 var itemType = ConfigurationItemHelper.GetDiscriminator(typeof(TItem));
@@ -414,6 +429,24 @@ namespace Shesha.ConfigurationItems
         public virtual Task<string> GetBackwardCompatibleModuleNameAsync(string name)
         {
             return Task.FromResult(string.Empty);
+        }
+
+        public async Task PrepareCreateInputAsync<T>(ICreateConfigurationItemRequest request, T input) where T : CreateItemInput
+        {
+            input.Module = await ModuleRepository.GetAsync(request.ModuleId);
+            input.Module.EnsureEditable();
+
+            input.Application = request.FrontEndAppId != null
+                ? await ApplicationRepository.GetAsync(request.FrontEndAppId.Value)
+                : null;
+
+            input.Folder = request.FolderId != null
+                ? await FolderRepository.GetAsync(request.FolderId.Value)
+                : null;
+
+            input.Name = request.Name;
+            input.Description = request.Description;
+            input.Label = request.Label;
         }
     }
 }

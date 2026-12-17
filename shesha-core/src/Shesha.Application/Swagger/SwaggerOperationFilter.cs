@@ -71,8 +71,8 @@ namespace Shesha.Swagger
         {
             if (context.MethodInfo.HasAttribute<T>())
                 return context.MethodInfo.GetAttribute<T>();
-            if (context.MethodInfo.DeclaringType != null && context.MethodInfo.DeclaringType.HasAttribute<T>())
-                return context.MethodInfo.DeclaringType.GetAttribute<T>();
+            if (context.MethodInfo.ReflectedType != null && context.MethodInfo.ReflectedType.HasAttribute<T>(true))
+                return context.MethodInfo.ReflectedType.GetAttribute<T>(true);
             return null;
         }
 

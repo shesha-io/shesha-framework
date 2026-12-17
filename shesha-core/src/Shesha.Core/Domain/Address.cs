@@ -1,6 +1,7 @@
 ﻿using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Shesha.Domain.Attributes;
+using Shesha.Domain.Enums;
 using System;
 using System.ComponentModel.DataAnnotations;
 
@@ -8,7 +9,7 @@ namespace Shesha.Domain
 {
     [DiscriminatorValue("Shesha.Core.Address")]
     [Discriminator]
-    [Entity(TypeShortAlias = "Shesha.Core.Address")]
+    [Entity(TypeShortAlias = "Shesha.Core.Address", CrudActions = CrudActions.All, CrudActionsAccess = CrudActionsAccess.AnyAuthenticated, IsConfigurable = true)]
     public class Address : FullAuditedEntity<Guid>, IMayHaveTenant
     {
         [ReferenceList("Shesha.Core", "AddressType")]

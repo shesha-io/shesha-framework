@@ -15,6 +15,8 @@ import { ComponentsContainerForm } from '../formDesigner/containers/componentsCo
 import { IConfigurableFormRendererProps } from './models';
 import { useStyles } from './styles/styles';
 import { extractErrorInfo } from '@/utils/errors';
+import { isDefined, isNullOrWhiteSpace } from '@/utils';
+import { useIsInFormDesigner } from '@/providers/formDesigner';
 
 export const ConfigurableFormRenderer = <Values extends object = object>({
   children,
@@ -26,6 +28,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
   onFinishFailed,
   onSubmittedFailed,
   showDataSubmitIndicator = true,
+  formComponent,
   ...props
 }: PropsWithChildren<IConfigurableFormRendererProps<Values>>): ReactNode => {
   const { getPayload: getDelayedUpdates } = useDelayedUpdateOrUndefined() ?? {};
@@ -37,6 +40,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
   const { styles } = useStyles();
   const { anyOfPermissionsGranted } = useSheshaApplication();
   const { theme } = useThemeState();
+  const isInDesigner = useIsInFormDesigner();
 
   const onValuesChangeInternal = (_changedValues: Partial<Values>, values: Values): void => {
     shaForm.setFormData({ values: values, mergeValues: true });
@@ -70,7 +74,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
     ...(formLayout.colon !== undefined ? { colon: formLayout.colon } : {}),
   };
 
-  if (formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions || [])) {
+  if (!isInDesigner && formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions || [])) {
     return (
       <Result
         status="403"
@@ -99,6 +103,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
     <ComponentsContainerProvider ContainerComponent={ComponentsContainerForm}>
       <ShaSpin spinning={showDataSubmitIndicator && dataSubmitState.status === 'loading'} tip="Saving data...">
         <Form
+          {...(isDefined(formComponent) ? { component: formComponent } : {})}
           {...(form ? { form } : {})}
           labelWrap
           size={props.size}
@@ -108,14 +113,10 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
           {...(initialValues ? { initialValues } : {})}
           className={classNames(styles.shaForm, { [styles.shaConfiguredForm]: !followsAppTheme }, props.className)}
           {...mergedProps}
-          {...(shaForm.form
-            ? {
-              "data-sha-form-id": shaForm.form.id,
-              "data-sha-form-name": `${shaForm.form.module}/${shaForm.form.name}`,
-            }
-            : {})}
+          {...(shaForm.form && !isNullOrWhiteSpace(shaForm.form.id) ? { "data-sha-form-id": shaForm.form.id } : {})}
+          {...(shaForm.form && !isNullOrWhiteSpace(shaForm.form.module) && !isNullOrWhiteSpace(shaForm.form.name) ? { "data-sha-form-name": `${shaForm.form.module}/${shaForm.form.name}` } : {})}
         >
-          <ComponentsContainer containerId={ROOT_COMPONENT_KEY} />
+          <ComponentsContainer containerId={ROOT_COMPONENT_KEY} name="form" />
           {children}
         </Form>
       </ShaSpin>

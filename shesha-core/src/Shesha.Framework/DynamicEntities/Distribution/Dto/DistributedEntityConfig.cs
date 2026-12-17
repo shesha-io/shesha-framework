@@ -35,11 +35,11 @@ namespace Shesha.DynamicEntities.Distribution.Dto
 
         public List<DistributedEntityConfigProperty> Properties { get; set; } = new List<DistributedEntityConfigProperty>();
 
-        public PermissionedObjectDto Permission { get; set; }
-        public PermissionedObjectDto PermissionGet { get; set; }
-        public PermissionedObjectDto PermissionCreate { get; set; }
-        public PermissionedObjectDto PermissionUpdate { get; set; }
-        public PermissionedObjectDto PermissionDelete { get; set; }
+        public PermissionedObjectDto? Permission { get; set; }
+        public PermissionedObjectDto? PermissionGet { get; set; }
+        public PermissionedObjectDto? PermissionCreate { get; set; }
+        public PermissionedObjectDto? PermissionUpdate { get; set; }
+        public PermissionedObjectDto? PermissionDelete { get; set; }
 
         /// <summary>
         /// Indicates that the entity is configurable

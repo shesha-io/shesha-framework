@@ -1,4 +1,5 @@
-﻿using Shesha.ConfigurationItems.Models;
+﻿using Shesha.ConfigurationItems.Exceptions;
+using Shesha.ConfigurationItems.Models;
 using Shesha.Domain;
 using Shesha.Dto.Interfaces;
 using System;
@@ -86,10 +87,18 @@ namespace Shesha.ConfigurationItems
         Task<ConfigurationItem> GetAsync(Guid id);
 
         /// <summary>
-        /// Get configuration item by pair: module and name
+        /// Find configuration item by pair: module and name. Returns null if not found
         /// </summary>
         /// <param name="module">Module name</param>
         /// <param name="name">Item name</param>
+        Task<ConfigurationItem?> FindAsync(string module, string name);
+
+        /// <summary>
+        /// Get configuration item by pair: module and name.
+        /// </summary>
+        /// <param name="module">Module name</param>
+        /// <param name="name">Item name</param>
+        /// <exception cref="ConfigurationItemNotFoundException">Throws if configuration item not found</exception>
         Task<ConfigurationItem> GetAsync(string module, string name);
 
         Task<ConfigurationItem> CreateItemAsync(CreateItemInput input);
@@ -124,5 +133,14 @@ namespace Shesha.ConfigurationItems
         /// <param name="name"></param>
         /// <returns></returns>
         Task<string> GetBackwardCompatibleModuleNameAsync(string name);
+
+        /// <summary>
+        /// Fill <paramref name="input"/> with standard properties from <paramref name="request"/>
+        /// </summary>
+        /// <typeparam name="T">Type of input</typeparam>
+        /// <param name="request">DTO to fill values from</param>
+        /// <param name="input">Destination input that contains entities</param>
+        /// <returns></returns>
+        Task PrepareCreateInputAsync<T>(ICreateConfigurationItemRequest request, T input) where T : CreateItemInput;
     }
 }

@@ -4,6 +4,8 @@ import { CSSProperties, FC } from 'react';
 import { useStyles } from './style';
 import { addPx } from '@/utils/style';
 import ComponentsContainer from '../formDesigner/containers/componentsContainer';
+import { getContainerName } from '../formDesigner/containers/containerName';
+import { getDirection } from '../formDesigner/containers/util';
 import { isNullOrWhiteSpace } from '@/utils';
 
 const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
@@ -28,6 +30,7 @@ const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
     <Flex vertical={vertical} className={styles.flexContainer} style={styleCss}>
       {columns?.map((item, i) => {
         const itemWidth = addPx(item.width);
+        const itemStyle = { ...containerStyle(item, gap), ...wrapperStyleCss };
         return (
           <div
             key={item.id}
@@ -38,12 +41,14 @@ const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
             <div className={styles.content} style={{ justifyContent: item.textAlign }}>
               <ComponentsContainer
                 containerId={item.id}
+                name={getContainerName(props, `Item ${i + 1}`)}
+                dropDirection={getDirection(itemStyle)}
                 wrapperStyle={{
                   padding: addPx(item.padding) ?? '0px',
                   maxWidth: vertical ? '100%' : addPx(item.width),
                   boxSizing: 'border-box',
                 }}
-                style={{ ...containerStyle(item, gap), ...wrapperStyleCss }}
+                style={itemStyle}
                 dynamicComponents={isDynamic === true ? item.components : []}
               />
             </div>

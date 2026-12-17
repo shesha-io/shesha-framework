@@ -55,7 +55,7 @@ namespace Shesha.Permissions
         /// <param name="objectName">Object name for search Protected Object (usually it has format "type@action")</param>
         /// <param name="objectType">Object type for search Protected Object</param>
         /// <returns></returns>
-        Task<PermissionedObjectDto> GetOrDefaultAsync(string objectName, string objectType);
+        Task<PermissionedObjectDto?> GetOrDefaultAsync(string objectName, string objectType);
 
         Task<PermissionedObjectDto> GetAsync(Guid id);
 
@@ -67,7 +67,7 @@ namespace Shesha.Permissions
         /// <param name="objectName">Object name for search Protected Object (usually it has format "type@action")</param>
         /// <param name="objectType">Object type for search Protected Object</param>
         /// <returns></returns>
-        PermissionedObjectDto Get(string objectName, string objectType);
+        PermissionedObjectDto? GetOrDefault(string objectName, string objectType);
 
         List<string> GetActualPermissions(string objectName, string objectType, bool useInherited = true);
 

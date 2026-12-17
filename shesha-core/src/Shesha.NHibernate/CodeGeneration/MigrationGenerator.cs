@@ -433,7 +433,7 @@ namespace Shesha.CodeGeneration
                     {
                         sb.Append($@".{nameof(IColumnTypeSyntax<IFluentSyntax>.AsInt64)}()");
                     }
-                    else if (propUnderlyingType == typeof(FormIdentifier))
+                    else if (typeof(ConfigurationItemIdentifier).IsAssignableFrom(propUnderlyingType))
                     {
                         sb.Append($@".{nameof(IColumnTypeSyntax<IFluentSyntax>.AsInt64)}()");
                     }
@@ -574,19 +574,22 @@ namespace Shesha.CodeGeneration
                 var propUnderlyingType = property.PropertyType.GetUnderlyingTypeIfNullable();
                 var isNullable = property.IsNullable();
 
-                if (propUnderlyingType == typeof(FormIdentifier))
+                if (typeof(ConfigurationItemIdentifier).IsAssignableFrom(propUnderlyingType))
                 {
                     properties.Remove(property);
 
                     var prefix = MappingHelper.GetColumnPrefix(property.DeclaringType.NotNull());
-                    var moduleColumn = MappingHelper.GetNameForMember(property, prefix, property.Name, nameof(FormIdentifier.Module));
-                    var nameColumn = MappingHelper.GetNameForMember(property, prefix, property.Name, nameof(FormIdentifier.Name));
+                    var moduleColumn = MappingHelper.GetNameForMember(property, prefix, property.Name, nameof(ConfigurationItemIdentifier.Module));
+                    var nameColumn = MappingHelper.GetNameForMember(property, prefix, property.Name, nameof(ConfigurationItemIdentifier.Name));
 
                     // apply helper
                     sb.AppendLine();
-                    sb.Append($@"                .WithColumn(""{moduleColumn}"").AsString(200).Nullable()");
+                    var method = statement == DdlStatement.Create
+                        ? nameof(ICreateTableWithColumnSyntax.WithColumn)
+                        : nameof(IAlterTableAddColumnOrAlterColumnSyntax.AddColumn);
+                    sb.Append($@"                .{method}(""{moduleColumn}"").AsString(200).Nullable()");
                     sb.AppendLine();
-                    sb.Append($@"                .WithColumn(""{nameColumn}"").AsString(200).Nullable()");
+                    sb.Append($@"                .{method}(""{nameColumn}"").AsString(200).Nullable()");
                 }
 
                 if (propUnderlyingType == typeof(GenericEntityReference))

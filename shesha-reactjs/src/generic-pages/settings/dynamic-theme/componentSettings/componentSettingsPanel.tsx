@@ -5,6 +5,8 @@ import { IConfigurableTheme } from '@/providers/theme/contexts';
 import { useStyles } from '../styles/styles';
 import { findComponentNode, getMenuItems, IMenuItem } from '../toolboxComponents';
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues } from '@/utils/object';
+import { getGroupStyleForComponent } from '@/utils/style';
+import { getThemeGroupStyle } from '@/providers/theme/defaults';
 import { getComponentDefinitions } from '@/providers/form/defaults/toolboxComponents';
 import {
   DEFAULT_FORM_SETTINGS,
@@ -114,10 +116,11 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
     const hardcodedDefaults = typeof componentDef?.getDefaultStyles === 'function' ? componentDef.getDefaultStyles() : {};
     // Only apply theme group styles if the component has an explicit themeGroup property
     const groupStyle = componentDef?.themeGroup !== undefined
-      ? theme?.componentGroups?.[componentDef.themeGroup] ?? {}
+      // As at runtime: the Input Components font over its defaults, without the group's label font.
+      ? getGroupStyleForComponent(getThemeGroupStyle(theme, componentDef.themeGroup), componentDef) ?? {}
       : {};
     return deepMergeValues(deepCopyViaJson(hardcodedDefaults) as object, groupStyle, deepMergeSkipUndefinedFunc);
-  }, [componentDef, theme?.componentGroups]);
+  }, [componentDef, theme]);
 
   // Get the settings form markup (could be a function or object)
   const settingsFormMarkup = componentDef?.settingsFormMarkup;

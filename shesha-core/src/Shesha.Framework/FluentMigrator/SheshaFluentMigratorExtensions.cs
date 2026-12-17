@@ -346,10 +346,10 @@ namespace Shesha.FluentMigrator
                 .AddModificationAuditColumns();
         }
 
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddCreatorUserIdColumn(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddCreatorUserIdColumn(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.CreatorUserId).AsInt64().Nullable().ForeignKey(DatabaseConsts.UsersTable, DatabaseConsts.IdColumn);
+                .AddColumn(names.OrDefault().CreatorUserId).AsInt64().Nullable().ForeignKey(DatabaseConsts.UsersTable, DatabaseConsts.IdColumn);
         }
 
         public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddCreationAuditColumns(this IAlterTableAddColumnOrAlterColumnSyntax table)
@@ -359,10 +359,10 @@ namespace Shesha.FluentMigrator
                 .AddCreatorUserIdColumn();
         }
 
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddLastModifierUserIdColumn(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddLastModifierUserIdColumn(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.LastModifierUserIdColumn).AsInt64().Nullable().ForeignKey(DatabaseConsts.UsersTable, DatabaseConsts.IdColumn);
+                .AddColumn(names.OrDefault().LastModifierUserIdColumn).AsInt64().Nullable().ForeignKey(DatabaseConsts.UsersTable, DatabaseConsts.IdColumn);
         }
 
         public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddModificationAuditColumns(this IAlterTableAddColumnOrAlterColumnSyntax table)
@@ -372,24 +372,24 @@ namespace Shesha.FluentMigrator
                 .AddLastModifierUserIdColumn();
         }
 
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddDeletionAuditColumns(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddDeletionAuditColumns(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddIsDeletedColumn()
-                .AddDeletionTimeColumn()
-                .AddColumn(DatabaseConsts.DeleterUserIdColumn).AsInt64().Nullable().ForeignKey(DatabaseConsts.UsersTable, DatabaseConsts.IdColumn);
+                .AddIsDeletedColumn(names)
+                .AddDeletionTimeColumn(names)
+                .AddColumn(names.OrDefault().DeleterUserIdColumn).AsInt64().Nullable().ForeignKey(DatabaseConsts.UsersTable, DatabaseConsts.IdColumn);
         }
 
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddTenantIdColumnAsRequired(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddTenantIdColumnAsRequired(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.TenantIdColumn).AsInt32().NotNullable().ForeignKey(DatabaseConsts.TenantsTable, DatabaseConsts.IdColumn);
+                .AddColumn(names.OrDefault().TenantIdColumn).AsInt32().NotNullable().ForeignKey(DatabaseConsts.TenantsTable, DatabaseConsts.IdColumn);
         }
 
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddTenantIdColumnAsNullable(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddTenantIdColumnAsNullable(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.TenantIdColumn).AsInt32().Nullable().ForeignKey(DatabaseConsts.TenantsTable, DatabaseConsts.IdColumn);
+                .AddColumn(names.OrDefault().TenantIdColumn).AsInt32().Nullable().ForeignKey(DatabaseConsts.TenantsTable, DatabaseConsts.IdColumn);
         }
 
         public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddDiscriminator(this IAlterTableAddColumnOrAlterColumnSyntax table, string? name = null)
@@ -450,10 +450,10 @@ namespace Shesha.FluentMigrator
         /// <summary>
         /// Adds IsDeleted column to the table. See <see cref="ISoftDelete"/>.
         /// </summary>
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddIsDeletedColumn(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddIsDeletedColumn(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.IsDeletedColumn).AsBoolean().NotNullable().WithDefaultValue(false);
+                .AddColumn(names.OrDefault().IsDeletedColumn).AsBoolean().NotNullable().WithDefaultValue(false);
         }
 
         /// <summary>
@@ -468,10 +468,10 @@ namespace Shesha.FluentMigrator
         /// <summary>
         /// Adds DeletionTime column to a table. See <see cref="IDeletionAudited"/>.
         /// </summary>
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddDeletionTimeColumn(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddDeletionTimeColumn(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.DeletionTimeColumn).AsDateTime().Nullable();
+                .AddColumn(names.OrDefault().DeletionTimeColumn).AsDateTime().Nullable();
         }
 
         /// <summary>
@@ -486,19 +486,19 @@ namespace Shesha.FluentMigrator
         /// <summary>
         /// Adds CreationTime field to a table. See <see cref="IHasCreationTime"/>.
         /// </summary>
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddCreationTimeColumn(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddCreationTimeColumn(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.CreationTimeColumn).AsDateTime().NotNullable().WithDefault(SystemMethods.CurrentDateTime);
+                .AddColumn(names.OrDefault().CreationTimeColumn).AsDateTime().NotNullable().WithDefault(SystemMethods.CurrentDateTime);
         }
 
         /// <summary>
         /// Adds LastModificationTime field to a table. See <see cref="IModificationAudited"/>.
         /// </summary>
-        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddLastModificationTimeColumn(this IAlterTableAddColumnOrAlterColumnSyntax table)
+        public static IAlterTableColumnOptionOrAddColumnOrAlterColumnSyntax AddLastModificationTimeColumn(this IAlterTableAddColumnOrAlterColumnSyntax table, IDbObjectNames? names = null)
         {
             return table
-                .AddColumn(DatabaseConsts.LastModificationTimeColumn).AsDateTime().Nullable();
+                .AddColumn(names.OrDefault().LastModificationTimeColumn).AsDateTime().Nullable();
         }
 
         /// <summary>

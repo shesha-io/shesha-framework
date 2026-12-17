@@ -46,7 +46,7 @@
     "antd": "^6.6.2",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-import-x": "^4.17.1",
-    "next": "^16.4.2",
+    "next": "^16.5.1",
     "next-navigation-guard": "^0.2.0",
     "qs": "^6.14.0",
     "react": "^19.3.1",

@@ -1,6 +1,7 @@
 import { CSSProperties } from 'react';
 import { ICommonContainerProps } from '@/interfaces';
 import { isDefined } from '@/utils';
+import { ContainerDirection } from '../common/interfaces';
 
 type AlignmentProps = Pick<
   ICommonContainerProps,
@@ -61,4 +62,45 @@ export const getAlignmentStyle = ({
     style['gridTemplateColumns'] = `repeat(${gridColumnsCount}, minmax(0, 1fr))`;
   }
   return style;
+};
+
+type DirectionProps = Pick<CSSProperties, 'display' | 'flexDirection' | 'gridTemplateColumns'> & Pick<ICommonContainerProps, 'gridColumnsCount'>;
+
+/** Number of columns of a `grid-template-columns` value; `repeat(auto-fill | auto-fit, ...)` is taken as more than one. */
+const countGridColumns = (template: string): number => {
+  const tracks: string[] = [];
+  let depth = 0;
+  let track = '';
+  // line names ([name]) aren't columns
+  for (const char of template.replace(/\[[^\]]*\]/g, ' ')) {
+    if (char === '(') depth += 1;
+    if (char === ')') depth -= 1;
+    if (depth === 0 && /\s/.test(char)) {
+      if (track !== '') tracks.push(track);
+      track = '';
+    } else track += char;
+  }
+  if (track !== '') tracks.push(track);
+
+  return tracks.reduce((count, t) => {
+    // repeat(times, tracks): every track of the body is repeated
+    const repeat = /^repeat\(\s*([^,]+),(.*)\)$/s.exec(t);
+    if (repeat === null) return count + 1;
+    const times = Number(repeat[1]);
+    return count + (Number.isInteger(times) ? times * countGridColumns(repeat[2] ?? '') : 2);
+  }, 0);
+};
+
+/**
+ * Direction the components of a container are laid out in, by its display settings: where a dragged component goes in.
+ * A `gridTemplateColumns` (from a custom style) wins over `gridColumnsCount`, as it does when the container renders.
+ */
+export const getDirection = ({ display, flexDirection, gridTemplateColumns, gridColumnsCount }: DirectionProps): ContainerDirection => {
+  if (display === 'flex' || display === 'inline-flex')
+    return (flexDirection ?? '').startsWith('column') ? 'vertical' : 'horizontal';
+  if (display === 'grid' || display === 'inline-grid') {
+    const columns = isDefined(gridTemplateColumns) ? countGridColumns(String(gridTemplateColumns)) : gridColumnsCount ?? 0;
+    return columns > 1 ? 'horizontal' : 'vertical';
+  }
+  return 'vertical';
 };

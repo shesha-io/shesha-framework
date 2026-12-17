@@ -126,6 +126,7 @@ import CalendarComponent from '@/designer-components/calendar';
 import TableContextComponentLegacy from '@/designer-components/dataTable/tableContext/tableContextComponentLegacy';
 import { isDefined } from '@/utils/nullables';
 import ContainerCheckerComponent from '@/designer-components/containerChecker';
+import { RoleAppointmentEditorComponent } from '@/designer-components/_dev/roles';
 
 type IToolboxComponentGroupRelaxed = Omit<IToolboxComponentGroup, 'components'> & { components: IToolboxComponentBase[] };
 
@@ -294,6 +295,7 @@ export const getToolboxComponents = (
         ScheduledJobExecutionLog,
         ProcessMonitor,
         LogViewer,
+        RoleAppointmentEditorComponent,
       ],
     },
     {

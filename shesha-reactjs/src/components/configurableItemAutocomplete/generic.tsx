@@ -1,15 +1,15 @@
-import { Empty, Select, SelectProps, Spin, Typography } from 'antd';
+import { Empty, Select, SelectProps, Spin } from 'antd';
 import { ReactNode, useEffect, useMemo, useRef, useState, FC } from 'react';
 import { useGet } from '@/hooks';
 import { useDebouncedCallback } from 'use-debounce';
 import { GENERIC_ENTITIES_ENDPOINT, LEGACY_ITEMS_MODULE_NAME } from '@/shesha-constants';
 import { IAbpWrappedGetEntityListResponse, IGenericGetAllPayload } from '@/interfaces/gql';
-import { HelpTextPopover } from '@/components/helpTextPopover';
 import { ConfigurableItemFullName, isEntityMetadata } from '@/interfaces';
 import { MetadataProvider, useMetadata } from '@/providers';
 import { StandardEntityActions } from '@/interfaces/metadata';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { isDefined } from '@/utils/nullables';
+import { ItemLabel } from './itemLabel';
 
 interface EditorProps<TValue> {
   value?: TValue | undefined;
@@ -102,28 +102,6 @@ interface IResponseItem {
 
 const getItemModuleName = (module: IResponseItem['module']): string | undefined =>
   typeof module === 'string' ? (module || undefined) : module?.name;
-
-interface IConfigurationItemProps {
-  name: string;
-  label?: string | undefined;
-  description?: string | undefined;
-}
-
-const ItemLabel: FC<IConfigurationItemProps> = ({ name, description, label }) => {
-  const displayLabel = label && label !== name
-    ? label
-    : null;
-  return (
-    <div>
-      <HelpTextPopover content={description}>
-        <span>{name}</span>
-      </HelpTextPopover>
-      {displayLabel && (
-        <><br /><Typography.Text type="secondary" ellipsis={true}>{displayLabel}</Typography.Text></>
-      )}
-    </div>
-  );
-};
 
 const identifierToString = <TValue extends ConfigurableItemFullName = ConfigurableItemFullName>(id: TValue | undefined): string | undefined => {
   return id

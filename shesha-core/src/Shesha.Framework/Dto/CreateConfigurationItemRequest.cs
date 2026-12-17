@@ -28,8 +28,6 @@ namespace Shesha.Dto
 
         public string Name { get; set; }
 
-        public Guid? PrevItemId { get; set; }
-
         /// <summary>
         /// User-friendly label
         /// </summary>

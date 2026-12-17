@@ -587,10 +587,15 @@ export const DataList: FC<IDataListProps> = ({
 
     const attributes: EntityFormAttribute = {
       'data-sha-datalist-item-type': 'subForm',
-      'data-sha-parent-form-id': `${shaForm.form?.id}`,
-      'data-sha-parent-form-name': `${shaForm.form?.module}/${shaForm.form?.name}`,
-      'data-sha-form-id': `${entityForm.formConfiguration.id}`,
     };
+    if (isDefined(shaForm.form)) {
+      if (!isNullOrWhiteSpace(shaForm.form.id))
+        attributes['data-sha-parent-form-id'] = shaForm.form.id;
+      if (!isNullOrWhiteSpace(shaForm.form.module) && !isNullOrWhiteSpace(shaForm.form.name))
+        attributes['data-sha-parent-form-name'] = `${shaForm.form.module}/${shaForm.form.name}`;
+    }
+    if (!isNullOrWhiteSpace(entityForm.formConfiguration.id))
+      attributes['data-sha-form-id'] = entityForm.formConfiguration.id;
 
     if (isFormFullName(entityForm.formId))
       attributes['data-sha-form-name'] = `${entityForm.formId.module}/${entityForm.formId.name}`;

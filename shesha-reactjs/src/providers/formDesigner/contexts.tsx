@@ -12,7 +12,7 @@ import {
   IFormSettings,
 } from '../form/models';
 import { createNamedContext } from '@/utils/react';
-import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType } from './models';
+import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IDragPointer, IDropRefusal } from './models';
 import { IValidationCollector } from '../validator/interfaces';
 import { ReactNode } from 'react';
 import { DeviceTypes } from '../canvas/contexts';
@@ -82,6 +82,15 @@ type FormDesignerState = {
   selectedComponentId: string | undefined;
   isDragging: boolean;
   hasDragged: boolean;
+  /** The container the dragged item is over, when there is one. */
+  overContainerId: string | undefined;
+  refusedDrop: IDropRefusal | undefined;
+  /** Type of the component being dragged, when known. */
+  draggedType: string | undefined;
+  /** Id of the component being moved, when it is one on the form. */
+  draggedId: string | undefined;
+  /** Where the pointer is while an item is dragged over the designer; undefined while it is outside. */
+  dragPointer: IDragPointer | undefined;
 
   isDataModified: boolean;
 
@@ -107,10 +116,26 @@ type FormDesignerActions = {
   updateChildComponents: (payload: IUpdateChildComponentsPayload) => void;
   addDataProperty: (payload: IAddDataPropertyPayload) => void;
 
-  startDraggingNewItem: () => void;
+  /** `componentType`: the type of the component the dragged toolbox item adds. */
+  startDraggingNewItem: (componentType?: string) => void;
   endDraggingNewItem: () => void;
-  startDragging: () => void;
+  /** `componentId`: the component dragged out of the container. */
+  startDragging: (containerId: string, componentId?: string) => void;
+  dragOver: (containerId: string | undefined) => void;
   endDragging: () => void;
+  /**
+   * Called on every dragover in the designer, before SortableJS asks the containers under the pointer to take the item.
+   * `pointer`: where the pointer is, for the drag chip.
+   */
+  startDragOver: (pointer?: IDragPointer) => void;
+  /** Called when the item is dragged out of the designer, so the drag chip and the container frames hide. */
+  leaveDesigner: () => void;
+  /**
+   * Whether the component being dragged may be dropped into the container, see `IToolboxComponent.requiredParent`. Asked by
+   * SortableJS, the container under the pointer first; when it refuses, it is shown with the reason.
+   * `markupContainerId`: the id of the container in the form markup, when it differs (in a subform).
+   */
+  askToDropInto: (containerId: string, markupContainerId?: string) => boolean;
 
   setSelectedComponent: (id: string) => void;
 

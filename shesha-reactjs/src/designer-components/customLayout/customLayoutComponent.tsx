@@ -7,6 +7,7 @@ import { getSettings } from './settingsForm';
 import { defaultStyles } from './utils';
 import { useStyles } from './styles';
 import { CustomLayoutComponentDefinition } from './interfaces';
+import { getDirection } from '@/components/formDesigner/containers/util';
 
 const CustomLayoutComponent: CustomLayoutComponentDefinition = {
   showInThemeEditor: false,
@@ -31,6 +32,7 @@ const CustomLayoutComponent: CustomLayoutComponentDefinition = {
         {model.hideLabel !== true && <div className={styles.heading}>{model.label}</div>}
         <ComponentsContainer
           containerId={model.id}
+          dropDirection={getDirection({ ...model, ...model.styleCss })}
           wrapperStyle={wrappedStyleJson}
           style={model.styleCss}
           className={cx(model.className, styles.customLayout)}

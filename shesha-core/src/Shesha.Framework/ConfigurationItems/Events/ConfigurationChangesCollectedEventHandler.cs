@@ -38,9 +38,10 @@ namespace Shesha.ConfigurationItems.Events
                     {
                         var manager = _ciHelper.GetManagerByDiscriminator(update.ItemType);
 
-                        var item = await manager.GetAsync(update.Module, update.Name);
-
-                        await manager.SaveToRevisionAsync(item);
+                        var item = await manager.FindAsync(update.Module, update.Name);
+                        // handle cases where item added and deleted in the same unit of work (it may happen in unit tests)
+                        if (item != null)
+                            await manager.SaveToRevisionAsync(item);
                     }
                     await uow.CompleteAsync();
                 }

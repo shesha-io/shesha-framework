@@ -327,8 +327,8 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
       orientation={effectiveOrientation}
       onRowDeleteSuccessAction={props.onRowDeleteSuccessAction}
       style={allStyles?.fullStyle as string}
-      createFormId={props.createFormId ?? props.formId}
-      createFormType={props.createFormType ?? props.formType}
+      createFormId={props.createFormId}
+      createFormType={props.createFormType}
       canAddInline={canAction(canAddInline)}
       canEditInline={canAction(canEditInline)}
       canDeleteInline={canAction(canDeleteInline)}

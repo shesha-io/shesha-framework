@@ -210,6 +210,7 @@ const createRepository = (args: ICreateUrlRepositoryArgs): IUrlRepository => {
     performUpdate,
     performDelete,
     fetchingSettingsHash: getFetcherHash(),
+    canFecth: true,
   };
   return repository;
 };

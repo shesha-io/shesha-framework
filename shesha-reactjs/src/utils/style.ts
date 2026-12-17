@@ -5,17 +5,23 @@ import { IPropertySetting } from '..';
 import { getStyleBoxValue } from "@/designer-components/styleBox/utils";
 import { IConfigurableFormComponent, IStyleValue, IToolboxComponent } from "@/interfaces";
 import { IConfigurableTheme } from "@/providers";
+import { GROUP_NON_COMPONENT_STYLE_KEYS, IThemeGroupStyle } from "@/providers/theme/contexts";
 import { DeviceTypes } from "@/providers/canvas/contexts";
+import { getThemeGroupStyle } from "@/providers/theme/defaults";
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues } from "@/utils/object";
 
 /**
  * A component's theme group style, extended with the parts its nested style values inherit (see
  * `nestedGroupStyles`), so a merge applies the group style to them as well as to the component.
  */
-export const getGroupStyleForComponent = (groupStyle: IStyleValue | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
+export const getGroupStyleForComponent = (groupStyle: IThemeGroupStyle | undefined, toolboxComponent: Pick<IToolboxComponent, 'nestedGroupStyles'> | undefined): IStyleValue | undefined => {
+  if (!isDefined(groupStyle)) return undefined;
+  // Parts of the group style that are not a style of the component itself (the label font) never reach it.
+  const ownGroupStyle: IStyleValue & Record<string, unknown> = { ...groupStyle };
+  GROUP_NON_COMPONENT_STYLE_KEYS.forEach((key) => delete ownGroupStyle[key]);
   const nested = toolboxComponent?.nestedGroupStyles;
-  if (!isDefined(groupStyle) || !isDefined(nested)) return groupStyle;
-  const result: IStyleValue & Record<string, unknown> = { ...groupStyle };
+  if (!isDefined(nested)) return ownGroupStyle;
+  const result: IStyleValue & Record<string, unknown> = ownGroupStyle;
   Object.entries(nested).forEach(([propertyName, pick]) => {
     result[propertyName] = pick(groupStyle);
   });
@@ -33,7 +39,7 @@ export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDe
   const defStyle = deepCopyViaJson(toolboxComponent?.getDefaultStyles?.() ?? { styleCss: {} }) as IStyleValue;
   // Only apply theme group styles if the component has an explicit themeGroup property
   const groupStyle = toolboxComponent?.themeGroup !== undefined
-    ? getGroupStyleForComponent(theme?.componentGroups?.[toolboxComponent.themeGroup], toolboxComponent)
+    ? getGroupStyleForComponent(getThemeGroupStyle(theme, toolboxComponent.themeGroup), toolboxComponent)
     : undefined;
   const groupDefStyle: IStyleValue = isDefined(groupStyle)
     ? deepMergeValues(defStyle, groupStyle, deepMergeSkipUndefinedFunc)

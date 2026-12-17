@@ -27,6 +27,7 @@ using Shesha.Elmah;
 using Shesha.Exceptions;
 using Shesha.Extensions;
 using Shesha.GraphQL;
+using Shesha.HealthChecks;
 using Shesha.Identity;
 using Shesha.Scheduler.Extensions;
 using Shesha.Swagger;
@@ -66,6 +67,8 @@ namespace ShaCompanyName.ShaProjectName.Web.Host.Startup
 				//options.CheckPermissionAction = context => context.User.Identity.IsAuthenticated; //note: looks like we have to use cookies for it
 				options.Filters.Add(new ElmahFilter());
 			});
+
+			services.AddSheshaHealthChecks();
 
 			services.AddMvcCore(options =>
 			{
@@ -200,6 +203,7 @@ namespace ShaCompanyName.ShaProjectName.Web.Host.Startup
 				endpoints.MapHub<AbpCommonHub>("/signalr");
 				endpoints.MapControllers();
 				endpoints.MapSignalRHubs();
+				endpoints.MapSheshaHealthChecks();
 			});
 
             // Block access to Swagger UI when the setting is disabled

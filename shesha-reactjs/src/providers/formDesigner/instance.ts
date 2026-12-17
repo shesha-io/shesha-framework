@@ -10,6 +10,7 @@ import {
   IConfigurableFormComponent,
   IFlatComponentsStructure,
   IFormSettings, IRawComponentsContainer,
+  IRequiredParent,
   isConfigurableFormComponent,
   ISettingsComponent,
   ISettingsFormFactory,
@@ -37,7 +38,7 @@ import {
   IUpdateChildComponentsPayload,
   VALIDATABLE_ITEM_TYPES,
 } from "./contexts";
-import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IComponentSettingsEditorsCache } from "./models";
+import { BaseHistoryItem, FormDesignerSubscription, FormDesignerSubscriptionType, IComponentSettingsEditorsCache, IDragPointer, IDropRefusal } from "./models";
 import { IUndoRedoManager, UndoRedoManager } from "./undoRedoManager";
 import { IFormPersisterContext } from "../formPersisterProvider/contexts";
 import { ValidationCollector } from "../validator";
@@ -50,6 +51,7 @@ import { DeviceTypes } from "../canvas/contexts";
 import { IGetConfigurableActionPayload } from "../configurableActionsDispatcher/contexts";
 import { IConfigurableActionDescriptor } from "@/interfaces/configurableAction";
 import { ComponentValidationContext, FormValidator, NULL_DEPENDENCIES_CONTEXT, ValidationEnvironment } from "./formValidator";
+import { getContainerAncestorTypes, getUnmetRequirement, getUnmetRequirementInside } from "./requiredParent";
 import { isNonEmptyArray } from "@/utils/array";
 import { AmbientScopeProvider } from "@/utils/ambientScopeProvider";
 import { IConfigurationLoader } from "../configurationItemsLoader/configurationLoader";
@@ -89,6 +91,20 @@ const idArraysEqual = (array1: string[], array2: string[]): boolean => {
   return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
 };
 
+/**
+ * Returns `parents` with every id listed in `relations` pointing at its container, so that `parents` (and
+ * getComponentsChain, which follows it) stays right after a change that adds or moves components or containers.
+ */
+const withParentsOf = (parents: Record<string, string>, relations: IComponentRelations): Record<string, string> => {
+  const result = { ...parents };
+  Object.entries(relations).forEach(([containerId, ids]) => {
+    ids?.forEach((id) => {
+      result[id] = containerId;
+    });
+  });
+  return result;
+};
+
 export class FormDesignerInstance implements IFormDesignerInstance {
   undoableState: IUndoRedoManager<FormDesignerFormState>;
 
@@ -103,6 +119,19 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   isDragging: boolean;
 
   hasDragged: boolean;
+
+  overContainerId: string | undefined = undefined;
+
+  refusedDrop: IDropRefusal | undefined = undefined;
+
+  draggedType: string | undefined = undefined;
+
+  dragPointer: IDragPointer | undefined = undefined;
+
+  draggedId: string | undefined = undefined;
+
+  /** Whether a container has been asked to take the item on the current dragover. */
+  private isDropAsked = false;
 
   isDebug: boolean;
 
@@ -411,16 +440,19 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     formComponents.forEach((component) => {
       containerComponents.splice(index, 0, component.id);
     });
-    const componentRelations = {
-      ...formFlatMarkup.componentRelations,
+    const changedRelations: IComponentRelations = {
       [currentLevel]: containerComponents,
       ...childRelations,
+    };
+    const componentRelations = {
+      ...formFlatMarkup.componentRelations,
+      ...changedRelations,
     };
 
     return {
       allComponents,
       componentRelations,
-      parents: formFlatMarkup.parents,
+      parents: withParentsOf(formFlatMarkup.parents, changedRelations),
     };
   };
 
@@ -448,12 +480,14 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       if (this.selectedComponentId === payload.componentId) {
         this.selectedComponentId = undefined; // clear selection if we delete current component
       }
+      // so the components that were in it no longer lead up to the form
+      const { [payload.componentId]: _deletedParent, ...parents } = formFlatMarkup.parents;
       return {
         ...state,
         formFlatMarkup: {
           allComponents,
           componentRelations,
-          parents: formFlatMarkup.parents,
+          parents,
         },
       };
     }, `Removed component ${payload.componentId}`);
@@ -503,11 +537,11 @@ export class FormDesignerInstance implements IFormDesignerInstance {
       const cloneIndex = parentRelations.indexOf(srcComponent.id) + 1;
       parentRelations.splice(cloneIndex, 0, clone.id);
 
-      const componentRelations = {
-        ...formFlatMarkup.componentRelations,
+      const changedRelations: IComponentRelations = {
         ...(!isNullOrWhiteSpace(srcComponent.parentId) ? { [srcComponent.parentId]: parentRelations } : {}),
         ...nestedRelations,
       };
+      const componentRelations = { ...formFlatMarkup.componentRelations, ...changedRelations };
       const allComponents = {
         ...formFlatMarkup.allComponents,
         [clone.id]: clone,
@@ -521,7 +555,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         formFlatMarkup: {
           allComponents,
           componentRelations,
-          parents: formFlatMarkup.parents,
+          parents: withParentsOf(formFlatMarkup.parents, changedRelations),
         },
       };
     }, `Duplicated component ${payload.componentId}`);
@@ -547,6 +581,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
       const newComponents = { ...formFlatMarkup.allComponents, [payload.componentId]: newComponent };
       const componentRelations = { ...formFlatMarkup.componentRelations };
+      let parents = formFlatMarkup.parents;
 
       if (isDefined(toolboxComponent.getContainers)) {
         // update child components
@@ -560,6 +595,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
             delete newComponents[oldContainer.id];
 
             delete componentRelations[oldContainer.id];
+            // so the components that were in it no longer lead up to this component
+            const { [oldContainer.id]: _removedContainer, ...otherParents } = parents;
+            parents = otherParents;
           }
         });
 
@@ -571,6 +609,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
         // update component child ids
         componentRelations[payload.componentId] = newContainers.map((c) => c.id);
+        parents = withParentsOf(parents, { [payload.componentId]: componentRelations[payload.componentId] });
       }
 
       return {
@@ -578,7 +617,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         formFlatMarkup: {
           allComponents: newComponents,
           componentRelations,
-          parents: formFlatMarkup.parents,
+          parents,
         },
       };
     }, `Component ${payload.componentId} updated`);
@@ -788,27 +827,102 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         formFlatMarkup: {
           componentRelations,
           allComponents,
-          parents: formFlatMarkup.parents,
+          parents: withParentsOf(formFlatMarkup.parents, updatedRelations),
         },
       };
     }, `Updated child components ${payload.containerId}`);
   };
 
-  startDraggingNewItem = (): void => {
+  startDraggingNewItem = (componentType?: string): void => {
     this.hasDragged = true;
+    this.draggedType = componentType;
+    this.notifySubscribers(['drag-over']);
   };
 
   endDraggingNewItem = (): void => {
     this.hasDragged = false;
+    this.draggedType = undefined;
+    this.refusedDrop = undefined;
+    this.setDragPointer(undefined);
+    this.overContainerId = undefined;
+    this.notifySubscribers(['drag-over']);
   };
 
-  startDragging = (): void => {
+  startDragging = (containerId: string, componentId?: string): void => {
     this.isDragging = true;
     this.hasDragged = true;
+    const component = isDefined(componentId) ? this.state.formFlatMarkup.allComponents[componentId] : undefined;
+    this.draggedType = isDefined(component) && isConfigurableFormComponent(component) ? component.type : undefined;
+    this.draggedId = isDefined(component) ? componentId : undefined;
+    this.overContainerId = containerId;
+    this.notifySubscribers(['drag-over']);
+  };
+
+  dragOver = (containerId: string | undefined): void => {
+    // the containers report every move, most of them within the same container
+    if (this.overContainerId === containerId) return;
+    this.overContainerId = containerId;
+    this.notifySubscribers(['drag-over']);
   };
 
   endDragging = (): void => {
     this.isDragging = false;
+    this.draggedType = undefined;
+    this.draggedId = undefined;
+    this.refusedDrop = undefined;
+    this.setDragPointer(undefined);
+    this.overContainerId = undefined;
+    this.notifySubscribers(['drag-over']);
+  };
+
+  startDragOver = (pointer?: IDragPointer): void => {
+    // no container was asked on the previous dragover when the pointer was over the one that holds the item already
+    if (!this.isDropAsked) this.setRefusedDrop(undefined);
+    this.isDropAsked = false;
+    if (isDefined(pointer)) this.setDragPointer(pointer);
+  };
+
+  leaveDesigner = (): void => {
+    // the frames and the drag chip hide until the pointer is back (startDragOver); the container that holds the item is
+    // kept, as it may not change when the pointer comes back, and the containers are asked to take the item again
+    this.setDragPointer(undefined);
+    this.setRefusedDrop(undefined);
+  };
+
+  private setDragPointer = (pointer: IDragPointer | undefined): void => {
+    // the browser repeats dragover while the pointer stands still
+    if (this.dragPointer?.x === pointer?.x && this.dragPointer?.y === pointer?.y) return;
+    // the frames show only while the pointer is over the designer
+    const isOverChanged = isDefined(this.dragPointer) !== isDefined(pointer);
+    this.dragPointer = pointer;
+    this.notifySubscribers(isOverChanged ? ['drag-pointer', 'drag-over'] : ['drag-pointer']);
+  };
+
+  askToDropInto = (containerId: string, markupContainerId: string = containerId): boolean => {
+    const { formFlatMarkup } = this.state;
+    const getRequiredParent = (type: string): IRequiredParent | undefined => this.toolboxComponents[type]?.requiredParent;
+    const ancestorTypes = getContainerAncestorTypes(formFlatMarkup, markupContainerId);
+    // a component moved on the form takes the components inside it along, so they need their required parents too
+    const requirement = isDefined(this.draggedId)
+      ? getUnmetRequirementInside(formFlatMarkup, this.draggedId, ancestorTypes, getRequiredParent)
+      : isDefined(this.draggedType)
+        ? getUnmetRequirement(this.draggedType, ancestorTypes, getRequiredParent)
+        : undefined;
+    // The first container asked on a dragover is the one under the pointer: startDragOver runs first, in the capture phase
+    // on the designer, and the event then bubbles up from the innermost list. SortableJS asks each list on the way while
+    // they refuse, as a refusal doesn't stop the event, so only the first answer is shown (see the refusedDrop tests).
+    if (!this.isDropAsked) {
+      this.isDropAsked = true;
+      this.setRefusedDrop(isDefined(requirement) ? { containerId, message: requirement.message } : undefined);
+    }
+    return !isDefined(requirement);
+  };
+
+  private setRefusedDrop = (refusal: IDropRefusal | undefined): void => {
+    // a container refuses the same component for the same reason all the time it is dragged
+    if (this.refusedDrop?.containerId === refusal?.containerId) return;
+    this.refusedDrop = refusal;
+    this.notifySubscribers(['drag-over']);
   };
 
   setSelectedComponent = (id: string): void => {

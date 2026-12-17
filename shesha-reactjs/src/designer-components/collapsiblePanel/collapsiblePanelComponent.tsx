@@ -26,6 +26,7 @@ import { IStyleValue } from '@/providers';
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { EMPTY_STYLE } from '@/styles/variables';
 import { useComponentApi } from '@/providers/componentApi/hooks';
+import { getContainerName } from '@/components/formDesigner/containers/containerName';
 
 const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
   styleGroup: 'common-containers',
@@ -81,6 +82,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
           style={model.styleCss ?? EMPTY_STYLE}
           header={isDefined(model.header) && isNonEmptyArray(model.header.components) ? (
             <ComponentsContainer
+              name={getContainerName(model, 'Header')}
               containerId={model.header.id}
               dynamicComponents={isDynamic === true ? model.header.components : []}
               className={shaHeaderComponentsContainer}
@@ -103,6 +105,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
         >
           {isDefined(content) && (
             <ComponentsContainer
+              name={getContainerName(model, 'Body')}
               containerId={content.id}
               dynamicComponents={isDynamic === true ? content.components : []}
               additionalDomProperties={getComponentEvents<void, ICollapsiblePanelComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent })}

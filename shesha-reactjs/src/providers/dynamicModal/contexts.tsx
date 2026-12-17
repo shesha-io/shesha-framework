@@ -4,7 +4,6 @@ import { createNamedContext } from '@/utils/react';
 //#region modal provider
 
 export interface IDynamicModalStateContext {
-  // instances: { [index: string]: IModalInstance };
   instances: Record<string, IModalInstance>;
 }
 
@@ -13,6 +12,7 @@ export interface IDynamicModalActionsContext {
   modalExists: (id: string) => boolean;
   createModal: <TValue extends object = object>(modalProps: ICommonModalProps<TValue>) => void;
   removeModal: (id: string) => void;
+  closeModal: (id: string) => void;
   removeAllModals: () => void;
 }
 
@@ -28,20 +28,8 @@ export const DynamicModalActionsContext = createNamedContext<IDynamicModalAction
 
 //#region modal instance
 
-export interface IDynamicModalInstanceContext {
-  instance?: IModalInstance | undefined;
-  close: () => void;
-}
-
-const DYNAMIC_MODAL_INSTANCE_CONTEXT_INITIAL_STATE: IDynamicModalInstanceContext = {
-  instance: undefined,
-  close: () => {
-    /* nop*/
-  },
-};
-
-export const DynamicModalInstanceContext = createNamedContext<IDynamicModalInstanceContext>(
-  DYNAMIC_MODAL_INSTANCE_CONTEXT_INITIAL_STATE,
+export const DynamicModalInstanceContext = createNamedContext<IModalInstance | undefined>(
+  undefined,
   "DynamicModalInstanceContext",
 );
 

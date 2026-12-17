@@ -177,6 +177,7 @@ const createRepository = (args: IWithInMemoryRepositoryArgs): IRepository => {
     performDelete,
     supportsReordering,
     fetchingSettingsHash: getFetcherHash(),
+    canFecth: true,
   };
   return repository;
 };

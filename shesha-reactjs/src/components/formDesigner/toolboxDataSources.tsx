@@ -21,12 +21,12 @@ interface FilteredDataSource {
 const getVisibleProperties = (items: IPropertyMetadata[], searchText: string): IPropertyMetadata[] => {
   const result: IPropertyMetadata[] = [];
   items.forEach((item) => {
-    if (!item.isFrameworkRelated && !item.isItemsType && item.isVisible) {
+    if (item.isFrameworkRelated !== true && item.isItemsType !== true && item.isVisible === true) {
       const childItems = isPropertiesArray(item.properties) ? getVisibleProperties(item.properties, searchText) : [];
       const matched =
         isNullOrWhiteSpace(searchText) ||
         item.path.toLowerCase().includes(searchText) ||
-        item.label?.toLowerCase().includes(searchText);
+        (!isNullOrWhiteSpace(item.label) && item.label.toLowerCase().includes(searchText));
 
       if (matched || childItems.length > 0) {
         const filteredItem: IPropertyMetadata = { ...item, properties: childItems };

@@ -23,5 +23,5 @@ export interface IEventHandlers<T extends HTMLElement = HTMLElement, V = unknown
 export const isValidGuid = (input: string): boolean => {
   if (!input) return false;
   const guidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
-  return guidRegex.test(input);
+  return guidRegex.test(input) && input !== '00000000-0000-0000-0000-000000000000';
 };

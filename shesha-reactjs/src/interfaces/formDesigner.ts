@@ -127,6 +127,13 @@ export type StyleGroups = 'common' | 'inputs' | 'common-containers' | 'buttons';
  */
 export type ThemeComponentGroup = 'input' | 'inline' | 'standard' | 'layout';
 
+/** A component that has to enclose another one, at any depth, for it to work. */
+export interface IRequiredParent {
+  readonly types: readonly string[];
+  /** Explains the requirement to the user, e.g. "A Data Table must be placed inside a Data Context." */
+  message: string;
+}
+
 export type IToolboxComponentBase = {
   /** Show the component in the theme editor (true by default, unless isHidden is set). Set to true explicitly to keep a hidden component in the theme editor */
   showInThemeEditor?: boolean | undefined;
@@ -195,13 +202,18 @@ export type IToolboxComponentBase = {
    */
   customContainerNames?: string[] | undefined;
   /**
+   * A component this one must be placed inside, at any depth. The form designer won't let it be dropped anywhere else,
+   * and lists it in the validation panel when it is (e.g. on a form saved before the requirement existed).
+   */
+  requiredParent?: IRequiredParent | undefined;
+  /**
    * Markup of the settings form. Applied when the @settingsFormFactory is not specified, in this case you can render settings for in the designer itself
    */
   settingsFormMarkup?: FormMarkup | SettingsFormMarkupFactory | undefined;
   /**
    * Return true to indicate that the data type is supported by the component
    */
-  dataTypeSupported?: (dataTypeInfo: { dataType: string; dataFormat: string | undefined }) => boolean;
+  dataTypeSupported?: (dataTypeInfo: { dataType: string; dataFormat: string | undefined; entityType?: string | undefined; entityModule?: string | undefined }) => boolean;
 
   editorAdapter?: IEditorAdapter;
 
@@ -404,6 +416,8 @@ export { type ConfigurableFormInstance };
 export interface IComponentsContainerBaseProps {
   containerId: string;
   readOnly?: boolean | undefined;
+  /** Label shown on the container's frame in the form designer while a component is dragged. */
+  name?: string | undefined;
 }
 
 export type YesNoInherit = 'yes' | 'no' | 'inherit';

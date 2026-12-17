@@ -20,6 +20,7 @@ import { useEvents } from '@/components/formDesigner/components/eventsAndApiValu
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { useActualContextExecutionNoRefresh } from '@/hooks/formComponentHooks';
+import { getDirection } from '@/components/formDesigner/containers/util';
 
 const ContainerComponent: ContainerComponentDefinition = {
   showInThemeEditor: false,
@@ -41,6 +42,7 @@ const ContainerComponent: ContainerComponentDefinition = {
     return model.hidden === true ? null : (
       <ParentProvider model={model} name={`ContainerComponent-${model.id}`}>
         <ComponentsContainer
+          dropDirection={getDirection({ ...model, ...model.styleCss })}
           containerId={model.id}
           wrapperStyle={wrappedStyleJson}
           style={model.styleCss}
