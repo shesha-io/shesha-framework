@@ -1,9 +1,7 @@
 ﻿using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Shesha.Domain.Attributes;
-using Shesha.EntityReferences;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Shesha.Domain
@@ -15,23 +13,5 @@ namespace Shesha.Domain
     public class ShaRoleAppointment : FullAuditedEntity<Guid>
     {
         public virtual ShaRole Role { get; set; }
-
-        [EntityReference(true)]
-        public virtual GenericEntityReference? PermissionedEntity1 { get; set; }
-        [EntityReference(true)]
-        public virtual GenericEntityReference? PermissionedEntity2 { get; set; }
-        [EntityReference(true)]
-        public virtual GenericEntityReference? PermissionedEntity3 { get; set; }
-
-        [NotMapped]
-        public IEnumerable<GenericEntityReference> PermissionedEntities
-        {
-            get
-            {
-                if (PermissionedEntity1 != null) yield return PermissionedEntity1;
-                if (PermissionedEntity2 != null) yield return PermissionedEntity2;
-                if (PermissionedEntity3 != null) yield return PermissionedEntity3;
-            }
-        }
     }
 }

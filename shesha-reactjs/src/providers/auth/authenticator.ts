@@ -7,7 +7,7 @@ import { AuthenticateResultModelAjaxResponse } from '@/apis/tokenAuth';
 import { GetCurrentLoginInfoOutput, GetCurrentLoginInfoOutputAjaxResponse, InitializationErrorsInfoDto, UserLoginInfoDto } from '@/apis/session';
 import { getQueryParam, isSameUrls, removeURLParameter } from '@/utils/url';
 import { IRouter } from '../shaRouting';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { IAccessToken, IHttpHeaders } from '@/interfaces/accessToken';
 import { getLocalizationOrDefault } from '@/utils/localization';
 import { getTenantId } from '@/utils/multitenancy';
@@ -457,22 +457,14 @@ class Authenticator implements IAuthenticator {
 }
 
 export const useAuthenticatorInstance = (args: AuthenticatorArgs): [IAuthenticator] => {
-  const authenticatorRef = useRef<IAuthenticator>(undefined);
   const [, forceUpdate] = useState({});
 
-  if (!authenticatorRef.current) {
+  const [authenticator] = useState<IAuthenticator>(() => {
     const forceReRender = (): void => {
       forceUpdate({});
     };
-
-    const instance = new Authenticator(args, forceReRender);
-
-    authenticatorRef.current = instance as IAuthenticator;
-  }
-
-  const authenticator = authenticatorRef.current;
-  if (!isDefined(authenticator))
-    throw new Error("Failed to create authenticator");
+    return new Authenticator(args, forceReRender);
+  });
 
   return [authenticator];
 };

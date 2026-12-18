@@ -1,9 +1,8 @@
 import { IModelMetadata, IPropertyMetadata } from '@/interfaces/metadata';
 import { DataTypes } from '@/interfaces/dataTypes';
 import {
-  MAX_NUMBER_OF_FETCH_COLS,
-  SUPPORTED_FETCH_DATA_TYPES,
-  calculateDefaultColumns,
+  MAX_NUMBER_OF_FETCH_COLS, calculateDefaultColumns,
+  fetchSupportedByNonDataTable,
   filterPropertiesBySupportedTypes,
 } from './utils';
 
@@ -38,14 +37,14 @@ describe('filterPropertiesBySupportedTypes', () => {
   });
 
   it('keeps reference lists and entity references for the fetch set', () => {
-    const result = pathsOf(filterPropertiesBySupportedTypes(membershipPayment, SUPPORTED_FETCH_DATA_TYPES));
+    const result = pathsOf(filterPropertiesBySupportedTypes(membershipPayment, fetchSupportedByNonDataTable));
 
     expect(result).toContain('paymentType');
     expect(result).toContain('member');
   });
 
   it('still excludes collections and nested objects from the fetch set', () => {
-    const result = pathsOf(filterPropertiesBySupportedTypes(membershipPayment, SUPPORTED_FETCH_DATA_TYPES));
+    const result = pathsOf(filterPropertiesBySupportedTypes(membershipPayment, fetchSupportedByNonDataTable));
 
     // collections of entities break ProjectionHelper on the back-end (issue #4961)
     expect(result).not.toContain('attachments');
@@ -57,7 +56,7 @@ describe('filterPropertiesBySupportedTypes', () => {
 describe('calculateDefaultColumns', () => {
   it('registers paymentType when called with the fetch options', async () => {
     const columns = await calculateDefaultColumns(asMetadata(membershipPayment), {
-      supportedDataTypes: SUPPORTED_FETCH_DATA_TYPES,
+      propertiesFilter: fetchSupportedByNonDataTable,
       maxColumns: MAX_NUMBER_OF_FETCH_COLS,
     });
 
@@ -72,7 +71,7 @@ describe('calculateDefaultColumns', () => {
 
   it('excludes framework-related and id properties regardless of the type set', async () => {
     const columns = await calculateDefaultColumns(asMetadata(membershipPayment), {
-      supportedDataTypes: SUPPORTED_FETCH_DATA_TYPES,
+      propertiesFilter: fetchSupportedByNonDataTable,
     });
     const names = columns.map((c) => c.propertyName);
 
@@ -97,7 +96,7 @@ describe('calculateDefaultColumns', () => {
       properties: () => Promise.resolve(membershipPayment),
     } as unknown as IModelMetadata;
 
-    const columns = await calculateDefaultColumns(metadata, { supportedDataTypes: SUPPORTED_FETCH_DATA_TYPES });
+    const columns = await calculateDefaultColumns(metadata, { propertiesFilter: fetchSupportedByNonDataTable });
 
     expect(columns.map((c) => c.propertyName)).toContain('paymentType');
   });

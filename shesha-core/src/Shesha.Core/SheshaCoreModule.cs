@@ -42,9 +42,6 @@ namespace Shesha
 
             // Enable this line to create a multi-tenant application.
             Configuration.MultiTenancy.IsEnabled = SheshaConsts.MultiTenancyEnabled;
-
-            // Configure roles
-            //AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
         }
 
         public override void Initialize()
@@ -52,7 +49,13 @@ namespace Shesha
             IocManager
                 .RegisterConfigurableItemManager<ShaRole, IShaRoleManager, ShaRoleManager>()
                 .RegisterConfigurableItemExport<ShaRole, IShaRoleExport, ShaRoleExport>()
-                .RegisterConfigurableItemImport<ShaRole, ShaRoleImport, ShaRoleImport>();
+                .RegisterConfigurableItemImport<ShaRole, IShaRoleImport, ShaRoleImport>()
+
+                .RegisterConfigurableItemManager<RoleTypeConfig, IShaRoleTypeManager, ShaRoleTypeManager>()
+                .RegisterConfigurableItemExport<RoleTypeConfig, IRoleTypeExport, RoleTypeExport>()
+                .RegisterConfigurableItemImport<RoleTypeConfig, IRoleTypeImport, RoleTypeImport>();
+
+            
 
             IocManager.RegisterAssemblyByConvention(typeof(SheshaCoreModule).GetAssembly());
         }

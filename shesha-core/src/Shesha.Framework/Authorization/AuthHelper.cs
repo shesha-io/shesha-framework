@@ -2,11 +2,16 @@
 using Abp.Runtime.Security;
 using Abp.Runtime.Session;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Shesha.Authorization.Dtos;
 using Shesha.Authorization.Users;
+using Shesha.Reflection;
 using Shesha.Services;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Shesha.Authorization
@@ -58,6 +63,93 @@ namespace Shesha.Authorization
             }
 
             return isGranted;
+        }
+
+        public static AppServiceAccessInfo GetAppServiceAccess(Type service)
+        {
+            var result = new AppServiceAccessInfo { 
+                IsHardCoded = false,
+                Access = Domain.Enums.RefListPermissionedAccess.Inherited,
+                Permissions = new List<string>(),
+            };
+            
+            var shaAttr = service.GetCustomAttribute<SheshaAuthorizeAttribute>(true);
+            if (shaAttr != null)
+            {
+                result.Access = shaAttr.Access;
+                if (shaAttr.Access == Domain.Enums.RefListPermissionedAccess.RequiresPermissions)
+                {
+                    result.Access = shaAttr.Permissions.Any()
+                        ? Domain.Enums.RefListPermissionedAccess.RequiresPermissions
+                        : Domain.Enums.RefListPermissionedAccess.AnyAuthenticated;
+                    result.Permissions = shaAttr.Permissions.ToList();
+                }
+                result.IsHardCoded = !shaAttr.IsConfigurable;
+            }
+            if (service.HasAttribute<AllowAnonymousAttribute>(true) || service.HasAttribute<AbpAllowAnonymousAttribute>(true))
+            {
+                result.Access = Domain.Enums.RefListPermissionedAccess.AllowAnonymous;
+                result.IsHardCoded = true;
+            }
+            return result;
+        }
+
+        public static AppServiceAccessInfo GetAppServiceMethodAccess(Type service, MethodInfo methodInfo) 
+        {
+            var parentInfo = GetAppServiceAccess(service);
+
+            var result = new AppServiceAccessInfo
+            {
+                IsHardCoded = parentInfo.IsHardCoded,
+                Access = Domain.Enums.RefListPermissionedAccess.Inherited,
+                Permissions = new List<string>(),
+            };
+
+            var shaAttr = methodInfo.GetCustomAttribute<SheshaAuthorizeAttribute>(true);
+            if (shaAttr != null)
+            {
+                result.Access = shaAttr.Access;
+                if (shaAttr.Access == Domain.Enums.RefListPermissionedAccess.RequiresPermissions)
+                {
+                    result.Access = shaAttr.Permissions.Any()
+                        ? Domain.Enums.RefListPermissionedAccess.RequiresPermissions
+                        : Domain.Enums.RefListPermissionedAccess.AnyAuthenticated;
+                    result.Permissions = shaAttr.Permissions.ToList();
+                }
+                result.IsHardCoded = !shaAttr.IsConfigurable;
+            }
+            if (methodInfo.HasAttribute<AllowAnonymousAttribute>(true) || methodInfo.HasAttribute<AbpAllowAnonymousAttribute>(true))
+            {
+                result.Access = Domain.Enums.RefListPermissionedAccess.AllowAnonymous;
+                result.IsHardCoded = true;
+            }
+
+            return result;
+        }
+
+        public static AppServiceAccessInfo GetAppServiceMethodAccess(Type service, string methodName)
+        {
+            var methodInfo = service.GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance);
+            if (methodInfo == null)
+                throw new ArgumentException($"Method '{methodName}' not found in class '{service.FullName}'", nameof(methodName));
+
+            return GetAppServiceMethodAccess(service, methodInfo);
+        }
+
+        public static AppServiceAccessInfo GetAppServiceMethodActualAccess(Type service, MethodInfo methodInfo) 
+        {
+            var methodAccess = GetAppServiceMethodAccess(service, methodInfo);
+            return methodAccess.Access == Domain.Enums.RefListPermissionedAccess.Inherited
+                ? GetAppServiceAccess(service)
+                : methodAccess;
+        }
+
+        public static AppServiceAccessInfo GetAppServiceMethodActualAccess(Type service, string methodName)
+        {
+            var methodInfo = service.GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance);
+            if (methodInfo == null)
+                throw new ArgumentException($"Method '{methodName}' not found in class '{service.FullName}'", nameof(methodName));
+            return GetAppServiceMethodActualAccess(service, methodInfo);
         }
     }
 }
