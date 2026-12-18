@@ -27,10 +27,10 @@ from
 	
 	inner join frwk.roles r on r.id = app.role_id
 	inner join frwk.configuration_items rci on rci.id = r.id and rci.is_deleted = 0
-	inner join frwk.modules rm on rm.id = rci.module_id
+	inner join frwk.modules rm on rm.id = rci.module_id and rm.is_deleted = 0 and rm.is_enabled = 1
 
 	inner join frwk.role_types rt on rt.id = r.role_type_id
-	inner join frwk.configuration_items rtci on rtci.id = rt.id /*and rtci.is_deleted = 0*/
+	inner join frwk.configuration_items rtci on rtci.id = rt.id and rtci.is_deleted = 0
 
 	inner join frwk.role_type_scope_params rtsp on rtsp.role_type_id = rt.id and rtsp.is_deleted = 0
 	inner join frwk.permission_scope_params sp on sp.id = rtsp.parameter_id and sp.is_deleted = 0
@@ -59,9 +59,9 @@ from
 	frwk.role_appointments app
 	inner join frwk.roles r on r.id = app.role_id
 	inner join frwk.configuration_items rci on rci.id = r.id and rci.is_deleted = false
-	inner join frwk.modules rm on rm.id = rci.module_id
+	inner join frwk.modules rm on rm.id = rci.module_id and rm.is_deleted = false and rm.is_enabled = true
 	inner join frwk.role_types rt on rt.id = r.role_type_id
-	inner join frwk.configuration_items rtci on rtci.id = rt.id /*and rtci.is_deleted = false*/
+	inner join frwk.configuration_items rtci on rtci.id = rt.id and rtci.is_deleted = false
 	inner join frwk.role_type_scope_params rtsp on rtsp.role_type_id = rt.id and rtsp.is_deleted = false
 	inner join frwk.permission_scope_params sp on sp.id = rtsp.parameter_id and sp.is_deleted = false
 	inner join frwk.role_appointment_param_values pv on pv.appointment_id = app.id and pv.parameter_id = rtsp.parameter_id and pv.is_deleted = false
@@ -134,7 +134,7 @@ cross apply (
 ) json
 where app.is_deleted = 0;");
 
-            IfDatabase("PostgreSql").Execute.Sql(@"create view frwk.vw_role_appointments_with_scope_params as 
+            IfDatabase("PostgreSql").Execute.Sql(@"create or replace view frwk.vw_role_appointments_with_scope_params as 
 with rapv_agg as (
     select
         appointment_id,
@@ -168,11 +168,10 @@ cross join lateral (
         '{}'::jsonb
     ) as params
     from frwk.role_appointments ra
-    left join frwk.roles                   r    on r.id             = ra.role_id
-    left join frwk.role_type_scope_params  rtsp on rtsp.role_type_id = r.role_type_id  and rtsp.is_deleted = false
-    left join frwk.permission_scope_params psp  on psp.id           = rtsp.parameter_id
-    left join rapv_agg                     a    on a.appointment_id = ra.id
-                                              and a.parameter_id   = psp.id
+    left join frwk.roles r on r.id = ra.role_id
+    left join frwk.role_type_scope_params rtsp on rtsp.role_type_id = r.role_type_id  and rtsp.is_deleted = false
+    left join frwk.permission_scope_params psp on psp.id = rtsp.parameter_id and psp.is_deleted = false
+    left join rapv_agg a on a.appointment_id = ra.id and a.parameter_id = psp.id
     where r.id = ra.role_id
       and ra.id = app.id
 ) j

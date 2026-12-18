@@ -120,8 +120,26 @@ namespace Shesha.Roles
 
         #endregion
 
+        /// <summary>
+        /// Get role appointment or null if missing
+        /// </summary>
+        /// <param name="person"></param>
+        /// <param name="role"></param>
+        /// <returns></returns>
         Task<ShaRoleAppointedPerson?> GetAppointmentOrNullAsync(Person person, ShaRole role);
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="person"></param>
+        /// <param name="parameterName"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
         Task<List<ShaRoleAppointedPerson>> GetPersonScopeAppointmentsAsync(Person person, string parameterName, Guid value);
+
+        /// <summary>
+        /// Get granted permissions
+        /// </summary>
+        Task<List<GrantedPermissionDetails>> GetGrantedPermissionsAsync(Person person);
     }
 }

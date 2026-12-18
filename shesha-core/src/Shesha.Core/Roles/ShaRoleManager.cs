@@ -30,6 +30,7 @@ namespace Shesha.Roles
         private readonly IRepository<RoleAppointmentParameterStaticValue, Guid> _staticRoleAppParamValueRepo;
         private readonly IRepository<RoleAppointmentParameterGlobal, Guid> _globalRoleAppParamValueRepo;
         private readonly IRepository<ActualRoleAppointmentParamValue, Guid> _appParamValueRepo;
+        private readonly IRepository<ActualPermissionsAssignment, string> _permissionAssignmentRepo;
 
         private readonly IShaPermissionChecker _shaPermissionChecker;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
@@ -42,6 +43,7 @@ namespace Shesha.Roles
             IRepository<RoleAppointmentParameterStaticValue, Guid> staticRoleAppParamValueRepo,
             IRepository<RoleAppointmentParameterGlobal, Guid> globalRoleAppParamValueRepo,
             IRepository<ActualRoleAppointmentParamValue, Guid> appParamValueRepo,
+            IRepository<ActualPermissionsAssignment, string> permissionAssignmentRepo,
             IShaPermissionChecker shaPermissionChecker,
             IUnitOfWorkManager unitOfWorkManager
         )
@@ -53,6 +55,7 @@ namespace Shesha.Roles
             _staticRoleAppParamValueRepo = staticRoleAppParamValueRepo;
             _globalRoleAppParamValueRepo = globalRoleAppParamValueRepo;
             _appParamValueRepo = appParamValueRepo;
+            _permissionAssignmentRepo = permissionAssignmentRepo;
             _shaPermissionChecker = shaPermissionChecker;
             _unitOfWorkManager = unitOfWorkManager;
         }
@@ -438,6 +441,35 @@ namespace Shesha.Roles
             var user = appointment.Person?.User;
             if (user != null)
                 await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(user.Id, user.TenantId);
+        }
+
+        public async Task<List<GrantedPermissionDetails>> GetGrantedPermissionsAsync(Person person)
+        {
+            var grants = await (await _permissionAssignmentRepo.GetAllAsync()).Where(e => e.Person == person).ToListAsync();
+
+            var result = grants.GroupBy(e => e.Permission, (permission, items) =>
+            {
+                var permissionDetails = new GrantedPermissionDetails { Permission = permission };
+
+                var scope = items.Where(e => e.Param != null).GroupBy(e => e.Param, (parameter, subItems) => {
+                    var isGlobal = subItems.Any(e => e.ParamIsGlobal == true || e.ParamValueType == null);
+                    var values = isGlobal
+                        ? new List<Guid>()
+                        : subItems.Select(e => e.ParamValue).WhereNotNull().ToList();
+                    return new PermissionScope { 
+                        Parameter = parameter,
+                        ParameterName = parameter.NormalizedName,
+                        IsGlobal = isGlobal,
+                        Values = values,
+                    };
+                }).ToList();
+                return new GrantedPermissionDetails { 
+                    Permission = permission,
+                    Scope = scope
+                };
+            }).ToList();
+
+            return result;
         }
     }
 }

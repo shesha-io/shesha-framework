@@ -3,11 +3,14 @@ using Abp.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Shesha.Authorization;
 using Shesha.AutoMapper.Dto;
+using Shesha.Configuration.Runtime;
 using Shesha.Domain;
 using Shesha.Extensions;
 using Shesha.Permissions.Dtos;
 using Shesha.Reflection;
+using Shesha.Roles;
 using Shesha.Roles.Dto;
+using Shesha.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,18 +29,24 @@ namespace Shesha.Permissions
         private readonly ILocalizationContext _localizationContext;
         private IShaPermissionManager _shaPermissionManager => PermissionManager.ForceCastAs<IShaPermissionManager>();
         private readonly IShaPermissionChecker _permissionChecker;
+        private readonly IShaRoleManager _roleManager;
+        private readonly IEntityTypeConfigurationStore _entityConfigStore;
 
         private const string emptyId = "_";
 
         public PermissionAppService(
             IRepository<Module, Guid> moduleRepository,
             ILocalizationContext localizationContext,
-            IShaPermissionChecker permissionChecker
+            IShaPermissionChecker permissionChecker,
+            IShaRoleManager roleManager,
+            IEntityTypeConfigurationStore entityConfigStore
             )
         {
             _moduleRepository = moduleRepository;
             _localizationContext = localizationContext;
             _permissionChecker = permissionChecker;
+            _roleManager = roleManager;
+            _entityConfigStore = entityConfigStore;
         }
 
         public async Task<PermissionDto?> GetAsync(string id)
@@ -198,9 +207,36 @@ namespace Shesha.Permissions
         /// </summary>
         [HttpGet]
         [SheshaAuthorize(Domain.Enums.RefListPermissionedAccess.AnyAuthenticated)]
-        public Task<bool> IsPermissionGrantedAsync(IsPermissionGrantedInput input)
+        public async Task<bool> IsPermissionGrantedAsync(IsPermissionGrantedInput input)
         {
-            return _permissionChecker.IsGrantedAsync(input.PermissionName);
+            if (string.IsNullOrWhiteSpace(input.PermissionedEntityId) || string.IsNullOrWhiteSpace(input.PermissionedEntityClass))
+                return await _permissionChecker.IsGrantedAsync(input.PermissionName);
+
+            var currentPerson = await GetCurrentPersonAsync();
+            if (currentPerson == null)
+                return false;
+
+            var requestedEntityType = _entityConfigStore.GetOrNull(input.PermissionedEntityClass);
+            var requestedId = input.PermissionedEntityId.ToGuidOrNull();
+            if (requestedEntityType == null || requestedId == null)
+                return false;
+
+            var grants = (await _roleManager.GetGrantedPermissionsAsync(currentPerson)).Where(e => e.Permission == input.PermissionName).ToList();
+
+            foreach (var grant in grants) 
+            {
+                foreach (var scope in grant.Scope) 
+                {
+                    var entityConfig = scope.Parameter.EntityType != null
+                        ? _entityConfigStore.GetOrNull(scope.Parameter.EntityType.Module, scope.Parameter.EntityType.Name)
+                        : null;
+
+                    if (entityConfig == requestedEntityType && (scope.IsGlobal || scope.Values.Contains(requestedId.Value)))
+                        return true;
+                }
+            }
+
+            return false;
         }
     }
 }

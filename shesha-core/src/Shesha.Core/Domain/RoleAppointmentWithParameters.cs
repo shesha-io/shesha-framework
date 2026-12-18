@@ -29,6 +29,6 @@ namespace Shesha.Domain
         
         [JsonProperty("values")]
         [JsonPropertyName("values")]
-        public List<string> Values { get; set; } = new();
+        public List<Guid> Values { get; set; } = new();
     }
 }
