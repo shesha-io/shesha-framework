@@ -452,7 +452,8 @@ namespace Shesha.Roles
                 var permissionDetails = new GrantedPermissionDetails { Permission = permission };
 
                 var scope = items.Where(e => e.Param != null).GroupBy(e => e.Param, (parameter, subItems) => {
-                    var isGlobal = subItems.Any(e => e.ParamIsGlobal == true || e.ParamValueType == null);
+                    var isGlobal = subItems.Any(e => e.ParamIsGlobal == true);
+
                     var values = isGlobal
                         ? new List<Guid>()
                         : subItems.Select(e => e.ParamValue).WhereNotNull().ToList();
