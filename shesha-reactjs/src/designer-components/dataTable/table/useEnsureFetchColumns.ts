@@ -52,7 +52,7 @@ export const useEnsureFetchColumns = (
   }, [options]);
 
   const requiredKey = requiredProperties.filter((p) => !isNullOrWhiteSpace(p)).join(',');
-  const optionsKey = `${options?.supportedDataTypes?.join('|') ?? ''}#${options?.maxColumns ?? ''}`;
+  // const optionsKey = `${options?.propertiesFilter?.join('|') ?? ''}#${options?.maxColumns ?? ''}`;
 
   useEffect(() => {
     const currentStore = storeRef.current;
@@ -101,5 +101,5 @@ export const useEnsureFetchColumns = (
       if (!settled)
         doneRef.current = false;
     };
-  }, [metadata, ownerId, requiredKey, optionsKey]);
+  }, [metadata, ownerId, requiredKey, options?.propertiesFilter, options?.maxColumns]);
 };

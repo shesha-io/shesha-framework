@@ -1,12 +1,13 @@
-﻿using Abp.Auditing;
-using Abp.Domain.Repositories;
+﻿using Abp.Domain.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shesha.Authorization;
 using Shesha.AutoMapper.Dto;
+using Shesha.Configuration.Runtime;
 using Shesha.Domain;
 using Shesha.DynamicEntities.ErrorHandler;
-using Shesha.Extensions;
+using Shesha.Roles;
+using Shesha.Roles.Models;
 using Shesha.Sessions.Dto;
 using System;
 using System.Collections.Generic;
@@ -20,18 +21,24 @@ namespace Shesha.Sessions
         private readonly IRepository<ShaRoleAppointedPerson, Guid> _roleAppointmentRepository;
         private readonly IShaPermissionChecker _permissionChecker;
         private readonly IDynamicEntitiesErrorHandler _dynamicEntitiesErrorHandler;
+        private readonly IShaRoleManager _roleManager;
+        private readonly IEntityTypeConfigurationStore _entityConfigStore;
 
         public IHomePageRouter HomePageRouter { get; set; } = new NullHomePageRouter();
 
         public SessionAppService(
             IRepository<ShaRoleAppointedPerson, Guid> roleAppointmentRepository,
             IShaPermissionChecker permissionChecker,
-            IDynamicEntitiesErrorHandler dynamicEntitiesErrorHandler
+            IDynamicEntitiesErrorHandler dynamicEntitiesErrorHandler,
+            IShaRoleManager roleManager,
+            IEntityTypeConfigurationStore entityConfigStore
         )
         {
             _roleAppointmentRepository = roleAppointmentRepository;
             _permissionChecker = permissionChecker;
             _dynamicEntitiesErrorHandler = dynamicEntitiesErrorHandler;
+            _roleManager = roleManager;
+            _entityConfigStore = entityConfigStore;
         }
 
         [AllowAnonymous]
@@ -81,58 +88,44 @@ namespace Shesha.Sessions
 
         private async Task<List<GrantedPermissionDto>> GetGrantedPermissionsAsync()
         {
-            var grantedPermissions = new List<GrantedPermissionDto>();
+            var result = new List<GrantedPermissionDto>();
 
             if (AbpSession.UserId.HasValue)
             {
-                var currentUser = await GetCurrentPersonAsync();
-                if (currentUser == null)
-                    return grantedPermissions;
+                var currentPerson = await GetCurrentPersonAsync();
+                if (currentPerson == null)
+                    return result;
 
-                var roles = await _roleAppointmentRepository.GetAllListAsync(a => a.Person == currentUser);
-                var allPermissionNames = (await PermissionManager.GetAllPermissionsAsync(false)).Select(p => p.Name).ToList();
 
-                foreach (var permissionName in allPermissionNames)
+                var grantedPermissions = await _roleManager.GetGrantedPermissionsAsync(currentPerson);
+                foreach (var grantedPermission in grantedPermissions) 
                 {
-                    if (await PermissionChecker.IsGrantedAsync(permissionName))
-                    {
-                        var permissionRoles = roles.Where(x => x.Role.Permissions.Any(p => p.Permission == permissionName)).ToList();
-                        grantedPermissions.Add(new GrantedPermissionDto
-                        {
-                            Permission = permissionName,
-                            PermissionedEntity = permissionRoles.Any(x => !x.PermissionedEntities.Any())
-                                ? new List<EntityReferenceDto<string>>()
-                                : permissionRoles.SelectMany(x => x.PermissionedEntities).Distinct()
-                                    .Select(x => new EntityReferenceDto<string>(x.Id, x._className, x._displayName))
-                                    .ToList()
-                        });
-                    }
+                    result.Add(new GrantedPermissionDto { 
+                        Permission = grantedPermission.Permission,
+                        PermissionedEntity = GetPermissionedEntitiesLegacy(grantedPermission)
+                    });
                 }
             }
 
-            return grantedPermissions;
+            return result;
         }
-
-        /// <summary>
-        /// I am using this method to get user roles and it is being used on login of a user and also when changing work Order Type, Please contact me(Moses) before removing it
-        /// </summary>
-        /// <returns></returns>
-        [DisableAuditing]
-        public async Task<List<string>> GetGrantedShaRolesAsync()
+        private List<EntityReferenceDto<string>> GetPermissionedEntitiesLegacy(GrantedPermissionDetails granted) 
         {
-            var currentUser = AbpSession.UserId.HasValue
-                ? await GetCurrentPersonAsync()
-                : null;
-            if (currentUser == null)
-                return new List<string>();
-            var roles = await (await _roleAppointmentRepository.GetAllAsync())
-                .Where(a => a.Person == currentUser)
-                .Select(a => a.Role.Name)
-                .Distinct()
-                .ToListAsync();
-            return roles;
-        }
+            return granted.Scope
+                .Where(s => !s.IsGlobal)
+                .SelectMany(s => {
+                    var entityConfig = s.Parameter.EntityType != null
+                        ? _entityConfigStore.GetOrNull(s.Parameter.EntityType.Module, s.Parameter.EntityType.Name)
+                        : null;
+                    var className = entityConfig?.EntityType?.FullName;
 
+                    return !string.IsNullOrWhiteSpace(className)
+                        ? s.Values.Select(v => new EntityReferenceDto<string> { Id = v.ToString(), _className = className }).ToList()
+                        : new List<EntityReferenceDto<string>>();
+                })
+                .ToList();
+        }
+        
         /// <summary>
         /// Clears permissions cache
         /// </summary>

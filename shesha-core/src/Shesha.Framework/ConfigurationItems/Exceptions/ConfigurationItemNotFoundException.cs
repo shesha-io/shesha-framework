@@ -1,5 +1,6 @@
 ﻿using Abp;
 using Abp.Domain.Entities;
+using System;
 
 namespace Shesha.ConfigurationItems.Exceptions
 {
@@ -33,6 +34,14 @@ namespace Shesha.ConfigurationItems.Exceptions
         /// Error code
         /// </summary>
         public int Code { get; set; }
+
+        public ConfigurationItemNotFoundException(Type itemType, string? module, string name, string? frontEndApplication) : this(
+            ConfigurationItemHelper.GetItemType(itemType),
+            module, 
+            name, 
+            frontEndApplication) 
+        { 
+        }
 
         public ConfigurationItemNotFoundException(string itemType, string? module, string name, string? frontEndApplication) : base()
         {

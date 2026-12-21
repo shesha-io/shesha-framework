@@ -150,7 +150,7 @@ namespace Shesha.ConfigurationItems.Distribution
                     {
                         var query = (await _itemsRepository.GetAllAsync()).OfType(dependency.ItemType).Cast<ConfigurationItem>();
 
-                        var dependencyItem = await query.GetItemByIdAsync(dependency);
+                        var dependencyItem = await query.FindItemByIdAsync(dependency);
 
                         // todo: write log and include all missing items
                         if (dependencyItem != null)
@@ -358,7 +358,7 @@ namespace Shesha.ConfigurationItems.Distribution
                 {
                     var srcItemDto = await item.Importer.ReadFromJsonAsync(jsonStream);
 
-                    var dbItem = await _itemsRepository.GetByByFullName(srcItemDto.ModuleName, srcItemDto.Name)
+                    var dbItem = await _itemsRepository.GetQueryByFullName(srcItemDto.ModuleName, srcItemDto.Name)
                         .FilterByApplication(item.ApplicationKey)
                         .FirstOrDefaultAsync();
 

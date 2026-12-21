@@ -47,7 +47,7 @@ namespace Shesha.Tests
 
         public override void PreInitialize()
         {
-            this.ConfigureForTesting(IocManager, "appsettings.json");
+            this.ConfigureForTesting(IocManager, "appsettings.Test.json");
 
             // Framework-specific: enable entity history for testing (ConfigureForTesting disables it)
             Configuration.EntityHistory.IsEnabled = true;

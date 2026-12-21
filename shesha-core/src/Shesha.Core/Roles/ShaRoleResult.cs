@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Shesha.Roles
 {
@@ -10,6 +11,7 @@ namespace Shesha.Roles
         /// Flag indicating whether if the operation succeeded or not.
         /// </summary>
         /// <value>True if the operation succeeded, otherwise false.</value>
+        [MemberNotNullWhen(true, nameof(ShaRoleAppointment))]
         public bool Succeeded { get; protected set; }
 
         public List<string> Errors { get; protected set; } = new List<string>();

@@ -13,7 +13,7 @@
         /// <summary>
         /// Reference to the permisseonedEntity
         /// </summary>
-        public string PermissionedEntityId { get; set; }
-        public string PermissionedEntityClass { get; set; }
+        public string? PermissionedEntityId { get; set; }
+        public string? PermissionedEntityClass { get; set; }
     }
 }

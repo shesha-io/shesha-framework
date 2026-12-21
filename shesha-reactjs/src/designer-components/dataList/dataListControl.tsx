@@ -15,10 +15,16 @@ import { ActionRefType } from '@/components/dataList/models';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 import { useMetadataOrUndefined } from '@/providers/metadata';
 import { useEnsureFetchColumns } from '@/designer-components/dataTable/table/useEnsureFetchColumns';
-import { MAX_NUMBER_OF_FETCH_COLS, SUPPORTED_FETCH_DATA_TYPES } from '@/designer-components/dataTable/table/utils';
+import { fetchSupportedByNonDataTable, ICalculateDefaultColumnsOptions, MAX_NUMBER_OF_FETCH_COLS } from '@/designer-components/dataTable/table/utils';
 import { asPropertiesArray } from '@/interfaces/metadata';
 import { toCamelCase } from '@/utils/string';
 import { AddNewItem } from './configurableActions';
+
+// a DataList binds an item form, not grid columns, so it needs the wider fetch set
+const dataListFetchColumnsOptions: ICalculateDefaultColumnsOptions = {
+  propertiesFilter: fetchSupportedByNonDataTable,
+  maxColumns: MAX_NUMBER_OF_FETCH_COLS,
+};
 
 const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInstance"> = (props) => {
   const {
@@ -63,12 +69,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
     setMultiSelectedRow,
   } = dataSource;
   const metadata = useMetadataOrUndefined()?.metadata;
-  // a DataList binds an item form, not grid columns, so it needs the wider fetch set
-  const fetchColumnsOptions = useMemo(
-    () => ({ supportedDataTypes: SUPPORTED_FETCH_DATA_TYPES, maxColumns: MAX_NUMBER_OF_FETCH_COLS }),
-    [],
-  );
-  useEnsureFetchColumns(props.id, dataSource, metadata, undefined, fetchColumnsOptions);
+  useEnsureFetchColumns(props.id, dataSource, metadata, undefined, dataListFetchColumnsOptions);
   const groupingMetadata = useMemo(() => {
     const properties = asPropertiesArray(metadata?.properties, []);
     return (grouping ?? [])

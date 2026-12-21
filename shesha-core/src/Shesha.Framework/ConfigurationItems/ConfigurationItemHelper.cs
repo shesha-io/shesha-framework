@@ -90,7 +90,7 @@ namespace Shesha.ConfigurationItems
             return chain.FirstOrDefault();
         }
 
-        private string GetItemType(Type type)
+        public static string GetItemType(Type type)
         {
             var instance = Activator.CreateInstance(type).ForceCastAs<ConfigurationItem>();
             return instance.ItemType;

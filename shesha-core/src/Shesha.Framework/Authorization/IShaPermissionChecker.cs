@@ -1,5 +1,5 @@
 ﻿using Abp.Authorization;
-using Shesha.AutoMapper.Dto;
+using System;
 using System.Threading.Tasks;
 
 namespace Shesha.Authorization
@@ -10,29 +10,27 @@ namespace Shesha.Authorization
     public interface IShaPermissionChecker : IPermissionChecker
     {
         /// <summary>
-        /// Clears permissions cache for the specified user
-        /// </summary>
-        /// <param name="userId">Id of the user</param>
-        /// <param name="tenantId">Tenant Id</param>
-        /// <returns></returns>
-        Task ClearPermissionsCacheForUserAsync(long userId, int? tenantId);
-
-        /// <summary>
         /// Clears permissions cache
         /// </summary>
         Task ClearPermissionsCacheAsync();
 
-        //
-        // Summary:
-        //     Checks if current user is granted for a permission.
-        //
-        // Parameters:
-        //   permissionName:
-        //     Name of the permission
-        Task<bool> IsGrantedAsync(string permissionName, EntityReferenceDto<string> permissionedEntity);
-        Task<bool> IsGrantedAsync(long userId, string permissionName, EntityReferenceDto<string> permissionedEntity);
+        /// <summary>
+        /// Checks if current user is granted for a permission.
+        /// </summary>
+        /// <param name="permissionName">Permission name</param>
+        /// <param name="parameterName">Scope parameter name</param>
+        /// <param name="value">Parameter value</param>
+        /// <returns></returns>
+        Task<bool> IsGrantedAsync(string permissionName, string parameterName, Guid value);
 
-        bool IsGranted(string permissionName, EntityReferenceDto<string> permissionedEntity);
-        bool IsGranted(long userId, string permissionName, EntityReferenceDto<string> permissionedEntity);
+        /// <summary>
+        /// Checks if user with specified <paramref name="userId"/> is granted for a permission.
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="permissionName">Permission name</param>
+        /// <param name="parameterName">Scope parameter name</param>
+        /// <param name="value">Parameter value</param>
+        /// <returns></returns>
+        Task<bool> IsGrantedAsync(long userId, string permissionName, string parameterName, Guid value);
     }
 }

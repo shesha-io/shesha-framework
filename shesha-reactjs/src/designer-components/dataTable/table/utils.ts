@@ -2,7 +2,7 @@ import { nanoid } from '@/utils/uuid';
 import { ColumnsItemProps, IConfigurableColumnsProps, IDataColumnsProps, isColumnGroupProps, isDataColumn } from '@/providers/datatableColumnsConfigurator/models';
 import { IExpressionExecuterArguments, executeScriptSync } from '@/providers/form/utils';
 import { IModelMetadata, IPropertyMetadata, isEntityMetadata, isPropertiesArray, isPropertiesLoader } from '@/interfaces/metadata';
-import { DataTypes } from '@/interfaces/dataTypes';
+import { ArrayFormats, DataTypes } from '@/interfaces/dataTypes';
 import { camelcaseDotNotation, toCamelCase, humanizeString } from '@/utils/string';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { IConfigurableFormComponent } from '@/interfaces/formDesigner';
@@ -199,19 +199,24 @@ const SUPPORTED_COLUMN_DATA_TYPES = [
   'date-time',
   DataTypes.referenceListItem,
 ];
+const fetchSupportedByDataTable: PropertyMetadataPredicate = (property) => {
+  return SUPPORTED_COLUMN_DATA_TYPES.includes(property.dataType);
+};
 
 /**
  * Data types worth fetching for consumers that bind an item form rather than grid columns (DataList,
  * Kanban). `array` and `object` stay out: collections of entities break `ProjectionHelper` on the
  * back-end (issue #4961), and nested objects need dot-notation paths.
  */
-export const SUPPORTED_FETCH_DATA_TYPES = [
-  ...SUPPORTED_COLUMN_DATA_TYPES,
-  DataTypes.guid,
-  DataTypes.time,
-  DataTypes.entityReference,
-  // DataTypes.array,
-];
+export const fetchSupportedByNonDataTable: PropertyMetadataPredicate = (property) => {
+  const simpleDataTypes = [
+    ...SUPPORTED_COLUMN_DATA_TYPES,
+    DataTypes.guid,
+    DataTypes.time,
+    DataTypes.entityReference,
+  ];
+  return simpleDataTypes.includes(property.dataType) || (property.dataType === DataTypes.array && property.dataFormat === ArrayFormats.simple);
+};
 
 /** Item forms bind more fields than a grid shows, so the 20-column cap is too low. */
 export const MAX_NUMBER_OF_FETCH_COLS = 100;
@@ -231,6 +236,8 @@ const filterPropertiesForTable = (properties: IPropertyMetadata[]): IPropertyMet
   });
 };
 
+export type PropertyMetadataPredicate = (property: IPropertyMetadata) => boolean;
+
 /**
  * Filters properties by supported data types for table columns
  * @param properties - Array of property metadata
@@ -238,10 +245,10 @@ const filterPropertiesForTable = (properties: IPropertyMetadata[]): IPropertyMet
  */
 export const filterPropertiesBySupportedTypes = (
   properties: IPropertyMetadata[],
-  supportedDataTypes: string[] = SUPPORTED_COLUMN_DATA_TYPES,
+  predicate: PropertyMetadataPredicate = fetchSupportedByDataTable,
 ): IPropertyMetadata[] => {
   return properties.filter((property: IPropertyMetadata) => {
-    return property.dataType && supportedDataTypes.includes(property.dataType);
+    return predicate(property);
   });
 };
 
@@ -271,7 +278,7 @@ const propertyToDataColumn = (property: IPropertyMetadata, index: number): IData
 };
 
 export interface ICalculateDefaultColumnsOptions {
-  supportedDataTypes?: string[] | undefined;
+  propertiesFilter?: PropertyMetadataPredicate | undefined;
   maxColumns?: number | undefined;
 }
 
@@ -320,7 +327,7 @@ export const calculateDefaultColumns = async (
   const filteredProperties = filterPropertiesForTable(properties);
 
   // Get properties suitable for table columns (filter by supported types)
-  const supportedProperties = filterPropertiesBySupportedTypes(filteredProperties, options?.supportedDataTypes);
+  const supportedProperties = filterPropertiesBySupportedTypes(filteredProperties, options?.propertiesFilter);
 
   // Apply maxNumber limit to the list of supported properties
   const maxColumns = options?.maxColumns ?? MAX_NUMBER_OF_DEFAULT_COLS;

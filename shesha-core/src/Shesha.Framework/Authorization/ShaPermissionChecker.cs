@@ -5,7 +5,6 @@ using Shesha.Authorization.Cache;
 using Shesha.Authorization.Dtos;
 using Shesha.Authorization.Roles;
 using Shesha.Authorization.Users;
-using Shesha.AutoMapper.Dto;
 using System;
 using System.Threading.Tasks;
 
@@ -49,13 +48,11 @@ namespace Shesha.Authorization
         [UnitOfWork]
         public override bool IsGranted(long userId, string permissionName)
         {
-            var manager = IocManager.Resolve<IPermissionManager>();
-
             var granted = base.IsGranted(userId, permissionName);
             if (granted)
                 return true;
 
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId());
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(userId, GetCurrentTenantId());
             var customPermissionsItem = CustomUserPermissionCache.GetOrDefault(cacheKey);
 
             if (customPermissionsItem != null)
@@ -86,7 +83,7 @@ namespace Shesha.Authorization
             if (granted)
                 return true;
 
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId());
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(userId, GetCurrentTenantId());
             var customPermissionsItem = await CustomUserPermissionCache.GetOrDefaultAsync(cacheKey);
 
             if (customPermissionsItem != null)
@@ -137,14 +134,14 @@ namespace Shesha.Authorization
             }
         }
 
-        public async Task<bool> IsGrantedCustomAsync(long userId, string permissionName, EntityReferenceDto<string> permissionedEntity)
+        public async Task<bool> IsGrantedCustomAsync(long userId, string permissionName, string parameterName, Guid value)
         {
             var customCheckers = IocManager.ResolveAll<ICustomPermissionChecker>();
             try
             {
                 foreach (var customChecker in customCheckers)
                 {
-                    if (await customChecker.IsGrantedAsync(userId, permissionName, permissionedEntity))
+                    if (await customChecker.IsGrantedAsync(userId, permissionName, parameterName, value))
                         return true;
                 }
 
@@ -187,67 +184,24 @@ namespace Shesha.Authorization
             }
         }
 
-        public bool IsGrantedCustom(long userId, string permissionName, EntityReferenceDto<string> permissionedEntity)
-        {
-            var customCheckers = IocManager.ResolveAll<ICustomPermissionChecker>();
-            try
-            {
-                foreach (var customChecker in customCheckers)
-                {
-                    if (customChecker.IsGranted(userId, permissionName, permissionedEntity))
-                        return true;
-                }
-
-                return false;
-            }
-            finally
-            {
-                // ResolveAll tracks each checker (and its repo / UserManager graph) in Windsor's release
-                // policy; release them or they leak on every permission check.
-                foreach (var customChecker in customCheckers)
-                    IocManager.Release(customChecker);
-            }
-        }
-
-        /// <summary>
-        /// Returns cache key that is used to store permissions of the user
-        /// </summary>
-        /// <param name="userId">Id of the user</param>
-        /// <param name="tenantId">Tenant Id</param>
-        /// <param name="permissionedEntity">Permissioned Entity</param>
-        /// <returns></returns>
-        public static string GetPermissionsCacheKey(long userId, int? tenantId, EntityReferenceDto<string>? permissionedEntity = null)
-        {
-            if (permissionedEntity == null)
-                return userId + "@" + (tenantId ?? 0);
-            return userId + "@" + (tenantId ?? 0) + "#" + permissionedEntity._className + "@" + permissionedEntity.Id;
-        }
-
-        /// inheritedDoc
-        public async Task ClearPermissionsCacheForUserAsync(long userId, int? tenantId)
-        {
-            var cacheKey = GetPermissionsCacheKey(userId, tenantId);
-            await CustomUserPermissionCache.RemoveAsync(cacheKey);
-        }
-
         /// inheritedDoc
         public async Task ClearPermissionsCacheAsync()
         {
             await CustomUserPermissionCache.ClearAsync();
         }
 
-        public async Task<bool> IsGrantedAsync(string permissionName, EntityReferenceDto<string> permissionedEntity)
+        public async Task<bool> IsGrantedAsync(string permissionName, string parameterName, Guid paramValue)
         {
-            return AbpSession.UserId.HasValue && await IsGrantedAsync(AbpSession.UserId.Value, permissionName, permissionedEntity);
+            return AbpSession.UserId.HasValue && await IsGrantedAsync(AbpSession.UserId.Value, permissionName, parameterName, paramValue);
         }
 
-        public async Task<bool> IsGrantedAsync(long userId, string permissionName, EntityReferenceDto<string> permissionedEntity)
+        public async Task<bool> IsGrantedAsync(long userId, string permissionName, string parameterName, Guid value)
         {
-            var granted = await base.IsGrantedAsync(userId, permissionName);
+            var granted = base.IsGranted(userId, permissionName);
             if (granted)
                 return true;
 
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId(), permissionedEntity);
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(userId, GetCurrentTenantId(), parameterName, value);
             var customPermissionsItem = await CustomUserPermissionCache.GetOrDefaultAsync(cacheKey);
 
             if (customPermissionsItem != null)
@@ -259,7 +213,7 @@ namespace Shesha.Authorization
             }
 
             customPermissionsItem ??= new CustomUserPermissionCacheItem(userId);
-            var isGranted = await IsGrantedCustomAsync(userId, permissionName, permissionedEntity);
+            var isGranted = await IsGrantedCustomAsync(userId, permissionName, parameterName, value);
             if (isGranted)
                 customPermissionsItem.GrantedPermissions.Add(permissionName);
             else
@@ -268,43 +222,6 @@ namespace Shesha.Authorization
             await CustomUserPermissionCache.SetAsync(cacheKey, customPermissionsItem, slidingExpireTime: TimeSpan.FromMinutes(5));
 
             return isGranted;
-        }
-
-        public bool IsGranted(string permissionName, EntityReferenceDto<string> permissionedEntity)
-        {
-            return AbpSession.UserId.HasValue && IsGranted(AbpSession.UserId.Value, permissionName, permissionedEntity);
-        }
-
-        public bool IsGranted(long userId, string permissionName, EntityReferenceDto<string> permissionedEntity)
-        {
-            var manager = IocManager.Resolve<IPermissionManager>();
-
-            var granted = base.IsGranted(userId, permissionName);
-            if (granted)
-                return true;
-
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId(), permissionedEntity);
-            var customPermissionsItem = CustomUserPermissionCache.GetOrDefault(cacheKey);
-
-            if (customPermissionsItem != null)
-            {
-                if (customPermissionsItem.GrantedPermissions.Contains(permissionName))
-                    return true;
-                if (customPermissionsItem.ProhibitedPermissions.Contains(permissionName))
-                    return false;
-            }
-
-            customPermissionsItem ??= new CustomUserPermissionCacheItem(userId);
-            var isGranted = IsGrantedCustom(userId, permissionName, permissionedEntity);
-            if (isGranted)
-                customPermissionsItem.GrantedPermissions.Add(permissionName);
-            else
-                customPermissionsItem.ProhibitedPermissions.Add(permissionName);
-
-            CustomUserPermissionCache.Set(cacheKey, customPermissionsItem, slidingExpireTime: TimeSpan.FromMinutes(5));
-
-            return isGranted;
-
         }
     }
 }
