@@ -10,6 +10,7 @@ export interface IDataContextDescriptor<TData extends object = object> extends I
   type: DataContextType;
   parentUid?: string | undefined;
   metadata?: IContextMetadata | undefined;
+  hidden?: boolean | undefined;
 }
 
 export interface IDataContextDictionary {
@@ -45,7 +46,6 @@ export interface IDataContextManagerState {
   lastUpdate: number;
   id: string;
   parent?: IDataContextManagerFullInstance | undefined;
-
 }
 
 export interface IDataContextsData {

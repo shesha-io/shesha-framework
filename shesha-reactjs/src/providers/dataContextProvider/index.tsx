@@ -25,6 +25,7 @@ export interface IDataContextProviderProps<TData extends object> {
   onChangeAction?: IConfigurableActionConfiguration | undefined;
   onInitAction?: IConfigurableActionConfiguration | undefined;
   getShaDataContextAccessor?: GetShaDataContextAccessor<TData>;
+  hidden?: boolean | undefined;
 }
 
 export const DataContextProvider = <TData extends object = object>(props: PropsWithChildren<IDataContextProviderProps<TData>>): React.ReactElement => {
@@ -34,6 +35,7 @@ export const DataContextProvider = <TData extends object = object>(props: PropsW
     name,
     description,
     type,
+    hidden,
     webStorageType,
     initialData,
     metadata,
@@ -118,6 +120,7 @@ export const DataContextProvider = <TData extends object = object>(props: PropsW
       name={name}
       description={description}
       type={type}
+      hidden={hidden}
       data={storage}
       metadata={metadata}
       setFieldValue={setFieldValue}

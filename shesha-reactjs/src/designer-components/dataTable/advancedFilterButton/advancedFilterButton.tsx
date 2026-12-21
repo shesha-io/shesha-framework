@@ -1,11 +1,12 @@
 import { Badge, Tooltip } from 'antd';
-import { FCUnwrapped, useDataTableStore } from '@/providers';
+import { FCUnwrapped } from '@/providers';
 import { useStyles } from './style';
 import { ButtonType } from 'antd/es/button/buttonHelpers';
 import { IAdvancedFilterButtonComponentProps } from './types';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import ConfigurableButton from '@/designer-components/button/configurableButton';
 import classNames from 'classnames';
+import { useDataset } from '@/providers/datasetManager/hooks';
 
 const splitByCapitalLetters = (str: string): string[] => {
   return isNullOrWhiteSpace(str)
@@ -28,12 +29,18 @@ const getIconName = (icon: string | undefined, hasFilters: boolean): string | un
 };
 
 export const AdvancedFilterButton: FCUnwrapped<IAdvancedFilterButtonComponentProps> = (props) => {
+  const { styles } = useStyles(props);
+  const store = useDataset(props.datasetId);
+
+  if (!isDefined(store)) {
+    return null;
+  }
+
   const {
     isAdvancedFilterVisible,
     toggleAdvancedFilter,
     tableFilter,
-  } = useDataTableStore();
-  const { styles } = useStyles(props);
+  } = store;
 
   const filterColumns = tableFilter.map((filter) => filter.columnId);
   const hasFilters = filterColumns.length > 0 || isAdvancedFilterVisible;

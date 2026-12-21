@@ -463,7 +463,7 @@ export const isObjectWithStringId = (obj: unknown): obj is IObjectWithStringId =
 export type IRawComponentsContainer = IFormComponentContainer & {
   components: IConfigurableFormComponent[];
 };
-export const isRawComponentsContainer = (obj: unknown): obj is IRawComponentsContainer => isComponentsContainer(obj);
+export const isRawComponentsContainer = (obj: unknown): obj is IRawComponentsContainer => isComponentsContainer(obj) && !isConfigurableFormComponent(obj);
 
 export interface IComponentsDictionary {
   [index: string]: IConfigurableFormComponent | IRawComponentsContainer;

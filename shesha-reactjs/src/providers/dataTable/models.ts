@@ -4,6 +4,7 @@ import { IDataTableActionsContext } from "./interfaces.actions";
 import { IDataTableStateContext } from "./interfaces.state";
 import { ColumnSorting, DataFetchingMode, DatasetEvents, FilterExpression, GroupingItem, ISortingItem, SortMode } from "./interfaces";
 import { SubscribeFunc } from "@/utils/subscriptions/subscriptionManager";
+import { IFormApi } from "../form/formApi";
 
 export type DatatableInitArgs = {
   // TODO V1: move outside the provider, it's used for generation of default columns only
@@ -40,8 +41,15 @@ export type DatatableInitArgs = {
   onAfterRowReorder?: IConfigurableActionConfiguration | undefined;
 };
 
-export type IDatasetInstance = IDataTableActionsContext & {
+export interface IEditableRow<TData extends object = object> {
+  form: IFormApi<TData>;
+  calculatedColumns: Record<string, unknown>;
+}
+
+export type IDatasetInstance<TData extends object = object> = IDataTableActionsContext<TData> & {
   init: (args: DatatableInitArgs) => Promise<void>;
   state: IDataTableStateContext;
-  subscribe: SubscribeFunc<DatasetEvents, IDatasetInstance>;
+  subscribe: SubscribeFunc<DatasetEvents, IDatasetInstance<TData>>;
+
+  editableRow: IEditableRow<TData> | undefined;
 };

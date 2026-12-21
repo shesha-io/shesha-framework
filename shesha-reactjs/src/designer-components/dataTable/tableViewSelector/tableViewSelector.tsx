@@ -5,7 +5,6 @@ import { evaluateDynamicFilters } from '@/utils/datatable';
 import { ITableViewSelectorComponentProps } from './models';
 import {
   useDataFetchDependency,
-  useDataTableStore,
   useGlobalState,
   useNestedPropertyMetadatAccessor,
   useSheshaApplication,
@@ -15,6 +14,8 @@ import { useShaFormDataUpdate, useShaFormInstance } from '@/providers/form/provi
 import { useDataContextOrUndefined } from '@/providers/dataContextProvider/contexts';
 import { useStyles } from '../tableContext/styles';
 import { useDataContextManagerOrUndefined } from '@/providers/dataContextManager/hooks';
+import { useDataset } from '@/providers/datasetManager/hooks';
+import { isDefined } from '@/utils';
 
 type ITableViewSelectorProps = ITableViewSelectorComponentProps;
 
@@ -23,14 +24,19 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
   filters,
   hidden,
   showIcon,
+  datasetId,
 }) => {
+  const store = useDataset(datasetId);
+  if (!isDefined(store))
+    throw new Error('No data source is available for this Table view selector');
+
   const {
     changeSelectedStoredFilterIds,
     selectedStoredFilterIds,
     setPredefinedFilters,
     predefinedFilters,
     modelType,
-  } = useDataTableStore();
+  } = store;
 
   const { styles } = useStyles();
 
@@ -47,7 +53,7 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
   const selectedFilterId =
     selectedStoredFilterIds && selectedStoredFilterIds.length > 0 ? selectedStoredFilterIds[0] : null;
 
-  const dataFetchDep = useDataFetchDependency(id);
+  const dataFetchDep = useDataFetchDependency(id, store);
 
   //#region Filters
   const debounceEvaluateDynamicFiltersHelper = (): void => {
@@ -77,7 +83,7 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
 
   useDeepCompareEffect(() => {
     debounceEvaluateDynamicFiltersHelper();
-  }, [filters, formData, globalState, dataContextManager?.lastUpdate]);
+  }, [store, filters, formData, globalState, dataContextManager?.lastUpdate]);
 
   //#endregion
 

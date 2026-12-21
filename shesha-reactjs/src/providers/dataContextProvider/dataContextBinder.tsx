@@ -32,6 +32,7 @@ interface IDataContextBinderProps<TData extends object = object> {
   name: string;
   description?: string | undefined;
   type: DataContextType;
+  hidden?: boolean | undefined;
   data?: TData | undefined;
   api?: unknown | undefined;
   metadata?: Promise<IModelMetadata> | undefined;
@@ -51,6 +52,7 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
     name,
     description,
     type,
+    hidden,
     data,
     onChangeData,
     getFieldValue: propsGetFieldValue,
@@ -153,6 +155,7 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
     name,
     description,
     type,
+    hidden,
     parentUid: parentContext?.uid,
     ...actionContext,
   });
@@ -166,6 +169,7 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
         name,
         description,
         type,
+        hidden,
         metadata: res as IContextMetadata,
         parentUid: parentContext?.uid,
         ...actionContext,
@@ -185,6 +189,7 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
       name,
       description,
       type,
+      hidden,
       parentUid: parentContext?.uid,
       ...actionContext,
     });

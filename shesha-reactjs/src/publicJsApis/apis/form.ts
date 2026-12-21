@@ -80,10 +80,10 @@ export interface IDelayedUpdateGroup {
   items: IDelayedUpdateItem[];
 }
 
-export type FormData<Values extends object = object> = Values;
+export type FormData<Values extends Record<string, any> = Record<string, any>> = Values;
 
 /** Form instance API */
-export interface FormApi<Values extends object = object> {
+export interface FormApi<Values extends Record<string, any> = Record<string, any>> {
   /** Clear fields value */
   clear(): void;
   /** Submit form */

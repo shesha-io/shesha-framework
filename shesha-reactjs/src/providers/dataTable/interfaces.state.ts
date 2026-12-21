@@ -18,6 +18,7 @@ import { IHasModelType } from './repository/interfaces';
 import { IModelValidation } from '@/utils/errors';
 import { DragState } from './interfaces';
 import { SortingRule } from 'react-table';
+import { IEditableRow } from './models';
 
 interface _PagerState {
   /** Selected page size */
@@ -106,9 +107,21 @@ interface _DataState {
   fetchTableDataError: unknown | undefined;
 };
 
+export interface ICrudActions {
+  creater?: ((rowData: ITableRowData) => Promise<ITableRowData>) | undefined;
+  updater?: ((rowIndex: number, rowData: ITableRowData) => Promise<ITableRowData>) | undefined;
+  deleter?: ((rowIndex: number, rowData: ITableRowData) => Promise<void>) | undefined;
+}
+
 export interface IDataTableStateContext extends IHasModelType, _PagerState, _FiltersState, _ColumnsState, _SortingState, _SelectionState, _GroupingState, _ReorderState, _DataState {
   actionedRow?: ITableRowData | undefined;
 
   /** Validation result from parent DataContext component */
   contextValidation?: IModelValidation | undefined;
+
+  /** Row forms, indexed by row position within the current page. Length is kept equal to `selectedPageSize`, missing entries are `undefined` */
+  editableRow: IEditableRow | undefined;
+
+  /** CRUD actions */
+  crudActions?: ICrudActions | undefined;
 }

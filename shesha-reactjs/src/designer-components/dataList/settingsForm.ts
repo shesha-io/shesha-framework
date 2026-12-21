@@ -14,337 +14,79 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
 
   return {
     components: fbf()
-      .addSearchableTabs({
-        id: nanoid(),
-        propertyName: 'settingsTabs',
-        parentId: 'root',
-        label: 'Settings',
-        hideLabel: true,
-        labelAlign: 'right',
-        size: 'small',
+      .addSearchableTabs({ propertyName: 'settingsTabs', parentId: 'root', label: 'Settings', hideLabel: true, labelAlign: 'right', size: 'small',
         tabs: [
-          {
-            key: 'common',
-            title: 'Main',
-            id: commonTabId,
-            components: [...fbf()
-              .addSettingsInput({ id: nanoid(), inputType: 'textField', propertyName: "componentName", parentId: commonTabId, label: "Component Name", validate: { required: true } })
-              .addSettingsInput({ inputType: 'switch', propertyName: 'visible', label: 'Visible', jsSetting: true, layout: 'horizontal', permissionSettings: true, id: nanoid(), parentId: commonTabId })
+          { key: 'common', title: 'Main', id: commonTabId,
+            components: [...fbf(commonTabId)
+              .addSettingsInput({ inputType: 'textField', propertyName: "componentName", label: "Component Name", validate: { required: true } })
+              .addContextPropertyAutocomplete({ propertyName: 'propertyName', label: 'Property Name', size: 'small', validate: { required: true }, styledLabel: true })
+              .addSettingsInput({ inputType: 'switch', propertyName: 'visible', label: 'Visible', jsSetting: true, layout: 'horizontal', permissionSettings: true })
+              .stdDataSetPanel()
               .addSectionSeparator({ label: 'List Settings', containerStylingBoxJson: { _type: 'styleBox', marginTop: '8px', marginBottom: '16px' } })
-              .addSettingsInput({
-                id: nanoid(),
-                inputType: 'dropdown',
-                propertyName: "formSelectionMode",
-                parentId: commonTabId,
-                label: "Form Selection Mode",
-                jsSetting: false,
-                dropdownOptions: [
-                  { label: 'Name', value: 'name' },
-                  { label: 'Dynamic', value: 'view' },
-                  { label: 'Expression', value: 'expression' },
-                ],
+              .addSettingsInput({ inputType: 'dropdown', propertyName: "formSelectionMode", label: "Form Selection Mode", jsSetting: false,
+                dropdownOptions: [{ label: 'Name', value: 'name' }, { label: 'Dynamic', value: 'view' }, { label: 'Expression', value: 'expression' }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                parentId: commonTabId,
-                hidden: {
-                  _code: 'return getSettingValue(data?.formSelectionMode) !== "view";',
-                  _mode: 'code',
-                  _value: false,
-                },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'formType',
-                    label: 'Form Type',
-                    parentId: commonTabId,
-                    type: 'formTypeAutocomplete',
-                    jsSetting: true,
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "view";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'formType', label: 'Form Type', type: 'formTypeAutocomplete', jsSetting: true }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                parentId: commonTabId,
-                hidden: {
-                  _code: 'return getSettingValue(data?.formSelectionMode) !== "name";',
-                  _mode: 'code',
-                  _value: false,
-                },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'formId',
-                    label: 'Form',
-                    type: 'formAutocomplete',
-                    labelAlign: 'right',
-                    hidden: false,
-                    validate: {
-                      required: true,
-                    },
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "name";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'formId', label: 'Form', type: 'formAutocomplete', labelAlign: 'right', validate: { required: true } }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                parentId: commonTabId,
-                hidden: {
-                  _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";',
-                  _mode: 'code',
-                  _value: false,
-                },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    type: 'codeEditor',
-                    propertyName: "formIdExpression",
-                    label: "Form Identifier Expression",
-                    hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";', _mode: 'code', _value: false },
-                    jsSetting: false,
-                    description: "Enter code to get form identifier. You must return { name: string; module?: string; version?: number; } object. The global variable data is provided, and allows you to access the data of any form component, by using its API key.",
-                    exposedVariables: [
-                      `{ name: "item", description: "List item", type: "object" }`,
-                      `{ name: "data", description: "Selected form values", type: "object" }`,
-                      `{ name: "contexts", description: "Contexts data", type: "object" }`,
-                      `{ name: "globalState", description: "The global model of the application", type: "object" }`,
-                      `{ name: "setGlobalState", description: "Setting the global state of the application", type: "function" }`,
-                      `{ name: "formMode", description: "Form mode", type: "object" }`,
-                      `{ name: "form", description: "Form instance", type: "object" }`,
-                      `{ name: "selectedListItem", description: "Selected list item of nearest table (null if not available)", type: "object" }`,
-                      `{ name: "moment", description: "moment", type: "object" }`,
-                      `{ name: "http", description: "axiosHttp", type: "object" }`,
-                      `{ name: "message", description: "message framework", type: "object" }`,
-                      `{ name: "modal", description: "API for displaying modal dialogs and forms", type: "object" }`,
-                    ],
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";', _mode: 'code', _value: false },
+                inputs: [{ type: 'codeEditor', propertyName: "formIdExpression", label: "Form Identifier Expression", jsSetting: false,
+                  hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";', _mode: 'code', _value: false },
+                  description: "Enter code to get form identifier. You must return { name: string; module?: string; version?: number; } object. The global variable data is provided, and allows you to access the data of any form component, by using its API key.",
+                }],
               })
-              .addSettingsInput({
-                id: nanoid(),
-                inputType: 'dropdown',
-                propertyName: "selectionMode",
-                parentId: commonTabId,
-                label: "Selection Mode",
-                jsSetting: true,
-                dropdownOptions: [
-                  { label: 'None', value: 'none' },
-                  { label: 'Single', value: 'single' },
-                  { label: 'Multiple', value: 'multiple' },
-                ],
+              .addSettingsInput({ inputType: 'dropdown', propertyName: "selectionMode", label: "Selection Mode", jsSetting: true,
+                dropdownOptions: [{ label: 'None', value: 'none' }, { label: 'Single', value: 'single' }, { label: 'Multiple', value: 'multiple' }],
               })
-              .addSettingsInput({
-                id: nanoid(),
-                propertyName: 'canAddInline',
-                label: 'Can Add Inline',
-                inputType: 'dropdown',
-                parentId: commonTabId,
-                jsSetting: true,
-                dropdownOptions: [
-                  { value: 'yes', label: 'Yes' },
-                  { value: 'no', label: 'No' },
-                  { value: 'inherit', label: 'Inherit' },
-                ],
+              .addSettingsInput({ propertyName: 'canAddInline', label: 'Can Add Inline', inputType: 'dropdown', jsSetting: true,
+                dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                parentId: commonTabId,
-                hidden: {
-                  _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) === "view";',
-                  _mode: 'code',
-                  _value: false,
-                },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'createFormId',
-                    label: 'Form',
-                    type: 'formAutocomplete',
-                    labelAlign: 'right',
-                    hidden: false,
-                    jsSetting: true,
-                    validate: {
-                      required: true,
-                    },
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) === "view";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'createFormId', label: 'Form', type: 'formAutocomplete', labelAlign: 'right', jsSetting: true, validate: { required: true } }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                parentId: commonTabId,
-                hidden: {
-                  _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) !== "view";',
-                  _mode: 'code',
-                  _value: false,
-                },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'createFormType',
-                    label: 'Form Type',
-                    type: 'formTypeAutocomplete',
-                    jsSetting: true,
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) !== "view";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'createFormType', label: 'Form Type', type: 'formTypeAutocomplete', jsSetting: true }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'customCreateUrl',
-                    label: 'Custom Create URL',
-                    type: 'endpointsAutocomplete',
-                    jsSetting: true,
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'customCreateUrl', label: 'Custom Create URL', type: 'endpointsAutocomplete', jsSetting: true }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{
-                  id: nanoid(),
-                  type: 'codeEditor',
-                  propertyName: 'onNewListItemInitialize',
-                  label: 'New List Item Init',
-                  jsSetting: false,
-                  tooltip: 'Custom code to initialize new list items with default values or setup logic',
-                },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ type: 'codeEditor', propertyName: 'onNewListItemInitialize', label: 'New List Item Init', jsSetting: false,
+                  tooltip: 'Custom code to initialize new list items with default values or setup logic' }],
                 hideLabel: true,
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'modalWidth',
-                    customTooltip: 'You can use any unit (%, px, em, etc). px by default if without unit',
-                    label: 'Dialog Width',
-                    parentId: commonTabId,
-                    type: 'customDropdown',
-                    allowClear: true,
-                    jsSetting: true,
-                    customDropdownMode: 'single',
-                    dropdownOptions: [
-                      {
-                        label: 'Small',
-                        value: '40%',
-                      },
-                      {
-                        label: 'Medium',
-                        value: '60%',
-                      },
-                      {
-                        label: 'Large',
-                        value: '80%',
-                      },
-                    ],
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'modalWidth', customTooltip: 'You can use any unit (%, px, em, etc). px by default if without unit',
+                  label: 'Dialog Width', type: 'customDropdown', allowClear: true, jsSetting: true, customDropdownMode: 'single',
+                  dropdownOptions: [{ label: 'Small', value: '40%' }, { label: 'Medium', value: '60%' }, { label: 'Large', value: '80%' }],
+                }],
                 hideLabel: true,
               })
-              .addSettingsInput({
-                id: nanoid(),
-                propertyName: 'canEditInline',
-                label: 'Can Edit Inline',
-                inputType: 'dropdown',
-                parentId: commonTabId,
-                jsSetting: true,
-                dropdownOptions: [
-                  { value: 'yes', label: 'Yes' },
-                  { value: 'no', label: 'No' },
-                  { value: 'inherit', label: 'Inherit' },
-                ],
+              .addSettingsInput({ propertyName: 'canEditInline', label: 'Can Edit Inline', inputType: 'dropdown', jsSetting: true,
+                dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }],
               })
-              .addSettingsInputRow({
-                id: nanoid(),
-                parentId: commonTabId,
-                hidden: {
-                  _code: 'return getSettingValue(data?.canEditInline) === "no";',
-                  _mode: 'code',
-                  _value: false,
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ type: 'switch', propertyName: "showEditIcons", label: "Show Edit Icon", jsSetting: true }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'inlineEditMode', label: 'Edit Mode', type: 'dropdown',
+                  dropdownOptions: [{ value: 'all-at-once', label: 'All at Once' }, { value: 'one-by-one', label: 'One by One' }],
                 },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    type: 'switch',
-                    propertyName: "showEditIcons",
-                    parentId: commonTabId,
-                    label: "Show Edit Icon",
-                    jsSetting: true,
-                  },
-                ],
+                { propertyName: 'inlineSaveMode', label: 'Save Mode', type: 'dropdown',
+                  dropdownOptions: [{ value: 'auto', label: 'Auto' }, { value: 'manual', label: 'Manual' }],
+                }],
               })
-              .addSettingsInputRow({
-                parentId: commonTabId,
-                id: nanoid(),
-                hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'inlineEditMode',
-                    label: 'Edit Mode',
-                    type: 'dropdown',
-                    dropdownOptions: [
-                      { value: 'all-at-once', label: 'All at Once' },
-                      { value: 'one-by-one', label: 'One by One' },
-                    ],
-                  },
-                  {
-                    id: nanoid(),
-                    propertyName: 'inlineSaveMode',
-                    label: 'Save Mode',
-                    type: 'dropdown',
-                    dropdownOptions: [
-                      { value: 'auto', label: 'Auto' },
-                      { value: 'manual', label: 'Manual' },
-                    ],
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'customUpdateUrl', label: 'Custom Update URL', type: 'endpointsAutocomplete', jsSetting: true }],
               })
-              .addSettingsInputRow({
-                parentId: commonTabId,
-                id: nanoid(),
-                hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'customUpdateUrl',
-                    label: 'Custom Update URL',
-                    type: 'endpointsAutocomplete',
-                    parentId: commonTabId,
-                    jsSetting: true,
-                  },
-                ],
+              .addSettingsInput({ propertyName: 'canDeleteInline', label: 'Can Delete Inline', inputType: 'dropdown', jsSetting: true,
+                dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }],
               })
-              .addSettingsInput({
-                id: nanoid(),
-                propertyName: 'canDeleteInline',
-                label: 'Can Delete Inline',
-                inputType: 'dropdown',
-                parentId: commonTabId,
-                jsSetting: true,
-                dropdownOptions: [
-                  { value: 'yes', label: 'Yes' },
-                  { value: 'no', label: 'No' },
-                  { value: 'inherit', label: 'Inherit' },
-                ],
-              })
-              .addSettingsInputRow({
-                id: nanoid(),
-                hidden: { _code: 'return getSettingValue(data?.canDeleteInline) === "no";', _mode: 'code', _value: false },
-                inputs: [
-                  {
-                    id: nanoid(),
-                    propertyName: 'customDeleteUrl',
-                    label: 'Custom Delete URL',
-                    type: 'endpointsAutocomplete',
-                    parentId: commonTabId,
-                    jsSetting: true,
-                  },
-                ],
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canDeleteInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'customDeleteUrl', label: 'Custom Delete URL', type: 'endpointsAutocomplete', jsSetting: true }],
               }).toJson(),
             ],
           },

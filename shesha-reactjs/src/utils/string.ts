@@ -1,8 +1,13 @@
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import camelcase from 'camelcase';
+import { escapeRegExp as lodashEscapeRegExp } from 'lodash';
 import { ReactNode, isValidElement } from 'react';
 
+
 /* tslint:disable:no-empty-character-class */
+
+/** Escapes a string for safe use in a RegExp. */
+export const escapeRegExp = (value: string): string => lodashEscapeRegExp(value); // value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // This code was copied from https://www.npmjs.com/package/decamelize/v/6.0.0 to fix ERR_REQUIRE_ESM
 // That was caused by decamelize when this package was used in a project

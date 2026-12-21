@@ -13,7 +13,6 @@ import {
   FormMarkupWithSettings,
   IConfigurableFormComponent,
   isConfigurableFormComponent,
-  isRawComponentsContainer,
 } from '@/providers/form/models';
 import { ITabPaneProps } from '@/designer-components/propertiesTabs/models';
 import { ItemType } from 'antd/es/menu/interface';
@@ -23,7 +22,7 @@ import { ComponentDefaultsSettings } from './settings';
 import DefaultModelProvider from '@/designer-components/_settings/defaultModelProvider/defaultModelProvider';
 import { IToolboxComponent } from '../../../../interfaces/formDesigner';
 import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
-import { useFormBuilderFactory } from '../../../..';
+import { isComponentsContainer, useFormBuilderFactory } from '../../../..';
 /** Markup node that wraps designer settings tabs (e.g. Appearance). */
 interface SearchableTabsMarkup extends IConfigurableFormComponent {
   type: 'propertiesTabs' | 'searchableTabs';
@@ -152,7 +151,7 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
     const tabComponents: unknown = appearanceTab?.components;
     const appearanceMarkupComponents: IConfigurableFormComponent[] | undefined = Array.isArray(tabComponents)
       ? tabComponents
-      : isRawComponentsContainer(tabComponents)
+      : isComponentsContainer(tabComponents)
         ? tabComponents.components
         : undefined;
 

@@ -92,6 +92,10 @@ export interface ITableDataColumn extends ITableColumn, ITableDataFetchColumn, I
   allowInherited?: boolean | undefined;
 }
 
+export interface ITableCalculatedColumn extends ITableDataColumn {
+  calcExpression?: string | undefined;
+}
+
 export interface ITableFormColumn extends ITableColumn, ITableDataFetchColumn {
   propertiesNames?: string | undefined;
 
@@ -104,6 +108,10 @@ export interface ITableFormColumn extends ITableColumn, ITableDataFetchColumn {
 
 export const isDataColumn = (column: ITableColumn | undefined): column is ITableDataColumn => {
   return isDefined(column) && column.columnType === 'data';
+};
+
+export const isCalculatedColumn = (column: ITableColumn | undefined): column is ITableCalculatedColumn => {
+  return isDefined(column) && column.columnType === 'calculated';
 };
 
 export const isActionColumn = (column: ITableColumn | undefined): column is ITableActionColumn => {
@@ -311,6 +319,6 @@ export const isTableRowData = (obj: unknown): obj is ITableRowData => {
   return typeof obj === 'object' && obj !== null && 'id' in obj;
 };
 
-export type DatasetEvents = 'data';
+export type DatasetEvents = 'data' | 'dataset' | 'editableRow';
 
 export type RowSelection<D extends Record<string, unknown> = Record<string, unknown>> = Pick<Row<D>, 'id' | 'original' | 'isSelected'>;

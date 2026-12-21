@@ -15,10 +15,14 @@ export interface IConfigurableCellProps<TConfig extends ITableColumn>
   IHasColumnConfig<TConfig> { }
 
 export interface ICommonCellProps<TConfig extends ITableColumn, D extends object = object, V = unknown>
-  extends CellProps<D, V>,
+  extends Partial<CellProps<D, V>>,
   IConfigurableCellProps<TConfig> { }
 
 export type IDataCellProps<D extends object = object, V = unknown> = ICommonCellProps<ITableDataColumn, D, V>;
+
+export interface ICalcCellProps<D extends object = object, V = unknown> extends IDataCellProps<D, V> {
+  calcExpression?: string | undefined;
+}
 
 export type IRendererCellProps<D extends object = object, V = unknown> = ICommonCellProps<ITableDataColumn, D, V>;
 
@@ -30,10 +34,11 @@ export interface IFormCellProps<D extends object = object, V = unknown> extends 
 }
 
 export interface IComponentWrapperProps {
+  context?: string | undefined;
   customComponent: IFieldComponentProps;
   columnConfig: ITableDataColumn;
   propertyMeta?: IPropertyMetadata | undefined;
-  defaultRow?: { [key in string]?: unknown };
+  defaultRow?: { [key in string]?: unknown } | undefined;
   defaultValue?: unknown | undefined;
   readOnly?: boolean | undefined;
 }

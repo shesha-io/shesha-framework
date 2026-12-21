@@ -26,12 +26,13 @@ import {
   IStoredFilter, ITableColumn, ITableFilter, ITableRowData,
   JsonLogicFilter, RowSelection,
 } from "./interfaces";
-import { IDataTableStateContext } from "./interfaces.state";
-import { DatatableInitArgs, IDatasetInstance } from "./models";
+import { ICrudActions, IDataTableStateContext } from "./interfaces.state";
+import { DatatableInitArgs, IDatasetInstance, IEditableRow } from "./models";
 import { IRepository } from "./repository/interfaces";
 import { advancedFilter2JsonLogic, prepareTableColumn, getCurrentSorting, getDefaultFilterOptionForDataType, getTableDataColumn, getTableDataColumns, getTableFormColumns, sortingItems2ColumnSorting } from "./utils";
 
 export type DataTableInstanceArgs = {
+  id: string;
   repository: IRepository;
   logEnabled: boolean;
   storage: IAsyncStorage;
@@ -53,12 +54,14 @@ const tryAddFilter = (filters: JsonLogicFilter[], filter: FilterExpression | und
     filters.push(converted);
 };
 
-export class DatasetInstance implements IDatasetInstance {
+export class DatasetInstance<TData extends object = object> implements IDatasetInstance<TData> {
   isInitialized: boolean = false;
 
   repository: IRepository;
 
   columns: IConfigurableColumnsProps[] = [];
+
+  id: string;
 
   //#region config
   private userConfigId: string | undefined;
@@ -90,18 +93,27 @@ export class DatasetInstance implements IDatasetInstance {
     }
   };
 
-  #subscriptionManager: SubscriptionManager<DatasetEvents, IDatasetInstance>;
+  #subscriptionManager: SubscriptionManager<DatasetEvents, IDatasetInstance<TData>>;
 
   constructor(args: DataTableInstanceArgs) {
+    this.id = args.id;
     this.repository = args.repository;
     this.state = { ...DATA_TABLE_CONTEXT_INITIAL_STATE };
-    this.#subscriptionManager = new SubscriptionManager<DatasetEvents, IDatasetInstance>();
+    this.#subscriptionManager = new SubscriptionManager<DatasetEvents, IDatasetInstance<TData>>();
     this.#storage = args.storage;
-
 
     // eslint-disable-next-line no-console
     this.log = args.logEnabled ? console.log : () => {};
   }
+
+  editableRow: IEditableRow<TData> | undefined;
+
+  setEditableRow = (payload: IEditableRow<TData> | undefined): void => {
+    if (this.editableRow?.form !== payload?.form) {
+      this.editableRow = payload;
+      this.notifySubscribers(['editableRow']);
+    }
+  };
 
   updateRepository = (repository: IRepository): void => {
     this.repository = repository;
@@ -109,7 +121,7 @@ export class DatasetInstance implements IDatasetInstance {
       this.updateState((prev) => ({ ...prev, modelType: repository.entityType }));
   };
 
-  subscribe: SubscribeFunc<DatasetEvents, IDatasetInstance> = (type, callback) => {
+  subscribe: SubscribeFunc<DatasetEvents, IDatasetInstance<TData>> = (type, callback) => {
     return this.#subscriptionManager.subscribe(type, callback);
   };
 
@@ -223,7 +235,7 @@ export class DatasetInstance implements IDatasetInstance {
     this.state = updater(this.state);
     if (stateBeforeUpdate === this.state)
       return;
-    this.notifySubscribers(['data']);
+    this.notifySubscribers(['data', 'dataset']);
   };
 
   private updateColumn = (id: string, updater: (column: ITableColumn) => ITableColumn): void => {
@@ -671,6 +683,15 @@ export class DatasetInstance implements IDatasetInstance {
     if (this.isInitialized && this.fetchSkippedDueToDependencies && this.isDataDependenciesReady()) {
       void this.fetchData();
     }
+  };
+
+  registerCrudActions = (payload: ICrudActions): void => {
+    this.updateState((state) => {
+      return {
+        ...state,
+        crudActions: payload,
+      };
+    });
   };
 
   getRepository = (): IRepository => {

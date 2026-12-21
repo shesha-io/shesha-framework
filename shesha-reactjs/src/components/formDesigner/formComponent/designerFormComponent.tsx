@@ -24,6 +24,7 @@ import { createPortal } from "react-dom";
 import { ComponentProperties } from "../componentPropertiesPanel/componentProperties";
 import { useComponentValidationResults } from "@/providers/validator/hooks";
 import { getDesignerIndicators } from "./designerIndicators";
+
 interface IDesignerFormComponentProps {
   componentModel: UnwrapCodeEvaluators<IComponentModelProps>;
   sourceComponentModel: IComponentModelProps;
@@ -78,6 +79,15 @@ const DesignerFormComponentInner: FC<IDesignerFormComponentProps> = ({
     ? sourceComponentModel.editMode._value
     : sourceComponentModel.editMode;
 
+  const content = (
+    <>
+      <KnownFormComponent componentModel={componentModel} toolboxComponent={toolboxComponent} apiContext={apiContext} />
+      {settingsEditor}
+    </>
+  );
+
+  const settingsWrapper = toolboxComponent.useSettingsWrapper?.({ model: componentModel, children: content });
+
   return (
     <DragWrapper
       componentId={componentModel.id}
@@ -127,9 +137,7 @@ const DesignerFormComponentInner: FC<IDesignerFormComponentProps> = ({
         </Show>
       </span>
 
-      <KnownFormComponent componentModel={componentModel} toolboxComponent={toolboxComponent} apiContext={apiContext} />
-
-      {settingsEditor}
+      {isDefined(settingsWrapper) ? settingsWrapper : content}
 
     </DragWrapper>
   );

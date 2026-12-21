@@ -1,6 +1,8 @@
 import { IConfigurableFormComponent } from '@/providers/form/models';
 import { ComponentDefinition } from '@/interfaces';
 
-export type IQuickSearchComponentProps = IConfigurableFormComponent;
+export interface IQuickSearchComponentProps extends IConfigurableFormComponent {
+  datasetId?: string | undefined;
+};
 
-export type QuickSearchComponentDefinition = ComponentDefinition<"datatable.quickSearch", IConfigurableFormComponent>;
+export type QuickSearchComponentDefinition = ComponentDefinition<"datatable.quickSearch", IQuickSearchComponentProps>;

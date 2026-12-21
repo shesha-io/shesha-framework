@@ -27,12 +27,13 @@ import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getNumberOrUndefined } from '@/utils/string';
 import { IPropertyMetadata, IToolboxComponent } from '@/interfaces';
 
-const DefaultDataDisplayCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V>): ReactNode => {
+export const DefaultDataDisplayCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V>): ReactNode => {
   const { columnConfig } = props;
   const { form } = useForm();
-  const value = !isNullOrWhiteSpace(columnConfig.propertyName) && isDefined(form)
-    ? form.getFieldValue(columnConfig.propertyName.split('.')) as unknown
-    : undefined;
+  const value = props.value ??
+    (!isNullOrWhiteSpace(columnConfig.propertyName) && isDefined(form)
+      ? form.getFieldValue(columnConfig.propertyName.split('.')) as unknown
+      : undefined);
 
   switch (columnConfig.dataType) {
     case 'number':
@@ -72,7 +73,8 @@ type ComponentWrapperInnerProps = {
   component: IToolboxComponent;
   model: IConfigurableFormComponent;
   columnId: string;
-  propertyName: string;
+  context?: string | undefined;
+  propertyName: string | undefined;
   readOnly?: boolean | undefined;
   disabled?: boolean | undefined;
   propertyMeta?: IPropertyMetadata | undefined;
@@ -80,7 +82,7 @@ type ComponentWrapperInnerProps = {
 };
 
 const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
-  const { component, model, columnId, propertyName, readOnly, disabled, propertyMeta, tableRow } = props;
+  const { component, model, columnId, context, propertyName, readOnly, disabled, propertyMeta, tableRow } = props;
   const { styles, cx } = useStyles();
 
   const actualModel = useActualContextData(
@@ -96,6 +98,7 @@ const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
       ...actualModel,
       id: columnId,
       type: model.type,
+      context: context,
       propertyName: propertyName,
       label: null,
       hideLabel: true,
@@ -126,8 +129,8 @@ const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
   );
 };
 
-const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
-  const { columnConfig, propertyMeta, customComponent, defaultRow } = props;
+export const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
+  const { columnConfig, propertyMeta, customComponent, defaultRow, readOnly, context } = props;
 
   const toolboxComponents = useFormDesignerComponents();
 
@@ -136,21 +139,22 @@ const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
   const model = useMemo<IConfigurableFormComponent | undefined>(() => {
     return customComponent.settings && component
       ? upgradeComponent(
-        customComponent.settings,
+        { ...customComponent.settings, editMode: (readOnly ?? false) ? 'readOnly' : 'inherited' },
         component,
         DEFAULT_FORM_SETTINGS,
         { allComponents: { component: customComponent.settings }, componentRelations: {}, parents: {} },
       )
       : undefined;
-  }, [customComponent.settings, component]);
+  }, [customComponent.settings, component, readOnly]);
 
-  return component && model && !isNullOrWhiteSpace(columnConfig.columnId) && !isNullOrWhiteSpace(columnConfig.propertyName)
+  return component && model && !isNullOrWhiteSpace(columnConfig.columnId) && (!isNullOrWhiteSpace(columnConfig.propertyName) || columnConfig.columnType === 'calculated')
     ? (
       <ComponentWrapperInner
         component={component}
         model={model}
         columnId={columnConfig.columnId}
-        propertyName={columnConfig.propertyName}
+        context={context}
+        propertyName={columnConfig.propertyName ?? (columnConfig.columnType === 'calculated' ? 'data' : undefined)}
         propertyMeta={propertyMeta}
         tableRow={defaultRow}
       />
@@ -182,7 +186,7 @@ const ReadDataCell = <D extends object = object, V = number>(props: IDataCellPro
         propertyMeta={propertyMeta}
         columnConfig={columnConfig}
         customComponent={customComponent}
-        defaultRow={row.original}
+        defaultRow={row?.original}
         readOnly={true}
       />
     )

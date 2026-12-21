@@ -12,7 +12,7 @@ import { ComponentDefinition, YesNoInherit } from '@/interfaces';
 import { IConfigurableActionConfiguration } from '@/interfaces/configurableAction';
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 
-export interface ITableContextComponentProps extends Omit<IConfigurableFormComponent, 'description'> {
+export interface ITableContextBaseProps {
   sourceType?: 'Form' | 'Entity' | 'Url' | undefined;
   entityType?: string | IEntityTypeIdentifier | undefined;
   endpoint?: string | undefined;
@@ -31,6 +31,8 @@ export interface ITableContextComponentProps extends Omit<IConfigurableFormCompo
   onBeforeRowReorder?: IConfigurableActionConfiguration | undefined;
   onAfterRowReorder?: IConfigurableActionConfiguration | undefined;
 }
+
+export interface ITableContextComponentProps extends ITableContextBaseProps, Omit<IConfigurableFormComponent, 'description'> { }
 
 export interface IBeforeRowReorderArguments {
   oldIndex: number;

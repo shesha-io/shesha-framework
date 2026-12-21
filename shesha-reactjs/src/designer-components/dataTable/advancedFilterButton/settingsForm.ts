@@ -17,6 +17,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
             components: fbf(commonTabId)
               .addSettingsInput({ inputType: 'textField', propertyName: 'componentName', label: 'Component Name', size: 'small', validate: { required: true } })
               .addSettingsInput({ propertyName: 'label', label: 'Caption', inputType: 'textField', jsSetting: true })
+              .addSettingsInput({ inputType: 'datasetSelector', propertyName: 'datasetId', label: 'Data Table/List', validate: { required: true } })
               .addPropertyRouter({ id: styleRouter1Id, componentName: 'propertyRouter1', label: 'Property router1', labelAlign: 'right',
                 propertyRouteName: removeStyleRouter === true ? '' : { _mode: "code", _code: "    return contexts.canvasContext?.designerDevice || 'desktop';", _value: "" },
                 components: fbf(styleRouter1Id)

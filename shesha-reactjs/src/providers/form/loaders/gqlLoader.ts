@@ -162,14 +162,14 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
     const formSettings = form.settings ?? DEFAULT_FORM_SETTINGS;
 
     const flatStructure = componentsTreeToFlatStructure(this.#toolboxComponents, form.markup ?? []);
-    upgradeComponents(this.#toolboxComponents, formSettings, flatStructure);
+    const upgradedFlatStructure = upgradeComponents(this.#toolboxComponents, formSettings, flatStructure);
 
     const metadata = isDefined(formSettings.modelType)
       ? await this.#metadataDispatcher.getMetadata({ dataType: DataTypes.entityReference, modelType: formSettings.modelType }) ?? undefined
       : undefined;
 
     return await this.#getFormFieldsAsync(
-      { formFlatStructure: flatStructure, formSettings: formSettings },
+      { formFlatStructure: upgradedFlatStructure, formSettings: formSettings },
       metadata,
       new Set(visitedForms).add(formKey),
     );

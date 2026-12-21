@@ -11,7 +11,6 @@ import CodeEditor from '@/designer-components/codeEditor';
 import ColorPickerComponent from '@/designer-components/colorPicker';
 import Columns from '@/designer-components/columns/columns';
 import DataList from '@/designer-components/dataList/dataListComponent';
-import DataSource from '@/designer-components/dataSource/dataSourceComponent';
 import Drawer from '@/designer-components/drawer';
 import DynamicView from '@/designer-components/dynamicView';
 import EditableTagGroup from '@/designer-components/editableTagGroup';
@@ -127,6 +126,8 @@ import TableContextComponentLegacy from '@/designer-components/dataTable/tableCo
 import { isDefined } from '@/utils/nullables';
 import ContainerCheckerComponent from '@/designer-components/containerChecker';
 import { RoleAppointmentEditorComponent } from '@/designer-components/_dev/roles';
+import DatasetConnectorComponent from '@/designer-components/dataTable/datasetConnector';
+import DatasetSelectorComponent from '@/designer-components/datasetSelector';
 
 type IToolboxComponentGroupRelaxed = Omit<IToolboxComponentGroup, 'components'> & { components: IToolboxComponentBase[] };
 
@@ -208,13 +209,9 @@ export const getToolboxComponents = (
         QuickSearch,
         SelectColumnsButton,
         TableViewSelector,
+        DatasetConnectorComponent,
         ChildTable,
       ],
-    },
-    {
-      name: 'Data Access',
-      visible: false,
-      components: [DataSource],
     },
     {
       name: 'Layout',
@@ -259,6 +256,7 @@ export const getToolboxComponents = (
       visible: devMode,
       name: 'Dev',
       components: [
+        DatasetSelectorComponent,
         ContainerCheckerComponent,
         PropertyRouterComponent,
         ThemeEditorComponent,

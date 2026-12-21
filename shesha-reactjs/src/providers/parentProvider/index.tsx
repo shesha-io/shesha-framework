@@ -15,6 +15,7 @@ import { FormMode, IConfigurableFormComponent, IFlatComponentsStructure, isConfi
 import ComponentApiProvider from "../componentApi/provider";
 import { firstNonEmptyString } from "@/utils/string";
 import { FormFlatMarkupProvider } from "../form/providers/formMarkupProvider";
+import { DatasetManager } from "../datasetManager";
 
 export interface IParentProviderStateContext<Values extends object = object> {
   id: string;
@@ -117,19 +118,21 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
       condition={isScope}
       wrap={(children: React.ReactNode) => {
         return (
-          <ComponentApiProvider id={apiId}>
-            <ValidateProvider>
-              <DataContextManager id={id}>
-                <ConfigurableActionDispatcherProvider>
-                  <FormFlatMarkupProvider markup={formFlatMarkupLocal ?? { allComponents: {}, componentRelations: {}, parents: {} }}>
-                    {addContext && contextProps
-                      ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
-                      : children}
-                  </FormFlatMarkupProvider>
-                </ConfigurableActionDispatcherProvider>
-              </DataContextManager>
-            </ValidateProvider>
-          </ComponentApiProvider>
+          <DatasetManager>
+            <ComponentApiProvider id={apiId}>
+              <ValidateProvider>
+                <DataContextManager id={id}>
+                  <ConfigurableActionDispatcherProvider>
+                    <FormFlatMarkupProvider markup={formFlatMarkupLocal ?? { allComponents: {}, componentRelations: {}, parents: {} }}>
+                      {addContext && contextProps
+                        ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
+                        : children}
+                    </FormFlatMarkupProvider>
+                  </ConfigurableActionDispatcherProvider>
+                </DataContextManager>
+              </ValidateProvider>
+            </ComponentApiProvider>
+          </DatasetManager>
         );
       }}
     >
