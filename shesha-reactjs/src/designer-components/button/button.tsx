@@ -61,6 +61,16 @@ const ButtonComponent: IToolboxComponent<IButtonComponentProps> = {
   },
   getDefaultStyles: () => defaultStyles({} as IButtonComponentProps),
   settingsFormMarkup: getSettings,
+  previewConfiguration: {
+    type: 'button',
+    id: 'button',
+    componentName: 'buttonPreview',
+    propertyName: 'buttonAppearance',
+    label: 'Button',
+    hidden: false,
+    version: 'latest',
+    buttonType: 'default',
+  },
 
   initModel: (model) => {
     const buttonModel: IButtonComponentProps = {

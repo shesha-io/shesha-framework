@@ -23,9 +23,10 @@ const SAMPLE_IMAGE = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
  * Components previewed exactly as the designer creates them when dropped: `initModel`, then their
  * migrator run as for a new component, which is where these get their defaults. A chart's type,
  * title, legend and default data source all come from its migrator, and in the preview it draws the
- * same sample data as on the designer canvas (see `ComponentPreviewContext`).
+ * same sample data as on the designer canvas (see `ComponentPreviewContext`). A Data Table outside a
+ * Data Context renders its placeholder table, the same on the Components tab and in the group preview.
  */
-const PREVIEW_AS_NEW_COMPONENT: ReadonlySet<string> = new Set(['barChart', 'lineChart', 'pieChart', 'polarAreaChart']);
+const PREVIEW_AS_NEW_COMPONENT: ReadonlySet<string> = new Set(['barChart', 'lineChart', 'pieChart', 'polarAreaChart', 'datatable']);
 
 /** The model the designer gives `definition` when it is dropped onto a form. */
 const createNewComponentModel = (definition: IToolboxComponent, model: IConfigurableFormComponent): IConfigurableFormComponent => {
@@ -155,15 +156,13 @@ const previewVariantsByType: Record<string, IPreviewVariant[]> = {
 export const getPreviewVariants = (componentType: string | undefined): IPreviewVariant[] | undefined =>
   isNullOrWhiteSpace(componentType) ? undefined : previewVariantsByType[componentType];
 
-/**
- * Every preview renders at the small size. `size` is a style value, resolved per device from the
- * model's own device styles (see `getEffectiveStyle`), so it is set there as well as on the model.
- */
-const withSmallSize = (model: IConfigurableFormComponent): IConfigurableFormComponent => ({
-  ...model,
-  size: 'small',
-  desktop: { ...model.desktop, size: 'small' },
-});
+const DEVICE_KEYS = ['desktop', 'tablet', 'mobile'] as const;
+
+const withThemeStyles = (model: IConfigurableFormComponent): IConfigurableFormComponent => {
+  const result: IConfigurableFormComponent & Record<string, unknown> = { ...model, size: 'small' };
+  DEVICE_KEYS.forEach((key) => delete result[key]);
+  return result;
+};
 
 /**
  * Model used to render the preview of a component on the Component Defaults panel: the component's
@@ -193,13 +192,13 @@ export const getPreviewComponentModel = (
     : { ...baseModel, ...extras };
 
   if (!variant)
-    return withSmallSize(model);
+    return withThemeStyles(model);
 
   // Each variant needs its own id and propertyName, otherwise the renderings share form state and
   // a value selected in one appears in all of them. The variant's own properties come last so it
   // can override anything the base model or the extras set.
   const variantKey = variant.label.replace(/\W+/g, '-').toLowerCase();
-  return withSmallSize({
+  return withThemeStyles({
     ...model,
     ...variant.model,
     id: `${model.id}-${variantKey}`,
@@ -264,6 +263,6 @@ export const getDataTablePreviewModel = (tableDefinition: IToolboxComponent): IC
     version: 'latest',
     sourceType: 'Form',
     dataFetchingMode: 'fetchAll',
-    components: [withSmallSize({ ...table, items } as IConfigurableFormComponent)],
+    components: [withThemeStyles({ ...table, items } as IConfigurableFormComponent)],
   } as IConfigurableFormComponent;
 };

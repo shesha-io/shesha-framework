@@ -11,13 +11,14 @@ import { ICanvasStateContext } from '@/providers/canvas/contexts';
 import { deepCopyViaJson, deepMergeValues, unproxyValue } from '@/utils/object';
 import { DeviceTypes } from '@/publicJsApis/apis/canvasContextApi';
 import { useDefaultModelActionsOrUndefined } from '@/designer-components/_settings/defaultModelProvider/defaultModelProvider';
+import { DefaultModelLayer } from '@/designer-components/_settings/defaultModelProvider/defaultModelInstance';
 import { ISetFormDataPayload } from '@/providers/form/contexts';
 import { useDataContextManager } from '@/providers/dataContextManager/hooks';
 import { OnFormFinishFailedHandler, OnFormValuesChangeHandler } from '../configurableForm/models';
 import { IStyleValue, useThemeActions } from '@/providers';
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { getStyleBoxValue } from '@/designer-components/styleBox/utils';
-import { getGroupStyleForComponent } from '@/utils/style';
+import { getComponentThemeStyle, getGroupStyleForComponent, isStyleValue, withoutEmptyBackgrounds } from '@/utils/style';
 
 interface IProps<TModel extends IConfigurableFormComponent> {
   readOnly: boolean;
@@ -55,27 +56,28 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
 
   useDeepCompareEffect(() => {
     if (Boolean(toolboxComponent.allowInherit)) {
+      // Registering a name replaces it, so each tier covers desktop and the designer device together.
+      const deviceLayer = (device: DeviceTypes, value: object): DefaultModelLayer<TModel> =>
+        device === 'desktop' ? { desktop: value } : device === 'tablet' ? { tablet: value } : { mobile: value };
+      const tiers = (style: IStyleValue): DefaultModelLayer<TModel> => ({ ...deviceLayer(designerDevice, style), desktop: style });
       const defaultComponentStyle = toolboxComponent.getDefaultStyles?.() ?? {};
-      defaultModel?.setDefaultModel('Default component Style', { ['desktop']: defaultComponentStyle } as TModel);
+      defaultModel?.setDefaultModel('Default component Style', tiers(defaultComponentStyle));
       // Group tier (Input/Inline/Standard/Layout Components) sits between the hardcoded default and
       // the component's own theme override, so a component with no per-type override still inherits
       // its group's shared appearance.
       // Only apply theme group styles if the component has an explicit themeGroup property
       const groupStyle = toolboxComponent.themeGroup !== undefined
-        ? getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent) ?? {}
+        ? withoutEmptyBackgrounds(getGroupStyleForComponent(getComponentGroupStyle(toolboxComponent.themeGroup), toolboxComponent)) ?? {}
         : {};
-      defaultModel?.setDefaultModel('Theme group Style', { ['desktop']: groupStyle } as TModel);
-      const themeStyle = getComponentStyle(toolboxComponent.type);
-      defaultModel?.setDefaultModel('Theme component Style', { ['desktop']: themeStyle } as TModel);
+      defaultModel?.setDefaultModel('Theme group Style', tiers(groupStyle));
+      const componentThemeStyle: unknown = getComponentStyle(toolboxComponent.type);
+      const themeStyle = getComponentThemeStyle(withoutEmptyBackgrounds(isStyleValue(componentThemeStyle) ? componentThemeStyle : undefined), toolboxComponent) ?? {};
+      defaultModel?.setDefaultModel('Theme component Style', tiers(themeStyle));
 
       if (designerDevice !== 'desktop' && designerDevice !== currentDevice.current) {
         // inherit mobile and tablet styles from desktop styles
-        defaultModel?.setDefaultModel('Default component Style', { [designerDevice]: defaultComponentStyle } as unknown as TModel);
-        defaultModel?.setDefaultModel('Theme group Style', { [designerDevice]: groupStyle } as unknown as TModel);
-        defaultModel?.setDefaultModel('Theme component Style', { [designerDevice]: themeStyle } as unknown as TModel);
-        const model = defaultModel?.getModel();
-        const desktopStyles = deepCopyViaJson(unproxyValue((model as IConfigurableFormComponent).desktop ?? {})) as IStyleValue;
-        defaultModel?.setDefaultModel('Desktop component Style', { [designerDevice]: { ...desktopStyles, stylingBox: getStyleBoxValue(desktopStyles.stylingBox as string) } } as unknown as TModel);
+        const desktopStyles = deepCopyViaJson(unproxyValue(defaultModel?.getModel().desktop ?? {}));
+        defaultModel?.setDefaultModel('Desktop component Style', deviceLayer(designerDevice, { ...desktopStyles, stylingBox: getStyleBoxValue(desktopStyles.stylingBox) }));
       }
     }
     currentDevice.current = designerDevice;

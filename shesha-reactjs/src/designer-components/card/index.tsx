@@ -13,7 +13,9 @@ import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import classNames from 'classnames';
 import { useStyles } from './styles';
 import { removeComponents } from '../_common-migrations/removeComponents';
-import { defaultStyles } from './utils';
+import { defaultHeaderStyles, defaultStyles, legacyHeaderStyles } from './utils';
+import { migrateCardHeaderLayout } from './migrations/migrateHeaderLayout';
+import { getHeaderGroupStyle } from '../_common/styles/headerStyles';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { isDefined } from '@/utils';
 import { EMPTY_STYLE } from '@/styles/variables';
@@ -21,11 +23,16 @@ import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { migrateHiddenToVisible, migrateStylingBoxToJson } from '../_common-migrations';
 import { useEvents } from '@/components/formDesigner/components/eventsAndApiValueProcessor';
-import { getComponentEvents } from '../_common/events';
+import { EventsObject, getComponentEvents } from '../_common/events';
 import { useMemo } from 'react';
+import { createTitleHeader } from '../headerTitle/layout';
+import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
+
+const CARD_EVENTS = ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'] as const;
 
 const CardComponent: IToolboxComponent<ICardComponentProps> = {
   themeGroup: 'layout',
+  nestedGroupStyles: { headerStyles: getHeaderGroupStyle },
   allowInherit: true,
   type: 'card',
   isInput: false,
@@ -37,29 +44,41 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
     const { formMode } = useForm();
     const { styles } = useStyles(model);
     const handleEvent = useEvents<void>(model.componentName);
-    const events = useMemo(() => getComponentEvents<void>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }), [handleEvent, model]);
+    const events = useMemo(() => getComponentEvents<void>(model, CARD_EVENTS, { handleEvent }), [handleEvent, model]);
+    // A configured header event doesn't also run the card's own.
+    const headerEvents = useMemo(() => {
+      const result: EventsObject = {};
+      Object.entries(getComponentEvents<void>(model, CARD_EVENTS, { handleEvent }, undefined, undefined, 'headerEvents')).forEach(([event, handler]) => {
+        result[event as keyof EventsObject] = (e) => {
+          if (isDefined(e) && 'stopPropagation' in e) e.stopPropagation();
+          handler(e);
+        };
+      });
+      return result;
+    }, [handleEvent, model]);
     if (model.hidden === true) return null;
 
-    const title = model.hideHeading === true ? null : model.label;
-    const headerComponents = model.header?.components ?? [];
-
-    const extra = (headerComponents.length > 0 || formMode === 'designer') && model.hideHeading !== true && isDefined(model.header)
-      ? (
-        <ComponentsContainer
-          containerId={model.header.id}
-          name={getContainerName(model, 'Header')}
-          direction="horizontal"
-          dynamicComponents={model.isDynamic === true ? headerComponents : []}
-        />
-      )
-      : null;
+    const { header } = model;
+    const headerComponents = header?.components ?? [];
+    const title = model.hideHeading === true
+      ? null
+      : isDefined(header) && (headerComponents.length > 0 || formMode === 'designer')
+        ? (
+          <ComponentsContainer
+            containerId={header.id}
+            name={getContainerName(model, 'Header')}
+            dynamicComponents={model.isDynamic === true ? headerComponents : []}
+            className={styles.shaCardHeaderComponentsContainer}
+            additionalDomProperties={headerEvents}
+          />
+        )
+        : null;
 
     return (
       <ParentProvider model={model} name={`Card-${model.id}`}>
         <Card
           className={classNames(model.className, styles.shaCardComponent, { [styles.hideWhenEmpty]: model.hideWhenEmpty })}
           title={title}
-          extra={extra}
           style={model.styleCss ?? EMPTY_STYLE}
           {...events}
         >
@@ -79,9 +98,19 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
     header: { id: nanoid(), components: [] },
     content: { id: nanoid(), components: [] },
   }),
-  getDefaultStyles: defaultStyles,
+  getDefaultStyles: () => ({ ...defaultStyles(), headerStyles: defaultHeaderStyles() }),
   settingsFormMarkup: getSettings,
-
+  previewConfiguration: {
+    type: 'card',
+    id: 'card-preview',
+    componentName: 'cardPreview',
+    propertyName: 'cardPreview',
+    label: 'Card',
+    hidden: false,
+    version: 'latest',
+    header: createTitleHeader('card-preview-header', 'card-preview-header-row', 'card-preview-header-title', 'cardLabel', 'Card'),
+    content: { id: 'card-preview-content', components: [getPreviewSampleText('card-preview-text', 'card-preview-content', 'Card content')] },
+  },
   customContainerNames: ['header', 'content'],
   migrator: (m) => m
     .add<ICardComponentProps>(1, (prev) => ({ ...migrateFormApi.properties(prev) }))
@@ -96,7 +125,17 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
         tablet: { ...prev.tablet, dimensions: { ...prev.tablet?.dimensions, width: 'auto', height: 'fit-content' } },
         mobile: { ...prev.mobile, dimensions: { ...prev.mobile?.dimensions, width: 'auto', height: 'fit-content' } },
       })
-    .add<ICardComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev)))),
+    .add<ICardComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
+    .add<ICardComponentProps>(6, migrateCardHeaderLayout)
+    // Existing cards keep antd's header look.
+    .add<ICardComponentProps>(7, (prev, ctx) => ctx.isNew === true
+      ? prev
+      : {
+        ...prev,
+        desktop: { ...prev.desktop, headerStyles: { ...legacyHeaderStyles(), ...prev.desktop?.headerStyles } },
+        tablet: { ...prev.tablet, headerStyles: { ...legacyHeaderStyles(), ...prev.tablet?.headerStyles } },
+        mobile: { ...prev.mobile, headerStyles: { ...legacyHeaderStyles(), ...prev.mobile?.headerStyles } },
+      }),
 };
 
 export default CardComponent;

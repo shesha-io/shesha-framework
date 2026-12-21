@@ -21,8 +21,9 @@ const fontOver = (under: IFontValue | undefined, font: IFontValue | undefined): 
  * Earlier versions saved the label and input font defaults with the theme; those parts are dropped.
  */
 /** Whether the theme still holds fonts in the shape saved by earlier versions (see {@link upgradeLegacyThemeFonts}). */
+// The backend sends both as null on every theme, so only a value counts.
 export const hasLegacyThemeFonts = (theme: IConfigurableTheme | undefined): boolean =>
-  isDefined(theme) && (Object.hasOwn(theme, 'fontFamily') || Object.hasOwn(theme, 'labelFont'));
+  isDefined(theme) && (!isNullOrWhiteSpace(theme.fontFamily) || isDefined(theme.labelFont));
 
 export const upgradeLegacyThemeFonts = (theme: IConfigurableTheme): IConfigurableTheme => {
   const { fontFamily, labelFont, ...rest } = theme;

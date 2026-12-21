@@ -13,9 +13,13 @@ import { removeComponents } from '../_common-migrations/removeComponents';
 import { getSettings } from './settingsForm';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { migrateV9toV10 } from './migrations/migrate-v10';
+import { migrateV11toV12, PANEL_TITLE_NAME } from './migrations/migrate-v12';
+import { createTitleHeader } from '../headerTitle/layout';
+import { getPreviewSampleText } from '@/designer-components/_common/preview/sampleText';
 import { isDefined } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
-import { defaultHeaderStyles as getDefaultHeaderStyles, defaultStyles as getDefaultStyles, headerGroupStyle } from './utils';
+import { defaultHeaderStyles as getDefaultHeaderStyles, defaultStyles as getDefaultStyles } from './utils';
+import { getHeaderGroupStyle } from '../_common/styles/headerStyles';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { PanelApi } from '@/componentsApi/componentApi';
 
@@ -32,7 +36,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
   styleGroup: 'common-containers',
   themeGroup: 'layout',
   // The header follows the Layout Components theme as well as the body.
-  nestedGroupStyles: { headerStyles: headerGroupStyle },
+  nestedGroupStyles: { headerStyles: getHeaderGroupStyle },
   allowInherit: true,
   type: 'collapsiblePanel',
   isInput: false,
@@ -197,7 +201,21 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
         };
       })
       .add<ICollapsiblePanelComponentProps>(10, migrateV9toV10)
-      .add<ICollapsiblePanelComponentProps>(11, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev)))),
+      .add<ICollapsiblePanelComponentProps>(11, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
+      .add<ICollapsiblePanelComponentProps>(12, migrateV11toV12),
+  previewConfiguration: {
+    type: 'collapsiblePanel',
+    id: 'panel-preview',
+    componentName: 'panelPreview',
+    propertyName: 'panelPreview',
+    label: 'Panel',
+    hidden: false,
+    version: 'latest',
+    collapsible: 'icon',
+    overflow: true,
+    header: createTitleHeader('panel-preview-header', 'panel-preview-header-row', 'panel-preview-header-title', PANEL_TITLE_NAME, 'Panel'),
+    content: { id: 'panel-preview-content', components: [getPreviewSampleText('panel-preview-text', 'panel-preview-content', 'Panel content')] },
+  } satisfies ICollapsiblePanelComponentProps,
   customContainerNames: ['header', 'content'],
   getDefaultStyles: () => {
     const defaultStyles = getDefaultStyles({} as ICollapsiblePanelComponentProps);

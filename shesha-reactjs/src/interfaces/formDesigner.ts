@@ -15,6 +15,7 @@ import {
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 import { IHasVersion, Migrator, MigratorFluent } from '@/utils/fluentMigrator/migrator';
 import { IModelMetadata, IPropertyMetadata } from './metadata';
+import type { IThemeGroupStyle } from '@/providers/theme/contexts';
 import { FormMarkupFactory, FormMarkupFactoryArgs, IAjaxResponseBase, IApplicationContext, IErrorInfo, IFormValidationRulesOptions, IObjectMetadata, IShaFormInstance, IStyleValue, UnwrapCodeEvaluators } from '..';
 import { ISheshaApplicationInstance } from '@/providers/sheshaApplication/application';
 import { AxiosResponse } from 'axios';
@@ -127,9 +128,15 @@ export type StyleGroups = 'common' | 'inputs' | 'common-containers' | 'buttons';
  */
 export type ThemeComponentGroup = 'input' | 'inline' | 'standard' | 'layout';
 
+export interface IRequiredParentContainer {
+  readonly type: string;
+  readonly container: string;
+}
+
 /** A component that has to enclose another one, at any depth, for it to work. */
 export interface IRequiredParent {
-  readonly types: readonly string[];
+  /** A container entry is met only inside that container. */
+  readonly types: readonly (string | IRequiredParentContainer)[];
   /** Explains the requirement to the user, e.g. "A Data Table must be placed inside a Data Context." */
   message: string;
 }
@@ -157,7 +164,7 @@ export type IToolboxComponentBase = {
    * border and background as well as its body does. Without an entry a nested style value only gets
    * the component's own defaults and overrides.
    */
-  nestedGroupStyles?: Record<string, (groupStyle: IStyleValue) => IStyleValue> | undefined;
+  nestedGroupStyles?: Record<string, (groupStyle: IThemeGroupStyle) => IStyleValue> | undefined;
 
   // ToDo: AS - remove after all components are migrated to inheritance
   /**
