@@ -113,6 +113,7 @@ import { FormDesignerComponentGetter } from './hooks';
 import { IConfigurableActionDescriptor } from '@/interfaces/configurableAction';
 import { RuleObject } from 'antd/es/form';
 import { IBlockingLoader, ILoaderInstance } from '../blockingLoader/instance';
+import { formCleanups } from './migration/formCleanups';
 
 export {
   executeExpression, executeScript,
@@ -697,7 +698,7 @@ export const upgradeComponents = (
   formSettings: IFormSettings | undefined,
   flatStructure: IFlatComponentsStructure,
   isNew?: boolean,
-): void => {
+): IFlatComponentsStructure => {
   const { allComponents } = flatStructure;
   for (const key in allComponents) {
     if (allComponents.hasOwnProperty(key)) {
@@ -709,9 +710,31 @@ export const upgradeComponents = (
       }
     }
   }
+  return formCleanups(flatStructure);
 };
 
 //#region Migration utils
+
+export const getChildComponents = (componentId: string, context: SettingsMigrationContext, componentType: string, deep: boolean = false): IConfigurableFormComponent[] => {
+  const result: IConfigurableFormComponent[] = [];
+  const { allComponents, componentRelations } = context.flatStructure;
+
+  const visit = (ownerId: string): void => {
+    const childIds = componentRelations[ownerId] ?? [];
+    childIds.forEach((childId) => {
+      const component = allComponents[childId];
+      if (!isConfigurableFormComponent(component))
+        return;
+      if (component.type === componentType)
+        result.push(component);
+      if (deep)
+        visit(childId);
+    });
+  };
+
+  visit(componentId);
+  return result;
+};
 
 export const getClosestComponent = (componentId: string, context: SettingsMigrationContext, componentType: string): IConfigurableFormComponent | null => {
   let component = context.flatStructure.allComponents[componentId];
@@ -860,8 +883,8 @@ export const upgradeComponentsTree = (
   components: IConfigurableFormComponent[],
 ): IConfigurableFormComponent[] => {
   const flatStructure = componentsTreeToFlatStructure(toolboxComponents, components);
-  upgradeComponents(toolboxComponents, formSettings, flatStructure);
-  return componentsFlatStructureToTree(toolboxComponents, flatStructure);
+  const upgradedFlatStructure = upgradeComponents(toolboxComponents, formSettings, flatStructure);
+  return componentsFlatStructureToTree(toolboxComponents, upgradedFlatStructure);
 };
 
 class StaticMustacheTag {
@@ -1467,20 +1490,20 @@ export const getFormValidationSettings = <TData extends object = object>(markup:
 
   // migrate components to last version
   const formSettings = getFromSettingsFromMarkup(markup);
-  upgradeComponents(designerComponents, formSettings, flatStructure);
+  const upgradedFlatStructure = upgradeComponents(designerComponents, formSettings, flatStructure);
 
   const rules: Rules = {};
   const friendlyNames: Record<string, string | ReactNode> = {};
-  for (const key in flatStructure.allComponents) {
-    if (flatStructure.allComponents.hasOwnProperty(key)) {
-      const item = flatStructure.allComponents[key];
+  for (const key in upgradedFlatStructure.allComponents) {
+    if (upgradedFlatStructure.allComponents.hasOwnProperty(key)) {
+      const item = upgradedFlatStructure.allComponents[key];
 
       if (isConfigurableFormComponent(item)) {
         if (!isNullOrWhiteSpace(item.propertyName) && isDefined(item.label))
           friendlyNames[item.propertyName] = item.label;
 
         // TODO: pass all contexts
-        const hidden = isComponentHidden(flatStructure, item.id, { ...options.appContext, data: values });
+        const hidden = isComponentHidden(upgradedFlatStructure, item.id, { ...options.appContext, data: values });
         if (!hidden) {
           if (!isNullOrWhiteSpace(item.propertyName)) {
             const itemRules = getComponentValidationRules(item, { ...options, getFormData: () => values }) as RuleItem[];
@@ -1965,9 +1988,7 @@ export const convertFormMarkupToFlatStructure = (markup: FormRawMarkup, formSett
   const newFlatComponents = componentsTreeToFlatStructure(designerComponents, components);
 
   // migrate components to last version
-  upgradeComponents(designerComponents, formSettings ?? undefined, newFlatComponents);
-
-  return newFlatComponents;
+  return upgradeComponents(designerComponents, formSettings ?? undefined, newFlatComponents);
 };
 
 /**

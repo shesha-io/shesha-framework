@@ -253,9 +253,10 @@ export type IMayHaveConfigurableActions = {
 
 export type IToolboxComponent<TModel extends IConfigurableFormComponent = IConfigurableFormComponent, TCalculatedModel extends object = never> = IToolboxComponentBase &
   IMayHaveConfigurableActions & {
-  /**
-   * Component factory. Renders the component according to the passed model (props)
-   */
+    useSettingsWrapper?: (props: { model: TModel; children?: ReactNode }) => ReactNode;
+    /**
+     * Component factory. Renders the component according to the passed model (props)
+     */
     Factory: FormFactory<TModel, TCalculatedModel>;
     /**
      * A Hook for calculating component-specific values (executed before calculateModel)

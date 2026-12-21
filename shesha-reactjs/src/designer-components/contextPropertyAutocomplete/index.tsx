@@ -5,7 +5,7 @@ import { DataContextSelector } from '@/designer-components/dataContextSelector';
 import { FileSearchOutlined } from '@ant-design/icons';
 import { FormMarkup } from '@/providers/form/models';
 import { getStyle, linkComponentToModelMetadata } from '@/providers/form/utils';
-import { IConfigurableFormComponent, MetadataProvider, useFormDesignerComponents, useMetadataDispatcher, useShaFormInstanceOrUndefined } from '@/providers';
+import { IConfigurableFormComponent, MetadataProvider, useFormDesignerComponents, useMetadataDispatcher, useMetadataOrUndefined, useShaFormInstanceOrUndefined } from '@/providers';
 import { MetadataType } from '@/providers/metadata/contexts';
 import { PropertyAutocomplete } from '@/components/propertyAutocomplete/propertyAutocomplete';
 import { useFormDesignerSettings } from '@/providers/formDesigner';
@@ -185,10 +185,14 @@ const ContextPropertyAutocompleteComponent: ContextPropertyAutocompleteComponent
 
     if (!isDefined(formComponent)) throwError(`Component ${calculatedModel.componentType} not found`);
 
+    const closestMetadata = useMetadataOrUndefined();
+
     const formSettings = useFormDesignerSettings();
     const formInstance = useShaFormInstanceOrUndefined();
     const designerModelType = formSettings.modelType;
     const validate = useMemo(() => ({ ...model.validate, required: false }), [model.validate]);
+
+    const modelType = closestMetadata?.modelType ?? designerModelType ?? calculatedModel.modelType;
 
     const metadata = useRef<IModelMetadata>(undefined);
     const metaName = useRef<string>(undefined);
@@ -215,7 +219,6 @@ const ContextPropertyAutocompleteComponent: ContextPropertyAutocompleteComponent
 
     useEffectOnce(() => {
       if (isDefined(formComponent) && (formComponent.allowInherit ?? false)) {
-        const modelType = designerModelType ?? calculatedModel.modelType;
         if (!isDefined(modelType)) return;
         metaDispatcher.getMetadata({ modelType, dataType: 'entity' })
           .then((meta) => {
@@ -261,7 +264,7 @@ const ContextPropertyAutocompleteComponent: ContextPropertyAutocompleteComponent
           validate={validate}
           readOnly={model.readOnly}
           styledLabel={model.styledLabel}
-          defaultModelType={designerModelType ?? calculatedModel.modelType}
+          defaultModelType={modelType}
           onValuesChange={onValuesChange}
 
           autoFillProps={!(formComponent?.allowInherit ?? false)}

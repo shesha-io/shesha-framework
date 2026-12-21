@@ -45,7 +45,6 @@ export interface IDataContextManagerState {
   lastUpdate: number;
   id: string;
   parent?: IDataContextManagerFullInstance | undefined;
-
 }
 
 export interface IDataContextsData {

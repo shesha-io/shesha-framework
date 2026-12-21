@@ -17,8 +17,8 @@ const TableTemplateComponent: IToolboxComponent = {
     const components: IConfigurableFormComponent[] = generateNewKey(templateJson as IConfigurableFormComponent[]) as IConfigurableFormComponent[];
 
     const flatStructure = componentsTreeToFlatStructure(designerComponents, components);
-    upgradeComponents(designerComponents, DEFAULT_FORM_SETTINGS, flatStructure, true);
-    const tree = componentsFlatStructureToTree(designerComponents, flatStructure);
+    const upgradedFlatStructure = upgradeComponents(designerComponents, DEFAULT_FORM_SETTINGS, flatStructure, true);
+    const tree = componentsFlatStructureToTree(designerComponents, upgradedFlatStructure);
 
     return tree;
   },

@@ -7,13 +7,13 @@ import { getSettings } from './settingsForm';
 import { useStyles } from '../tableContext/styles';
 import { useComponentValidation } from '@/providers/validationErrors';
 import { validationError } from '../utils';
-import { dataContextRequired } from '../requiredParent';
-import { useDataTableStoreOrUndefined } from '@/providers/dataTable/hooks';
-
 import { isNonEmptyArray } from '@/utils/array';
 import { IStoredFilter } from '@/interfaces';
 import { isDefined } from '@/utils/nullables';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
+import { useDataset } from '@/providers/datasetManager/hooks';
+import { migrateDataContextToDatasetId } from '@/designer-components/_common-migrations/migrateDataContextToDatatable';
+import { MetadataProvider } from '@/providers';
 
 const outsideContextValidationError = validationError('Table View Selector');
 
@@ -24,15 +24,18 @@ const TableViewSelectorComponent: TableViewSelectorComponentDefinition = {
   isInput: false,
   name: 'Table View Selector',
   icon: <SelectOutlined />,
-  requiredParent: dataContextRequired('Table View Selector'),
   getWrapperStyle: () => ({ style: { stylingBoxJson: { marginBottom: 0, marginTop: 0, marginLeft: 0, marginRight: 0, _type: 'styleBox' } } }),
+  useSettingsWrapper: ({ model, children }) => {
+    const store = useDataset(model.datasetId);
+    return <MetadataProvider modelType={store?.modelType} id={model.id}>{children}</MetadataProvider>;
+  },
   Factory: ({ model }) => {
-    const store = useDataTableStoreOrUndefined();
+    const store = useDataset(model.datasetId);
     const { styles } = useStyles();
 
     useComponentValidation(() => !store ? outsideContextValidationError : undefined, [store]);
 
-    return store
+    return isDefined(store)
       ? <TableViewSelector {...model} />
       : <div className={styles.hintContainer}><div className={styles.viewSelectorMockup}>View: Default</div></div>;
   },
@@ -73,7 +76,8 @@ const TableViewSelectorComponent: TableViewSelectorComponentDefinition = {
     })
     .add<ITableViewSelectorComponentProps>(1, (prev) => ({ ...prev, filters: prev.filters.map((filter) => migrateFilterMustacheExpressions(filter)) }))
     .add<ITableViewSelectorComponentProps>(2, (prev) => migratePropertyName(prev))
-    .add<ITableViewSelectorComponentProps>(7, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(prev))),
+    .add<ITableViewSelectorComponentProps>(7, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(prev)))
+    .add<ITableViewSelectorComponentProps>(8, (prev, context) => migrateDataContextToDatasetId(prev, context)),
 
   settingsFormMarkup: getSettings,
 

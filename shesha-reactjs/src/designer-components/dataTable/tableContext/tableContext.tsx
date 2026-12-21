@@ -1,6 +1,6 @@
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
 import DataTableProvider, { IHasFormDataSourceConfig } from '@/providers/dataTable';
-import { memo, ReactElement, useMemo } from 'react';
+import { FC, memo, PropsWithChildren, ReactElement, useMemo } from 'react';
 import { ConfigurableFormItem } from '@/components/formDesigner/components/formItem';
 import { evaluateYesNo } from '@/utils/form';
 import { FCUnwrapped, FormMode, useNestedPropertyMetadatAccessor } from '@/providers';
@@ -14,7 +14,9 @@ import { useParent } from '@/providers/parentProvider';
 import TableContextEmptyState from './tableContextEmptyState';
 import { getEntityTypeName, isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
-import { isNullOrWhiteSpace } from '@/utils';
+import { isDefined, isNullOrWhiteSpace } from '@/utils';
+import { useDatasetRegister } from '@/providers/datasetManager/hooks';
+import { useDataset } from '@/providers/dataTable/hooks';
 
 interface ITableContextInnerProps extends Omit<ITableContextComponentProps, 'disableRefresh'> {
   formMode: FormMode;
@@ -50,8 +52,27 @@ const getInternalValidationStatus = (
   return undefined;
 };
 
-const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
-  const { sourceType, entityType, endpoint, customReorderEndpoint, id, propertyName, componentName, allowReordering, components, onBeforeRowReorder, onAfterRowReorder } = props;
+const TableContextRegister: FC<ITableContextInnerProps> = ({ id, componentName }) => {
+  const dataSource = useDataset();
+  useDatasetRegister({ id, name: componentName ?? "", dataset: dataSource });
+  return <></>;
+};
+
+const TableContextInner: FCUnwrapped<PropsWithChildren<ITableContextInnerProps>> = (props) => {
+  const {
+    sourceType,
+    entityType,
+    endpoint,
+    customReorderEndpoint,
+    id,
+    propertyName,
+    componentName,
+    allowReordering,
+    components,
+    onBeforeRowReorder,
+    onAfterRowReorder,
+    children,
+  } = props;
   const { styles } = useStyles();
   const parent = useParent();
 
@@ -60,9 +81,10 @@ const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
   // Use real-time child component tracking in designer mode, fallback to static components prop in runtime
   const childComponentIds = ShaForm.useChildComponentIds(id.replace(`${parent.subFormIdPrefix}.`, ''));
 
-  const hasChildComponents = isDesignerMode
+  const hasChildComponents = isDefined(children) || (isDesignerMode
     ? childComponentIds.length > 0
-    : (components && components.length > 0) || childComponentIds.length > 0;
+    : (components && components.length > 0) || childComponentIds.length > 0)
+  ;
 
   // Get internal validation status for DataTableProvider (used for internal logic only)
   // Error display is handled by FormComponent wrapper via validateModel
@@ -81,7 +103,7 @@ const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
     // Render wrapper div with computed styleClass; inner children differ based on empty state
     return (
       <div className={styleClass}>
-        {isDesignerMode && (hasValidationErrors === true || !hasChildComponents) ? (
+        {isDesignerMode && (hasValidationErrors === true || !hasChildComponents) && !isDefined(children) ? (
           <TableContextEmptyState
             containerId={id}
             componentId={id}
@@ -114,13 +136,18 @@ const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
             onAfterRowReorder={onAfterRowReorder}
             contextValidation={isDesignerMode ? internalValidation : undefined}
           >
-            <ComponentsContainer
-              containerId={id}
-              className={isDesignerMode ? [styles.dataContextComponentsContainer, !hasChildComponents && styles.dataContextComponentsContainerEmpty].filter(Boolean).join(' ') : undefined}
-              itemsLimit={-1}
-              emptyInsertThreshold={20}
-              showHintWhenEmpty={false}
-            />
+            {isDefined(children)
+              ? children
+              : (
+                <ComponentsContainer
+                  containerId={id}
+                  className={isDesignerMode ? [styles.dataContextComponentsContainer, !hasChildComponents && styles.dataContextComponentsContainerEmpty].filter(Boolean).join(' ') : undefined}
+                  itemsLimit={-1}
+                  emptyInsertThreshold={20}
+                  showHintWhenEmpty={false}
+                />
+              )}
+            <TableContextRegister {...props} />
           </DataTableProvider>
         )}
       </div>
@@ -144,7 +171,7 @@ const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
 
 const MemoTableContextInner = memo(TableContextInner);
 
-export const TableContext: FCUnwrapped<ITableContextComponentProps & { formMode: FormMode }> = (props) => {
+export const TableContext: FCUnwrapped<PropsWithChildren<ITableContextComponentProps & { formMode: FormMode }>> = (props) => {
   const uniqueKey = useMemo(() => {
     return `${props.sourceType}_${props.propertyName}_${getEntityTypeName(props.entityType) ?? 'empty'}`; // is used just for re-rendering
   }, [props.sourceType, props.propertyName, props.entityType]);
@@ -156,5 +183,9 @@ export const TableContext: FCUnwrapped<ITableContextComponentProps & { formMode:
   const memoFilter = useDeepCompareMemo(() => permanentFilter, [permanentFilter]);
 
 
-  return <MemoTableContextInner key={uniqueKey} {...props} disableRefresh={disableRefresh} permanentFilter={memoFilter} permanentFilterReady={permanentFilterReady} />;
+  return (
+    <MemoTableContextInner key={uniqueKey} {...props} disableRefresh={disableRefresh} permanentFilter={memoFilter} permanentFilterReady={permanentFilterReady}>
+      {props.children}
+    </MemoTableContextInner>
+  );
 };

@@ -1,3 +1,5 @@
+import { FormApi } from "./form";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // ToDo: AS - import base interfaces from componentApi.ts
@@ -123,12 +125,18 @@ interface _FilterActions {
   toggleAdvancedFilter: (isVisible?: boolean | undefined) => void;
 };
 
+export interface IEditableRow {
+  form: FormApi;
+  calculatedColumns: Record<string, unknown>;
+}
 
 export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionActions, SortingActions, GroupingActions, DataActions, _FilterActions {
   /** Refresh table */
   refreshTable: () => Promise<void>;
   /** Export table data to Excel */
   exportToExcel?: () => Promise<void>;
+
+  readonly editableRow: IEditableRow | undefined;
 
   /** Datatable data (fetched from the back-end) */
   readonly tableData?: object[];

@@ -6,14 +6,14 @@ import { FilterOutlined } from '@ant-design/icons';
 import { AdvancedFilterButton } from './advancedFilterButton';
 import { getSettings } from './settingsForm';
 import { defaultStyles } from './utils';
-import { useDataTableStoreOrUndefined } from '@/providers';
 import { useStyles } from '@/designer-components/dataTable/tableContext/styles';
 import { IAdvancedFilterButtonComponentProps } from './types';
 import { useComponentValidation } from '@/providers/validationErrors';
 import { validationError } from '../utils';
-import { dataContextRequired } from '../requiredParent';
 import { DEFAULT_DESIGNER_PADDING } from '@/components/formDesigner/utils/stylingUtils';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
+import { useDataset } from '@/providers/datasetManager/hooks';
+import { migrateDataContextToDatasetId } from '@/designer-components/_common-migrations/migrateDataContextToDatatable';
 
 const outsideContextValidationError = validationError('Table Filter');
 
@@ -25,10 +25,9 @@ const AdvancedFilterButtonComponent: IToolboxComponent<IAdvancedFilterButtonComp
   isInput: false,
   name: 'Table Filter',
   icon: <FilterOutlined />,
-  requiredParent: dataContextRequired('Table Filter'),
   getWrapperStyle: () => ({ designerStyle: DEFAULT_DESIGNER_PADDING }),
   Factory: ({ model }) => {
-    const store = useDataTableStoreOrUndefined();
+    const store = useDataset(model.datasetId);
     useComponentValidation(() => !store ? outsideContextValidationError : undefined, [store]);
     const { styles } = useStyles();
 
@@ -61,7 +60,8 @@ const AdvancedFilterButtonComponent: IToolboxComponent<IAdvancedFilterButtonComp
       mobile: { ...prev.mobile, buttonType: prev.buttonType ?? 'link' },
       tablet: { ...prev.tablet, buttonType: prev.buttonType ?? 'link' },
     })
-    .add<IAdvancedFilterButtonComponentProps>(7, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev)))),
+    .add<IAdvancedFilterButtonComponentProps>(7, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
+    .add<IAdvancedFilterButtonComponentProps>(8, (prev, context) => migrateDataContextToDatasetId(prev, context)),
 };
 
 export default AdvancedFilterButtonComponent;

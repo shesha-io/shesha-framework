@@ -1,4 +1,4 @@
-import { IConfigurableFormComponent, IStyleValue, UnwrapCodeEvaluators, useCanvas, useForm, useShaFormInstance, useSheshaApplication, useSubFormOrUndefined, useTheme } from "@/providers";
+import { IConfigurableFormComponent, IStyleValue, UnwrapCodeEvaluators, useCanvas, useForm, useMetadataOrUndefined, useShaFormInstance, useSheshaApplication, useSubFormOrUndefined, useTheme } from "@/providers";
 import { FC, useEffect, useMemo, useState } from "react";
 import * as React from "react";
 import { useStyles } from "../styles/styles";
@@ -30,8 +30,9 @@ export const FormComponentModelPreparer: FC<FormComponentPrepareModelProps> = ({
   const shaForm = useShaFormInstance();
   const subForm = useSubFormOrUndefined();
   const { formSettings, isComponentFiltered } = useForm();
+  const currentMetadata = useMetadataOrUndefined();
 
-  const modelMetadata = isDefined(subForm) ? subForm.modelMetadata : shaForm.modelMetadata;
+  const modelMetadata = currentMetadata?.metadata ?? (isDefined(subForm) ? subForm.modelMetadata : shaForm.modelMetadata);
 
   const getToolboxComponent = useFormDesignerComponentGetter();
   const [propMetadata, setPropMetadata] = useState<IPropertyMetadata | undefined>(undefined);

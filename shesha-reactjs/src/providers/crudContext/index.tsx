@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { RowDataInitializer } from '@/components/reactTable/interfaces';
 import { IErrorInfo } from '@/interfaces/errorInfo';
-import { FormProvider, ShaForm, useForm } from '@/providers';
+import { DataContextProvider, FormProvider, ShaForm, useDataTableStore, useForm } from '@/providers';
 import { DEFAULT_FORM_SETTINGS, EMPTY_FLAT_COMPONENTS_STRUCTURE, IFlatComponentsStructure, IFormSettings } from '@/providers/form/models';
 import {
   deleteFailedAction,
@@ -31,13 +31,15 @@ import { useFormDesignerComponents } from '../form/hooks';
 import { removeGhostKeys } from '@/utils/form';
 import { IDelayedUpdateGroup } from '../delayedUpdateProvider/models';
 import { IFormActionsContext } from '../form/contexts';
-import { ShaFormProvider } from '../form/providers/shaFormProvider';
+import { ShaFormProvider, useShaFormInstance } from '../form/providers/shaFormProvider';
 import { useShaForm } from '../form/store/shaFormInstance';
 import { extractErrorInfo, throwError } from '@/utils/errors';
+import { useDataContextOrUndefined } from '../dataContextProvider/contexts';
 
 type DataProcessor<TData extends object = object> = (data: TData) => Promise<TData>;
 
 interface ICrudProviderProps<TData extends object = object> {
+  index?: number | undefined;
   isNewObject: boolean;
   allowEdit: boolean;
   allowDelete: boolean;
@@ -71,6 +73,9 @@ const InternalCrudProvider = <TData extends object = object>(props: PropsWithChi
   } = props;
 
   const { form, setFormData } = useForm();
+  const ctx = useDataContextOrUndefined();
+  const shaForm = useShaFormInstance();
+  const { setEditableRow } = useDataTableStore();
 
   useEffect(() => {
     if (typeof data === 'function') {
@@ -91,22 +96,29 @@ const InternalCrudProvider = <TData extends object = object>(props: PropsWithChi
     }
   }, [form, setFormData, data, setInitialValuesLoading, setInitialValues]);
 
+  const handleFocus = (): void => {
+    setEditableRow({ form: shaForm.getPublicFormApi(), calculatedColumns: ctx?.getFull() ?? {} });
+  };
+
   return (
-    <CrudContext.Provider value={props.context}>
-      <ParentProvider
-        name="InternalCrudProvider"
-        model={{ readOnly: props.context.mode === 'read' }}
-        formMode={props.context.mode === 'read' ? 'readonly' : 'edit'}
-      >
-        {children}
-      </ParentProvider>
-    </CrudContext.Provider>
+    <div onFocus={handleFocus}>
+      <CrudContext.Provider value={props.context}>
+        <ParentProvider
+          name="InternalCrudProvider"
+          model={{ readOnly: props.context.mode === 'read' }}
+          formMode={props.context.mode === 'read' ? 'readonly' : 'edit'}
+        >
+          {children}
+        </ParentProvider>
+      </CrudContext.Provider>
+    </div>
   );
 };
 
 
 const CrudProvider = <TData extends object = object>(props: PropsWithChildren<ICrudProviderProps<TData>>): React.ReactElement => {
   const {
+    index,
     data,
     updater,
     creater,
@@ -131,14 +143,18 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
     initialValues: typeof data !== 'function' ? data : undefined,
   });
 
+  const { setEditableRow } = useDataTableStore<TData>();
+
   const toolboxComponents = useFormDesignerComponents();
   const delayedUpdate = useRef<IDelayedUpdateGroup[]>(undefined);
 
   const formRef = useRef<IFormActionsContext<TData>>(undefined);
 
-  const switchModeInternal = (mode: CrudMode, allowChangeMode: boolean): void => {
+  const switchModeInternal = useCallback((mode: CrudMode, allowChangeMode: boolean): void => {
     dispatch(switchModeAction({ mode, allowChangeMode }));
-  };
+    if (mode === 'read')
+      setEditableRow(undefined);
+  }, [setEditableRow]);
 
   const switchMode = (mode: CrudMode): void => {
     if (state.allowChangeMode) switchModeInternal(mode, state.allowChangeMode);
@@ -161,7 +177,7 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
 
     if (state.allowChangeMode !== allowChangeMode || state.mode !== modeToUse)
       switchModeInternal(modeToUse, allowChangeMode);
-  }, [mode, allowChangeMode, state.mode, state.allowChangeMode]);
+  }, [mode, allowChangeMode, state.mode, state.allowChangeMode, switchModeInternal]);
 
   const [form] = Form.useForm<TData>();
 
@@ -337,45 +353,47 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
   }, [shaForm, shaForm.markupLoadingState.status, shaForm.dataLoadingState.status]);
 
   return (
-    <ShaFormProvider shaForm={shaForm}>
-      <ShaForm.MarkupProvider markup={flatMarkup}>
-        {/* Use ParentProvider to provide correct formApi */}
-        <ParentProvider<TData>
-          name="CrudProvider"
-          formApi={shaForm.getPublicFormApi()}
-          formFlatMarkup={flatMarkup}
-          model={undefined}
-        >
-          <FormProvider<TData>
-            key={state.mode} /* important for re-rendering of the provider after mode change */
-            form={form}
-            name=""
-            formSettings={formSettings}
-            mode={state.mode === 'read' ? 'readonly' : 'edit'}
-            isActionsOwner={false}
-            formRef={formRef}
-            shaForm={shaForm}
+    <DataContextProvider id={`calcContext_${isNewObject ? 'new' : index}`} name={`calcContext_${isNewObject ? 'new' : index}`} type="control">
+      <ShaFormProvider shaForm={shaForm}>
+        <ShaForm.MarkupProvider markup={flatMarkup}>
+          {/* Use ParentProvider to provide correct formApi */}
+          <ParentProvider<TData>
+            name="CrudProvider"
+            formApi={shaForm.getPublicFormApi()}
+            formFlatMarkup={flatMarkup}
+            model={undefined}
           >
-            <FormWrapper
+            <FormProvider<TData>
+              key={state.mode} /* important for re-rendering of the provider after mode change */
               form={form}
-              initialValues={contextValue.initialValues}
-              onValuesChange={onValuesChange}
+              name=""
               formSettings={formSettings}
-              delayedUpdate={delayedUpdate}
+              mode={state.mode === 'read' ? 'readonly' : 'edit'}
+              isActionsOwner={false}
+              formRef={formRef}
+              shaForm={shaForm}
             >
-              <InternalCrudProvider
-                {...props}
-                context={contextValue}
-                delayedUpdate={delayedUpdate}
+              <FormWrapper
+                form={form}
+                initialValues={contextValue.initialValues}
                 onValuesChange={onValuesChange}
-                setInitialValues={setInitialValues}
-                setInitialValuesLoading={setInitialValuesLoading}
-              />
-            </FormWrapper>
-          </FormProvider>
-        </ParentProvider>
-      </ShaForm.MarkupProvider>
-    </ShaFormProvider>
+                formSettings={formSettings}
+                delayedUpdate={delayedUpdate}
+              >
+                <InternalCrudProvider
+                  {...props}
+                  context={contextValue}
+                  delayedUpdate={delayedUpdate}
+                  onValuesChange={onValuesChange}
+                  setInitialValues={setInitialValues}
+                  setInitialValuesLoading={setInitialValuesLoading}
+                />
+              </FormWrapper>
+            </FormProvider>
+          </ParentProvider>
+        </ShaForm.MarkupProvider>
+      </ShaFormProvider>
+    </DataContextProvider>
   );
 };
 

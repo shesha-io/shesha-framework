@@ -175,6 +175,7 @@ export type StandardFormBuilderMethods<TConfig extends Record<ComponentTypes, ob
   /** `visibleJs` and `isResponsive` behave as they do on {@link StandardFormBuilderMethods.stdFontPanel}. */
   stdCustomStylePanel(isResponsive?: boolean, propertyName?: string, panelTitle?: string, visibleJs?: string): FluentFormBuilder<TConfig>;
   stdAppearancePanels(appearancePanels: StandardAppearancePanelConfig[], removeStyleRouter?: boolean): FluentFormBuilder<TConfig>;
+  stdDataSetPanel(): FormBuilder;
 };
 
 /** Fluent form builder */

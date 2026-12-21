@@ -172,6 +172,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
 
   return (
     <CrudProvider<TData>
+      index={index}
       isNewObject={false}
       data={row.original}
       allowEdit={allowEdit}

@@ -15,6 +15,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
                 { type: 'switch', propertyName: 'hidden', label: 'Hide', jsSetting: true, layout: 'horizontal' },
                 { type: 'switch', propertyName: 'showIcon', label: 'Show Icon', description: 'Display the layout icon next to the View label', layout: 'horizontal' },
               ] })
+              .addSettingsInput({ inputType: 'datasetSelector', propertyName: 'datasetId', label: 'Data Table/List', validate: { required: true } })
               .stdCollapsiblePanel('Filters', (fbf) => fbf.addSettingsInput({ inputType: 'filtersList', propertyName: 'filters', hideLabel: true, label: 'Filters', layout: 'horizontal' }))
               .toJson(),
           },

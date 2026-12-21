@@ -2,9 +2,8 @@ import { SettingsFormMarkupFactory } from "@/interfaces";
 import { nanoid } from "@/utils/uuid";
 import { FormLayout } from "antd/lib/form/Form";
 
-export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter }) => {
+export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
   const commonTabId = nanoid();
-  const styleRouterId = nanoid();
 
   return {
     components: fbf()
@@ -14,10 +13,8 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
             components: fbf(commonTabId)
               .addSettingsInput({ inputType: 'textField', propertyName: 'componentName', label: 'Component Name', validate: { required: true }, jsSetting: false })
               .addSettingsInput({ inputType: 'switch', propertyName: 'visible', label: 'Visible', jsSetting: true, layout: 'horizontal', permissionSettings: true })
-              .addPropertyRouter({ id: styleRouterId, componentName: 'propertyRouter2', label: 'Property router2', labelAlign: 'right',
-                propertyRouteName: removeStyleRouter === true ? '' : { _mode: "code", _code: "return contexts.canvasContext?.designerDevice || 'desktop';", _value: "" },
-                components: fbf(styleRouterId).stdDimensionsPanel(undefined, ['height', 'minHeight', 'maxHeight']).toJson(),
-              }).toJson(),
+              .addSettingsInput({ inputType: 'datasetSelector', propertyName: 'datasetId', label: 'Data Table/List', validate: { required: true } })
+              .toJson(),
           },
         ],
       })

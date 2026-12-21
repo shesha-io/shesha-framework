@@ -7,6 +7,7 @@ import { IBorderValue } from '@/designer-components/_settings/utils/border/inter
 import { IShadowValue } from '@/designer-components/_settings/utils/shadow/interfaces';
 import { ComponentDefinition } from '@/interfaces';
 import { IDimensionsValue } from '@/designer-components/_settings/utils/dimensions/interfaces';
+import { ITableContextBaseProps } from '../tableContext/models';
 
 type TableDeviceStyles = IInputStyles & {
   rowDimensions?: IDimensionsValue | undefined;
@@ -160,6 +161,6 @@ interface LegacyITableComponentBaseProps {
 };
 
 /** Table component props */
-export interface ITableComponentProps extends ITableComponentBaseProps, LegacyITableComponentBaseProps, IConfigurableFormComponent<TableDeviceStyles> {}
+export interface ITableComponentProps extends ITableComponentBaseProps, Omit<ITableContextBaseProps, 'components'>, LegacyITableComponentBaseProps, IConfigurableFormComponent<TableDeviceStyles> {}
 
 export type TableComponentDefinition = ComponentDefinition<"datatable", ITableComponentProps>;

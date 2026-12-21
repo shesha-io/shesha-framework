@@ -8,11 +8,12 @@ import { ColumnInstance, HeaderPropGetter } from 'react-table';
 import { toCamelCase } from '@/utils/string';
 import { asPropertiesArray } from '@/interfaces/metadata';
 import { calculatePositionShift, calculateTotalColumnsOnFixed, getColumnAnchored } from '@/utils/datatable';
-import { IAnchoredColumnProps, ITableRowData } from '@/providers/dataTable/interfaces';
+import { IAnchoredColumnProps, isCalculatedColumn, isCrudOperationsColumn, isDataColumn, isFormColumn, ITableRowData } from '@/providers/dataTable/interfaces';
 import classNames from 'classnames';
 import { useStyles } from './styles/styles';
 import { CreateFormCell, ICreateFormCellProps } from '../dataTable/cell/formCell/formCell';
 import { isFormFullName } from '@/providers/form/utils';
+import CalcCell from '../dataTable/cell/default/calcCell';
 
 const cellProps: HeaderPropGetter<ITableRowData> = (props) => [
   props,
@@ -98,15 +99,20 @@ export const NewRowCell = <D extends ITableRowData = ITableRowData>({ column, ro
         [styles.shaCrudCell]: columnConfig?.columnType === 'crud-operations',
       })}
     >
-      {columnConfig && columnConfig.columnType === 'data' && (
+      {isDataColumn(columnConfig) && (
         <div className={styles.shaCellParentFW}>
           <CreateDataCell columnConfig={columnConfig} propertyMeta={propertyMeta} />
         </div>
       )}
-      {columnConfig && columnConfig.columnType === 'form' && (
+      {isCalculatedColumn(columnConfig) && (
+        <div className={styles.shaCellParentFW}>
+          <CalcCell columnConfig={columnConfig} propertyMeta={propertyMeta} calcExpression={columnConfig.calcExpression} />
+        </div>
+      )}
+      {isFormColumn(columnConfig) && (
         <CreateFormCell columnConfig={columnConfig} {...parentFormProps} />
       )}
-      {columnConfig && columnConfig.columnType === 'crud-operations' && (
+      {isCrudOperationsColumn(columnConfig) && (
         <CrudOperationsCell />
       )}
     </div>
