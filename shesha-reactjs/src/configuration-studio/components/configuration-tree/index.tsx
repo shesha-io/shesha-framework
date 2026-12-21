@@ -28,6 +28,7 @@ type MenuItems = Required<MenuProps>['items'];
 type OnDragStart = TreeProps<TreeNode>['onDragStart'];
 type OnDragEnd = TreeProps<TreeNode>['onDragEnd'];
 type OnExpand = Required<TreeProps<TreeNode>>['onExpand'];
+type OnActiveChange = TreeProps<TreeNode>['onActiveChange'];
 
 const isNodeDraggable: IsDraggable = (node): boolean => {
   // Also gates onDragEnter/onDragOver/onDrop, so the placeholder (filter.ts) must return true here to receive drops.
@@ -58,8 +59,16 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   const { isDragging, setIsDragging } = useCsTreeDnd();
   // Anchor for shift+click/shift+arrow range selection: the last node clicked without shift.
   const lastClickedKeyRef = useRef<React.Key | null>(null);
-  // End of the shift-selection range; also drives Tree's controlled `activeKey` (null = uncontrolled).
-  const [shiftFocusKey, setShiftFocusKey] = useState<React.Key | null>(null);
+  // Moving end of the shift-selection range (null = the anchor). Kept apart from `activeKey`, which rc-tree
+  // clears on row hover/blur.
+  const rangeFocusKeyRef = useRef<React.Key | null>(null);
+  const [activeKey, setActiveKey] = useState<React.Key | null>(null);
+  // Last non-null active key, so plain arrows resume there after rc-tree clears `activeKey` on pointer move.
+  const lastActiveKeyRef = useRef<React.Key | null>(null);
+  const activateKey = (key: React.Key): void => {
+    lastActiveKeyRef.current = key;
+    setActiveKey(key);
+  };
   const [contextNode, setContextNode] = useState<TreeNode | null>(null);
   const { styles, prefixCls, theme } = useStyles();
   const [dndState, setDndState] = useState<DndState>();
@@ -224,18 +233,21 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
       if (anchorIdx >= 0 && clickedIdx >= 0) {
         const [lo, hi] = anchorIdx <= clickedIdx ? [anchorIdx, clickedIdx] : [clickedIdx, anchorIdx];
         const rangeKeys = flatVisibleNodes.slice(lo, hi + 1).map((n) => n.key.toString());
-        setShiftFocusKey(clickedKey);
+        rangeFocusKeyRef.current = clickedKey;
+        activateKey(clickedKey);
         void cs.setMultiSelection(rangeKeys);
       }
     } else if (isCtrl) {
       // Ctrl+click: antd already toggled the item in `keys`; persist the new set.
       void cs.setMultiSelection(keys.map((k) => k.toString()));
       lastClickedKeyRef.current = clickedKey;
-      setShiftFocusKey(clickedKey);
+      rangeFocusKeyRef.current = clickedKey;
+      activateKey(clickedKey);
     } else {
       // Plain click: single selection + navigation.
       lastClickedKeyRef.current = clickedKey;
-      setShiftFocusKey(clickedKey);
+      rangeFocusKeyRef.current = clickedKey;
+      activateKey(clickedKey);
       if (keys.length > 0)
         void cs.selectTreeNode(info.node);
     }
@@ -333,11 +345,28 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   // Intercepted in the capture phase so rc-tree's own arrow-key focus handling never runs for this event.
   const handleTreeKeyDownCapture: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     const isRangeArrow = e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp');
+    const target = e.target;
+    const isEditableTarget = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable);
+    const isFromTree = target instanceof Node && e.currentTarget.contains(target);
+    const isTreeNavigation = isFromTree && !isEditableTarget;
 
     if (!isRangeArrow) {
-      if (e.key !== 'Shift' && shiftFocusKey !== null) setShiftFocusKey(null);
+      if (e.key !== 'Shift') rangeFocusKeyRef.current = null;
+      const isPlainArrow = (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (isPlainArrow && isTreeNavigation && activeKey === null) {
+        const fromIdx = flatVisibleNodes.findIndex((n) => n.key === lastActiveKeyRef.current);
+        if (fromIdx >= 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          const nextIdx = Math.min(Math.max(e.key === 'ArrowDown' ? fromIdx + 1 : fromIdx - 1, 0), flatVisibleNodes.length - 1);
+          const nextNode = flatVisibleNodes[nextIdx];
+          if (nextNode) activateKey(nextNode.key);
+        }
+      }
       return;
     }
+
+    if (!isTreeNavigation) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -349,7 +378,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     const anchorIdx = flatVisibleNodes.findIndex((n) => n.key === anchorKey);
     if (anchorIdx < 0) return;
 
-    const focusKey = shiftFocusKey ?? anchorKey;
+    const focusKey = rangeFocusKeyRef.current ?? anchorKey;
     const focusIdx = flatVisibleNodes.findIndex((n) => n.key === focusKey);
     if (focusIdx < 0) return;
 
@@ -358,11 +387,18 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
 
     const nextFocusNode = flatVisibleNodes[nextFocusIdx];
     if (!nextFocusNode) return;
-    setShiftFocusKey(nextFocusNode.key);
+    rangeFocusKeyRef.current = nextFocusNode.key;
+    activateKey(nextFocusNode.key);
 
     const [lo, hi] = anchorIdx <= nextFocusIdx ? [anchorIdx, nextFocusIdx] : [nextFocusIdx, anchorIdx];
     const rangeKeys = flatVisibleNodes.slice(lo, hi + 1).map((n) => n.key.toString());
     void cs.setMultiSelection(rangeKeys);
+  };
+
+  // rc-tree reports null on hover/blur, despite its `Key` typing.
+  const handleActiveChange: OnActiveChange = (key: React.Key | null) => {
+    if (key !== null) lastActiveKeyRef.current = key;
+    setActiveKey(key ?? null);
   };
 
   const allowNodeDropWrapper: AllowDrop = ({ dragNode, dropNode, dropPosition }) => {
@@ -502,7 +538,8 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
                 onSelect={handleSelect}
                 selectedKeys={selectedKeys ?? []}
                 onExpand={handleExpand}
-                {...(shiftFocusKey !== null ? { activeKey: shiftFocusKey } : {})}
+                activeKey={activeKey}
+                onActiveChange={handleActiveChange}
                 tabIndex={0}
               />
             </Dropdown>

@@ -7,8 +7,9 @@ const FILE_ID = 'f6b1c7a2-0000-0000-0000-000000000001';
 const FILE_DOWNLOAD_URL = '/api/StoredFile/Download?id=' + FILE_ID;
 const BLOB_URL = 'blob:stored-image';
 
+const sheshaApplication = { backendUrl: 'http://backend', httpHeaders: {} };
 vi.mock('@/providers/sheshaApplication', () => ({
-  useSheshaApplication: () => ({ backendUrl: 'http://backend', httpHeaders: {} }),
+  useSheshaApplication: () => sheshaApplication,
 }));
 
 vi.mock('@/providers/sheshaApplication/publicApi', () => ({
