@@ -20,6 +20,11 @@ namespace Shesha.Authorization
         IAsyncEventHandler<EntityCreatedEventData<ShaRolePermission>>,
         IAsyncEventHandler<EntityUpdatedEventData<ShaRolePermission>>,
         IAsyncEventHandler<EntityDeletedEventData<ShaRolePermission>>,
+
+        IAsyncEventHandler<EntityCreatedEventData<RoleAppointmentParameterValue>>,
+        IAsyncEventHandler<EntityUpdatedEventData<RoleAppointmentParameterValue>>,
+        IAsyncEventHandler<EntityDeletedEventData<RoleAppointmentParameterValue>>,
+
         ITransientDependency
     {
         private readonly ICustomUserPermissionCacheHolder _cacheHolder;
@@ -32,7 +37,7 @@ namespace Shesha.Authorization
         public async Task HandleEventAsync(EntityDeletedEventData<AbpUserBase> eventData)
         {
             var cacheKey = ShaPermissionChecker.GetPermissionsCacheKey(eventData.Entity.Id, eventData.Entity.TenantId);
-            await _cacheHolder.Cache.RemoveAsync(cacheKey);            
+            await _cacheHolder.Cache.RemoveAsync(cacheKey);
         }
 
         public async Task HandleEventAsync(EntityCreatedEventData<ShaRole> eventData)
@@ -76,6 +81,21 @@ namespace Shesha.Authorization
         }
 
         public async Task HandleEventAsync(EntityDeletedEventData<ShaRolePermission> eventData)
+        {
+            await _cacheHolder.Cache.ClearAsync();
+        }
+
+        public async Task HandleEventAsync(EntityCreatedEventData<RoleAppointmentParameterValue> eventData)
+        {
+            await _cacheHolder.Cache.ClearAsync();
+        }
+
+        public async Task HandleEventAsync(EntityUpdatedEventData<RoleAppointmentParameterValue> eventData)
+        {
+            await _cacheHolder.Cache.ClearAsync();
+        }
+
+        public async Task HandleEventAsync(EntityDeletedEventData<RoleAppointmentParameterValue> eventData)
         {
             await _cacheHolder.Cache.ClearAsync();
         }

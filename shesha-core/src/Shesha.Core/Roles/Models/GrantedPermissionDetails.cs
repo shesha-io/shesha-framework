@@ -10,7 +10,7 @@ namespace Shesha.Roles.Models
     public class GrantedPermissionDetails
     {
         public string Permission { get; set; }
-        public List<PermissionScope> Scope { get; set; }
+        public List<PermissionScope> Scope { get; set; } = new();
     }
 
     public class PermissionScope

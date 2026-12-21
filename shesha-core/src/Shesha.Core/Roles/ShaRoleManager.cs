@@ -384,6 +384,7 @@ namespace Shesha.Roles
                         Value = value,
                     };
                     await _roleAppParamValueRepo.InsertAsync(newItem);
+                    staticValues.Add(newItem);
                 }
             }
 

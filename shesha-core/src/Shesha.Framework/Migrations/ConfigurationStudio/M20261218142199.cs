@@ -32,10 +32,13 @@ from
 	left join frwk.role_type_scope_params rtsp on rtsp.role_type_id = r.role_type_id and rtsp.is_deleted = 0
     left join frwk.permission_scope_params psp on psp.id = rtsp.parameter_id and psp.is_deleted = 0
 	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rtsp.parameter_id and pv.is_deleted = 0
+	left join frwk.configuration_items rtci on rtci.id = r.role_type_id and rtci.is_deleted = 0
 where
 	ra.is_deleted = 0
 	and rci.is_overriden = 0
-	and rp.is_granted = 1");
+	and rp.is_granted = 1
+	and (psp.allow_global_appointments = 1 or pv.value_type <> 'global')
+	and (r.role_type_id is null or rtci.id is not null)");
 
             IfDatabase("PostgreSql").Execute.Sql(@"create or replace view frwk.vw_actual_permission_assignments as
 select 
@@ -61,10 +64,13 @@ from
 	left join frwk.role_type_scope_params rtsp on rtsp.role_type_id = r.role_type_id and rtsp.is_deleted = false
     left join frwk.permission_scope_params psp on psp.id = rtsp.parameter_id and psp.is_deleted = false
 	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rtsp.parameter_id and pv.is_deleted = false
+	left join frwk.configuration_items rtci on rtci.id = r.role_type_id and rtci.is_deleted = false
 where
 	ra.is_deleted = false
 	and rci.is_overriden = false
-	and rp.is_granted = true");
+	and rp.is_granted = true
+	and (coalesce(pv.value_type, '') <> 'global' or psp.allow_global_appointments = true)
+	and (r.role_type_id is null or rtci.id is not null)");
         }
     }
 }

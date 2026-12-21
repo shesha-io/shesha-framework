@@ -222,6 +222,9 @@ namespace Shesha.Permissions
                 return false;
 
             var grants = (await _roleManager.GetGrantedPermissionsAsync(currentPerson)).Where(e => e.Permission == input.PermissionName).ToList();
+            // any grant with empty scope mean global assignment
+            if (grants.Any(g => !g.Scope.Any()))
+                return true;
 
             foreach (var grant in grants) 
             {
