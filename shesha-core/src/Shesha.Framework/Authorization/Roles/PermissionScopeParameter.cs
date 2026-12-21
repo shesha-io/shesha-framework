@@ -50,8 +50,13 @@ namespace Shesha.Authorization.Roles
 
         public IReadOnlyCollection<string> Normalize()
         {
-            NormalizedName = Name?.ToCamelCase() ?? "";
+            NormalizedName = NormalizeName(Name);
             return [nameof(NormalizedName)];
+        }
+
+        public static string NormalizeName(string name) 
+        {
+            return name?.ToCamelCase() ?? "";
         }
     }
 }

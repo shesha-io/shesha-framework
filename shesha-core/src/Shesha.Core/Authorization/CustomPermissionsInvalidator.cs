@@ -36,7 +36,7 @@ namespace Shesha.Authorization
 
         public async Task HandleEventAsync(EntityDeletedEventData<AbpUserBase> eventData)
         {
-            var cacheKey = ShaPermissionChecker.GetPermissionsCacheKey(eventData.Entity.Id, eventData.Entity.TenantId);
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(eventData.Entity.Id, eventData.Entity.TenantId);
             await _cacheHolder.Cache.RemoveAsync(cacheKey);
         }
 

@@ -37,7 +37,7 @@ where
 	ra.is_deleted = 0
 	and rci.is_overriden = 0
 	and rp.is_granted = 1
-	and (psp.allow_global_appointments = 1 or pv.value_type <> 'global')
+	and (rtsp.id is null or psp.allow_global_appointments = 1 or coalesce(pv.value_type, '') <> 'global')
 	and (r.role_type_id is null or rtci.id is not null)");
 
             IfDatabase("PostgreSql").Execute.Sql(@"create or replace view frwk.vw_actual_permission_assignments as
@@ -69,7 +69,7 @@ where
 	ra.is_deleted = false
 	and rci.is_overriden = false
 	and rp.is_granted = true
-	and (coalesce(pv.value_type, '') <> 'global' or psp.allow_global_appointments = true)
+	and (rtsp.id is null or psp.allow_global_appointments = true or coalesce(pv.value_type, '') <> 'global')
 	and (r.role_type_id is null or rtci.id is not null)");
         }
     }

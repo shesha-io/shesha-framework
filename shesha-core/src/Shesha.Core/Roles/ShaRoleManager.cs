@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Runtime.Validation;
 using Shesha.Authorization;
+using Shesha.Authorization.Cache;
 using Shesha.Authorization.Roles;
 using Shesha.ConfigurationItems;
 using Shesha.ConfigurationItems.Models;
@@ -31,8 +32,8 @@ namespace Shesha.Roles
         private readonly IRepository<RoleAppointmentParameterGlobal, Guid> _globalRoleAppParamValueRepo;
         private readonly IRepository<ActualRoleAppointmentParamValue, Guid> _appParamValueRepo;
         private readonly IRepository<ActualPermissionsAssignment, string> _permissionAssignmentRepo;
-
-        private readonly IShaPermissionChecker _shaPermissionChecker;
+        private readonly ICustomUserPermissionCacheHolder _permissionCacheHolder;
+        
         private readonly IUnitOfWorkManager _unitOfWorkManager;
 
         public ShaRoleManager(
@@ -44,7 +45,7 @@ namespace Shesha.Roles
             IRepository<RoleAppointmentParameterGlobal, Guid> globalRoleAppParamValueRepo,
             IRepository<ActualRoleAppointmentParamValue, Guid> appParamValueRepo,
             IRepository<ActualPermissionsAssignment, string> permissionAssignmentRepo,
-            IShaPermissionChecker shaPermissionChecker,
+            ICustomUserPermissionCacheHolder permissionCacheHolder,
             IUnitOfWorkManager unitOfWorkManager
         )
         {
@@ -56,7 +57,7 @@ namespace Shesha.Roles
             _globalRoleAppParamValueRepo = globalRoleAppParamValueRepo;
             _appParamValueRepo = appParamValueRepo;
             _permissionAssignmentRepo = permissionAssignmentRepo;
-            _shaPermissionChecker = shaPermissionChecker;
+            _permissionCacheHolder = permissionCacheHolder;
             _unitOfWorkManager = unitOfWorkManager;
         }
 
@@ -66,7 +67,7 @@ namespace Shesha.Roles
             var result = await InternalAddToRoleAsync(person, role, new Dictionary<string, IScopeParameterValueModel>());
             if (!result.Succeeded) return result;
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            await ClearPermissionsCacheAsync(person);
+            await _permissionCacheHolder.ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -132,7 +133,7 @@ namespace Shesha.Roles
             var result = await InternalRemoveFromRoleAsync(person, role);
             if (!result.Succeeded) return result;
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            await ClearPermissionsCacheAsync(person);
+            await _permissionCacheHolder.ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -151,7 +152,7 @@ namespace Shesha.Roles
             }
 
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            await ClearPermissionsCacheAsync(person);
+            await _permissionCacheHolder.ClearPermissionsCacheAsync(person);
 
             return result;
         }
@@ -164,7 +165,7 @@ namespace Shesha.Roles
             var person = appointment.Person;
             await _roleAppointedPersonRepo.DeleteAsync(appointment.Id);
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            await ClearPermissionsCacheAsync(person);
+            await _permissionCacheHolder.ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -237,15 +238,16 @@ namespace Shesha.Roles
             if (roleType == null)
                 return;
 
-            foreach (var parameter in parameters.Keys) 
+            foreach (var key in parameters.Keys) 
             {
-                var postedValue = parameters[parameter];
-
-                var param = availableParams.FirstOrDefault(e => e.Parameter.NormalizedName == parameter);
+                var postedValue = parameters[key];
+                
+                var parameterName = PermissionScopeParameter.NormalizeName(key);
+                var param = availableParams.FirstOrDefault(e => e.Parameter.NormalizedName == parameterName);
                 if (param == null)
                     continue;
 
-                var dbValues = allDbValues.Where(e => e.Parameter.NormalizedName == parameter).ToList();
+                var dbValues = allDbValues.Where(e => e.Parameter.NormalizedName == parameterName).ToList();
 
                 var staticValues = dbValues.OfType<RoleAppointmentParameterStaticValue>().ToList();
                 var isGlobalValues = dbValues.OfType<RoleAppointmentParameterGlobal>().ToList();
@@ -317,7 +319,7 @@ namespace Shesha.Roles
                 return result;
 
             await _unitOfWorkManager.Current.SaveChangesAsync();
-            await ClearPermissionsCacheAsync(person);
+            await _permissionCacheHolder.ClearPermissionsCacheAsync(person);
             return result;
         }
 
@@ -430,18 +432,9 @@ namespace Shesha.Roles
 
         #endregion
 
-        private async Task ClearPermissionsCacheAsync(Person? person) 
-        {
-            var user = person?.User;
-
-            if (user != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(user.Id, user.TenantId);
-        }
         private async Task ClearPermissionsCacheAsync(ShaRoleAppointedPerson appointment)
         {
-            var user = appointment.Person?.User;
-            if (user != null)
-                await _shaPermissionChecker.ClearPermissionsCacheForUserAsync(user.Id, user.TenantId);
+            await _permissionCacheHolder.ClearPermissionsCacheAsync(appointment.Person);
         }
 
         public async Task<List<GrantedPermissionDetails>> GetGrantedPermissionsAsync(Person person)
@@ -452,7 +445,16 @@ namespace Shesha.Roles
             {
                 var permissionDetails = new GrantedPermissionDetails { Permission = permission };
 
-                var scope = items.Where(e => e.Param != null).GroupBy(e => e.Param, (parameter, subItems) => {
+                if (items.Any(e => e.Param == null)) 
+                {
+                    return new GrantedPermissionDetails
+                    {
+                        Permission = permission,
+                        Scope = new List<PermissionScope>()
+                    };
+                }
+
+                var scope = items.GroupBy(e => e.Param, (parameter, subItems) => {
                     var isGlobal = subItems.Any(e => e.ParamIsGlobal == true);
 
                     var values = isGlobal
@@ -460,7 +462,7 @@ namespace Shesha.Roles
                         : subItems.Select(e => e.ParamValue).WhereNotNull().ToList();
                     return new PermissionScope { 
                         Parameter = parameter,
-                        ParameterName = parameter.NormalizedName,
+                        ParameterNormalizedName = parameter.NormalizedName,
                         IsGlobal = isGlobal,
                         Values = values,
                     };

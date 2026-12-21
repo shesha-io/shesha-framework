@@ -52,7 +52,7 @@ namespace Shesha.Authorization
             if (granted)
                 return true;
 
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId());
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(userId, GetCurrentTenantId());
             var customPermissionsItem = CustomUserPermissionCache.GetOrDefault(cacheKey);
 
             if (customPermissionsItem != null)
@@ -83,7 +83,7 @@ namespace Shesha.Authorization
             if (granted)
                 return true;
 
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId());
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(userId, GetCurrentTenantId());
             var customPermissionsItem = await CustomUserPermissionCache.GetOrDefaultAsync(cacheKey);
 
             if (customPermissionsItem != null)
@@ -184,30 +184,6 @@ namespace Shesha.Authorization
             }
         }
 
-        /// <summary>
-        /// Returns cache key that is used to store permissions of the user
-        /// </summary>
-        /// <param name="userId">Id of the user</param>
-        /// <param name="tenantId">Tenant Id</param>
-        /// <param name="paramName"></param>
-        /// <param name="paramValue"></param>
-        /// <returns></returns>
-        public static string GetPermissionsCacheKey(long userId, int? tenantId, string? paramName = null, Guid? paramValue = null)
-        {
-            var result = userId + "@" + (tenantId ?? 0);
-
-            return !string.IsNullOrWhiteSpace(paramName) && paramValue != null
-                ? $"{result}#{paramName}:{paramValue}" 
-                : result;
-        }
-
-        /// inheritedDoc
-        public async Task ClearPermissionsCacheForUserAsync(long userId, int? tenantId)
-        {
-            var cacheKey = GetPermissionsCacheKey(userId, tenantId);
-            await CustomUserPermissionCache.RemoveAsync(cacheKey);
-        }
-
         /// inheritedDoc
         public async Task ClearPermissionsCacheAsync()
         {
@@ -225,7 +201,7 @@ namespace Shesha.Authorization
             if (granted)
                 return true;
 
-            var cacheKey = GetPermissionsCacheKey(userId, GetCurrentTenantId(), parameterName, value);
+            var cacheKey = CustomUserPermissionCacheHolder.GetPermissionsCacheKey(userId, GetCurrentTenantId(), parameterName, value);
             var customPermissionsItem = await CustomUserPermissionCache.GetOrDefaultAsync(cacheKey);
 
             if (customPermissionsItem != null)
