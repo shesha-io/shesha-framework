@@ -59,6 +59,10 @@ export interface IDataColumnsProps extends IConfigurableColumnsProps, IEditableC
   allowSorting: boolean;
 }
 
+export interface ICalculatedColumnsProps extends IDataColumnsProps {
+  calcExpression?: string | undefined;
+}
+
 export const isDataColumn = (column: IConfigurableColumnsProps): column is IDataColumnsProps => {
   return Boolean(column) && column.columnType === 'data';
 };
@@ -103,6 +107,10 @@ export const standardCellComponentTypes = {
 
 export const isDataColumnProps = (column: IConfigurableColumnsProps | undefined): column is IDataColumnsProps => {
   return isDefined(column) && column.columnType === 'data';
+};
+
+export const isCalculatedColumnProps = (column: IConfigurableColumnsProps | undefined): column is ICalculatedColumnsProps => {
+  return isDefined(column) && column.columnType === 'calculated';
 };
 
 export const isActionColumnProps = (column: IConfigurableColumnsProps | undefined): column is IConfigurableActionColumnsProps => {

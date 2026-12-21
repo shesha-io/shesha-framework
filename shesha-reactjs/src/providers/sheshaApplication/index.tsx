@@ -23,7 +23,6 @@ import {
 import { ConfigurableActionDispatcherProvider } from '@/providers/configurableActionsDispatcher';
 import { ConfigurationItemsLoaderProvider } from '@/providers/configurationItemsLoader';
 import { DataContextManager } from '@/providers/dataContextManager';
-import { DataSourcesProvider } from '@/providers/dataSourcesProvider';
 import { ReferenceListDispatcherProvider } from '@/providers/referenceListDispatcher';
 import { SettingsProvider } from '@/providers/settings';
 import { IRouter } from '@/providers/shaRouting';
@@ -148,29 +147,27 @@ const ShaApplicationProvider: FC<PropsWithChildren<IShaApplicationProviderProps>
                                               <ConfigurationStudioEnvironmentProvider>
                                                 <FormDataLoadersProvider>
                                                   <FormDataSubmittersProvider>
-                                                    <DataSourcesProvider>
-                                                      <BlockingLoaderProvider level="page">
-                                                        <DynamicModalProvider>
-                                                          {(status === 'inprogress' || status === 'waiting') && (
-                                                            <SheshaLoader message={hint ?? 'Initializing...'} />
-                                                          )}
-                                                          {status === 'ready' && (
-                                                            <ApplicationActionsProcessor>
-                                                              <MainMenuProvider>
-                                                                <ProgressBar>{children}</ProgressBar>
-                                                              </MainMenuProvider>
-                                                            </ApplicationActionsProcessor>
-                                                          )}
-                                                          {status === 'failed' && (
-                                                            <Result
-                                                              status="500"
-                                                              title="500"
-                                                              subTitle={error?.message ?? 'Sorry, something went wrong.'}
-                                                            />
-                                                          )}
-                                                        </DynamicModalProvider>
-                                                      </BlockingLoaderProvider>
-                                                    </DataSourcesProvider>
+                                                    <BlockingLoaderProvider level="page">
+                                                      <DynamicModalProvider>
+                                                        {(status === 'inprogress' || status === 'waiting') && (
+                                                          <SheshaLoader message={hint ?? 'Initializing...'} />
+                                                        )}
+                                                        {status === 'ready' && (
+                                                          <ApplicationActionsProcessor>
+                                                            <MainMenuProvider>
+                                                              <ProgressBar>{children}</ProgressBar>
+                                                            </MainMenuProvider>
+                                                          </ApplicationActionsProcessor>
+                                                        )}
+                                                        {status === 'failed' && (
+                                                          <Result
+                                                            status="500"
+                                                            title="500"
+                                                            subTitle={error?.message ?? 'Sorry, something went wrong.'}
+                                                          />
+                                                        )}
+                                                      </DynamicModalProvider>
+                                                    </BlockingLoaderProvider>
                                                   </FormDataSubmittersProvider>
                                                 </FormDataLoadersProvider>
                                               </ConfigurationStudioEnvironmentProvider>

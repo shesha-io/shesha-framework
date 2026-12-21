@@ -11,7 +11,7 @@ import { IPagerComponentProps, PagerComponentDefinition } from './interfaces';
 import { EMPTY_STYLE } from '@/styles/variables';
 import { DEFAULT_DESIGNER_PADDING } from '@/components/formDesigner/utils/stylingUtils';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
-import { dataContextRequired } from '../requiredParent';
+import { migrateDataContextToDatasetId } from '@/designer-components/_common-migrations/migrateDataContextToDatatable';
 
 const PagerComponent: PagerComponentDefinition = {
   themeGroup: 'inline',
@@ -20,7 +20,7 @@ const PagerComponent: PagerComponentDefinition = {
   isInput: false,
   name: 'Table Pager',
   icon: <ControlOutlined />,
-  requiredParent: dataContextRequired('Table Pager'),
+  // requiredParent: dataContextRequired('Table Pager'),
   getWrapperStyle: () => ({ designerStyle: DEFAULT_DESIGNER_PADDING }),
   Factory: ({ model }) => {
     return model.hidden === true ? null : <TablePager {...model} style={model.styleCss ?? EMPTY_STYLE} />;
@@ -33,7 +33,8 @@ const PagerComponent: PagerComponentDefinition = {
     .add<IPagerComponentProps>(2, (prev) => migrateVisibility(prev))
     .add<IPagerComponentProps>(3, (prev) => ({ ...migrateFormApi.properties(prev) }))
     .add<IPagerComponentProps>(4, (prev, ctx) => ctx.isNew === true ? prev : { ...migratePrevStyles(prev, defaultStyles()) })
-    .add<IPagerComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev)))),
+    .add<IPagerComponentProps>(5, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev))))
+    .add<IPagerComponentProps>(6, (prev, context) => migrateDataContextToDatasetId(prev, context)),
 
   settingsFormMarkup: getSettings,
 

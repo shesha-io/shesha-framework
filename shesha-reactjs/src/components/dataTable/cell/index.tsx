@@ -3,6 +3,7 @@ import { IShaFormInstance, ITableColumn } from '@/interfaces';
 import { IPropertyMetadata } from '@/interfaces/metadata';
 import {
   isActionColumn,
+  isCalculatedColumn,
   isCrudOperationsColumn,
   isDataColumn,
   isFormColumn,
@@ -17,6 +18,7 @@ import { wrapDisplayName } from '@/utils/react';
 import { RendererCell } from './rendererCell';
 import { isFormFullName } from '../../..';
 import { IFormCellProps } from './interfaces';
+import CalcCell from './default/calcCell';
 
 export const getCellRenderer = <D extends ITableRowData = ITableRowData, V = unknown>(
   column: ITableColumn,
@@ -28,6 +30,12 @@ export const getCellRenderer = <D extends ITableRowData = ITableRowData, V = unk
     const baseProps = { columnConfig: column, propertyMeta };
     const renderer: Renderer<CellProps<D, V>> = (cellProps: CellProps<D, V>) => <DataCell<D, V> {...cellProps} {...baseProps} />;
     return wrapDisplayName<CellProps<D, V>>(renderer, "DataCell");
+  }
+
+  if (isCalculatedColumn(column)) {
+    const baseProps = { columnConfig: column, propertyMeta, calcExpression: column.calcExpression };
+    const renderer: Renderer<CellProps<D, V>> = (cellProps: CellProps<D, V>) => <CalcCell<D, V> {...cellProps} {...baseProps} />;
+    return wrapDisplayName<CellProps<D, V>>(renderer, "CalcCell");
   }
 
   if (isActionColumn(column)) {

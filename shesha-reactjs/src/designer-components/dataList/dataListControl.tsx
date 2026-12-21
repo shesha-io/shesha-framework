@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { DataList } from '@/components/dataList';
-import { IDataListWithDataSourceProps } from './model';
-import { FCUnwrapped, useConfigurableActionDispatcher, useConfigurableActionImplementation, useForm } from '@/providers';
+import { IDataListComponentProps, IDataListWithDataSourceProps } from './model';
+import { FCUnwrapped, useConfigurableActionDispatcher, useConfigurableActionImplementation, useDataTableStoreOrUndefined, useForm } from '@/providers';
 import { BackendRepositoryType, ICreateOptions, IDeleteOptions, IUpdateOptions } from '@/providers/dataTable/repository/backendRepository';
 import { executeScript, useAvailableConstantsData } from '@/providers/form/utils';
 import { useDeepCompareMemo } from '@/hooks';
@@ -19,6 +19,11 @@ import { fetchSupportedByNonDataTable, ICalculateDefaultColumnsOptions, MAX_NUMB
 import { asPropertiesArray } from '@/interfaces/metadata';
 import { toCamelCase } from '@/utils/string';
 import { AddNewItem } from './configurableActions';
+import { useDataset } from '@/providers/datasetManager/hooks';
+import { useComponentApi } from '@/providers/componentApi/hooks';
+import { DataListApi } from '@/componentsApi/dataListApi';
+
+import apiCode from "../../componentsApi/dataListApi.ts?raw";
 
 // a DataList binds an item form, not grid columns, so it needs the wider fetch set
 const dataListFetchColumnsOptions: ICalculateDefaultColumnsOptions = {
@@ -26,7 +31,7 @@ const dataListFetchColumnsOptions: ICalculateDefaultColumnsOptions = {
   maxColumns: MAX_NUMBER_OF_FETCH_COLS,
 };
 
-const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInstance"> = (props) => {
+const DataListControlInner: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInstance"> = (props) => {
   const {
     dataSourceInstance: dataSource,
     onListItemSave,
@@ -360,6 +365,61 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
       onSelectionChange={handleSelectionChange}
     />
   );
+};
+
+const DataListControl: FCUnwrapped<IDataListComponentProps> = (model) => {
+  const dataset = useDataset(model.dataSource);
+  const dataTableContext = useDataTableStoreOrUndefined();
+  const store = dataTableContext ?? dataset;
+
+  // TODO: review validation
+  // Check if there's a real data source available
+  // In designer mode, if no data source is configured and none is available from context, show error
+  if (!isDefined(store))
+    throw new Error('No data source is available for this list');
+
+  const {
+    refreshTable: refreshList,
+    exportToExcel,
+    changeQuickSearch,
+    performQuickSearch,
+    toggleAdvancedFilter,
+    setRowData: setItemData,
+    onGroup: group,
+    onSort: sort,
+    changeSelectedIds,
+    clearSelectedRow: clearSelectedItem,
+    setCurrentPage,
+    changePageSize,
+  } = store;
+
+  useComponentApi<DataListApi>({ model, typeName: 'DataListApi',
+    typeDefinition: { typeName: 'DataListApi', files: [{ content: apiCode, fileName: 'apis/dataListApi.ts' }] },
+    api: { refreshList, exportToExcel, changeQuickSearch, performQuickSearch, toggleAdvancedFilter, setItemData, group, sort, changeSelectedIds, clearSelectedItem, setCurrentPage, changePageSize },
+    properties: [
+      { name: 'listData', getter: () => store.tableData },
+      { name: 'selectedPageSize', getter: () => store.selectedPageSize },
+      { name: 'currentPage', getter: () => store.currentPage },
+      { name: 'totalPages', getter: () => store.totalPages },
+      { name: 'totalItems', getter: () => store.totalRows },
+      { name: 'totalItemsBeforeFilter', getter: () => store.totalRowsBeforeFilter },
+      { name: 'quickSearch', getter: () => store.quickSearch },
+      { name: 'userSorting', getter: () => store.userSorting },
+      { name: 'grouping', getter: () => store.grouping },
+      { name: 'listFilter', getter: () => store.tableFilter },
+      { name: 'selectedStoredFilterIds', getter: () => store.selectedStoredFilterIds },
+      { name: 'selectedItem', getter: () =>
+        isDefined(store.selectedRow)
+          ? { id: store.selectedRow.id, index: store.selectedRow.index, item: store.selectedRow.row }
+          : undefined,
+      },
+      { name: 'selectedIds', getter: () => store.selectedIds },
+      { name: 'isFetchingListData', getter: () => store.isFetchingTableData },
+      { name: 'selectedItems', getter: () => store.selectedRows },
+    ],
+  }, [store]);
+
+  return <DataListControlInner {...model} dataSourceInstance={store} />;
 };
 
 export default DataListControl;

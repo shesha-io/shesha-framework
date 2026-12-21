@@ -23,7 +23,7 @@ const TableContextComponentLegacy: TableContextComponentLegacyDefinition = {
   // Legacy container component manages its own layout
   preserveDimensionsInDesigner: true,
   Factory: () => {
-    return null;
+    throw new Error('This component should not be used. It is only for migration purposes.');
   },
   migrator: (m) =>
     m

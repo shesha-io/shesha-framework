@@ -59,6 +59,7 @@ export const DATA_TABLE_CONTEXT_INITIAL_STATE: IDataTableStateContext = {
   contextValidation: undefined,
   isAdvancedFilterVisible: false,
   isColumnsSelectorVisible: false,
+  editableRow: undefined,
 };
 
 export interface DataTableFullInstance extends IDataTableStateContext, IDataTableActionsContext { }

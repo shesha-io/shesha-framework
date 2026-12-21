@@ -15,6 +15,8 @@ import {
 } from './interfaces';
 import { IRepository } from './repository/interfaces';
 import { DragState, IColumnWidth } from './interfaces';
+import { IEditableRow } from './models';
+import { ICrudActions } from './interfaces.state';
 
 interface _PagerActions {
   setCurrentPage: (page: number) => void;
@@ -86,6 +88,8 @@ interface _GroupingActions {
   onGroup: (grouping: ISortingItem[]) => void;
 };
 
-export interface IDataTableActionsContext extends IPublicDataTableActions, _PagerActions, _FilterActions, _ColumnsActions, _DataActions, _SelectionActions, _ReorderActions, _SortingActions, _GroupingActions {
+export interface IDataTableActionsContext<TData extends object = object> extends IPublicDataTableActions, _PagerActions, _FilterActions, _ColumnsActions, _DataActions, _SelectionActions, _ReorderActions, _SortingActions, _GroupingActions {
   changeActionedRow: (data: ITableRowData) => void;
+  setEditableRow: (payload: IEditableRow<TData> | undefined) => void;
+  registerCrudActions: (payload: ICrudActions) => void;
 }

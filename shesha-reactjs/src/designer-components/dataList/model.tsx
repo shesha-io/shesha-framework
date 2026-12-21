@@ -2,8 +2,13 @@ import { IDataListBaseProps, InlineEditMode } from "@/components/dataList/models
 import { IConfigurableActionConfiguration } from "@/interfaces/configurableAction";
 import { IConfigurableFormComponent, YesNoInherit } from "@/interfaces";
 import { DataTableFullInstance } from "@/providers/dataTable/contexts";
+import { ITableContextBaseProps } from "../dataTable/tableContext/models";
 
-export interface IDataListComponentProps extends IDataListBaseProps, IDataListInlineEditableProps, IConfigurableFormComponent {
+export interface IDataListComponentProps extends
+  IDataListBaseProps,
+  IDataListInlineEditableProps,
+  Omit<ITableContextBaseProps, 'components'>,
+  IConfigurableFormComponent {
 }
 
 export interface IDataListWithDataSourceProps extends IDataListComponentProps {

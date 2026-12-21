@@ -49,6 +49,7 @@ import { SectionSeparatorWrapper } from "./sectionSeparator";
 import { UnwrapCodeEvaluators } from "@/providers/form/models";
 import { DimensionFieldWrapper } from "./dimensionField";
 import { ValidatableComponent } from "./models";
+import { DatasetSelectorWrapper } from "./datasetSelector";
 
 type InputType = Exclude<ISettingsInputProps['type'], undefined | "settingsInput">;
 
@@ -97,6 +98,7 @@ export const editorRegistry: EditorDictionary = {
   RefListItemSelectorSettingsModal: RefListItemSelectorSettingsModalWrapper,
   Password: PasswordWrapper,
   date: DateWrapper,
+  datasetSelector: DatasetSelectorWrapper,
   layerSelectorSettingsModal: LayerSelectorSettingsModalWrapper,
   requestConfigButton: RequestConfigButtonWrapper,
   // TODO: check usages and remove or implement wrapper

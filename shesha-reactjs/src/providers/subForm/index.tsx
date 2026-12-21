@@ -434,14 +434,14 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
 
   const setMarkup = useCallback((payload: IPersistedFormPropsWithComponents): void => {
     const flatStructure = componentsTreeToFlatStructure(designerComponents, payload.components);
-    upgradeComponents(designerComponents, payload.formSettings, flatStructure);
-    const tree = componentsFlatStructureToTree(designerComponents, flatStructure);
+    const upgradedFlatStructure = upgradeComponents(designerComponents, payload.formSettings, flatStructure);
+    const tree = componentsFlatStructureToTree(designerComponents, upgradedFlatStructure);
 
     dispatch(
       setMarkupWithSettingsAction({
         ...payload,
         components: tree,
-        ...flatStructure,
+        ...upgradedFlatStructure,
       }),
     );
   }, [designerComponents]);

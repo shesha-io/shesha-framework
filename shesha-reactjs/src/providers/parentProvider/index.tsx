@@ -14,6 +14,7 @@ import { useShaFormInstanceOrUndefined } from "../form/providers/shaFormProvider
 import { FormMode, IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFormComponent } from "../form/models";
 import ComponentApiProvider from "../componentApi/provider";
 import { firstNonEmptyString } from "@/utils/string";
+import { DatasetManager } from "../datasetManager";
 
 export interface IParentProviderStateContext<Values extends object = object> {
   id: string;
@@ -117,17 +118,19 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
       condition={isScope}
       wrap={(children: React.ReactNode) => {
         return (
-          <ComponentApiProvider id={apiId}>
-            <ValidateProvider>
-              <DataContextManager id={id}>
-                <ConfigurableActionDispatcherProvider>
-                  {addContext && contextProps
-                    ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
-                    : children}
-                </ConfigurableActionDispatcherProvider>
-              </DataContextManager>
-            </ValidateProvider>
-          </ComponentApiProvider>
+          <DatasetManager>
+            <ComponentApiProvider id={apiId}>
+              <ValidateProvider>
+                <DataContextManager id={id}>
+                  <ConfigurableActionDispatcherProvider>
+                    {addContext && contextProps
+                      ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
+                      : children}
+                  </ConfigurableActionDispatcherProvider>
+                </DataContextManager>
+              </ValidateProvider>
+            </ComponentApiProvider>
+          </DatasetManager>
         );
       }}
     >

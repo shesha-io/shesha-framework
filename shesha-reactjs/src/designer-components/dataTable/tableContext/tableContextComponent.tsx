@@ -19,9 +19,11 @@ const TableContextComponent: TableContextComponentDefinition = {
   type: 'dataContext',
   isInput: true,
   isOutput: true,
+  isHidden: true,
   name: 'Data Context',
   icon: <DatabaseOutlined />,
   Factory: ({ model, form }) => {
+    throw new Error('This component should not be used. It is only for migration purposes.');
     // useComponentApi<DataContextApi>({ model, typeName: 'DataContextApi' }); // ToDo: AS - check if DataContext should have its own api
     return model.hidden === true ? null : <TableContext {...model} formMode={form.formMode} />;
   },

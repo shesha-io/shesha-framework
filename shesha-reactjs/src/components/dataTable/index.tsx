@@ -233,7 +233,10 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     changeSelectedIds,
     setRowData,
     setSelectedRow,
+    getRepository,
+    refreshTable,
     clearSelectedRow,
+    registerCrudActions,
     grouping,
     sortMode,
     strictSortBy,
@@ -530,7 +533,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   }, [onRowSave, appContext]);
 
   const updater = useMemo(() => (rowIndex: number, rowData: ITableRowData): Promise<ITableRowData> => {
-    const repository = store.getRepository();
+    const repository = getRepository();
 
     return performOnRowSave(rowData).then((preparedData) => {
       const options =
@@ -545,10 +548,10 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
         return response;
       });
     });
-  }, [store, performOnRowSave, customUpdateUrl, setRowData, performOnRowSaveSuccess]);
+  }, [performOnRowSave, customUpdateUrl, setRowData, performOnRowSaveSuccess, getRepository]);
 
   const creater = useMemo(() => (rowData: ITableRowData): Promise<ITableRowData> => {
-    const repository = store.getRepository();
+    const repository = getRepository();
 
     return performOnRowSave(rowData).then((preparedData) => {
       const options =
@@ -559,12 +562,12 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
       // use preparedData ?? rowData to handle the case when onRowSave returns undefined
       const finalData = preparedData ?? rowData;
       return repository.performCreate(0, finalData, options).then(() => {
-        void store.refreshTable();
+        void refreshTable();
         performOnRowSaveSuccess(finalData);
         return finalData;
       });
     });
-  }, [store, performOnRowSave, customCreateUrl, performOnRowSaveSuccess]);
+  }, [performOnRowSave, customCreateUrl, performOnRowSaveSuccess, getRepository, refreshTable]);
 
   const performOnRowDeleteSuccessAction = useCallback<OnSaveSuccessHandler>((data) => {
     if (!onRowDeleteSuccessAction)
@@ -580,9 +583,8 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     }
   }, [onRowDeleteSuccessAction, appContext, executeAction]);
 
-
-  const deleter = (rowIndex: number, rowData: ITableRowData): Promise<void> => {
-    const repository = store.getRepository();
+  const deleter = useMemo(() => (rowIndex: number, rowData: ITableRowData): Promise<void> => {
+    const repository = getRepository();
 
     const options =
       repository.repositoryType === BackendRepositoryType
@@ -591,9 +593,14 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
 
     return repository.performDelete(rowIndex, rowData, options).then(() => {
       performOnRowDeleteSuccessAction(rowData);
-      return store.refreshTable();
+      return refreshTable();
     });
-  };
+  }, [customDeleteUrl, performOnRowDeleteSuccessAction, getRepository, refreshTable]);
+
+  // register CRUD actions to use in other components (datasetConnector and etc)
+  useEffect(() => {
+    registerCrudActions({ creater, updater, deleter });
+  }, [registerCrudActions, creater, updater, deleter]);
 
   const metadataProperties = metadata?.properties;
   const getCrudComponents = useCallback((

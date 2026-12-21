@@ -26,7 +26,6 @@ const selectionChangeConstants: GetAvailableConstantsFunc = ({ metadataBuilder }
 );
 
 export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
-  const searchableTabsId = nanoid();
   const commonTabId = nanoid();
   const eventsTabId = nanoid();
   const appearanceTabId = nanoid();
@@ -34,319 +33,91 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
 
   return {
     components: fbf()
-      .addSearchableTabs({
-        id: searchableTabsId,
-        propertyName: 'settingsTabs',
-        parentId: 'root',
-        label: 'Settings',
-        hideLabel: true,
-        labelAlign: 'right',
-        size: 'small',
+      .addSearchableTabs({ propertyName: 'settingsTabs', parentId: 'root', label: 'Settings', hideLabel: true, labelAlign: 'right', size: 'small',
         tabs: [
-          {
-            key: 'common',
-            title: 'Main',
-            id: commonTabId,
-            components: [
-              ...fbf()
-                .addSettingsInput({
-                  id: nanoid(),
-                  propertyName: 'componentName',
-                  label: 'Component Name',
-                  inputType: 'textField',
-                  validate: { required: true },
-                  jsSetting: false,
-                })
-                .stdVisibleEditableInputs('full')
-                .addSectionSeparator({ label: 'Table Settings', containerStylingBoxJson: { _type: 'styleBox', marginTop: '8px', marginBottom: '16px' } })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'items',
-                      label: 'Customize Columns',
-                      type: 'columnsConfig',
-                      parentId: commonTabId,
-                      jsSetting: true,
-                    },
-                    {
-                      id: nanoid(),
-                      propertyName: 'showExpandedView',
-                      label: 'Show Expanded View',
-                      type: 'switch',
-                      tooltip: 'Limited to default display components',
-                      description: 'Limited to default display components',
-                      jsSetting: true,
-                      parentId: commonTabId,
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'freezeHeaders',
-                      label: 'Freeze Headers',
-                      type: 'switch',
-                      jsSetting: true,
-                      parentId: commonTabId,
-                    },
-                    {
-                      id: nanoid(),
-                      propertyName: 'selectionMode',
-                      label: 'Selection Mode',
-                      type: 'dropdown',
-                      jsSetting: true,
-                      parentId: commonTabId,
-                      tooltip: 'Controls how rows can be selected in the table',
-                      dropdownOptions: [
-                        { value: 'none', label: 'None' },
-                        { value: 'single', label: 'Single' },
-                        { value: 'multiple', label: 'Multiple' },
-                      ],
-                    },
-                  ],
-                })
-                .addSettingsInput({
-                  id: nanoid(),
-                  propertyName: 'canEditInline',
-                  label: 'Can Edit Inline',
-                  inputType: 'dropdown',
-                  jsSetting: true,
-                  parentId: commonTabId,
-                  dropdownOptions: [
-                    { value: 'yes', label: 'Yes' },
-                    { value: 'no', label: 'No' },
-                    { value: 'inherit', label: 'Inherit' },
-                    { value: 'js', label: 'Expression' },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canEditInline) !== "js";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'canEditInlineExpression',
-                      label: 'Can Edit Inline Expression',
-                      type: 'codeEditor',
-                      parentId: commonTabId,
-                      description: 'Return true to enable inline editing and false to disable.',
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'inlineEditMode',
-                      label: 'Row Edit Mode',
-                      type: 'dropdown',
-                      parentId: commonTabId,
-                      dropdownOptions: [
-                        { value: 'one-by-one', label: 'One by one' },
-                        { value: 'all-at-once', label: 'All at once' },
-                      ],
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'inlineSaveMode',
-                      label: 'Save Mode',
-                      type: 'dropdown',
-                      parentId: commonTabId,
-                      dropdownOptions: [
-                        { value: 'auto', label: 'Auto' },
-                        { value: 'manual', label: 'Manual' },
-                      ],
-                    },
-                  ],
-                })
-
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'customUpdateUrl',
-                      label: 'Custom Update URL',
-                      type: 'endpointsAutocomplete',
-                      parentId: commonTabId,
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: false,
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'canAddInline',
-                      label: 'Can Add Inline',
-                      type: 'dropdown',
-                      jsSetting: true,
-                      parentId: commonTabId,
-                      dropdownOptions: [
-                        { value: 'yes', label: 'Yes' },
-                        { value: 'no', label: 'No' },
-                        { value: 'inherit', label: 'Inherit' },
-                        { value: 'js', label: 'Expression' },
-                      ],
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canAddInline) !== "js";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'canAddInlineExpression',
-                      label: 'Can Add Inline Expression',
-                      type: 'codeEditor',
-                      parentId: commonTabId,
-                      description: 'Return true to enable inline creation of new rows and false to disable.',
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'newRowCapturePosition',
-                      label: 'New Row Capture Position',
-                      type: 'dropdown',
-                      parentId: commonTabId,
-                      dropdownOptions: [
-                        { value: 'top', label: 'Top' },
-                        { value: 'bottom', label: 'Bottom' },
-                      ],
-                    },
-                  ],
-                })
-
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return true;', _mode: 'code', _value: true },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'newRowInsertPosition',
-                      label: 'New Row Insert Position',
-                      type: 'dropdown',
-                      parentId: commonTabId,
-                      dropdownOptions: [
-                        { value: 'top', label: 'Top' },
-                        { value: 'bottom', label: 'Bottom' },
-                      ],
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'customCreateUrl',
-                      label: 'Custom Create URL',
-                      type: 'endpointsAutocomplete',
-                      parentId: commonTabId,
-                    },
-                  ],
-                })
-
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'onNewRowInitialize',
-                      label: 'New Row Init',
-                      type: 'codeEditor',
-                      parentId: commonTabId,
-                      tooltip: 'Allows configurators to specify logic to initialise the object bound to a new row.',
-                      description: 'Specify logic to initialise the object bound to a new row. This handler should return an object or a Promise<object>.',
-                    },
-                  ],
-                })
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" && getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'onRowSave',
-                      label: 'On Row Save',
-                      type: 'codeEditor',
-                      tooltip: 'Custom business logic to be executed on saving of new/updated row (e.g. custom validation / calculations). This handler should return an object or a Promise<object>.',
-                      description: 'Allows custom business logic to be executed on saving of new/updated row (e.g. custom validation / calculations).',
-                      templateSettings: {
-                        useAsyncDeclaration: true,
-                        functionName: 'onRowSave',
-                      },
-                    },
-                  ],
-                })
-                .addSettingsInput({
-                  id: nanoid(),
-                  propertyName: 'canDeleteInline',
-                  label: 'Can Delete Inline',
-                  inputType: 'dropdown',
-                  parentId: commonTabId,
-                  jsSetting: true,
-                  dropdownOptions: [
-                    { value: 'yes', label: 'Yes' },
-                    { value: 'no', label: 'No' },
-                    { value: 'inherit', label: 'Inherit' },
-                    { value: 'js', label: 'Expression' },
-                  ],
-                })
-
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canDeleteInline) !== "js";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'canDeleteInlineExpression',
-                      label: 'Can Delete Inline Expression',
-                      type: 'codeEditor',
-                      parentId: commonTabId,
-                      description: 'Return true to enable inline deletion and false to disable.',
-                    },
-                  ],
-                })
-
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  hidden: { _code: 'return getSettingValue(data?.canDeleteInline) === "no";', _mode: 'code', _value: false },
-                  inputs: [
-                    {
-                      id: nanoid(),
-                      propertyName: 'customDeleteUrl',
-                      label: 'Custom Delete URL',
-                      type: 'endpointsAutocomplete',
-                      parentId: commonTabId,
-                    },
-                  ],
-                })
-
-
-                .toJson(),
+          { key: 'main', title: 'Main', id: commonTabId,
+            components: [...fbf(commonTabId)
+              .addSettingsInput({ propertyName: 'componentName', label: 'Component Name', inputType: 'textField', validate: { required: true }, jsSetting: false })
+              .addContextPropertyAutocomplete({ propertyName: 'propertyName', label: 'Property Name', size: 'small', validate: { required: true }, styledLabel: true })
+              .stdVisibleEditableInputs('full')
+              .stdDataSetPanel()
+              .addSectionSeparator({ label: 'Table Settings', containerStylingBoxJson: { _type: 'styleBox', marginTop: '8px', marginBottom: '16px' } })
+              .addSettingsInputRow({ inputs: [
+                { propertyName: 'items', label: 'Customize Columns', type: 'columnsConfig', jsSetting: true },
+                { propertyName: 'showExpandedView', label: 'Show Expanded View', type: 'switch', tooltip: 'Limited to default display components',
+                  description: 'Limited to default display components', jsSetting: true },
+              ] })
+              .addSettingsInputRow({ inputs: [
+                { propertyName: 'freezeHeaders', label: 'Freeze Headers', type: 'switch', jsSetting: true },
+                { propertyName: 'selectionMode', label: 'Selection Mode', type: 'dropdown', jsSetting: true, tooltip: 'Controls how rows can be selected in the table',
+                  dropdownOptions: [{ value: 'none', label: 'None' }, { value: 'single', label: 'Single' }, { value: 'multiple', label: 'Multiple' }],
+                },
+              ] })
+              .addSettingsInput({ propertyName: 'canEditInline', label: 'Can Edit Inline', inputType: 'dropdown', jsSetting: true,
+                dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }, { value: 'js', label: 'Expression' }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) !== "js";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'canEditInlineExpression', label: 'Can Edit Inline Expression', type: 'codeEditor', parentId: commonTabId,
+                  description: 'Return true to enable inline editing and false to disable.' }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'inlineEditMode', label: 'Row Edit Mode', type: 'dropdown',
+                  dropdownOptions: [{ value: 'one-by-one', label: 'One by one' }, { value: 'all-at-once', label: 'All at once' }],
+                }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'inlineSaveMode', label: 'Save Mode', type: 'dropdown',
+                  dropdownOptions: [{ value: 'auto', label: 'Auto' }, { value: 'manual', label: 'Manual' }],
+                }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'customUpdateUrl', label: 'Custom Update URL', type: 'endpointsAutocomplete' }],
+              })
+              .addSettingsInputRow({ inputs: [{ propertyName: 'canAddInline', label: 'Can Add Inline', type: 'dropdown', jsSetting: true,
+                dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }, { value: 'js', label: 'Expression' }],
+              }] })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) !== "js";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'canAddInlineExpression', label: 'Can Add Inline Expression', type: 'codeEditor',
+                  description: 'Return true to enable inline creation of new rows and false to disable.' }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'newRowCapturePosition', label: 'New Row Capture Position', type: 'dropdown',
+                  dropdownOptions: [{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }],
+                }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return true;', _mode: 'code', _value: true },
+                inputs: [{ propertyName: 'newRowInsertPosition', label: 'New Row Insert Position', type: 'dropdown',
+                  dropdownOptions: [{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }],
+                }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'customCreateUrl', label: 'Custom Create URL', type: 'endpointsAutocomplete' }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'onNewRowInitialize', label: 'New Row Init', type: 'codeEditor',
+                  tooltip: 'Allows configurators to specify logic to initialise the object bound to a new row.',
+                  description: 'Specify logic to initialise the object bound to a new row. This handler should return an object or a Promise<object>.',
+                }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" && getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'onRowSave', label: 'On Row Save', type: 'codeEditor',
+                  tooltip: 'Custom business logic to be executed on saving of new/updated row (e.g. custom validation / calculations). This handler should return an object or a Promise<object>.',
+                  description: 'Allows custom business logic to be executed on saving of new/updated row (e.g. custom validation / calculations).',
+                  templateSettings: { useAsyncDeclaration: true, functionName: 'onRowSave' },
+                }],
+              })
+              .addSettingsInput({ propertyName: 'canDeleteInline', label: 'Can Delete Inline', inputType: 'dropdown', jsSetting: true,
+                dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }, { value: 'js', label: 'Expression' }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canDeleteInline) !== "js";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'canDeleteInlineExpression', label: 'Can Delete Inline Expression', type: 'codeEditor',
+                  description: 'Return true to enable inline deletion and false to disable.',
+                }],
+              })
+              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canDeleteInline) === "no";', _mode: 'code', _value: false },
+                inputs: [{ propertyName: 'customDeleteUrl', label: 'Custom Delete URL', type: 'endpointsAutocomplete' }],
+              })
+              .toJson(),
             ],
           },
           {
