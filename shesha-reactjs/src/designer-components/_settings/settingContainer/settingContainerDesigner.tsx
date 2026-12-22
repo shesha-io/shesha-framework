@@ -6,7 +6,6 @@ import { TOOLBOX_COMPONENT_DROPPABLE_KEY } from '@/providers/form/models';
 import { ShaForm } from '@/providers/form';
 import { useFormDesigner, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../../../components/formDesigner/styles/styles';
-import { useParent } from '@/providers/parentProvider';
 import _ from 'lodash';
 import { getAlignmentStyle } from '@/components/formDesigner/containers/util';
 import { ISettingContainerProps } from './settingComponentContainer';
@@ -26,15 +25,10 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
   } = props;
 
   const { styles } = useStyles();
-  const parent = useParent();
-
   const readOnly = useFormDesignerReadOnly();
   const formDesigner = useFormDesigner();
   const { addComponent } = formDesigner;
-
-  // the id the container has in the form markup, without the prefix of a subform
-  const markupContainerId = containerId.replace(`${parent.subFormIdPrefix}.`, '');
-  const childIds = ShaForm.useChildComponentIds(markupContainerId);
+  const childIds = ShaForm.useChildComponentIds(containerId);
 
   const onSetList = (newState: ItemInterface[]): void => {
     if (!formDesigner.hasDragged) return;
@@ -64,7 +58,7 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
   }, [childIds]);
 
   // the same drag and drop as ComponentsContainerDesigner
-  const sortable = useDesignerSortable(containerId, markupContainerId, childIds);
+  const sortable = useDesignerSortable(containerId, containerId, childIds);
 
   const style = getAlignmentStyle(props);
 

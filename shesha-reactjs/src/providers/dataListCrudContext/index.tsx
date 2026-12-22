@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { RowDataInitializer } from '@/components/reactTable/interfaces';
-import { FormProvider, ShaForm, useForm } from '@/providers/index';
+import { FormProvider, useForm } from '@/providers/index';
 import { IFlatComponentsStructure, IFormSettings } from '@/providers/form/models';
 import { useResolvedFormLayout } from '@/providers/form/useResolvedFormLayout';
 import {
@@ -317,6 +317,7 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
         <ParentProvider
           name={`CrudProvider-${id}`}
           model={{ componentName: 'ListItem', editMode: parentMode, readOnly: state.mode === "read" }}
+          formFlatMarkup={props.formFlatMarkup}
           isScope
         >
           {children}
@@ -356,20 +357,18 @@ const DataListCrudProvider = <TValue extends object = object>(props: PropsWithCh
 
   return (
     <ShaFormProvider shaForm={shaForm}>
-      <ShaForm.MarkupProvider markup={formFlatMarkup}>
-        <FormProvider
-          form={form}
-          name=""
-          formSettings={formSettings}
-          mode={mode === 'read' ? 'readonly' : 'edit'}
-          isActionsOwner={false}
-          shaForm={shaForm} // TODO: review
-        >
-          <CrudProvider {...props}>
-            {children}
-          </CrudProvider>
-        </FormProvider>
-      </ShaForm.MarkupProvider>
+      <FormProvider
+        form={form}
+        name=""
+        formSettings={formSettings}
+        mode={mode === 'read' ? 'readonly' : 'edit'}
+        isActionsOwner={false}
+        shaForm={shaForm} // TODO: review
+      >
+        <CrudProvider {...props}>
+          {children}
+        </CrudProvider>
+      </FormProvider>
     </ShaFormProvider>
   );
 };
