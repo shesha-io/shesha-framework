@@ -6,7 +6,6 @@ import { TOOLBOX_COMPONENT_DROPPABLE_KEY } from '@/providers/form/models';
 import { ShaForm } from '@/providers/form';
 import { useFormDesigner, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../../../components/formDesigner/styles/styles';
-import { useParent } from '@/providers/parentProvider';
 import _ from 'lodash';
 import { getAlignmentStyle } from '@/components/formDesigner/containers/util';
 import { ISettingContainerProps } from './settingComponentContainer';
@@ -25,13 +24,10 @@ export const SettingContainerDesigner: FC<ISettingContainerProps> = (props) => {
   } = props;
 
   const { styles } = useStyles();
-  const parent = useParent();
-
   const readOnly = useFormDesignerReadOnly();
   const formDesigner = useFormDesigner();
   const { addComponent, startDragging, endDragging } = formDesigner;
-
-  const childIds = ShaForm.useChildComponentIds(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  const childIds = ShaForm.useChildComponentIds(containerId);
 
   const onSetList = (newState: ItemInterface[]): void => {
     if (!formDesigner.hasDragged) return;

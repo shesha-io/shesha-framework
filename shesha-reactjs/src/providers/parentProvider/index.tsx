@@ -13,11 +13,11 @@ import { DataContextProvider, IDataContextProviderProps } from "../dataContextPr
 import { useShaFormInstanceOrUndefined } from "../form/providers/shaFormProvider";
 import { FormMode, IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFormComponent } from "../form/models";
 import ComponentApiProvider from "../componentApi/provider";
+import { FormFlatMarkupProvider } from "../form/providers/formMarkupProvider";
 
 export interface IParentProviderStateContext<Values extends object = object> {
   id: string;
   formMode?: FormMode | undefined;
-  subFormIdPrefix?: string | undefined;
   context?: string | undefined;
   model: Values;
   formFlatMarkup?: IFlatComponentsStructure | undefined;
@@ -119,9 +119,11 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
             <ValidateProvider>
               <DataContextManager id={id}>
                 <ConfigurableActionDispatcherProvider>
-                  {addContext && contextProps
-                    ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
-                    : children}
+                  <FormFlatMarkupProvider markup={formFlatMarkupLocal ?? { allComponents: {}, componentRelations: {}, parents: {} }}>
+                    {addContext && contextProps
+                      ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
+                      : children}
+                  </FormFlatMarkupProvider>
                 </ConfigurableActionDispatcherProvider>
               </DataContextManager>
             </ValidateProvider>
