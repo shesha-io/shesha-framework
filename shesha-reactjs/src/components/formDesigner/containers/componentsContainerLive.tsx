@@ -2,7 +2,6 @@ import { FC, PropsWithChildren } from 'react';
 import { ConfigurableFormComponent } from '../configurableFormComponent';
 import { ShaForm } from '@/providers/form';
 import { IComponentsContainerProps } from './componentsContainer';
-import { useParent } from '@/providers/parentProvider';
 import { useDeepCompareMemo } from '@/hooks';
 import { ComponentsContainerRender } from './componentsContainerRender';
 
@@ -18,8 +17,7 @@ export const ComponentsContainerLive: FC<PropsWithChildren<IComponentsContainerP
     noDefaultStyling = false,
     additionalDomProperties,
   } = props;
-  const parent = useParent();
-  const components = ShaForm.useChildComponents(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  const components = ShaForm.useChildComponents(containerId);
 
   const renderedComponents = useDeepCompareMemo((): React.ReactNode | React.JSX.Element[] => {
     const rendered = components.map((c) => (

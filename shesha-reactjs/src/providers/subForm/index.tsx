@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -249,6 +250,12 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
     state: {},
   };
 
+  const flatMarkup = useMemo(() => ({
+    allComponents: state.allComponents,
+    componentRelations: state.componentRelations,
+    parents: state.parents,
+  }), [state.allComponents, state.componentRelations, state.parents]);
+
   return (
     <SubFormContext.Provider
       value={{
@@ -289,7 +296,7 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
           isScope
           name={`SubForm ${!isNullOrWhiteSpace(componentName) ? componentName : configurableItemIdentifierToString(formId ?? "")}`}
           formApi={subFormApi}
-          formFlatMarkup={{ allComponents: state.allComponents, componentRelations: state.componentRelations, parents: state.parents }}
+          formFlatMarkup={flatMarkup}
         >
           {children}
         </ParentProvider>

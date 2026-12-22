@@ -1,7 +1,6 @@
 import { FC, useMemo } from 'react';
 import { IComponentsContainerBaseProps } from '@/interfaces';
 import { useSubForm } from '@/providers';
-import { useParent } from '@/providers/parentProvider/index';
 import FormComponent from '../../components/formDesigner/formComponent/formComponent';
 import { IComponentsContainerProps } from '@/components/formDesigner/containers/componentsContainer';
 import { ComponentsContainerRender } from '@/components/formDesigner/containers/componentsContainerRender';
@@ -23,10 +22,8 @@ export const ComponentsContainerSubForm: FC<IComponentsContainerSubFormProps> = 
 
   const { getChildComponents, context } = useSubForm();
 
-  const parent = useParent();
-
   const renderedComponents = useMemo(() => {
-    const comps = getChildComponents(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+    const comps = getChildComponents(containerId);
     if (comps.length === 0)
       return null;
 
@@ -41,7 +38,7 @@ export const ComponentsContainerSubForm: FC<IComponentsContainerSubFormProps> = 
       return <FormComponent key={model.id} componentModel={componentModel} />;
     });
     return typeof render === 'function' ? render(components) : components;
-  }, [containerId, context, getChildComponents, parent.subFormIdPrefix, readOnly, render]);
+  }, [containerId, context, getChildComponents, readOnly, render]);
 
   return <ComponentsContainerRender {...{ direction, className, wrapperStyle, additionalDomProperties, noDefaultStyling, style, renderedComponents }}></ComponentsContainerRender>;
 };

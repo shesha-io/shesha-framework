@@ -8,7 +8,6 @@ import { TOOLBOX_COMPONENT_DROPPABLE_KEY, TOOLBOX_DATA_ITEM_DROPPABLE_KEY } from
 import { ShaForm } from '@/providers/form';
 import { useFormDesigner, useFormDesignerIsDragged, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../styles/styles';
-import { useParent } from '@/providers/parentProvider';
 import _ from 'lodash';
 import { isToolboxDroppableDataItem } from '../dataSourceTree';
 import { isToolboxDroppableComponent } from '../toolboxComponents';
@@ -36,16 +35,10 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
   } = props;
 
   const { styles } = useStyles();
-  const parent = useParent();
-
   const readOnly = useFormDesignerReadOnly();
-
   const formDesigner = useFormDesigner();
   const { updateChildComponents, addComponent, addDataProperty } = formDesigner;
-
-  // the id the container has in the form markup, without the prefix of a subform
-  const markupContainerId = containerId.replace(`${parent.subFormIdPrefix}.`, '');
-  const childIds = ShaForm.useChildComponentIds(markupContainerId);
+  const childIds = ShaForm.useChildComponentIds(containerId);
 
   const componentsMapped = useMemo<ItemInterface[]>(() => {
     return childIds.map<ItemInterface>((id) => ({
@@ -109,7 +102,7 @@ export const ComponentsContainerDesigner: FC<PropsWithChildren<IComponentsContai
     }
   };
 
-  const sortable = useDesignerSortable(containerId, markupContainerId, childIds);
+  const sortable = useDesignerSortable(containerId, containerId, childIds);
 
   // the last component of the container is dragged out of it
   const isLastOneDragged = useFormDesignerIsDragged(childIds.length === 1 ? childIds[0] : undefined);
