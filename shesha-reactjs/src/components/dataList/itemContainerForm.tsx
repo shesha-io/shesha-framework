@@ -1,5 +1,4 @@
 import { ShaForm } from '@/providers';
-import { useParent } from '@/providers/parentProvider/index';
 import { CSSProperties, FC, PropsWithChildren, ReactNode } from 'react';
 import { IComponentsContainerProps } from '../formDesigner/containers/componentsContainer';
 import classNames from 'classnames';
@@ -70,9 +69,7 @@ export const getAlignmentStyle = ({
 };
 
 export const ItemContainerForm: FC<PropsWithChildren<IComponentsContainerProps>> = (props) => {
-  const parent = useParent();
-
-  const components = ShaForm.useChildComponents(props.containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  const components = ShaForm.useChildComponents(props.containerId);
 
   const renderComponents = (): ReactNode => {
     const renderedComponents = components.map((c) => {

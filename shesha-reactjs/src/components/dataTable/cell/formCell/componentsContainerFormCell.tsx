@@ -12,7 +12,7 @@ export const ComponentsContainerFormCell: FC<IComponentsContainerFormCellProps> 
   const { containerId, readOnly } = props;
 
   const parent = useParent();
-  const components = parent.getChildComponents(containerId.replace(`${parent.subFormIdPrefix}.`, ''));
+  const components = parent.getChildComponents(containerId);
 
   const style = getAlignmentStyle(props);
 

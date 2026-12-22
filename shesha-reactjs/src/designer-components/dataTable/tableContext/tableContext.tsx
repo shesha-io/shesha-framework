@@ -10,7 +10,6 @@ import { IModelValidation } from '@/utils/errors';
 import { useActualContextExecution, useDeepCompareMemo } from '@/hooks';
 import { useStyles } from './styles';
 import { ShaForm } from '@/providers/form';
-import { useParent } from '@/providers/parentProvider';
 import TableContextEmptyState from './tableContextEmptyState';
 import { getEntityTypeName, isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
@@ -53,12 +52,10 @@ const getInternalValidationStatus = (
 export const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
   const { sourceType, entityType, endpoint, customReorderEndpoint, id, propertyName, componentName, allowReordering, components, onBeforeRowReorder, onAfterRowReorder } = props;
   const { styles } = useStyles();
-  const parent = useParent();
-
   const isDesignerMode = props.formMode === 'designer';
 
   // Use real-time child component tracking in designer mode, fallback to static components prop in runtime
-  const childComponentIds = ShaForm.useChildComponentIds(id.replace(`${parent.subFormIdPrefix}.`, ''));
+  const childComponentIds = ShaForm.useChildComponentIds(id);
 
   const hasChildComponents = isDesignerMode
     ? childComponentIds.length > 0
