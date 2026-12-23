@@ -59,8 +59,8 @@ namespace Shesha.ConfigurationItems
 
         private async Task<string> GenerateItemDuplicateNameAsync(TItem item)
         {
-            // ‘{original file name} – copy’
-            var baseName = $"{item.Name} - copy";
+            // ‘{original file name}–copy’
+            var baseName = $"{item.Name}-copy";
 
             var existingNames = await (await Repository.GetAllAsync())
                 .Where(e => e.Name.StartsWith(baseName))
