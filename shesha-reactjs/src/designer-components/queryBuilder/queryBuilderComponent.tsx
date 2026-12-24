@@ -1,13 +1,10 @@
-import settingsFormJson from './settingsForm.json';
 import { FilterOutlined } from '@ant-design/icons';
-import { FormMarkup } from '@/providers/form/models';
 import { IQueryBuilderComponentProps, QueryBuilderComponentDefinition } from './interfaces';
 import { migrateCustomFunctions, migratePropertyName, migrateReadOnly } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateVisibility } from '@/designer-components/_common-migrations/migrateVisibility';
 import { evaluateString } from '@/providers/form/utils';
 import { QueryBuilder } from './queryBuilder';
-
-const settingsForm = settingsFormJson as FormMarkup;
+import { getSettings } from './settingsForm';
 
 const QueryBuilderComponent: QueryBuilderComponentDefinition = {
   type: 'queryBuilder',
@@ -16,21 +13,24 @@ const QueryBuilderComponent: QueryBuilderComponentDefinition = {
   isInput: true,
   isOutput: true,
   canBeJsSetting: true,
-  // dataTypes: [DataTypes.string],
   calculateModel: (model, allData) => ({
     modelType: typeof model.modelType === 'string' ? evaluateString(model.modelType, { data: allData.data }) : model.modelType,
   }),
   Factory: ({ model, calculatedModel }) => {
-    return model.hidden
-      ? null
-      : <QueryBuilder {...model} modelType={calculatedModel.modelType} readOnly={model.readOnly}></QueryBuilder>;
+    return (
+      <QueryBuilder
+        {...model}
+        modelType={calculatedModel.modelType}
+        readOnly={model.readOnly}
+      />
+    );
   },
-  settingsFormMarkup: settingsForm,
+  settingsFormMarkup: getSettings,
   migrator: (m) => m
     .add<IQueryBuilderComponentProps>(0, (prev) => migratePropertyName(migrateCustomFunctions(prev)))
     .add<IQueryBuilderComponentProps>(1, (prev) => migrateVisibility(prev))
-    .add<IQueryBuilderComponentProps>(2, (prev) => migrateReadOnly(prev)),
-
+    .add<IQueryBuilderComponentProps>(2, (prev) => migrateReadOnly(prev))
+    .add<IQueryBuilderComponentProps>(3, (prev) => ({ ...prev, valueFormat: prev.valueFormat ?? "object" })),
 };
 
 export default QueryBuilderComponent;

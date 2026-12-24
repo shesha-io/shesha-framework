@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Shesha.Dto;
+using System;
 using System.Collections.Generic;
 
 namespace Shesha.ConfigurationItems.Distribution
@@ -83,5 +84,10 @@ namespace Shesha.ConfigurationItems.Distribution
         public string? ConfigHash { get; set; } = string.Empty;
 
         #endregion
+
+        /// <summary>
+        /// List of configuration items current item depends on
+        /// </summary>
+        public List<ConfigurationItemIdentifierDto>? Dependencies { get; set; }
     }
 }

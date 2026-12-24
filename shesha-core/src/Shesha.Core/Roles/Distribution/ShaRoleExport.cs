@@ -21,6 +21,8 @@ namespace Shesha.DynamicEntities.Distribution
             // specific properties
             result.NameSpace = item.NameSpace;
             result.HardLinkToApplication = item.HardLinkToApplication;
+            result.RoleType = item.RoleType?.GetIdentifier();
+
             result.Permissions = new List<DistributedShaRolePermission>();
 
             foreach (var perm in item.Permissions)
@@ -33,6 +35,6 @@ namespace Shesha.DynamicEntities.Distribution
             }
 
             return Task.CompletedTask;
-        }
+        }        
     }
 }

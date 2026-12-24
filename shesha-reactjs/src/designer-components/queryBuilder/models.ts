@@ -11,9 +11,12 @@ export interface IQueryBuilderProps {
   readOnly?: boolean | undefined;
 }
 
+export type QueryBuilderValueFormat = 'string' | 'object';
+
 export interface IQueryBuilderFieldProps {
   jsonExpanded?: boolean | undefined;
-  value?: object | undefined;
-  onChange?: (value: JsonLogicTree | null) => void | undefined;
+  value?: object | string | undefined;
+  onChange?: (value: JsonLogicTree | string | null) => void | undefined;
   readOnly?: boolean | undefined;
+  valueFormat: QueryBuilderValueFormat;
 }

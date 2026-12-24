@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Newtonsoft.Json;
+using Shesha.Domain;
 using System;
 using System.ComponentModel;
 
-namespace Shesha.Domain
+namespace Shesha.Dto
 {
     [Serializable]
     public class ConfigurationItemIdentifierDto : IEquatable<ConfigurationItemIdentifierDto>
@@ -17,6 +18,11 @@ namespace Shesha.Domain
         /// Module name
         /// </summary>
         public string? Module { get; set; }
+
+        /// <summary>
+        /// Item type
+        /// </summary>
+        public string? ItemTypeName { get; set; }
 
         public bool Equals(ConfigurationItemIdentifierDto? other)
         {
@@ -43,7 +49,7 @@ namespace Shesha.Domain
         [BindNever]
         [Bindable(false)]
         [JsonIgnore]
-        public string NormalizedFullName => $"{Module}/{Name}".ToLower();
+        public string NormalizedFullName => $"{ItemTypeName}:{Module}/{Name}".ToLower();
 
         public override int GetHashCode()
         {
@@ -53,6 +59,18 @@ namespace Shesha.Domain
         public override string ToString()
         {
             return NormalizedFullName;
+        }
+
+        public ConfigurationItemIdentifierDto()
+        {
+            
+        }
+
+        public ConfigurationItemIdentifierDto(ConfigurationItemIdentifier id)
+        {
+            Module = id.Module;
+            Name = id.Name;
+            ItemTypeName = id.ItemTypeName;
         }
     }
 }

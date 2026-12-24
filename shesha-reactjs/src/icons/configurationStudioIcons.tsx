@@ -19,6 +19,7 @@ const CS_ICON_COLORS = {
   notificationChannel: '#279E45',
   role: '#9D0064',
   roleType: '#9D0064',
+  permissionScopeParameter: '#9D0064',
   settings: '#2B78E4',
 } as const;
 
@@ -202,6 +203,18 @@ export const CsRoleTypeIcon = makeCsIcon({
        M15.818 13.428L17.272 14.882Q17.59 15.2 17.272 15.518L15.818 16.972Q15.5 17.29 15.182 16.972
        L13.728 15.518Q13.41 15.2 13.728 14.882L15.182 13.428Q15.5 13.11 15.818 13.428Z
        M15.5 13.75A0.55 0.55 0 1 0 15.5 14.85A0.55 0.55 0 1 0 15.5 13.75Z"
+      />
+    </>
+  ),
+});
+
+export const CsPermissionScopeParameterIcon = makeCsIcon({
+  defaultColor: CS_ICON_COLORS.permissionScopeParameter,
+  path: (
+    <>
+      <path
+        transform="scale(0.01953125)"
+        d="M880.1 154H143.9c-24.5 0-39.8 26.7-27.5 48L349 597.4V838c0 17.7 14.2 32 31.8 32h262.4c17.6 0 31.8-14.3 31.8-32V597.4L907.7 202c12.2-21.3-3.1-48-27.6-48M603.4 798H420.6V642h182.9v156zm9.6-236.6l-9.5 16.6h-183l-9.5-16.6L212.7 226h598.6z"
       />
     </>
   ),

@@ -2,6 +2,7 @@
 using Shesha.Domain.Attributes;
 using Shesha.Domain.Constants;
 using Shesha.Domain.Enums;
+using Shesha.Dto;
 using System.Collections.Generic;
 
 namespace Shesha.Domain

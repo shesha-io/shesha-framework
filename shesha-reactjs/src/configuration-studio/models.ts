@@ -144,6 +144,7 @@ export const ITEM_TYPES = {
   SETTING: 'setting-configuration',
   NOTIFICATION: 'notification-type',
   NOTIFICATION_CHANNEL: 'notification-channel',
+  PERMISSION_SCOPE_PARAM: 'permission-scope-param',
 };
 
 export type ItemTypeBackendDefinition = {

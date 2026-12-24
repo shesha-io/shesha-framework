@@ -1,9 +1,12 @@
 ﻿using Abp.Dependency;
 using Abp.Domain.Repositories;
+using Shesha.Authorization.Roles;
+using Shesha.ConfigurationItems;
 using Shesha.ConfigurationItems.Distribution;
 using Shesha.Domain;
 using Shesha.Extensions;
 using Shesha.Roles.Distribution.Dto;
+using Shesha.Roles.Exceptions;
 using Shesha.Services.ConfigurationItems;
 using Shesha.Utilities;
 using System;
@@ -17,16 +20,19 @@ namespace Shesha.DynamicEntities.Distribution
     public class ShaRoleImport : ConfigurationItemImportBase<ShaRole, DistributedShaRole>, IShaRoleImport, ITransientDependency
     {
         private readonly IRepository<ShaRolePermission, Guid> _rolePermissionRepo;
+        private readonly IRepository<RoleTypeConfig, Guid> _roleTypeRepo;
         public override string ItemType => ShaRole.ItemTypeName;
 
         public ShaRoleImport(
             IRepository<Module, Guid> moduleRepo,
             IRepository<FrontEndApp, Guid> frontEndAppRepo,
             IRepository<ShaRole, Guid> repository,
-            IRepository<ShaRolePermission, Guid> rolePermissionRepo
+            IRepository<ShaRolePermission, Guid> rolePermissionRepo,
+            IRepository<RoleTypeConfig, Guid> roleTypeRepo
         ) : base(repository, moduleRepo, frontEndAppRepo)
         {
             _rolePermissionRepo = rolePermissionRepo;
+            _roleTypeRepo = roleTypeRepo;
         }
 
         private async Task ImportPermissionsAsync(ShaRole item, DistributedShaRole distributedItem)
@@ -62,7 +68,8 @@ namespace Shesha.DynamicEntities.Distribution
         protected override async Task<bool> CustomPropsAreEqualAsync(ShaRole item, DistributedShaRole distributedItem)
         {
             var equals = item.NameSpace == distributedItem.NameSpace &&
-                item.HardLinkToApplication == distributedItem.HardLinkToApplication;
+                item.HardLinkToApplication == distributedItem.HardLinkToApplication &&
+                item.RoleType?.GetIdentifier() == distributedItem.RoleType;
 
             if (!equals)
                 return false;
@@ -86,11 +93,16 @@ namespace Shesha.DynamicEntities.Distribution
             return dbPermissions.Delimited(",") == distributedPermissions.Delimited(",");
         }
 
-        protected override Task MapCustomPropsToItemAsync(ShaRole item, DistributedShaRole distributedItem)
+        protected async override Task MapCustomPropsToItemAsync(ShaRole item, DistributedShaRole distributedItem)
         {
             item.NameSpace = distributedItem.NameSpace;
             item.SetHardLinkToApplication(distributedItem.HardLinkToApplication);
-            return Task.CompletedTask;
+
+            item.RoleType = distributedItem.RoleType != null
+                ? await _roleTypeRepo.FindItemByIdAsync(distributedItem.RoleType)
+                : null;
+            if (distributedItem.RoleType != null && item.RoleType == null)
+                throw new RoleTypeNotFoundException(distributedItem.RoleType);
         }
 
         protected override async Task AfterImportAsync(ShaRole item, DistributedShaRole distributedItem, IConfigurationItemsImportContext context)

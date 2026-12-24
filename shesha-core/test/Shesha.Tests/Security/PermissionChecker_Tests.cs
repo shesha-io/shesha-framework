@@ -23,8 +23,8 @@ using Person = Shesha.Domain.Person;
 
 namespace Shesha.Tests.Security
 {
-    //[Collection(SqlServerCollection.Name)]
-    [Collection(LocalSqlServerCollection.Name)]    
+    [Collection(SqlServerCollection.Name)]
+    //[Collection(LocalSqlServerCollection.Name)]    
     public class PermissionChecker_Tests : SheshaNhTestBase
     {
         private readonly IUnitOfWorkManager _unitOfWorkManager;
@@ -40,9 +40,8 @@ namespace Shesha.Tests.Security
         private readonly IModuleManager _moduleManager;
         private readonly IRepository<ShaRoleAppointedPerson, Guid> _appointmentRepository;
 
-        // LocalDbFixture
-        // public PermissionChecker_Tests(SqlServerFixture fixture) : base(fixture)
-        public PermissionChecker_Tests(LocalSqlServerFixture fixture) : base(fixture)
+        public PermissionChecker_Tests(SqlServerFixture fixture) : base(fixture)
+        //public PermissionChecker_Tests(LocalSqlServerFixture fixture) : base(fixture)
         {
             _unitOfWorkManager = Resolve<IUnitOfWorkManager>();
             _personRepository = Resolve<IRepository<Person, Guid>>();

@@ -120,7 +120,7 @@ namespace Shesha.ConfigurationItems
                         ItemType = itemType,
                         Discriminator = t.Key,
                         ParentType = parentItemType,
-                        EntityClassName = t.Value.FullName.NotNull(),
+                        EntityClassFullName = t.Value.FullName.NotNull(),
                         Description = t.Value.GetDescription(),
                         FriendlyName = config.FriendlyName,
                         CreateFormId = attrs.SingleOrDefault(a => a.ViewType == ConfigurationItemsViews.Create)?.FormId,

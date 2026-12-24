@@ -110,6 +110,9 @@ namespace Shesha.Configuration.Runtime
 
         private Type? GetTypeOrNull(string nameOrAlias)
         {
+            if (string.IsNullOrWhiteSpace(nameOrAlias))
+                return null;
+
             return _entityByTypeShortAlias.ContainsKey(nameOrAlias)
                 ? _entityByTypeShortAlias[nameOrAlias] as Type
                 : _entityByClassName.ContainsKey(nameOrAlias)

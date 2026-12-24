@@ -14,7 +14,7 @@ namespace Shesha.Dto
 
         public string? Description { get; init; }
 
-        public string EntityClassName { get; init; }
+        public string EntityClassFullName { get; init; }
 
         public string Icon { get; init; }
 

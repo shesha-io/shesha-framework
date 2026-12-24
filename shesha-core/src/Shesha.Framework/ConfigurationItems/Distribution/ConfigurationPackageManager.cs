@@ -1,10 +1,12 @@
-﻿using Abp.Dependency;
+﻿using Abp.Collections.Extensions;
+using Abp.Dependency;
 using Abp.Domain.Repositories;
 using Abp.Timing;
 using Microsoft.AspNetCore.Http;
 using Shesha.ConfigurationItems.Distribution.Exceptions;
 using Shesha.ConfigurationItems.Distribution.Models;
 using Shesha.Domain;
+using Shesha.Dto;
 using Shesha.Exceptions;
 using Shesha.Extensions;
 using Shesha.Reflection;
@@ -32,13 +34,16 @@ namespace Shesha.ConfigurationItems.Distribution
         private readonly IRepository<ConfigurationItem, Guid> _itemsRepository;
         private readonly IStoredFileService _storedFileService;
         private readonly IRepository<ConfigurationPackageImportResult, Guid> _importResultRepository;
+        private readonly IConfigurationItemHelper _ciHelper;
+        
         public IIocManager IocManager { get; set; } = default!;
 
-        public ConfigurationPackageManager(IRepository<ConfigurationItem, Guid> itemsRepository, IStoredFileService storedFileService, IRepository<ConfigurationPackageImportResult, Guid> importResultRepository)
+        public ConfigurationPackageManager(IRepository<ConfigurationItem, Guid> itemsRepository, IStoredFileService storedFileService, IRepository<ConfigurationPackageImportResult, Guid> importResultRepository, IConfigurationItemHelper ciHelper)
         {
             _itemsRepository = itemsRepository;
             _storedFileService = storedFileService;
             _importResultRepository = importResultRepository;
+            _ciHelper = ciHelper;
         }
 
         /// inheritedDoc
@@ -138,15 +143,22 @@ namespace Shesha.ConfigurationItems.Distribution
                 Exporter = exporter,
             };
             exportResult.Items.Add(exportItem);
+            
+            dto.Dependencies = new List<ConfigurationItemIdentifierDto>();
 
-            // recursively export dependencies if requested
-            if (context.ExportDependencies)
+            var depsProviders = GetDependenciesProviders(item);
+                
+            // handle dependencies
+            foreach (var depsProvider in depsProviders)
             {
-                var depsProviders = GetDependenciesProviders(item);
-                foreach (var depsProvider in depsProviders)
+                var dependencies = await depsProvider.GetReferencedItemsAsync(item);
+                foreach (var dependency in dependencies)
                 {
-                    var dependencies = await depsProvider.GetReferencedItemsAsync(item);
-                    foreach (var dependency in dependencies)
+                    var idDto = new ConfigurationItemIdentifierDto(dependency);
+                    dto.Dependencies.AddIfNotContains(idDto);
+
+                    // recursively export dependencies if requested
+                    if (context.ExportDependencies)
                     {
                         var query = (await _itemsRepository.GetAllAsync()).OfType(dependency.ItemType).Cast<ConfigurationItem>();
 
@@ -155,7 +167,7 @@ namespace Shesha.ConfigurationItems.Distribution
                         // todo: write log and include all missing items
                         if (dependencyItem != null)
                             await ProcessItemExportAsync(dependencyItem, exportResult, context);
-                    }
+                    }                    
                 }
             }
         }
@@ -240,10 +252,10 @@ namespace Shesha.ConfigurationItems.Distribution
                 var startTime = Clock.Now;
                 var groups = package.Items.GroupBy(x => x.ItemType);
 
+                var itemsToImport = new List<ItemToImport>();
                 foreach (var group in groups)
                 {
                     var mainImporter = group.First().Importer.NotNull();
-                    var itemsToImport = new List<ItemToImport>();
                     foreach (var item in group)
                     {
                         context.CancellationToken.ThrowIfCancellationRequested();
@@ -271,40 +283,36 @@ namespace Shesha.ConfigurationItems.Distribution
                             throw;
                         }
                     }
+                }
 
-                    var groupsByImporter = itemsToImport.GroupBy(x => x.Importer, (importer, items) => new { Importer = importer, Items = items.Select(x => x.Item).ToList() });
-                    foreach (var subGroup in groupsByImporter)
+                var sortedItems = await SortItemsByDependenciesAsync(itemsToImport);
+                foreach (var queueItem in sortedItems)
+                {
+                    var importer = queueItem.Importer;
+                    var item = queueItem.Item;
+
+                    context.CancellationToken.ThrowIfCancellationRequested();
+
+                    try
                     {
-                        var importer = subGroup.Importer;
-                        var items = await importer.SortItemsAsync(subGroup.Items);
-
-                        foreach (var item in items)
-                        {
-                            context.CancellationToken.ThrowIfCancellationRequested();
-
-                            try
-                            {
-                                await importer.ImportItemAsync(item, context);
-                            }
-                            catch (Exception e)
-                            {
-                                context.Logger.Error($"Item import failed", e);
-                                throw;
-                            }
-
-                            var span = (Clock.Now - startTime);
-                            var speed = Math.Round(rowNo / (span.TotalSeconds > 0 ? span.TotalSeconds : 1), 2);
-                            //importResult.AvgSpeed = Convert.ToDecimal(speed);
-                            var estimated = new TimeSpan(span.Ticks / rowNo * totalItems);
-                            context.Logger.Info($"processed {rowNo} from {totalItems} ({(double)rowNo / totalItems * 100:0.#}%), estimated time = {estimated.Minutes:D2}:{estimated.Seconds:D2}:{estimated.Milliseconds:D3}, speed = {speed} row/sec");
-                            rowNo++;
-
-                            await updateResultAsync(res =>
-                            {
-                                res.AvgSpeed = Convert.ToDecimal(speed);
-                            });
-                        }
+                        await importer.ImportItemAsync(item, context);
                     }
+                    catch (Exception e)
+                    {
+                        context.Logger.Error($"Item import failed", e);
+                        throw;
+                    }
+
+                    var span = (Clock.Now - startTime);
+                    var speed = Math.Round(rowNo / (span.TotalSeconds > 0 ? span.TotalSeconds : 1), 2);
+                    var estimated = new TimeSpan(span.Ticks / rowNo * totalItems);
+                    context.Logger.Info($"processed {rowNo} from {totalItems} ({(double)rowNo / totalItems * 100:0.#}%), estimated time = {estimated.Minutes:D2}:{estimated.Seconds:D2}:{estimated.Milliseconds:D3}, speed = {speed} row/sec");
+                    rowNo++;
+
+                    await updateResultAsync(res =>
+                    {
+                        res.AvgSpeed = Convert.ToDecimal(speed);
+                    });
                 }
 
                 context.Logger.Info($"Package imported successfully");
@@ -479,6 +487,77 @@ namespace Shesha.ConfigurationItems.Distribution
             return DateTime.TryParseExact(version, "yyyyMMddHHmm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
                 ? date
                 : null;
+        }
+
+        /// <summary>
+        /// Sorts items by their <see cref="DistributedConfigurableItemBase.Dependencies"/> so that
+        /// if item A depends on item B, item B is placed before item A.
+        /// Dependencies pointing to items outside the provided list are ignored.
+        /// Items involved in dependency cycles keep their relative order and are appended at the end.
+        /// </summary>
+        private async Task<List<ItemToImport>> SortItemsByDependenciesAsync(List<ItemToImport> items)
+        {
+            static string GetKey(string itemTypeName, string? module, string name) => $"{itemTypeName}:{module}/{name}";
+
+            var itemsByKey = new Dictionary<string, ItemToImport>(StringComparer.OrdinalIgnoreCase);
+            var itemTypes = await _ciHelper.GetAvailableItemTypesAsync();
+            foreach (var item in items) {
+                
+                var itemType = itemTypes.FirstOrDefault(e => e.Discriminator == item.Item.ItemType);
+                if (itemType == null)
+                    throw new NotSupportedException($"Unknown type of configuration item '{item.Item.ItemType}'");
+
+                var itemTypeName = itemType.EntityClassFullName.RightPart('.', ProcessDirection.RightToLeft);
+
+                itemsByKey.TryAdd(GetKey(itemTypeName, item.Item.ModuleName, item.Item.Name), item);
+            }                
+
+            var dependents = new Dictionary<ItemToImport, List<ItemToImport>>();
+            var pendingDependencies = new Dictionary<ItemToImport, int>();
+
+            
+            foreach (var item in items)
+            {
+                var dependencies = (item.Item.Dependencies ?? new List<ConfigurationItemIdentifierDto>())
+                    .Select(d => GetKey(d.ItemTypeName ?? "", d.Module, d.Name))
+                    .Where(itemsByKey.ContainsKey)
+                    .Select(key => itemsByKey[key])
+                    .Where(dep => !ReferenceEquals(dep, item))
+                    .Distinct()
+                    .ToList();
+
+                pendingDependencies[item] = dependencies.Count;
+                foreach (var dependency in dependencies)
+                {
+                    if (!dependents.TryGetValue(dependency, out var list))
+                        dependents[dependency] = list = new List<ItemToImport>();
+                    list.Add(item);
+                }
+            }
+
+            var queue = new Queue<ItemToImport>(items.Where(x => pendingDependencies[x] == 0));
+            var result = new List<ItemToImport>(items.Count);
+
+            while (queue.Count > 0)
+            {
+                var item = queue.Dequeue();
+                result.Add(item);
+
+                if (dependents.TryGetValue(item, out var list))
+                {
+                    foreach (var dependent in list)
+                    {
+                        if (--pendingDependencies[dependent] == 0)
+                            queue.Enqueue(dependent);
+                    }
+                }
+            }
+
+            // dependency cycle: append the remaining items in their original order
+            if (result.Count < items.Count)
+                result.AddRange(items.Where(x => !result.Contains(x)));
+
+            return result;
         }
 
         private class ItemToImport

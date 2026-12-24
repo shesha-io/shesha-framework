@@ -1,4 +1,5 @@
 ﻿using Shesha.ConfigurationItems.Distribution;
+using Shesha.Domain;
 using System.Collections.Generic;
 
 namespace Shesha.Roles.Distribution.Dto
@@ -8,10 +9,12 @@ namespace Shesha.Roles.Distribution.Dto
     /// </summary>
     public class DistributedShaRole : DistributedConfigurableItemBase
     {
-        public virtual string NameSpace { get; set; }
+        public string NameSpace { get; set; }
 
-        public virtual IList<DistributedShaRolePermission> Permissions { get; set; }
+        public IList<DistributedShaRolePermission> Permissions { get; set; }
 
-        public virtual bool HardLinkToApplication { get; set; }
+        public bool HardLinkToApplication { get; set; }
+
+        public RoleTypeIdentifier? RoleType { get; set; }
     }
 }

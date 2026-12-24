@@ -1,37 +1,32 @@
-﻿using Abp.Domain.Entities.Auditing;
-using Shesha.Domain;
+﻿using Shesha.Domain;
 using Shesha.Domain.Attributes;
+using Shesha.Domain.Constants;
 using Shesha.Domain.Enums;
 using Shesha.Utilities;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Shesha.Authorization.Roles
 {
     /// <summary>
     /// Permission Scope Parameter
     /// </summary>
+    [EntityAuthorize(CrudAction.Read, [PermissionNames.Role_Manage, PermissionNames.Application_Configure])]
+    [FixedView(ConfigurationItemsViews.Create, SheshaFrameworkModule.ModuleName, "cs-permission-scope-parameter-create")]
+    [JoinedProperty("permission_scope_params", Schema = "frwk")]
+    [Prefix(UsePrefixes = false)]
+    [DiscriminatorValue(ItemTypeName)]
     [SnakeCaseNaming]
-    [Table("permission_scope_params", Schema = "frwk")]
-    [Entity(CrudActions = CrudActions.All, CrudActionsAccess = CrudActionsAccess.RequiresPermissions, CrudActionsPermissions = [PermissionNames.Application_Configure], IsConfigurable = false)]
-    public class PermissionScopeParameter : FullAuditedEntity<Guid>, IHasNormalizedFields
+    public class PermissionScopeParameter : ConfigurationItem, IHasNormalizedFields
     {
-        /// <summary>
-        /// Parameter name
-        /// </summary>
-        [StringLength(200)]
-        public virtual string Name { get; set; }
+        public const string ItemTypeName = "permission-scope-param";
+        public override string ItemType => ItemTypeName;
 
         /// <summary>
         /// Normalized name. Is used for unique checks and bindings
         /// </summary>
         [StringLength(200)]
         public virtual string NormalizedName { get; set; }
-
-        [StringLength(int.MaxValue)]
-        public virtual string? Description { get; set; }
 
         /// <summary>
         /// If true, this scope parameter supports `Is Global` appointments on role level
@@ -48,15 +43,20 @@ namespace Shesha.Authorization.Roles
         /// </summary>
         public virtual FormIdentifier EditForm { get; set; }
 
-        public IReadOnlyCollection<string> Normalize()
+        public static string NormalizeName(string name) 
+        {
+            return name?.ToCamelCase() ?? "";
+        }
+
+        IReadOnlyCollection<string> IHasNormalizedFields.Normalize()
         {
             NormalizedName = NormalizeName(Name);
             return [nameof(NormalizedName)];
         }
 
-        public static string NormalizeName(string name) 
+        public virtual PermissionScopeParameterIdentifier GetIdentifier()
         {
-            return name?.ToCamelCase() ?? "";
+            return new PermissionScopeParameterIdentifier(Module?.Name, Name);
         }
     }
 }

@@ -8,7 +8,7 @@ import { isNullOrWhiteSpace } from '@/utils';
 
 export const QueryBuilderRenderer: FC<IQueryBuilderComponentPropsUnwrapped> = (props) => {
   const { formMode } = useForm();
-  const { fieldsUnavailableHint } = props;
+  const { fieldsUnavailableHint, valueFormat = 'object' } = props;
 
   const queryBuilder = useQueryBuilderOrUndefined();
   const fieldsAvailable = Boolean(queryBuilder);
@@ -27,12 +27,13 @@ export const QueryBuilderRenderer: FC<IQueryBuilderComponentPropsUnwrapped> = (p
       <Typography.Text type="secondary">{fieldsUnavailableHint}</Typography.Text>
     </ConfigurableFormItem>
   ) : (
-    <ConfigurableFormItem<object> model={props}>
+    <ConfigurableFormItem<object | string> model={props}>
       {(value, onChange) => {
         return (
           <QueryBuilderField
             value={value ?? undefined}
             onChange={onChange}
+            valueFormat={valueFormat}
             jsonExpanded={props.jsonExpanded}
             readOnly={props.readOnly}
           />
