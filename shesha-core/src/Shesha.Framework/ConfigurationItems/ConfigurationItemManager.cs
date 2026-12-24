@@ -95,6 +95,8 @@ namespace Shesha.ConfigurationItems
                 Application = item.Application,
                 Folder = item.Folder,
                 Name = newName,
+                Label = item.Label,
+                Description = item.Description,
             };
             await CopyItemPropertiesAsync(item, duplicate);
 
@@ -131,9 +133,6 @@ namespace Shesha.ConfigurationItems
         /// <param name="destination">Destination to copy custom properties to</param>
         protected virtual Task CopyItemPropertiesAsync(TItem source, TItem destination)
         {
-            destination.Label = source.Label;
-            destination.Description = source.Description;
-
             return Task.CompletedTask;
         }
 

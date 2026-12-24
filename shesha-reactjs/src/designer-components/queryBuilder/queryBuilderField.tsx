@@ -1,7 +1,7 @@
 import { CaretRightOutlined } from '@ant-design/icons';
-import { JsonLogicResult } from '@react-awesome-query-builder/antd';
+import { JsonLogicResult, JsonLogicTree } from '@react-awesome-query-builder/antd';
 import { Button, Collapse, Modal, Space } from 'antd';
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { useMedia } from 'react-use';
 import { CodeEditor } from '@/components/codeEditor/codeEditor';
 import { IQueryBuilderFieldProps } from './models';
@@ -9,6 +9,7 @@ import { useStyles } from './styles/styles';
 import { QueryBuilder } from '@/components/queryBuilder';
 import { Show } from '@/components/show';
 import { isDefined } from '@/utils/nullables';
+import { jsonSafeParse } from '@/utils/object';
 
 const JSON_PANEL = "json";
 
@@ -19,7 +20,13 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
   const [jsonExpanded, setJsonExpanded] = useState(props.jsonExpanded ?? false);
   const isSmall = useMedia('(max-width: 480px)');
 
-  const { readOnly = false } = props;
+  const { readOnly = false, value, valueFormat, onChange } = props;
+
+  const objectValue = useMemo<object | undefined>(() => {
+    return typeof (value) === "string"
+      ? jsonSafeParse<JsonLogicTree>(value)
+      : value ?? undefined;
+  }, [value]);
 
   const onOkClick = (): void => {
     if (isDefined(jsonLogicResult)) {
@@ -28,14 +35,20 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
         return;
       }
 
-      if (props.onChange) {
-        props.onChange(jsonLogicResult.logic ?? null);
+      if (onChange) {
+        const newValue = isDefined(jsonLogicResult.logic)
+          ? valueFormat === 'object'
+            ? jsonLogicResult.logic
+            : JSON.stringify(jsonLogicResult.logic)
+          : null;
+
+        onChange(newValue);
       }
     }
     setModalVisible(false);
   };
 
-  const onChange = (result: JsonLogicResult): void => {
+  const handleChange = (result: JsonLogicResult): void => {
     if (result !== jsonLogicResult) setJsonLogicResult(result);
   };
 
@@ -43,7 +56,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
     setJsonExpanded(!jsonExpanded);
   };
 
-  const hasValue = Boolean(props.value);
+  const hasValue = isDefined(objectValue);
 
   return (
     <div className={styles.shaQueryBuilderMarginTop8}>
@@ -85,7 +98,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
                     size="small"
                     danger
                     onClick={() => {
-                      if (props.onChange) props.onChange(null);
+                      if (onChange) onChange(null);
                     }}
                   >
                     Clear
@@ -97,7 +110,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
               ? (
                 <CodeEditor
                   readOnly={true}
-                  value={props.value ? JSON.stringify(props.value, null, 2) : ""}
+                  value={isDefined(objectValue) ? JSON.stringify(objectValue, null, 2) : ""}
                   language="javascript"
                   style={{ marginTop: 8 }}
                 />
@@ -119,7 +132,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
       >
         <h4>Here you can create your own filter using the query builder below</h4>
 
-        <QueryBuilder value={props.value} onChange={onChange} readOnly={readOnly} />
+        <QueryBuilder value={objectValue} onChange={handleChange} readOnly={readOnly} />
       </Modal>
     </div>
   );

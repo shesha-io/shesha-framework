@@ -1,4 +1,5 @@
 using Shesha.Domain.Enums;
+using Shesha.Dto;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 

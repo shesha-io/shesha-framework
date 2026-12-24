@@ -1,4 +1,5 @@
-﻿using Abp.Modules;
+﻿using Abp.Dependency;
+using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Timing;
 using Abp.Zero;
@@ -14,7 +15,10 @@ using Shesha.DynamicEntities.Distribution;
 using Shesha.Localization;
 using Shesha.Modules;
 using Shesha.MultiTenancy;
+using Shesha.PermissionScopeParameters;
+using Shesha.PermissionScopeParameters.Distribution;
 using Shesha.Roles;
+using Shesha.Roles.Distribution;
 using Shesha.Timing;
 
 namespace Shesha
@@ -46,16 +50,21 @@ namespace Shesha
 
         public override void Initialize()
         {
+            IocManager.Register<IDependenciesProvider<ShaRole>, ShaRoleDependenciesProvider>(DependencyLifeStyle.Transient);
+            IocManager.Register<IDependenciesProvider<RoleTypeConfig>, RoleTypeDependenciesProvider>(DependencyLifeStyle.Transient);
+
             IocManager
                 .RegisterConfigurableItemManager<ShaRole, IShaRoleManager, ShaRoleManager>()
                 .RegisterConfigurableItemExport<ShaRole, IShaRoleExport, ShaRoleExport>()
                 .RegisterConfigurableItemImport<ShaRole, IShaRoleImport, ShaRoleImport>()
 
+                .RegisterConfigurableItemManager<PermissionScopeParameter, IPermissionScopeParameterManager, PermissionScopeParameterManager>()
+                .RegisterConfigurableItemExport<PermissionScopeParameter, IPermissionScopeParameterExport, PermissionScopeParameterExport>()
+                .RegisterConfigurableItemImport<PermissionScopeParameter, IPermissionScopeParameterImport, PermissionScopeParameterImport>()
+
                 .RegisterConfigurableItemManager<RoleTypeConfig, IShaRoleTypeManager, ShaRoleTypeManager>()
                 .RegisterConfigurableItemExport<RoleTypeConfig, IRoleTypeExport, RoleTypeExport>()
-                .RegisterConfigurableItemImport<RoleTypeConfig, IRoleTypeImport, RoleTypeImport>();
-
-            
+                .RegisterConfigurableItemImport<RoleTypeConfig, IRoleTypeImport, RoleTypeImport>();            
 
             IocManager.RegisterAssemblyByConvention(typeof(SheshaCoreModule).GetAssembly());
         }

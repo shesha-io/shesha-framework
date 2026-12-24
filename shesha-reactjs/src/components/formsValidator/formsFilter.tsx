@@ -4,6 +4,7 @@ import { JsonLogicTree } from '@react-awesome-query-builder/antd';
 import { MetadataContext } from '@/providers/metadata/contexts';
 import { isDefined } from '@/utils';
 import QueryBuilderField from '@/designer-components/queryBuilder/queryBuilderField';
+import { jsonSafeParse } from '@/utils/object';
 
 export interface IFormsFilterProps {
   value: JsonLogicTree | undefined;
@@ -20,16 +21,14 @@ export const FormsFilter: FC<IFormsFilterProps> = ({ value, onChange }) => {
               <QueryBuilderField
                 value={value ?? undefined}
                 onChange={(newValue) => {
-                  onChange(newValue ?? undefined);
+                  const converted = typeof (newValue) === "string"
+                    ? jsonSafeParse<JsonLogicTree>(newValue)
+                    : newValue ?? undefined;
+                  onChange(converted);
                 }}
+                valueFormat="object"
                 jsonExpanded={false}
               />
-              {/* <QueryBuilder
-                value={value}
-                onChange={(newValue) => {
-                  onChange(newValue.logic);
-                }}
-              /> */}
             </QueryBuilderProvider>
           )
           : undefined}

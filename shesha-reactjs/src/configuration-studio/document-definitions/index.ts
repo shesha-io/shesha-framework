@@ -3,6 +3,7 @@ import { FormDocumentDefinition } from './form';
 import { NotificationDocumentDefinition } from './notification';
 import { NotificationChannelDocumentDefinition } from './notification-channel';
 import { PermissionDocumentDefinition } from './permission-definition';
+import { PermissionScopeParamDefinition } from './permission-scope-param';
 import { ReferenceListDocumentDefinition } from './reference-list';
 import { RoleDocumentDefinition } from './role';
 import { RoleTypeDocumentDefinition } from './role-type';
@@ -25,4 +26,5 @@ export const SheshaDocumentDefinitions = [
   RoleDocumentDefinition,
   RoleTypeDocumentDefinition,
   SettingDocumentDefinition,
+  PermissionScopeParamDefinition,
 ];

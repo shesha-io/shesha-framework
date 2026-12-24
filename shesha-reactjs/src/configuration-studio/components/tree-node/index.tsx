@@ -21,6 +21,7 @@ const ITEM_TYPE_FRIENDLY_NAMES: Record<string, string> = {
   [ITEM_TYPES.SETTING]: 'Setting',
   [ITEM_TYPES.NOTIFICATION]: 'Notification',
   [ITEM_TYPES.NOTIFICATION_CHANNEL]: 'Notification channel',
+  [ITEM_TYPES.PERMISSION_SCOPE_PARAM]: 'Permission Scope Parameter',
 };
 
 const getItemTypeFriendlyName = (itemType: string): string =>

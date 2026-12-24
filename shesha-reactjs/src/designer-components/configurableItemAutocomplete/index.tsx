@@ -1,8 +1,6 @@
 import { ConfigurableItemFullName, IToolboxComponent } from '@/interfaces';
-import { FormMarkup } from '@/providers/form/models';
 import { FileSearchOutlined } from '@ant-design/icons';
 import { ConfigurableFormItem } from '@/components/formDesigner/components/formItem';
-import settingsFormJson from './settingsForm.json';
 import { useAvailableConstantsData } from '@/providers/form/utils';
 import { IConfigurableItemAutocompleteComponentProps } from './interfaces';
 import { useAsyncDeepCompareMemo } from '@/hooks/useAsyncMemo';
@@ -11,8 +9,7 @@ import { useNestedPropertyMetadatAccessor } from '@/providers';
 import { ConfigItemAutocomplete } from '@/components/configurableItemAutocomplete';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { validateConfigurationItemReference } from './utils';
-
-const settingsForm = settingsFormJson as FormMarkup;
+import { getSettings } from './settingsForm';
 
 const KNOWN_CI_TYPES = [
   "Shesha.Domain.EntityTypeIdentifier",
@@ -128,7 +125,7 @@ export const ConfigurableItemAutocompleteComponent: IToolboxComponent<IConfigura
       );
   },
   actualModelPropertyFilter: (name) => name !== 'filter',
-  settingsFormMarkup: settingsForm,
+  settingsFormMarkup: getSettings,
   getExtraValidationRules: (model, context) => {
     if (!isDefined(context))
       return [];

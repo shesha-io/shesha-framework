@@ -1,4 +1,5 @@
 ﻿using Shesha.Domain;
+using Shesha.Dto;
 using System.Collections.Generic;
 
 namespace Shesha.Notifications

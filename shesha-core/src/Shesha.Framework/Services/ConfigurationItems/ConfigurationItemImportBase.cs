@@ -88,11 +88,6 @@ namespace Shesha.Services.ConfigurationItems
             return application;
         }
 
-        public virtual Task<List<DistributedConfigurableItemBase>> SortItemsAsync(List<DistributedConfigurableItemBase> items)
-        {
-            return Task.FromResult(items);
-        }
-
         /// <summary>
         /// Resolves the target folder for an imported item, creating any missing folders in the hierarchy.
         /// Folders are matched by name + parent within the module (portable across environments).
@@ -272,6 +267,8 @@ namespace Shesha.Services.ConfigurationItems
                 await Repository.UpdateAsync(item);
 
                 await AfterImportAsync(item, distributedItem, context);
+
+                await UnitOfWorkManager.Current.SaveChangesAsync();
 
                 return item;
             }

@@ -1,5 +1,4 @@
 ﻿using Shesha.Domain;
-using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -35,13 +34,6 @@ namespace Shesha.ConfigurationItems.Distribution
         /// </summary>
         /// <returns></returns>
         Task<DistributedConfigurableItemBase> ReadFromJsonAsync(string json);
-
-        /// <summary>
-        /// Sort items to import in specific order
-        /// </summary>
-        /// <param name="items"></param>
-        /// <returns></returns>
-        Task<List<DistributedConfigurableItemBase>> SortItemsAsync(List<DistributedConfigurableItemBase> items);
 
         /// <summary>
         /// Get importer for a subtype (if applicable). Is used when single importer supports multiple item subtypes

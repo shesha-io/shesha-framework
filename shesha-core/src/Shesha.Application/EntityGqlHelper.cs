@@ -220,7 +220,7 @@ namespace Shesha
                     {
                         sb.Append(prop);
                         // skip Json properties because only whole Json data is allowed to be retrieved
-                        if (propConfig.DataType != DataTypes.Object)
+                        if (propConfig.DataType != DataTypes.Object && !string.IsNullOrWhiteSpace(propConfig.EntityFullClassName))
                         {
                             sb.Append(" { id ");
                             await AppendPropertiesAsync(sb, propConfig.EntityFullClassName, innerProps.Where(x => !x.IsNullOrWhiteSpace()).ToList());
