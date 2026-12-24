@@ -49,7 +49,7 @@ namespace Shesha.PermissionScopeParameters
             {
                 var dataFilterCopy = new ScopeParameterDataFilter
                 {
-                    Parameter = item,
+                    Parameter = duplicate,
                     EntityType = dataFilter.EntityType,
                     Expression = dataFilter.Expression,
                 };
