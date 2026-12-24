@@ -26,7 +26,7 @@ namespace Shesha.Dto
 
         public bool Equals(ConfigurationItemIdentifierDto? other)
         {
-            return other != null && Module == other.Module && Name == other.Name;
+            return other != null && ItemTypeName == other.ItemTypeName && Module == other.Module && Name == other.Name;
         }
 
         public override bool Equals(object? obj) => this.Equals(obj as ConfigurationItemIdentifierDto);

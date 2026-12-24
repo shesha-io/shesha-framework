@@ -202,12 +202,14 @@ from
 	inner join frwk.modules rm on rm.id = rci.module_id and rm.is_deleted = 0 and rm.is_enabled = 1
 	inner join frwk.role_permissions rp on rp.role_id = r.id and rp.is_deleted = 0
 
+	left join frwk.configuration_items rtci on rtci.id = r.role_type_id and rtci.is_deleted = 0
 	left join frwk.vw_role_scope_params rsp on rsp.role_id = ra.role_id
 	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rsp.parameter_id
 where
 	ra.is_deleted = 0
 	and rci.is_overriden = 0
 	and rp.is_granted = 1
+	and (r.role_type_id is null or rtci.id is not null)
 	and (rsp.parameter_id is null or rsp.allow_global_appointments = 1 or coalesce(pv.value_type, '') <> 'global')	
 ");
 
@@ -319,13 +321,15 @@ from
 	inner join frwk.configuration_items rci on rci.id = r.id and rci.is_deleted = false
 	inner join frwk.modules rm on rm.id = rci.module_id and rm.is_deleted = false and rm.is_enabled = true
 	inner join frwk.role_permissions rp on rp.role_id = r.id and rp.is_deleted = false
+	left join frwk.configuration_items rtci on rtci.id = r.role_type_id and rtci.is_deleted = false
 	left join frwk.vw_role_scope_params rsp on rsp.role_id = ra.role_id
 	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rsp.parameter_id
 where
 	ra.is_deleted = false
 	and rci.is_overriden = false
 	and rp.is_granted = true
-	and (rsp.parameter_id is null or rsp.allow_global_appointments = true or coalesce(pv.value_type, '') <> 'global')	
+	and (r.role_type_id is null or rtci.id is not null)
+	and (rsp.parameter_id is null or rsp.allow_global_appointments = true or coalesce(pv.value_type, '') <> 'global')
 ");
 
             IfDatabase("PostgreSql").Execute.Sql(@"create or replace view frwk.vw_actual_role_appointment_param_values as

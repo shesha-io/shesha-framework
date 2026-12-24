@@ -76,7 +76,7 @@ namespace Shesha.DynamicEntities.Distribution
                 {
                     if (toImport.IsRequired != dbValue.IsRequired) 
                     {
-                        dbValue.IsRequired = dbValue.IsRequired;
+                        dbValue.IsRequired = toImport.IsRequired;
                         await _roleScopeParamRepo.UpdateAsync(dbValue);
                     }
                     // remove from processing list, all survived items will be inserted on next step
@@ -90,11 +90,12 @@ namespace Shesha.DynamicEntities.Distribution
             // Step 2: add
             foreach (var toAdd in itemToProcess) 
             {
-                var roleParam = new RoleTypeScopeParameter { 
+                await _roleScopeParamRepo.InsertAsync(new RoleTypeScopeParameter
+                {
                     RoleType = item,
                     Parameter = toAdd.ScopeParameterEntity,
                     IsRequired = toAdd.IsRequired,
-                };
+                });
             }
         }
 

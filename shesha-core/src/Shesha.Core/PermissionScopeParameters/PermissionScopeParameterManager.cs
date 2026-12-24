@@ -1,6 +1,10 @@
 ﻿using Abp.Dependency;
+using Abp.Domain.Repositories;
 using Shesha.Authorization.Roles;
 using Shesha.ConfigurationItems;
+using Shesha.Domain;
+using System;
+using System.Threading.Tasks;
 
 namespace Shesha.PermissionScopeParameters
 {
@@ -9,35 +13,40 @@ namespace Shesha.PermissionScopeParameters
     /// </summary>
     public class PermissionScopeParameterManager : ConfigurationItemManager<PermissionScopeParameter>, IPermissionScopeParameterManager, ITransientDependency
     {
-        /*
-        private readonly IRepository<RoleTypeScopeParameter, Guid> _roleTypeParameterRepo;
+        private readonly IRepository<ScopeParameterDataFilter, Guid> _dataFilterRepo;
 
-        public ShaRoleTypeManager(IRepository<RoleTypeScopeParameter, Guid> roleTypeParameterRepo)
+        public PermissionScopeParameterManager(IRepository<ScopeParameterDataFilter, Guid> dataFilterRepo)
         {
-            _roleTypeParameterRepo = roleTypeParameterRepo;
+            _dataFilterRepo = dataFilterRepo;
         }
 
-        protected async override Task CopyItemPropertiesAsync(RoleTypeConfig source, RoleTypeConfig destination)
+        protected override Task CopyItemPropertiesAsync(PermissionScopeParameter source, PermissionScopeParameter destination)
         {
-            await base.CopyItemPropertiesAsync(source, destination);
+            destination.AllowGlobalAppointments = source.AllowGlobalAppointments;
+            destination.EntityType = source.EntityType;
+            destination.EditForm = source.EditForm;
 
-            destination.RequiredPermissions = source.RequiredPermissions?.ToList();
-            await CopyParametersAsync(source, destination);
+            return Task.CompletedTask;
         }
 
-        private async Task CopyParametersAsync(RoleTypeConfig source, RoleTypeConfig destination)
+        protected override async Task AfterItemDuplicatedAsync(PermissionScopeParameter item, PermissionScopeParameter duplicate)
         {
-            var parameters = await (await _roleTypeParameterRepo.GetAllAsync()).Where(e => e.RoleType == source).ToListAsync();
-            foreach (var parameter in parameters) 
+            await CopyDataFiltersAsync(item, duplicate);
+        }
+
+        private async Task CopyDataFiltersAsync(PermissionScopeParameter item, PermissionScopeParameter duplicate)
+        {
+            var dataFilters = await _dataFilterRepo.GetAllListAsync(e => e.Parameter == item);
+            foreach (var dataFilter in dataFilters)
             {
-                var parameterCopy = new RoleTypeScopeParameter { 
-                    Parameter = parameter.Parameter,
-                    RoleType = destination,
-                    IsRequired = parameter.IsRequired,
+                var dataFilterCopy = new ScopeParameterDataFilter
+                {
+                    Parameter = item,
+                    EntityType = dataFilter.EntityType,
+                    Expression = dataFilter.Expression,
                 };
-                await _roleTypeParameterRepo.InsertAsync(parameterCopy);
+                await _dataFilterRepo.InsertAsync(dataFilter);
             }
         }
-        */
     }
 }

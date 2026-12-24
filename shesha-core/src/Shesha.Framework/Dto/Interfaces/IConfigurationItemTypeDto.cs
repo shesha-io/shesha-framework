@@ -10,7 +10,7 @@ namespace Shesha.Dto.Interfaces
         string ItemType { get; }
         string FriendlyName { get; }
         string? Description { get; }
-        string EntityClassFullName { get; }
+        string EntityClassName { get; }
         string Icon { get; }
 
         FormIdentifier? CreateFormId { get; }

@@ -2,7 +2,6 @@
 using Abp.Domain.Repositories;
 using Shesha.Authorization.Roles;
 using Shesha.ConfigurationItems;
-using Shesha.Extensions;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,7 +30,7 @@ namespace Shesha.Roles
 
         private async Task CopyParametersAsync(RoleTypeConfig source, RoleTypeConfig destination)
         {
-            var parameters = await (await _roleTypeParameterRepo.GetAllAsync()).Where(e => e.RoleType == source).ToListAsync();
+            var parameters = await _roleTypeParameterRepo.GetAllListAsync(e => e.RoleType == source);
             foreach (var parameter in parameters) 
             {
                 var parameterCopy = new RoleTypeScopeParameter { 

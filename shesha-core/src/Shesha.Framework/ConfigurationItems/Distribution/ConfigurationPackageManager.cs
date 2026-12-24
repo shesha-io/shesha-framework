@@ -507,7 +507,7 @@ namespace Shesha.ConfigurationItems.Distribution
                 if (itemType == null)
                     throw new NotSupportedException($"Unknown type of configuration item '{item.Item.ItemType}'");
 
-                var itemTypeName = itemType.EntityClassFullName.RightPart('.', ProcessDirection.RightToLeft);
+                var itemTypeName = itemType.EntityClassName.RightPart('.', ProcessDirection.RightToLeft);
 
                 itemsByKey.TryAdd(GetKey(itemTypeName, item.Item.ModuleName, item.Item.Name), item);
             }                
