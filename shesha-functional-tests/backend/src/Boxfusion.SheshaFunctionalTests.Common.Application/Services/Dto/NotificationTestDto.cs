@@ -1,6 +1,6 @@
 ﻿using Abp.Application.Services.Dto;
 using Shesha.DelayedUpdate;
-using Shesha.Domain;
+using Shesha.Dto;
 using Shesha.EntityReferences;
 
 namespace Boxfusion.SheshaFunctionalTests.Common.Application.Services.Dto
