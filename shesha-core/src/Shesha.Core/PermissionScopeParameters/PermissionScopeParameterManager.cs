@@ -53,7 +53,7 @@ namespace Shesha.PermissionScopeParameters
                     EntityType = dataFilter.EntityType,
                     Expression = dataFilter.Expression,
                 };
-                await _dataFilterRepo.InsertAsync(dataFilter);
+                await _dataFilterRepo.InsertAsync(dataFilterCopy);
             }
         }
     }
