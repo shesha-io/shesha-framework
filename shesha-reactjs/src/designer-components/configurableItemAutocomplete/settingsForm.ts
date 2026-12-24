@@ -10,6 +10,8 @@ const modeOptions = [
 export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
   const commonTabId = nanoid();
 
+  const entityTypeModelType = { _code: 'return getSettingValue(data?.entityType);', _mode: 'code' as const };
+
   return {
     components: fbf()
       .addSearchableTabs({ propertyName: 'settingsTabs', parentId: 'root', label: 'Settings', hideLabel: true, labelAlign: 'right', size: 'small',
@@ -18,10 +20,16 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
             components: fbf(commonTabId)
               .addContextPropertyAutocomplete({ propertyName: 'propertyName', label: 'Property Name', styledLabel: true, size: 'small', validate: { required: true } })
               .addLabelConfigurator({ propertyName: 'hideLabel', label: 'Label', hideLabel: true })
+              .addSettingsInputRow({ inputs: [{ type: 'textArea', propertyName: 'description', label: 'Tooltip', jsSetting: true }] })
               .stdVisibleEditableInputs('full')
 
               .stdCollapsiblePanel('Data', (fb) => fb
                 .addSettingsInput({ inputType: 'entityTypeAutocomplete', propertyName: 'entityType', label: 'Entity Type', labelAlign: 'right', jsSetting: true })
+                .addSettingsInput({
+                  inputType: 'queryBuilder', propertyName: 'filter', label: 'Entity Filter', isDynamic: true, validate: {},
+                  modelType: entityTypeModelType,
+                  fieldsUnavailableHint: 'Please select `Entity Type` to be able to configure this filter.',
+                })
                 .addSettingsInput({ inputType: 'dropdown', propertyName: 'mode', label: 'Selection Mode', size: 'small', jsSetting: true, dropdownOptions: modeOptions }),
               )
 

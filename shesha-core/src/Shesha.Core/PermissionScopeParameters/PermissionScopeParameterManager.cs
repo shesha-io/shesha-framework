@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Shesha.Authorization.Roles;
 using Shesha.ConfigurationItems;
 using Shesha.Domain;
+using Shesha.Reflection;
 using System;
 using System.Threading.Tasks;
 
@@ -32,6 +33,13 @@ namespace Shesha.PermissionScopeParameters
         protected override async Task AfterItemDuplicatedAsync(PermissionScopeParameter item, PermissionScopeParameter duplicate)
         {
             await CopyDataFiltersAsync(item, duplicate);
+        }
+
+        protected async override Task AfterItemExposedAsync(PermissionScopeParameter exposedItem)
+        {
+            var sourceItem = exposedItem.ExposedFrom.NotNull().ForceCastAs<PermissionScopeParameter>();
+
+            await CopyDataFiltersAsync(sourceItem, exposedItem);
         }
 
         private async Task CopyDataFiltersAsync(PermissionScopeParameter item, PermissionScopeParameter duplicate)

@@ -18,6 +18,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
             components: fbf(commonTabId)
               .addContextPropertyAutocomplete({ propertyName: 'propertyName', label: 'Property Name', styledLabel: true, size: 'small', validate: { required: true } })
               .addLabelConfigurator({ propertyName: 'hideLabel', label: 'Label', hideLabel: true })
+              .addSettingsInputRow({ inputs: [{ type: 'textArea', propertyName: 'description', label: 'Tooltip', jsSetting: true }] })
               .stdVisibleEditableInputs('full')
 
               .stdCollapsiblePanel('Data', (fb) => fb

@@ -204,7 +204,7 @@ from
 
 	left join frwk.configuration_items rtci on rtci.id = r.role_type_id and rtci.is_deleted = 0
 	left join frwk.vw_role_scope_params rsp on rsp.role_id = ra.role_id
-	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rsp.parameter_id
+	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rsp.parameter_id and pv.is_deleted = 0
 where
 	ra.is_deleted = 0
 	and rci.is_overriden = 0
@@ -323,7 +323,7 @@ from
 	inner join frwk.role_permissions rp on rp.role_id = r.id and rp.is_deleted = false
 	left join frwk.configuration_items rtci on rtci.id = r.role_type_id and rtci.is_deleted = false
 	left join frwk.vw_role_scope_params rsp on rsp.role_id = ra.role_id
-	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rsp.parameter_id
+	left join frwk.role_appointment_param_values pv on pv.appointment_id = ra.id and pv.parameter_id = rsp.parameter_id and pv.is_deleted = false
 where
 	ra.is_deleted = false
 	and rci.is_overriden = false
