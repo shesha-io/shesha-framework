@@ -222,7 +222,7 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
           toolboxComponents,
         ) as TData;
         // send data of stored files
-        if (Boolean(delayedUpdate)) (postData as Record<string, unknown>)['_delayedUpdate'] = delayedUpdate.current;
+        if (isDefined(delayedUpdate)) (postData as Record<string, unknown>)['_delayedUpdate'] = delayedUpdate.current;
 
         const finalDataPromise = isDefined(onSave) ? Promise.resolve(onSave(postData)) : Promise.resolve(postData);
 

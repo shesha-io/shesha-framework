@@ -55,7 +55,7 @@ export const ButtonGroupProperties: FC<IButtonGroupPropertiesProps> = ({ item, o
     );
   }, [debouncedSave, fbf, item, readOnly]);
 
-  if (!Boolean(item)) {
+  if (!isDefined(item)) {
     return (
       <div>
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={readOnly ? 'Please select a component to view properties' : 'Please select a component to begin editing'} />

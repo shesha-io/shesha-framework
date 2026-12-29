@@ -25,7 +25,7 @@ export interface ITagProps extends Pick<React.AriaAttributes, 'aria-label'> {
 }
 
 const RefTag: FC<PropsWithChildren<ITagProps>> = ({ children, style, ...props }) => {
-  const isEmpty = !Boolean(children) && !Boolean(props.icon);
+  const isEmpty = !isDefined(children) && !isDefined(props.icon);
   const resolvedStyle = isEmpty ? { minWidth: EMPTY_TAG_MIN_WIDTH, ...style } : style;
 
   return (

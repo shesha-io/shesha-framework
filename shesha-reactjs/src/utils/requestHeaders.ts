@@ -33,7 +33,7 @@ export const requestHeaders = (tokenName: string, options: IOptions = {}): { [ke
     const additionalHeaders = getCustomHeaders();
 
     additionalHeaders.forEach(([key, value]) => {
-      if (isNotNullOrWhiteSpace(key) && isDefined(value) && Boolean(value)) {
+      if (isNotNullOrWhiteSpace(key) && isDefined(value)) {
         headers[key] = value.toString();
       }
     });

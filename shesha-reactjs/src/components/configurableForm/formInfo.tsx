@@ -69,11 +69,11 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
     <div
       onMouseEnter={(event) => {
         event.stopPropagation();
-        if (Boolean(displayEditMode)) setPanelShowing(true);
+        if (displayEditMode) setPanelShowing(true);
       }}
       onMouseLeave={(event) => {
         event.stopPropagation();
-        if (Boolean(displayEditMode)) setPanelShowing(false);
+        if (displayEditMode) setPanelShowing(false);
       }}
       className={classNames(styles.shaFormContainer, { [styles.shaEditMode]: displayEditMode })}
     >
@@ -81,7 +81,7 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
       <div
         className={`${styles.shaFormInfoCardParent}`}
         style={{
-          height: Boolean(displayEditMode) ? '40px' : '0px',
+          height: displayEditMode ? '40px' : '0px',
         }}
       >
         <div

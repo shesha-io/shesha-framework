@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils';
 import { useMemo, FC, Fragment, PropsWithChildren, ReactNode } from 'react';
 
 ;
@@ -13,7 +14,7 @@ export interface IShowProps {
 export const Show: FC<PropsWithChildren<IShowProps>> = ({ children, when = false, loadingComponent }) => {
   const memoizedWhen = useMemo(() => when, [when]);
 
-  if (!when && Boolean(loadingComponent)) {
+  if (!when && isDefined(loadingComponent)) {
     return <Fragment>{loadingComponent}</Fragment>;
   }
 

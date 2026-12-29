@@ -225,7 +225,7 @@ export const prepareColumn = (
   };
 
   if (isDataColumnProps(column)) {
-    const colVisibility = isDefined(userColumn) && Boolean(userColumn.show) ? userColumn.show : column.isVisible;
+    const colVisibility = isDefined(userColumn) && userColumn.show === true ? userColumn.show : column.isVisible;
 
     const srvColumn = !isNullOrWhiteSpace(resolvedPropertyName)
       ? columns.find((c) => !isNullOrWhiteSpace(c.propertyName) && camelcaseDotNotation(c.propertyName) === camelcaseDotNotation(resolvedPropertyName))
@@ -246,7 +246,7 @@ export const prepareColumn = (
 
       dataType: srvColumn?.dataType as ProperyDataType,
       dataFormat: srvColumn?.dataFormat ?? undefined,
-      isSortable: column.allowSorting && Boolean(srvColumn?.isSortable),
+      isSortable: column.allowSorting && srvColumn?.isSortable === true,
       isFilterable: srvColumn?.isFilterable ?? false,
       entityTypeName: srvColumn?.entityTypeName ?? undefined,
       entityTypeModule: srvColumn?.entityTypeModule ?? undefined,
@@ -420,7 +420,7 @@ export const prepareTableColumn = (column: IConfigurableColumnsProps, repoColOve
   };
 
   if (isDataColumnProps(column)) {
-    const colVisibility = isDefined(userColumn) && Boolean(userColumn.show) ? userColumn.show : column.isVisible;
+    const colVisibility = isDefined(userColumn) && userColumn.show === true ? userColumn.show : column.isVisible;
 
     const srvColumn = !isNullOrWhiteSpace(resolvedPropertyName)
       ? repoColOverrides.find((c) => !isNullOrWhiteSpace(c.propertyName) && camelcaseDotNotation(c.propertyName) === camelcaseDotNotation(resolvedPropertyName))
@@ -441,7 +441,7 @@ export const prepareTableColumn = (column: IConfigurableColumnsProps, repoColOve
 
       dataType: srvColumn?.dataType as ProperyDataType,
       dataFormat: srvColumn?.dataFormat ?? undefined,
-      isSortable: column.allowSorting && Boolean(srvColumn?.isSortable),
+      isSortable: column.allowSorting && srvColumn?.isSortable === true,
       isFilterable: srvColumn?.isFilterable ?? false,
       entityTypeName: srvColumn?.entityTypeName ?? undefined,
       entityTypeModule: srvColumn?.entityTypeModule ?? undefined,

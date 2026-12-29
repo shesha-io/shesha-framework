@@ -21,7 +21,6 @@ import {
   ReactElement,
   ReactNode,
   useEffect,
-  useMemo,
 } from 'react';
 import { ConfigurableForm } from '../configurableForm';
 import { SIDEBAR_COLLAPSE } from './constant';
@@ -151,9 +150,7 @@ const DefaultLayout: FC<PropsWithChildren<IMainLayoutProps>> = (props) => {
     };
   }, []);
 
-  const hasHeading = useMemo(() => {
-    return Boolean(heading);
-  }, [heading]);
+  const hasHeading = Boolean(heading);
 
   const onCollapse = (value: boolean): void => {
     setCollapsed(value);

@@ -54,7 +54,7 @@ class GqlSubmitter implements IFormDataSubmitter {
       : addFormFieldsList({}, postDataAfterPreparation, antdForm);
 
     // handle delayed updates
-    if (Boolean(getDelayedUpdates)) {
+    if (isDefined(getDelayedUpdates)) {
       const delayedUpdates = getDelayedUpdates();
       if (isNonEmptyArray(delayedUpdates))
         addDelayedUpdateProperty(postDataWithServiceFields, delayedUpdates);

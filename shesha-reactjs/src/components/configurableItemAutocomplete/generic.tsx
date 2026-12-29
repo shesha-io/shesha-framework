@@ -260,7 +260,7 @@ const GenericConfigurableItemAutocompleteInternal = <TValue extends Configurable
   const onSelect: OnChangeHandler = (_value, option): void => {
     setAutocompleteText("");
 
-    if (!Boolean(onChange)) return;
+    if (!isDefined(onChange)) return;
     const selectedValue = Boolean(option)
       ? Array.isArray(option)
         ? (option as IOption<TValue>[]).map((o) => o.rawValue)

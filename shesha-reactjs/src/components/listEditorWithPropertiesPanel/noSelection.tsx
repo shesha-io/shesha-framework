@@ -1,3 +1,4 @@
+import { isNullOrWhiteSpace } from '@/utils';
 import { Empty } from 'antd';
 import { FC } from 'react';
 
@@ -7,7 +8,11 @@ export interface INoSelectionProps {
 }
 
 export const NoSelection: FC<INoSelectionProps> = ({ message, readOnly }) => {
-  const description = Boolean(message ?? readOnly) ? 'Please select an item to view properties' : 'Please select an item to begin editing';
+  const description = !isNullOrWhiteSpace(message)
+    ? message
+    : readOnly
+      ? 'Please select an item to view properties'
+      : 'Please select an item to begin editing';
   return (
     <div>
       <Empty

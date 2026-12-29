@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-big-calendar';
 import { evaluateFilters, getCalendarDataUrl, getLayerEventsData, hasEmptyUrlParameters, isLayerFetchable } from './utils';
 import { ILayerWithMetadata } from './interfaces';
+import { isEntityTypeId } from '@/providers/metadataDispatcher/entities/utils';
 
 interface IGetData {
   fetchData: () => void;
@@ -62,7 +63,7 @@ export const useCalendarLayers = (layers: ICalendarLayersProps[] | undefined): I
   const dispatcher = useMetadataDispatcher();
 
   const getMetadataAccessor = useCallback((modelType: string | IEntityTypeIdentifier): NestedPropertyMetadatAccessor => {
-    return (propertyPath: string) => Boolean(modelType)
+    return (propertyPath: string) => isEntityTypeId(modelType)
       ? dispatcher.getPropertyMetadata({ dataType: DataTypes.entityReference, modelType, propertyPath })
       : Promise.resolve(null);
   }, [dispatcher]);

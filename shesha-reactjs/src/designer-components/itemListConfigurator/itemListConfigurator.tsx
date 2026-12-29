@@ -49,7 +49,7 @@ export const ItemListConfigurator = <TItem extends ListItemWithId>(props: IItemL
         const rendered = itemRenderer(itemProps);
         return isDefaultItemRenderingProps(rendered)
           ? <DefaultListItem item={rendered} />
-          : Boolean(rendered);
+          : rendered;
       }}
     </ListEditorWithPropertiesPanel>
   );

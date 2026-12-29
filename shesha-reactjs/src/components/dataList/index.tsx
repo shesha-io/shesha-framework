@@ -706,7 +706,7 @@ export const DataList: FC<IDataListProps> = ({
       const borderProps: (keyof CSSProperties)[] = ['border', 'borderWidth', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight'];
       return borderProps.some((prop) => {
         const value = stylesAsCSS[prop];
-        return Boolean(value) && value !== 'none' && value !== '0' && value !== '0px';
+        return isDefined(value) && value !== 'none' && value !== '0' && value !== '0px';
       });
     };
 
@@ -838,7 +838,7 @@ export const DataList: FC<IDataListProps> = ({
   }, [onNewListItemInitializeExecuter, allData.form, allData.contexts, allData.globalState, allData.http]);
 
   const updateRows = (): void => {
-    rows.current = records.map((item, index) => Boolean(renderSubForm(item, index)));
+    rows.current = records.map((item, index) => renderSubForm(item, index));
   };
 
   const updateContent = (): void => {

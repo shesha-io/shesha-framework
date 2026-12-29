@@ -4,8 +4,7 @@ import { ConfigurableFormComponent } from '../configurableFormComponent';
 import { useStyles } from '../styles/styles';
 import classNames from 'classnames';
 import { useDeepCompareMemo } from '@/hooks';
-
-;
+import { isDefined } from '@/utils';
 
 export const ComponentsContainerDynamic: FC<IComponentsContainerProps> = (props) => {
   const {
@@ -26,7 +25,7 @@ export const ComponentsContainerDynamic: FC<IComponentsContainerProps> = (props)
       <ConfigurableFormComponent id={c.id} model={c} key={c.id} />
     ));
 
-    return typeof render === 'function' ? Boolean(render(renderedComponents)) : renderedComponents;
+    return isDefined(render) ? render(renderedComponents) : renderedComponents;
   }, [dynamicComponents]);
 
   return noDefaultStyling === true ? (

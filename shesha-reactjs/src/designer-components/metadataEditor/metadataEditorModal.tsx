@@ -66,13 +66,13 @@ export const MetadataEditorModal: FC<IMetadataEditorModalProps> = ({ value, onCh
                 itemOnChange({ ...newValue }, undefined);
               }}
               containerRendering={(args) => {
-                return Boolean(nestedRenderer?.({
+                return nestedRenderer?.({
                   ...args,
                   onChange: (newValue: IModelItem[], changeDetails) => {
                     args.onChange?.(newValue, changeDetails);
                   },
                   initNewItem: makeNewItem,
-                }));
+                });
               }}
             />
           );

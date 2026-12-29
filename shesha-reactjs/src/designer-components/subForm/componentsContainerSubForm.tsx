@@ -4,6 +4,7 @@ import { useSubForm } from '@/providers';
 import FormComponent from '../../components/formDesigner/formComponent/formComponent';
 import { IComponentsContainerProps } from '@/components/formDesigner/containers/componentsContainer';
 import { ComponentsContainerRender } from '@/components/formDesigner/containers/componentsContainerRender';
+import { isDefined } from '@/utils';
 
 ;
 
@@ -39,7 +40,7 @@ export const ComponentsContainerSubForm: FC<IComponentsContainerSubFormProps> = 
       };
       return <FormComponent key={model.id} componentModel={componentModel} />;
     });
-    return typeof render === 'function' ? Boolean(render(components)) : components;
+    return isDefined(render) ? render(components) : components;
   }, [containerId, context, getChildComponents, readOnly, render]);
 
   return <ComponentsContainerRender {...{ direction, className, wrapperStyle, additionalDomProperties, noDefaultStyling, style, renderedComponents }}></ComponentsContainerRender>;

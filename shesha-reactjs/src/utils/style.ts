@@ -55,7 +55,7 @@ export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDe
   // ToDo: AS - remove all using stylingBox after migration all components
   const desktopStylingBox = isDefined(desktopModel?.stylingBox) ? getStyleBoxValue(desktopModel.stylingBox) : undefined;
   const desktopStylingBoxJson = desktopModel?.stylingBoxJson;
-  const desktopThemeStyle: IStyleValue = deepMergeValues(themeDefStyle, { ...desktopModel, stylingBoxJson: Boolean(desktopStylingBoxJson) ? desktopStylingBoxJson : desktopStylingBox }, deepMergeSkipUndefinedFunc);
+  const desktopThemeStyle: IStyleValue = deepMergeValues(themeDefStyle, { ...desktopModel, stylingBoxJson: isDefined(desktopStylingBoxJson) ? desktopStylingBoxJson : desktopStylingBox }, deepMergeSkipUndefinedFunc);
 
   if (effectiveDevice === 'desktop') return desktopThemeStyle;
 
@@ -63,7 +63,7 @@ export const getEffectiveStyle = (model: IConfigurableFormComponent, effectiveDe
   const effectiveModel = model[effectiveDevice as keyof typeof model] as IStyleValue | undefined;
   const effectiveStylingBox = isDefined(effectiveModel?.stylingBox) ? getStyleBoxValue(effectiveModel.stylingBox) : undefined;
   const effectiveStylingBoxJson = effectiveModel?.stylingBoxJson;
-  const effectiveDesktopStyle = deepMergeValues(desktopThemeStyle, { ...effectiveModel, stylingBoxJson: (Boolean(effectiveStylingBoxJson)) ? effectiveStylingBoxJson : effectiveStylingBox }, deepMergeSkipUndefinedFunc);
+  const effectiveDesktopStyle = deepMergeValues(desktopThemeStyle, { ...effectiveModel, stylingBoxJson: (isDefined(effectiveStylingBoxJson)) ? effectiveStylingBoxJson : effectiveStylingBox }, deepMergeSkipUndefinedFunc);
   return effectiveDesktopStyle as IStyleValue;
 };
 

@@ -47,7 +47,7 @@ const Comment: React.FC<CommentProps> = ({
   const prefixCls = getPrefixCls('comment', customizePrefixCls);
   // const [wrapSSR, hashId] = useStyle(prefixCls);
 
-  const avatarDom = Boolean(avatar) ? (
+  const avatarDom = isDefined(avatar) ? (
     <div className={`${prefixCls}-avatar`}>
       {typeof avatar === 'string' ? <img src={avatar} alt="comment-avatar" /> : avatar}
     </div>
@@ -62,12 +62,12 @@ const Comment: React.FC<CommentProps> = ({
       </ul>
     ) : null;
 
-  const authorContent = (Boolean(author) || Boolean(datetime)) ? ((
+  const authorContent = (isDefined(author) || isDefined(datetime)) ? ((
     <div className={`${prefixCls}-content-author`}>
-      {Boolean(author) && <span className={`${prefixCls}-content-author-name`}>{author}</span>}
-      {Boolean(datetime) && <span className={`${prefixCls}-content-author-time`}>{datetime}</span>}
+      {isDefined(author) && <span className={`${prefixCls}-content-author-name`}>{author}</span>}
+      {isDefined(datetime) && <span className={`${prefixCls}-content-author-time`}>{datetime}</span>}
     </div>
-  )) : (Boolean(author) ? author : datetime);
+  )) : (isDefined(author) ? author : datetime);
 
   const contentDom = (
     <div className={`${prefixCls}-content`}>
@@ -91,7 +91,7 @@ const Comment: React.FC<CommentProps> = ({
         {avatarDom}
         {contentDom}
       </div>
-      {Boolean(children) ? renderNested(prefixCls, children) : null}
+      {isDefined(children) ? renderNested(prefixCls, children) : null}
     </div>
   );
 };

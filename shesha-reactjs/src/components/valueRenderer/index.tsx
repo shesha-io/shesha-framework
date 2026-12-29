@@ -139,5 +139,5 @@ export const ValueRenderer: FC<ValueRendererProps> = ({ meta, value }) => {
 
   if (loading) return <div>Loading...</div>;
   if (isDefined(error)) return <div>Error: {error.message}</div>;
-  return Boolean(renderValue({ value, meta: metadata }));
+  return renderValue({ value, meta: metadata });
 };

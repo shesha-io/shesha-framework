@@ -499,7 +499,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
 
   setSubmitHandler = (handler: SubmitHandler<Values> | undefined): void => {
     this.onFinish = handler;
-    this.useDataSubmitter = !Boolean(handler);
+    this.useDataSubmitter = !isDefined(handler);
   };
 
   setAfterSubmitHandler = (handler: AfterSubmitHandler<Values> | undefined): void => {

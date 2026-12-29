@@ -85,14 +85,14 @@ export const ActionArgumentsEditor = <TArguments extends ActionParametersDiction
     const actualValue = getActualActionArguments(action, value) ?? {} as TArguments;
 
     return isDefined(settingsFormFactory)
-      ? Boolean(settingsFormFactory({
+      ? settingsFormFactory({
         model: actualValue,
         onSave,
         onCancel,
         onValuesChange,
         readOnly,
         availableConstants,
-      }))
+      })
       : null;
   // Disable eslint verification to avoid unnecessary re-creation of the argument editor.
   // eslint-disable-next-line react-hooks/exhaustive-deps

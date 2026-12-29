@@ -317,7 +317,7 @@ export const isObjectMetadata = (value: IMetadata | IModelMetadata | undefined):
   return isDefined(value) && value.dataType === DataTypes.object && !("module" in value && typeof value.module === 'string' && !isNullOrWhiteSpace(value.module));
 };
 const isContextMetadata = (value: IModelMetadata): value is IContextMetadata => {
-  return Boolean(value) && value.dataType === DataTypes.context;
+  return isDefined(value) && value.dataType === DataTypes.context;
 };
 
 export const metadataHasNestedProperties = (value: IModelMetadata): value is IContainerWithNestedProperties & IModelMetadata => {

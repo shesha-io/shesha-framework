@@ -22,10 +22,10 @@ export const SidebarListItemCommon: FC<ISidebarItemCommonProps> = ({ item, onCha
         key={item.id}
         item={item}
         containerRendering={(args) => {
-          return Boolean(nestedRenderer?.({
+          return nestedRenderer?.({
             ...args,
             initNewItem: initNewItem,
-          }));
+          });
         }}
       />
     );

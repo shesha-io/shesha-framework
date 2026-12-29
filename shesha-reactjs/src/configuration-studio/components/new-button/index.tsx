@@ -30,7 +30,7 @@ export const NewButton: FC = () => {
       menu={{ items: menuItems }}
       popupRender={(menu) => (
         menuItems.length > 0
-          ? Boolean(menu)
+          ? menu
           : (
             <div style={contentStyle}>
               <div style={{ padding: "10px" }}>

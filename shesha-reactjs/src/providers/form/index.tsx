@@ -149,7 +149,7 @@ const useIsDrawingForm = (): boolean => {
   const designer = useFormDesignerOrUndefined();
 
   const isDrawing = useMemo(() => {
-    return formMode === 'designer' && Boolean(designer);
+    return formMode === 'designer' && isDefined(designer);
   }, [formMode, designer]);
   return isDrawing;
 };

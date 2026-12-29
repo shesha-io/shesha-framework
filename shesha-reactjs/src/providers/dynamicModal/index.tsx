@@ -205,7 +205,7 @@ const DynamicModalProvider: FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   const modalExists = useCallback((id: string): boolean => {
-    return Boolean(state.instances[id]);
+    return isDefined(state.instances[id]);
   }, [state]);
 
   const actions = useMemo<IDynamicModalActionsContext>(() => {

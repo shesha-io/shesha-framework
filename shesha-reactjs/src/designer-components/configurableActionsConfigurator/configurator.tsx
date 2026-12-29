@@ -155,7 +155,7 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
             <ActionSelect actions={availableActions} readOnly={readOnly}></ActionSelect>
           </FormItem>
         )}
-        {isDefined(selectedAction) && Boolean(selectedAction.hasArguments) && (
+        {isDefined(selectedAction) && selectedAction.hasArguments && (
           <SourceFilesFolderProvider folder={`action-${props.level}`}>
             <Form.Item name={FORM_ARGUMENTS_FIELD} label={null}>
               {/* the editor memoizes its constants on mount, remount once the custom set is resolved */}

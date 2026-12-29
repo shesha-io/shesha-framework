@@ -74,8 +74,8 @@ export const InputComponent = <TValue = string>(props: InputComponentProps<TValu
       : null;
     return isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2) ? (
       <div style={{ width: '100%' }}>
-        {Boolean(props.tooltip) && <div>{props.tooltip}</div>}
-        {(Boolean(props.tooltip) && (Boolean(addInfo) || isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
+        {isNotNullOrWhiteSpace(props.tooltip) && <div>{props.tooltip}</div>}
+        {(isNotNullOrWhiteSpace(props.tooltip) && (Boolean(addInfo) || isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
         {addInfo}
         {(Boolean(addInfo) && (isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
         {isNotNullOrWhiteSpace(inheritanceInfo1) && <div>{inheritanceInfo1}</div>}

@@ -19,7 +19,7 @@ export interface ButtonGroupSettingsEditorProps {
 }
 
 const ButtonGroupEditorHeader = ({ contextAccessor, level, parentItem }: ListEditorSectionRenderingArgs<ButtonGroupItemProps>): ReactNode => {
-  const { addItem, readOnly } = contextAccessor();
+  const { addItem, readOnly = false } = contextAccessor();
   const { styles } = useStyles();
 
   const onAddItemClick = (): void => {
@@ -50,7 +50,7 @@ const ButtonGroupEditorHeader = ({ contextAccessor, level, parentItem }: ListEdi
     ? parentItem
     : undefined;
 
-  return !Boolean(readOnly)
+  return !readOnly
     ? level === 1
       ? (
         <div className={styles.customActionButtons}>

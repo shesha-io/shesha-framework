@@ -55,9 +55,7 @@ const DefaultHorizontalLayout: FC<PropsWithChildren<IHorizontalLayoutProps>> = (
     if (!!isNotNullOrWhiteSpace(title)) document.title = title;
   }, [title]);
 
-  const hasHeading = useMemo(() => {
-    return Boolean(heading);
-  }, [heading]);
+  const hasHeading = Boolean(heading);
 
   const isFixedHeading = useMemo(() => {
     return fixHeading && ((isNotNullOrWhiteSpace(title) && showHeading) || Boolean(heading));

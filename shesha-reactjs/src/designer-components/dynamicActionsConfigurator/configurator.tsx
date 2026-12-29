@@ -50,7 +50,7 @@ export const DynamicActionsConfigurator: FC<IDynamicActionsConfiguratorProps> = 
       <Form.Item name="providerUid" label="">
         <ProviderSelector readOnly={readOnly} />
       </Form.Item>
-      {isDefined(selectedProvider) && Boolean(selectedProvider.hasArguments) && (
+      {isDefined(selectedProvider) && selectedProvider.hasArguments && (
         <Form.Item name="settings" label={null}>
           <ProviderSettingsEditor
             provider={selectedProvider}

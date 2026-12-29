@@ -32,7 +32,7 @@ export interface IDataContextManagerProps {
 const DataManagerAccessor: FC<PropsWithChildren<Omit<IDataContextManagerProps, 'id'>>> = ({ children }) => {
   const manager = useDataContextManager();
   useDataManagerRegister(manager);
-  return Boolean(children);
+  return children;
 };
 
 export const DataContextManager: FC<PropsWithChildren<IDataContextManagerProps>> = ({ id, children }) => {

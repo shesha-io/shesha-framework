@@ -492,7 +492,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
           minWidth: Boolean(columnItem.minWidth) ? columnItem.minWidth : undefined,
           maxWidth: Boolean(columnItem.maxWidth) ? columnItem.maxWidth : undefined,
           width: width,
-          disableSortBy: Boolean(!columnItem.isSortable || sortMode === 'strict'),
+          disableSortBy: !columnItem.isSortable || sortMode === 'strict',
           disableResizing: Boolean(strictWidth),
           Cell: cellRenderer,
           // custom props

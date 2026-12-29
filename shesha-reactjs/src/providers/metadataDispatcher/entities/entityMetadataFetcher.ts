@@ -114,11 +114,11 @@ export class EntityMetadataFetcher implements IEntityMetadataFetcher {
       // check if entity is cached
       const key = getEntityMetadataCacheKey(modelType as IEntityTypeIdentifier);
       const entity = await this.#cacheProvider.getCache(ENTITY_CACHE.ENTITIES).getItem<IEntityMetadata>(key);
-      if (Boolean(entity))
+      if (isDefined(entity))
         return true;
 
       // Check if entitty type exists in the types map
-      return Boolean(this.#typesMap.identifierExists(modelType as IEntityTypeIdentifier));
+      return this.#typesMap.identifierExists(modelType as IEntityTypeIdentifier);
     });
   };
 

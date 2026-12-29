@@ -12,7 +12,7 @@ const NodeOrFuncRenderer: FC<NodeOrFuncRendererProps> = ({ children }) => {
     ? children()
     : children;
 
-  if (!Boolean(value)) return Boolean(value);
+  if (!isDefined(value)) return value;
 
   const isRactArray = Array.isArray(value) && value.every((item) => !isDefined(item) || isValidElement<unknown>(item as unknown));
   const element = typeof value === 'object'

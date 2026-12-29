@@ -59,7 +59,7 @@ const ReadOnlyDisplayFormItem: FC<IReadOnlyDisplayFormItemProps> = <TValue = unk
 
   const renderValue = useMemo(() => {
     if (isDefined(render)) {
-      return typeof render === 'function' ? Boolean(render()) : render;
+      return typeof render === 'function' ? render() : render;
     }
 
     if (!isDefined(value) || (typeof (value) === "string" && isNullOrWhiteSpace(value)))
@@ -142,7 +142,7 @@ const ReadOnlyDisplayFormItem: FC<IReadOnlyDisplayFormItemProps> = <TValue = unk
           ? (value as ISelectOption[]).filter(isDefined)
           : undefined;
         if (isDefined(typedValue)) {
-          const values = typedValue.map(({ label }) => Boolean(label));
+          const values = typedValue.map(({ label }) => label);
 
           return dropdownDisplayMode === 'raw'
             ? <InputField className={styles.inputField} style={style} value={values.join(', ')} />

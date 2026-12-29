@@ -32,10 +32,10 @@ export const ButtonGroupListItem: FC<IButtonGroupListItemProps> = ({ item, onCha
         item={item}
         containerRendering={(args) => {
           return isDefined(nestedRenderer)
-            ? Boolean(nestedRenderer({
+            ? nestedRenderer({
               ...args,
               initNewItem: initNewItem,
-            }))
+            })
             : undefined;
         }}
       />

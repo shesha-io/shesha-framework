@@ -209,7 +209,7 @@ export interface IApplicationContext<Value extends object = object> {
   test?: { getArguments: (args: Array<object> | object) => unknown[] };
 }
 
-export const isApplicationContext = (obj: object): obj is IApplicationContext => Boolean(obj) && 'data' in obj && 'contexts' in obj && 'application' in obj && 'form' in obj;
+export const isApplicationContext = (obj: object): obj is IApplicationContext => isDefined(obj) && 'data' in obj && 'contexts' in obj && 'application' in obj && 'form' in obj;
 
 export type GetAvailableConstantsDataArgs<TValues extends object = object> = {
   topContextId?: string;
@@ -1340,7 +1340,7 @@ export const getComponentsFromMarkup = (markup: FormMarkup): IConfigurableFormCo
 };
 
 export const getFromSettingsFromMarkup = (markup: FormMarkup): IFormSettings => {
-  return Array.isArray(markup) || !Boolean(markup)
+  return Array.isArray(markup) || !isDefined(markup)
     ? DEFAULT_FORM_SETTINGS
     : (markup as FormMarkupWithSettings).formSettings;
 };
@@ -1930,7 +1930,7 @@ export const recursiveEvaluator = <TArguments = ActionParametersDictionary>(
   argumentsConfiguration: TArguments,
   evaluationContext: EvaluationContext,
 ): Promise<TArguments | undefined> => {
-  if (!Boolean(argumentsConfiguration)) return Promise.resolve(undefined);
+  if (!isDefined(argumentsConfiguration)) return Promise.resolve(undefined);
 
   return new Promise<TArguments>((resolve) => {
     const evaluated = evaluateRecursive(argumentsConfiguration, evaluationContext);
