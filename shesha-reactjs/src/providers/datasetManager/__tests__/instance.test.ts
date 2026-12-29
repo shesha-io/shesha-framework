@@ -134,6 +134,53 @@ describe('DatasetManagerInstance', () => {
     });
   });
 
+  describe('scoped lookup and notifications', () => {
+    it('resolves repeated table IDs inside each form and avoids ambiguous fallback', () => {
+      const root = new DatasetManagerInstance('root');
+      const first = new DatasetManagerInstance('first', root);
+      const second = new DatasetManagerInstance('second', root);
+      root.registerManagerOnce(first);
+      root.registerManagerOnce(second);
+      const firstTable = makePayload('table');
+      const secondTable = makePayload('table');
+      first.registerDatasetOnce(firstTable);
+      second.registerDatasetOnce(secondTable);
+
+      expect(first.getDataset('table')?.dataset).toBe(firstTable.dataset);
+      expect(second.getDataset('table')?.dataset).toBe(secondTable.dataset);
+      expect(root.getDataset('table')).toBeUndefined();
+    });
+
+    it('updates a child subscriber on ancestor registration and removal', () => {
+      const root = new DatasetManagerInstance('root');
+      const child = new DatasetManagerInstance('child', root);
+      const table = makePayload('table');
+      const lookup = vi.fn(() => child.getDataset('table')?.dataset);
+      child.subscribe('table', lookup);
+
+      root.registerDatasetOnce(table);
+      root.unregisterDataset(table);
+
+      expect(lookup.mock.results.map(({ value }) => value)).toEqual([table.dataset, undefined]);
+    });
+
+    it('updates other scopes when attaching or removing a manager with a dataset', () => {
+      const root = new DatasetManagerInstance('root');
+      const first = new DatasetManagerInstance('first', root);
+      const second = new DatasetManagerInstance('second', root);
+      root.registerManagerOnce(first);
+      const table = makePayload('table');
+      second.registerDatasetOnce(table);
+      const lookup = vi.fn(() => first.getDataset('table')?.dataset);
+      first.subscribe('table', lookup);
+
+      root.registerManagerOnce(second);
+      root.unregisterManager(second);
+
+      expect(lookup.mock.results.map(({ value }) => value)).toEqual([table.dataset, undefined]);
+    });
+  });
+
   describe('managers', () => {
     it('registers a child manager once and ignores duplicates by id', () => {
       const parent = new DatasetManagerInstance('parent');

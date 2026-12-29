@@ -34,15 +34,14 @@ import { ITableContextBaseProps } from '../tableContext/models';
 import { App } from 'antd';
 import { DataTypes, IModelMetadata } from '@/interfaces';
 import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
-import { useEffectOnce } from '@/hooks/useEffectOnce';
+import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
+import { isEqual } from 'lodash';
 import { ModalFunc } from 'antd/lib/modal/confirm';
 
 export const ROW_EVENT_ACTION_PROPERTIES = [
   'onRowClick', 'onRowDoubleClick', 'onRowHover', 'onRowSelect', 'onSelectionChange',
   'onRowSaveSuccessAction', 'onRowDeleteSuccessAction', 'dblClickActionConfiguration',
 ];
-
-let initializeModalInstance: ReturnType<ModalFunc> | undefined;
 
 const TableComponent: TableComponentDefinition = {
   type: 'datatable',
@@ -60,47 +59,74 @@ const TableComponent: TableComponentDefinition = {
     const { modal, message } = App.useApp();
     const metadataDispatcher = useMetadataDispatcher();
 
-    const cancelF = (): Promise<void> => designer.updateComponent({ componentId: model.id, updater: () => ({ ...model, initilaizeModel: undefined }) });
-    const configureF = (metadata: IModelMetadata): Promise<void> => {
-      try {
-        return calculateDefaultColumns(metadata).then((defaultColumns) => {
-          if (defaultColumns.length > 0) {
-            return designer.updateComponent({ componentId: model.id, updater: (model) => ({ ...model, items: defaultColumns }) });
-          }
-          return Promise.resolve();
-        });
-      } catch {
-        message.error('Failed to auto configure columns');
-        return Promise.reject();
-      }
-    };
+    const { id, entityType, items } = model;
+    useDeepCompareEffect(() => {
+      let active = true;
+      let initializeModalInstance: ReturnType<ModalFunc> | undefined;
 
-    useEffectOnce(() => {
-      if (!isEntityTypeIdEmpty(model.entityType)) {
-        void metadataDispatcher.getMetadata({ modelType: model.entityType, dataType: DataTypes.entityReference }).then((metadata) => {
-          if (!isDefined(initializeModalInstance) && isDefined(metadata)) {
-            if (!isNonEmptyArray(model.items))
-              return configureF(metadata);
-            initializeModalInstance = modal.confirm({
-              title: 'Initialize Datatable',
-              content: 'Do you want to auto configure columns?',
-              okText: 'Yes',
-              cancelText: 'No',
-              okButtonProps: { type: 'primary', danger: true },
-              onCancel: () => cancelF(),
-              onOk: () => configureF(metadata),
-            });
-            return Promise.resolve();
-          }
-        });
-      } else {
-        void cancelF();
-      }
-      return () => {
-        initializeModalInstance?.destroy();
-        initializeModalInstance = undefined;
+      const isCurrent = (): boolean => {
+        const current = designer.state.formFlatMarkup.allComponents[id] as ITableComponentProps | undefined;
+        return active && isDefined(current) && isEqual(current.entityType, entityType);
       };
-    });
+
+      const configure = async (metadata: IModelMetadata): Promise<void> => {
+        const defaultColumns = await calculateDefaultColumns(metadata);
+        if (isCurrent() && defaultColumns.length > 0) {
+          await designer.updateComponent<ITableComponentProps>({
+            componentId: id,
+            updater: (current) => active && isEqual(current.entityType, entityType)
+              ? { ...current, items: defaultColumns }
+              : current,
+          });
+        }
+      };
+
+      const cancel = async (): Promise<void> => {
+        if (isCurrent()) {
+          await designer.updateComponent<ITableComponentProps>({
+            componentId: id,
+            updater: (current) => active && isEqual(current.entityType, entityType)
+              ? { ...current, initilaizeModel: undefined }
+              : current,
+          });
+        }
+      };
+
+      const showError = (): void => {
+        if (active) void message.error('Failed to auto configure columns');
+      };
+
+      if (isEntityTypeIdEmpty(entityType)) {
+        void cancel().catch(showError);
+      } else {
+        void metadataDispatcher.getMetadata({ modelType: entityType, dataType: DataTypes.entityReference }).then(async (metadata) => {
+          if (!isCurrent() || !isDefined(metadata)) return;
+          if (!isNonEmptyArray(items)) {
+            await configure(metadata);
+            return;
+          }
+
+          initializeModalInstance = modal.confirm({
+            title: 'Initialize Datatable',
+            content: 'Do you want to auto configure columns?',
+            okText: 'Yes',
+            cancelText: 'No',
+            okButtonProps: { type: 'primary', danger: true },
+            onCancel: cancel,
+            onOk: () => configure(metadata).catch((error) => {
+              showError();
+              throw error;
+            }),
+          });
+        }).catch(showError);
+      }
+
+      return () => {
+        active = false;
+        initializeModalInstance?.destroy();
+      };
+      // Initialize for entity changes; edits to columns must not reopen the modal.
+    }, [id, entityType, metadataDispatcher]);
 
     return <></>;
   },

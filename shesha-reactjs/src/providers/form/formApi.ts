@@ -1,3 +1,4 @@
+import { FormApi } from "@/componentsApi/form";
 import { ISetFormDataPayload } from "./contexts";
 import { FormInstance } from "antd";
 import { FormMode, IAjaxResponseBase, IErrorInfo, IModelMetadata } from "@/interfaces";
@@ -27,7 +28,7 @@ interface IFormSettings {
 /**
  * Form instance API
  */
-export interface IFormApi<Values extends object = object> {
+export interface IFormApi<Values extends object = object> extends FormApi<Values> {
   /**
    * Set fields value
    * @param values

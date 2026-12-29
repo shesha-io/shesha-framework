@@ -64,5 +64,8 @@ describe('data table context registration', () => {
     // the context must expose the new state, not the snapshot taken when the binder mounted -
     // scripts read the selection through it (`contexts.<name>.selectedRow`)
     await waitFor(() => expect(lastBinding().data.selectedRow?.id).toBe('row-1'));
+
+    act(() => api.setRowData(0, { id: 'replacement' }));
+    expect(lastBinding().data.selectedRow).toEqual({ id: 'replacement', index: 0, row: { id: 'replacement' } });
   });
 });

@@ -11,7 +11,7 @@ import { CustomErrorBoundary } from '@/components/customErrorBoundary';
 import { DEFAULT_FORM_SETTINGS, FormItemProvider, IConfigurableFormComponent, useForm } from '@/providers';
 import { upgradeComponent } from '@/providers/form/utils';
 import { IColumnEditorProps, standardCellComponentTypes } from '@/providers/datatableColumnsConfigurator/models';
-import { IComponentWrapperProps, IConfigurableCellProps, IDataCellProps } from './interfaces';
+import { IComponentWrapperProps, ICommonCellProps, IConfigurableCellProps, IDataCellProps } from './interfaces';
 import { ITableDataColumn } from '@/providers/dataTable/interfaces';
 import { MultivalueReferenceListCell } from './default/multivalueReferenceListCell';
 import { ReferenceListCell } from './default/referenceListCell';
@@ -27,11 +27,11 @@ import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getNumberOrUndefined } from '@/utils/string';
 import { IPropertyMetadata, IToolboxComponent } from '@/interfaces';
 
-export const DefaultDataDisplayCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V>): ReactNode => {
+export const DefaultDataDisplayCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V> & { useFormValueFallback?: boolean }): ReactNode => {
   const { columnConfig } = props;
   const { form } = useForm();
   const value = props.value ??
-    (!isNullOrWhiteSpace(columnConfig.propertyName) && isDefined(form)
+    (props.useFormValueFallback !== false && !isNullOrWhiteSpace(columnConfig.propertyName) && isDefined(form)
       ? form.getFieldValue(columnConfig.propertyName.split('.')) as unknown
       : undefined);
 
@@ -176,7 +176,7 @@ export const CreateDataCell = (props: IConfigurableCellProps<ITableDataColumn>):
     : undefined;
 };
 
-const ReadDataCell = <D extends object = object, V = number>(props: IDataCellProps<D, V>): ReactNode => {
+const ReadDataCell = <D extends object = object, V = number>(props: ICommonCellProps<ITableDataColumn, D, V>): ReactNode => {
   const { columnConfig, propertyMeta, row } = props;
   const customComponent = columnConfig.displayComponent;
 
@@ -209,7 +209,7 @@ const UpdateDataCell = <D extends object = object, V = number>(props: IDataCellP
     : <DefaultDataDisplayCell {...props} />;
 };
 
-const DataCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V>): ReactNode => {
+const DataCell = <D extends object = object, V = unknown>(props: ICommonCellProps<ITableDataColumn, D, V>): ReactNode => {
   const { mode } = useCrud();
 
   switch (mode) {

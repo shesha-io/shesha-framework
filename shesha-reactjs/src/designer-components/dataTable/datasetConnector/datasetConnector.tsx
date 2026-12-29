@@ -54,7 +54,7 @@ const DatasetConnectorInner: FC<IDatasetConnectorInnerProps> = ({ registerCrud, 
 export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConnectorRegisterActions> = (props) => {
   const { id, datasetId, registerActions } = props;
   // Dataset store provides the selected row, model metadata and CRUD callbacks.
-  const store = useDataset(datasetId);
+  const store = useDataset<ITableRowData>(datasetId);
   useDatasetInstanceSubscription(store as IDatasetInstance | undefined, 'crud');
 
   const flatComponents = useDataSetConnectorComponents(id);
@@ -160,7 +160,8 @@ export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConn
     // (data + mode) whenever a different row is selected.
     <CrudProvider
       key={store?.selectedRow?.index}
-      isNewObject={isDefined(store?.selectedRow)}
+      dataset={store}
+      isNewObject={!isDefined(store?.selectedRow)}
       data={store?.selectedRow?.row ?? {} as ITableRowData}
       allowEdit={true}
       creater={creater}

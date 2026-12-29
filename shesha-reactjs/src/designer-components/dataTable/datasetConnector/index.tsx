@@ -8,56 +8,64 @@ import { DatasetConnector } from './datasetConnector';
 import { IDatasetConnectorComponentProps, IDatasetConnectorRegisterActionsPayload } from './model';
 import ComponentsContainer from '@/components/formDesigner/containers/componentsContainer';
 import ContainerComponent from '@/designer-components/container/containerComponent';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { isDefined, isNullOrWhiteSpace } from '@/utils';
-import { isCalculatedColumn, ITableCalculatedColumn } from '@/providers/dataTable/interfaces';
+import { useCallback, useRef, useState } from 'react';
+import { isNullOrWhiteSpace } from '@/utils';
+import { isCalculatedColumn, isDataColumn, ITableDataColumn } from '@/providers/dataTable/interfaces';
 import { DataTableFullInstance } from '@/providers/dataTable/contexts';
-import { IMetadataDispatcher } from '@/providers/metadataDispatcher/contexts';
-import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
+import { getEntityTypeIdentifier, isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 
-const registerCalcModel = (
-  store: DataTableFullInstance<object>,
-  metadataDispatcher: IMetadataDispatcher,
-  setModelType: (modelType: string) => void,
-): void => {
-  const newModelType = `${store.modelType}_calculated`;
-  const calculatedColumns = store.columns.filter((x) => isCalculatedColumn(x) && !isNullOrWhiteSpace(x.propertyName));
+import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 
-  if (!isEntityTypeIdEmpty(store.modelType) && calculatedColumns.length > 0) {
-    void metadataDispatcher.getMetadata({ modelType: store.modelType, dataType: DataTypes.entityReference })
-      .then((metadata) => {
-        const calculatedProps: IPropertyMetadata[] = calculatedColumns.map((p: ITableCalculatedColumn) => ({
-          path: p.propertyName ?? '',
-          dataType: DataTypes.string,
-          label: p.caption,
-        }));
-        if (isDefined(metadata?.properties)) {
-          if (Array.isArray(metadata.properties)) {
-            const md = { ...metadata, properties: [...metadata.properties, ...calculatedProps] };
-            metadataDispatcher.registerModel(newModelType, Promise.resolve(md));
-            setModelType(newModelType);
-          } else {
-            void metadata.properties().then((props) => {
-              const md = { ...metadata, properties: [...props, ...calculatedProps] };
-              metadataDispatcher.registerModel(newModelType, Promise.resolve(md));
-              setModelType(newModelType);
-            });
-          }
-        }
-      });
-  }
+const useConnectorModelType = (store: DataTableFullInstance | undefined, enabled = true): DataTableFullInstance['modelType'] => {
+  const metadataDispatcher = useMetadataDispatcher();
+  const entityType = store?.modelType;
+  const hasEntityType = !isEntityTypeIdEmpty(entityType);
+  const properties: IPropertyMetadata[] = (store?.columns ?? [])
+    .filter((column): column is ITableDataColumn => hasEntityType
+      ? isCalculatedColumn(column) && !isNullOrWhiteSpace(column.propertyName)
+      : isCalculatedColumn(column) || isDataColumn(column))
+    .map((column) => ({
+      path: column.propertyName ?? '',
+      dataType: DataTypes.string,
+      label: column.caption,
+    }));
+  const entity = hasEntityType ? getEntityTypeIdentifier(entityType) : undefined;
+  const schemaKey = enabled && properties.length > 0
+    ? `calculated:${JSON.stringify([entity?.module, entity?.name, properties])}`
+    : undefined;
+  const [registeredKey, setRegisteredKey] = useState<string>();
 
-  if (isEntityTypeIdEmpty(store.modelType) && store.columns.length > 0) {
-    const newProps: IPropertyMetadata[] = store.columns.filter((x) => x.columnType === 'calculated' || x.columnType === 'data')
-      .map((p: ITableCalculatedColumn) => ({
-        path: p.propertyName ?? '',
-        dataType: DataTypes.string,
-        label: p.caption,
-      }));
-    const md: IObjectMetadata = { properties: [...newProps], dataType: DataTypes.object };
-    metadataDispatcher.registerModel(newModelType, Promise.resolve(md));
-    setModelType(newModelType);
-  }
+  useDeepCompareEffect(() => {
+    if (schemaKey === undefined) return;
+
+    let cancelled = false;
+    const register = async (): Promise<void> => {
+      const metadata = hasEntityType
+        ? await metadataDispatcher.getMetadata({ modelType: entityType, dataType: DataTypes.entityReference })
+        : undefined;
+      if (hasEntityType && !metadata?.properties) return;
+
+      const baseProperties = typeof metadata?.properties === 'function' ? await metadata.properties() : metadata?.properties ?? [];
+      if (cancelled) return;
+
+      const model: IObjectMetadata = {
+        dataType: DataTypes.object,
+        ...metadata,
+        properties: [...baseProperties, ...properties],
+      };
+      metadataDispatcher.registerModel(schemaKey, Promise.resolve(model));
+      setRegisteredKey(schemaKey);
+    };
+
+    void register().catch((error) => {
+      if (!cancelled) console.error('Failed to load dataset connector metadata', error);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [metadataDispatcher, entityType, schemaKey, properties, hasEntityType]);
+
+  return registeredKey === schemaKey ? registeredKey ?? entityType : entityType;
 };
 
 const DatasetConnectorComponent: IToolboxComponent<IDatasetConnectorComponentProps> = {
@@ -69,13 +77,7 @@ const DatasetConnectorComponent: IToolboxComponent<IDatasetConnectorComponentPro
   icon: <CodeOutlined />,
   getWrapperStyle: (model) => getFullSizeWrapperDesignerStyle(model),
   useSettingsWrapper: ({ model, children }) => {
-    const store = useDataset(model.datasetId);
-    const metadataDispatcher = useMetadataDispatcher();
-    const [modelType, setModelType] = useState(store?.modelType);
-
-    useEffect(() => {
-      if (isDefined(store)) registerCalcModel(store, metadataDispatcher, setModelType);
-    }, [metadataDispatcher, store, store?.modelType]);
+    const modelType = useConnectorModelType(useDataset(model.datasetId));
 
     return <MetadataProvider modelType={modelType} id={model.id}>{children}</MetadataProvider>;
   },
@@ -84,14 +86,7 @@ const DatasetConnectorComponent: IToolboxComponent<IDatasetConnectorComponentPro
     const owner = componentName ?? 'DatasetConnector';
     const actions = useRef<IDatasetConnectorRegisterActionsPayload | undefined>(undefined);
 
-    const store = useDataset(model.datasetId);
-    const metadataDispatcher = useMetadataDispatcher();
-    const [modelType, setModelType] = useState(store?.modelType);
-
-    useEffect(() => {
-      if (form.formMode !== 'designer' && isDefined(store))
-        registerCalcModel(store, metadataDispatcher, setModelType);
-    }, [metadataDispatcher, store?.modelType, form.formMode, store]);
+    const modelType = useConnectorModelType(useDataset(model.datasetId), form.formMode !== 'designer');
 
     useConfigurableAction({ name: "Start create", owner: owner, ownerUid: id, hasArguments: false,
       executer: () => actions.current?.create() ?? Promise.reject(),

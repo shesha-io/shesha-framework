@@ -209,6 +209,8 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
       const changed = !isEqual(existingContext, newCtx);
       if (changed) {
         this.contexts[payload.id] = newCtx;
+        if (existingContext.hidden !== newCtx.hidden)
+          this.getRoot()?.onChangeContextData();
       }
     }
   };

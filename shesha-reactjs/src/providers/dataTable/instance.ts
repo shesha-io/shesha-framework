@@ -708,8 +708,8 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
 
       const newState = { ...state, tableData: newData };
 
-      if (this.state.selectedRow?.index === rowIndex)
-        newState.selectedRow = { ...state.selectedRow, row: rowData };
+      if (state.selectedRow?.index === rowIndex)
+        newState.selectedRow = { ...state.selectedRow, id: rowData.id, row: rowData };
 
       return newState;
     });

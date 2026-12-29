@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useSyncExternalStore } from "react";
 import { IDatasetManagerFullInstance, IRegisterDatasetPayload } from "./models";
 import { DatasetManagerContext } from ".";
 import { useEffectOnce } from "@/hooks/useEffectOnce";
@@ -8,17 +8,18 @@ import { isDefined, isNullOrWhiteSpace } from "@/utils";
 
 export const useDatasetManagerOrUndefined = (): IDatasetManagerFullInstance | undefined => useContext(DatasetManagerContext);
 
-export const useDataset = (datasetId: string | undefined): DataTableFullInstance | undefined => {
+export const useDataset = <TData extends object = object>(datasetId: string | undefined): DataTableFullInstance<TData> | undefined => {
   const manager = useDatasetManagerOrUndefined();
-  const dataset = !isNullOrWhiteSpace(datasetId) ? manager?.getDataset(datasetId)?.dataset : undefined;
-
-  const [,forceUpdate] = useState({});
-  useEffect(() => {
-    return !isNullOrWhiteSpace(datasetId) ? manager?.subscribe(datasetId, () => forceUpdate({})) : undefined;
-  }, [datasetId, manager]);
+  const subscribe = useCallback((callback: () => void) =>
+    (!isNullOrWhiteSpace(datasetId) ? manager?.subscribe(datasetId, callback) : undefined) ?? (() => {}),
+  [datasetId, manager]);
+  const getSnapshot = useCallback(() =>
+    !isNullOrWhiteSpace(datasetId) ? manager?.getDataset(datasetId)?.dataset : undefined,
+  [datasetId, manager]);
+  const dataset = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useDatasetInstanceSubscription(dataset, 'data');
-  return isDefined(dataset) ? { ...dataset, ...dataset.state } as DataTableFullInstance : undefined;
+  return isDefined(dataset) ? { ...dataset, ...dataset.state } as DataTableFullInstance<TData> : undefined;
 };
 
 export const useDatasetManagerRegister = (payload: IDatasetManagerFullInstance): void => {

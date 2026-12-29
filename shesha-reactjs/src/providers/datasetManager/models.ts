@@ -29,6 +29,7 @@ interface IDatasetManagerState {
 }
 
 interface IDatasetManagerActions {
+  notifySubscribers: (ids: string[]) => void;
   subscribe: (type: string, callback: () => void) => () => void;
   registerManagerOnce: (payload: IDatasetManagerFullInstance) => void;
   unregisterManager: (payload: IDatasetManagerFullInstance) => void;

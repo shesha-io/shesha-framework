@@ -23,14 +23,20 @@ export class DatasetManagerInstance implements IDatasetManagerFullInstance {
     this.#subscriptionManager = new SubscriptionManager<string, void>();
   }
 
-  notifySubscribers = (ids: string[]): void => this.#subscriptionManager.notifySubscribers(ids);
+  notifySubscribers = (ids: string[]): void => {
+    if (this.parent)
+      this.parent.notifySubscribers(ids);
+    else
+      this.#subscriptionManager.notifySubscribers(ids);
+  };
 
-  subscribe = (type: string, callback: () => void): () => void => this.#subscriptionManager.subscribe(type, callback);
+  subscribe = (type: string, callback: () => void): () => void =>
+    this.parent ? this.parent.subscribe(type, callback) : this.#subscriptionManager.subscribe(type, callback);
 
   registerManagerOnce = (payload: IDatasetManagerFullInstance): void => {
     if (!this.managers.find((x) => x.id === payload.id)) {
       this.managers.push(payload);
-      // this.forceUpdate?.();
+      this.notifySubscribers(payload.getLocalDatasets('full').map(({ id }) => id));
     }
   };
 
@@ -38,6 +44,7 @@ export class DatasetManagerInstance implements IDatasetManagerFullInstance {
     const manager = this.managers.find((x) => x.id === payload.id);
     if (manager) {
       this.managers.splice(this.managers.indexOf(manager), 1);
+      this.notifySubscribers(manager.getLocalDatasets('full').map(({ id }) => id));
     }
   };
 
@@ -49,9 +56,10 @@ export class DatasetManagerInstance implements IDatasetManagerFullInstance {
   };
 
   unregisterDataset = (payload: IRegisterDatasetPayload): void => {
-    if (isDefined(this.datasets[payload.id]))
+    if (isDefined(this.datasets[payload.id])) {
       delete this.datasets[payload.id];
-    this.notifySubscribers([payload.id]);
+      this.notifySubscribers([payload.id]);
+    }
   };
 
   getLocalDatasets = (topId: DatasetTopLevels): IDatasetDescriptor[] => {
@@ -71,13 +79,29 @@ export class DatasetManagerInstance implements IDatasetManagerFullInstance {
   };
 
   getDatasets = (): IDatasetDescriptor[] => {
-    let root = { ...this } as IDatasetManagerFullInstance;
+    if (!this.parent) return this.getLocalDatasets('full');
+    let root = this.parent;
     while (isDefined(root.parent)) root = root.parent;
     return root.getLocalDatasets('full');
   };
 
   getDataset = (id: string): IDatasetDescriptor | undefined => {
-    return this.getDatasets().find((x) => x.id === id);
+    // Prefer the requesting form and its ancestors over other form instances.
+    const own = this.getLocalDatasets('all').find((x) => x.id === id);
+    if (own) return own;
+
+    for (let scope = this.parent; scope; scope = scope.parent) {
+      const local = scope.getLocalDatasets('all').find((x) => x.id === id);
+      if (local) return local;
+    }
+
+    const descendants = this.getLocalDatasets('full').filter((x) => x.id === id);
+    if (descendants.length > 0)
+      return descendants.length === 1 ? descendants[0] : undefined;
+
+    // Keep cross-form lookup for IDs that resolve unambiguously.
+    const matches = this.getDatasets().filter((x) => x.id === id);
+    return matches.length === 1 ? matches[0] : undefined;
   };
 
   getParent = (): IDatasetManagerFullInstance | undefined => {

@@ -18,7 +18,8 @@ export interface ICommonCellProps<TConfig extends ITableColumn, D extends object
   extends CellProps<D, V>,
   IConfigurableCellProps<TConfig> { }
 
-export type IDataCellProps<D extends object = object, V = unknown> = ICommonCellProps<ITableDataColumn, D, V>;
+export type IDataCellProps<D extends object = object, V = unknown> =
+  IConfigurableCellProps<ITableDataColumn> & Partial<CellProps<D, V>>;
 
 export interface ICalcCellProps<D extends object = object, V = unknown> extends IDataCellProps<D, V> {
   calcExpression?: string | undefined;

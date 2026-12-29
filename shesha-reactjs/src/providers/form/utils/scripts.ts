@@ -6,7 +6,7 @@ export interface IExpressionExecuterArguments {
 
 type FunctionWithArgs<TArgs, TResult> = (args: TArgs) => TResult;
 
-export function executeScriptSync<TResult, TArgs = unknown>(expression: string, context: TArgs): TResult | undefined {
+export function executeScriptSync<TResult, TArgs = unknown>(expression: string, context: TArgs, onError?: () => TResult): TResult | undefined {
   if (!expression) throw new Error('Expression must be defined');
 
   const functionBody = `
@@ -22,7 +22,7 @@ export function executeScriptSync<TResult, TArgs = unknown>(expression: string, 
   } catch (error) {
     // console.error(`executeScriptSync error: ${functionBody}:`, error);
     console.error('executeScriptSync error:', error);
-    return undefined;
+    return onError?.();
   }
 };
 

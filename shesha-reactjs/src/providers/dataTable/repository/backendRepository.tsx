@@ -384,5 +384,5 @@ export const BackendDataSourceTable: FC<IHasEntityDataSourceConfig & PropsWithCh
 
   const repository = useBackendRepository({ entityType, getListUrl: getDataPath ?? "" });
 
-  return <DataTableProviderWithRepository key={userConfigId} {...restProps} repository={repository} />;
+  return <DataTableProviderWithRepository key={userConfigId} userConfigId={userConfigId} {...restProps} repository={repository} />;
 };

@@ -105,10 +105,14 @@ interface SelectionActions {
 interface SortingActions {
   /** Sort table */
   sort: (sorting: SortingRule[]) => void;
+  /** @deprecated Use sort. */
+  onSort: SortingActions['sort'];
 };
 interface GroupingActions {
   /** Group table */
   group: (grouping: ISortingItem[]) => void;
+  /** @deprecated Use group. */
+  onGroup: GroupingActions['group'];
 };
 
 interface DataActions {
@@ -140,7 +144,7 @@ export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionA
   /** Selected page size */
   readonly selectedPageSize?: number;
   /** Current page number */
-  readonly currentPage?: number;
+  currentPage?: number;
   /** Total number of pages */
   readonly totalPages?: number;
   /** Total number of rows */
@@ -149,12 +153,12 @@ export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionA
   readonly totalRowsBeforeFilter?: number;
 
   /** Quick search string */
-  readonly quickSearch?: string;
+  quickSearch?: string;
   /** User sorting */
   readonly userSorting?: SortingRule[];
 
   /** Rows grouping */
-  readonly grouping?: GroupingItem[];
+  grouping?: GroupingItem[];
 
   /** Advanced filter: applied values */
   readonly tableFilter?: ITableFilter[];

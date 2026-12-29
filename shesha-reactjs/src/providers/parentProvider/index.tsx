@@ -15,6 +15,7 @@ import ComponentApiProvider from "../componentApi/provider";
 import { IComponentApi } from "../componentApi/model";
 import { firstNonEmptyString } from "@/utils/string";
 import { FormFlatMarkupProvider } from "../form/providers/formMarkupProvider";
+import { ConfigurableActionDispatcherProvider } from "../configurableActionsDispatcher";
 import { DatasetManager } from "../datasetManager";
 
 export interface IParentProviderStateContext<Values extends object = object> {
@@ -125,11 +126,13 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
             <ComponentApiProvider id={apiId} instance={componentApi}>
               <ValidateProvider>
                 <DataContextManager id={id}>
-                  <FormFlatMarkupProvider markup={formFlatMarkupLocal ?? { allComponents: {}, componentRelations: {}, parents: {} }}>
-                    {addContext && contextProps
-                      ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
-                      : children}
-                  </FormFlatMarkupProvider>
+                  <ConfigurableActionDispatcherProvider>
+                    <FormFlatMarkupProvider markup={formFlatMarkupLocal ?? { allComponents: {}, componentRelations: {}, parents: {} }}>
+                      {addContext && contextProps
+                        ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
+                        : children}
+                    </FormFlatMarkupProvider>
+                  </ConfigurableActionDispatcherProvider>
                 </DataContextManager>
               </ValidateProvider>
             </ComponentApiProvider>

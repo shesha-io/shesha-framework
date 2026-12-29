@@ -2,6 +2,7 @@ import { FCUnwrapped, useComponentValidation, useDataTableStoreOrUndefined, useM
 import { ITableComponentProps } from "./models";
 import { isDefined, isNullOrWhiteSpace } from "@/utils";
 import { useMemo } from "react";
+import { isEqual } from "lodash";
 import { collectMetadataPropertyPaths, flattenConfiguredColumns, getDataColumnAccessor } from "./utils";
 import { isPropertiesArray } from "@/interfaces";
 import { ColumnsItemProps } from "@/providers/datatableColumnsConfigurator/models";
@@ -13,6 +14,7 @@ import { TableWrapper } from "./tableWrapper";
 import { BackendRepositoryType } from "@/providers/dataTable/repository/backendRepository";
 import { useDataset, useDatasetSubscription } from "@/providers/dataTable/hooks";
 
+import formApiCode from "../../../componentsApi/form.ts?raw";
 import apiCode from "../../../componentsApi/dataTableApi.ts?raw";
 
 const columnsMismatchError = 'CONFIGURATION ERROR: The DataTable columns do not match the data source. Please change the columns configured to suit your data source.';
@@ -27,18 +29,27 @@ const TableComponentFactory: React.FC<{ model: ITableComponentProps; columnsMism
   } = store;
 
   useComponentApi<DataTableApi>({ model, typeName: 'DataTableApi',
-    typeDefinition: { typeName: 'DataTableApi', files: [{ content: apiCode, fileName: 'apis/dataTableApi.ts' }] },
-    api: { refreshTable, exportToExcel, changeQuickSearch, performQuickSearch, toggleAdvancedFilter, setRowData, group, sort, changeSelectedIds, clearSelectedRow, setCurrentPage, changePageSize },
+    typeDefinition: { typeName: 'DataTableApi', files: [
+      { content: apiCode, fileName: 'apis/dataTable/dataTableApi.ts' },
+      { content: formApiCode, fileName: 'apis/dataTable/form.ts' },
+    ] },
+    api: { refreshTable, exportToExcel, changeQuickSearch, performQuickSearch, toggleAdvancedFilter, setRowData, group, sort, onGroup: group, onSort: sort, changeSelectedIds, clearSelectedRow, setCurrentPage, changePageSize },
     properties: [
       { name: 'tableData', getter: () => store.state.tableData },
       { name: 'selectedPageSize', getter: () => store.state.selectedPageSize },
-      { name: 'currentPage', getter: () => store.state.currentPage },
+      { name: 'currentPage', getter: () => store.state.currentPage, setter: (value) => {
+        if (isDefined(value) && value !== store.state.currentPage) void store.setCurrentPage(value);
+      } },
       { name: 'totalPages', getter: () => store.state.totalPages },
       { name: 'totalRows', getter: () => store.state.totalRows },
       { name: 'totalRowsBeforeFilter', getter: () => store.state.totalRowsBeforeFilter },
-      { name: 'quickSearch', getter: () => store.state.quickSearch },
+      { name: 'quickSearch', getter: () => store.state.quickSearch, setter: (value) => {
+        if (isDefined(value) && value !== store.state.quickSearch) void store.changeQuickSearch(value);
+      } },
       { name: 'userSorting', getter: () => store.state.userSorting },
-      { name: 'grouping', getter: () => store.state.grouping },
+      { name: 'grouping', getter: () => store.state.grouping, setter: (value) => {
+        if (isDefined(value) && !isEqual(value, store.state.grouping)) void store.onGroup(value);
+      } },
       { name: 'tableFilter', getter: () => store.state.tableFilter },
       { name: 'selectedStoredFilterIds', getter: () => store.state.selectedStoredFilterIds },
       { name: 'selectedRow', getter: () => store.state.selectedRow },
