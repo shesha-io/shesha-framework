@@ -2,8 +2,10 @@ import { FC } from 'react';
 import { DataLoadingErrorRenderProps } from './models';
 import { Result } from 'antd';
 import { ValidationErrors } from '../validationErrors';
+import { isDefined } from '@/utils/nullables';
+
 export const DataLoadingError: FC<DataLoadingErrorRenderProps> = ({ dataLoadingState }) => {
-  if (!dataLoadingState.error)
+  if (!isDefined(dataLoadingState.error))
     return null;
 
   const { code } = dataLoadingState.error;

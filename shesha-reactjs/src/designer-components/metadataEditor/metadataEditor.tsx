@@ -38,9 +38,9 @@ export const MetadataEditor: FC<IMetadataEditorProps> = (props) => {
           onClick={() => setModalVisible(true)}
           size="small"
         >
-          {readOnly ? 'View Code' : hasValue ? 'Edit' : 'Create'}
+          {readOnly === true ? 'View Code' : hasValue ? 'Edit' : 'Create'}
         </Button>
-        <Show when={hasValue && !readOnly}>
+        <Show when={hasValue && !(readOnly === true)}>
           <Button
             type="primary"
             size="small"

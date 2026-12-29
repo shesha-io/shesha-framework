@@ -17,7 +17,7 @@ export const defaultStyles = (prev?: ICustomLayoutComponentProps): IStyleValue &
     noDefaultStyling,
     gridColumnsCount,
     gap,
-  } = prev || {};
+  } = prev ?? ({});
 
   return {
     background: { type: 'color', color: '' },

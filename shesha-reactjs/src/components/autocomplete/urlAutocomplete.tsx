@@ -27,7 +27,7 @@ const useAutocompleteUrl = (props: UrlAutocompleteArgs): string | undefined => {
   const queryParamsObj = useDeepCompareMemo(() => {
     const queryParamObj: IAnyObject = {};
 
-    if (queryParams && typeof (queryParams) === 'object') {
+    if (isDefined(queryParams) && typeof (queryParams) === 'object') {
       if (Array.isArray(queryParams)) {
         queryParams.forEach(({ param, value }) => {
           if (!isNullOrWhiteSpace(param) && typeof (value) === "string" && !isNullOrWhiteSpace(value)) {

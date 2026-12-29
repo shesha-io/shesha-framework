@@ -6,6 +6,8 @@ import { ICommonModalProps, IModalProps, IModalWithContentProps } from './models
 import { ModalFuncProps } from 'antd/lib/modal';
 import { isNullOrWhiteSpace } from '@/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Form identifier - can be a string path or an object with name and module
  */
@@ -163,7 +165,7 @@ const createAlertHandler = (
     const { title = defaultTitle, content, okText = 'OK' } = args;
     return new Promise<void>((resolve) => {
       const config: ModalFuncProps = { title, content, okText, onOk: () => resolve() };
-      if (modalApi) {
+      if (isDefined(modalApi)) {
         modalApi[type](config);
       } else {
         AntModal[type](config);
@@ -200,7 +202,7 @@ export const createFallbackModalApi = (
           onOk: () => resolve(true),
           onCancel: () => resolve(false),
         };
-        if (modalApi) {
+        if (isDefined(modalApi)) {
           modalApi.confirm(config);
         } else {
           AntModal.confirm(config);
@@ -287,7 +289,7 @@ export const createModalApi = (
         };
 
         // Use Ant Design's modal API if available, otherwise use the static Modal.confirm
-        const confirmFn = modalApi ? modalApi.confirm : AntModal.confirm;
+        const confirmFn = isDefined(modalApi) ? modalApi.confirm : AntModal.confirm;
         confirmFn(options);
       });
     },

@@ -10,7 +10,7 @@ import { IInputStyles, useForm } from '@/providers';
 import { useComponentApiProvider } from '@/providers/componentApi/provider';
 import { useComponentModel } from '@/providers/form/providers/formMarkupProvider';
 import { isPropertySettings } from '../_settings/utils/utils';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { FileSearchOutlined } from '@ant-design/icons';
 import { Alert } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
@@ -187,7 +187,7 @@ const RefListStatusComponent: RefListStatusComponentDefinition = {
       ...model,
       referenceListId: isDefined(model.referenceListId)
         ? model.referenceListId
-        : metadata.referenceListName
+        : isNotNullOrWhiteSpace(metadata.referenceListName)
           ? {
             module: metadata.referenceListModule ?? null,
             name: metadata.referenceListName,

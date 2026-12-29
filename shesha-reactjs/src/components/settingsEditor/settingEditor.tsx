@@ -22,7 +22,7 @@ const SettingEditor: FC = () => {
   const [state, setState] = useState<ISettingEditorState>({ isLoading: false });
 
   useEffect(() => {
-    const { setting } = settingSelection || {};
+    const { setting } = settingSelection ?? ({});
     if (isDefined(settingSelection) && isSelectionWithSetting(settingSelection) && isDefined(setting)) {
       setState((prev) => ({ ...prev, isLoading: true }));
       fetchSettingValue({
@@ -30,7 +30,7 @@ const SettingEditor: FC = () => {
         module: setting.module,
         appKey: settingSelection.app?.appKey,
       }).then((response) => {
-        const editor = setting.editorForm
+        const editor = isDefined(setting.editorForm)
           ? <CustomFormSettingEditor selection={settingSelection} value={response} key={setting.name} />
           : <GenericSettingEditor selection={settingSelection} value={response} key={setting.name} />;
         setState((prev) => ({ ...prev, isLoading: false, value: response, initialValue: response, editor }));
@@ -43,7 +43,7 @@ const SettingEditor: FC = () => {
     }
   }, [fetchSettingValue, settingSelection]);
 
-  return state.editor
+  return isDefined(state.editor)
     ? state.editor
     : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Please select a setting to begin editing" />;
 };

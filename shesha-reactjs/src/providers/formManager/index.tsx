@@ -10,6 +10,8 @@ import { useFormById, useFormByMarkup } from './hooks';
 import { migrateFormSettings } from '../form/migration/formSettingsMigrations';
 import { isNullOrWhiteSpace } from '@/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * FormManager. Component responsible for preparation of forms and caching.
  * Make all required preparation of the form markup including upgrade of components and conversion to a flat structure.
@@ -66,7 +68,7 @@ export const FormManager: FC<PropsWithChildren> = ({ children }) => {
 
     if (!payload.skipCache && !isNullOrWhiteSpace(cacheKey)) {
       const cachedItem = cacheById.current[cacheKey];
-      if (cachedItem)
+      if (isDefined(cachedItem))
         return cachedItem;
     }
 
@@ -142,7 +144,7 @@ export const FormManager: FC<PropsWithChildren> = ({ children }) => {
     }
 
     const cachedItem = cacheByMarkup.current[cacheKey];
-    if (cachedItem)
+    if (isDefined(cachedItem))
       return cachedItem;
 
     const item = makeFormByMarkupLoader(payload);

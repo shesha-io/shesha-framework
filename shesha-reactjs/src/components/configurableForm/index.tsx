@@ -16,7 +16,7 @@ import ParentProvider from '@/providers/parentProvider';
 import { ShaSpin } from '..';
 import { DataLoadingError } from './dataLoadingError';
 import { IFormActionsContext } from '@/providers/form/contexts';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 export type ConfigurableFormProps<Values extends object = object> = Omit<IConfigurableFormProps<Values>, 'form' | 'formRef' | 'shaForm'> & {
   form?: FormInstance<Values>;
@@ -75,7 +75,7 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
   shaForm.setOnMarkupLoaded(onMarkupLoaded);
 
   useLayoutEffect(() => {
-    if (shaFormRef)
+    if (isDefined(shaFormRef))
       shaFormRef.current = shaForm;
   }, [shaForm, shaFormRef]);
 
@@ -94,7 +94,7 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
         isSettingsForm: isSettingsForm,
       });
     } else
-      if (markup) {
+      if (isDefined(markup)) {
         void shaForm.initFormByRawMarkup({
           rawMarkup: markup,
           formArguments: formArguments,
@@ -130,13 +130,13 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
   }, [shaForm, onSubmitted]);
   //#endregion shaForm sync
 
-  const canConfigure = Boolean(app.routes.configurationStudio) && Boolean(formId);
+  const canConfigure = isNotNullOrWhiteSpace(app.routes.configurationStudio) && Boolean(formId);
   const { router } = useShaRoutingOrUndefined() ?? {};
 
   const formDesignerUrl = useFormDesignerUrl(formId);
 
   const openInDesigner = (): void => {
-    if (formDesignerUrl && router) {
+    if (formDesignerUrl && isDefined(router)) {
       router.push(formDesignerUrl);
       switchApplicationMode('live');
     }
@@ -170,7 +170,7 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
                       ? (
                         <DataLoadingError dataLoadingState={dataLoadingState} />
                       )
-                      : shaForm.flatStructure && shaForm.settings
+                      : isDefined(shaForm.flatStructure) && isDefined(shaForm.settings)
                         ? dataLoadingState.status === 'ready' && (
                           <FormWithFlatMarkup<Values>
                             {...props}

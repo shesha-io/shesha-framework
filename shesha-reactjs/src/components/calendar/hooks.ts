@@ -62,7 +62,7 @@ export const useCalendarLayers = (layers: ICalendarLayersProps[] | undefined): I
   const dispatcher = useMetadataDispatcher();
 
   const getMetadataAccessor = useCallback((modelType: string | IEntityTypeIdentifier): NestedPropertyMetadatAccessor => {
-    return (propertyPath: string) => modelType
+    return (propertyPath: string) => Boolean(modelType)
       ? dispatcher.getPropertyMetadata({ dataType: DataTypes.entityReference, modelType, propertyPath })
       : Promise.resolve(null);
   }, [dispatcher]);

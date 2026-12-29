@@ -29,7 +29,7 @@ export const useChartFilters = (model: IChartProps): UseChartFiltersResult => {
   const filtersReadyRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (model.entityType)
+    if (isDefined(model.entityType))
       getMetadata({ modelType: model.entityType, dataType: DataTypes.entityReference })
         .then(setMetaData)
         .catch((error) => {
@@ -43,7 +43,7 @@ export const useChartFilters = (model: IChartProps): UseChartFiltersResult => {
   const contextsData = useMemo(() => dataContextManager.getDataContextsData(), [dataContextManager]);
 
   useEffect(() => {
-    if (!model.filters) {
+    if (!isDefined(model.filters)) {
       filtersRef.current = '';
       filtersReadyRef.current = true;
       setStateEvaluatedFilters('');
@@ -53,7 +53,7 @@ export const useChartFilters = (model: IChartProps): UseChartFiltersResult => {
     }
 
     // Check if we have all required data for filter evaluation
-    if (!metaData?.properties) {
+    if (!isDefined(metaData?.properties)) {
       console.warn('Waiting for metadata to evaluate filters');
       return;
     }
@@ -109,7 +109,7 @@ export const useChartFilters = (model: IChartProps): UseChartFiltersResult => {
       if (response.length === 0) {
         combinedFilters = null;
       } else if (response.length === 1) {
-        combinedFilters = response[0]?.expression || null;
+        combinedFilters = response[0]?.expression ?? (null);
       } else {
         // Multiple filters - combine with 'and' operator
         const expressions = response
@@ -125,7 +125,7 @@ export const useChartFilters = (model: IChartProps): UseChartFiltersResult => {
         }
       }
 
-      const strFilters = combinedFilters ? JSON.stringify(combinedFilters) : '';
+      const strFilters = isDefined(combinedFilters) ? JSON.stringify(combinedFilters) : '';
 
       // Update both ref and state atomically
       filtersRef.current = strFilters;

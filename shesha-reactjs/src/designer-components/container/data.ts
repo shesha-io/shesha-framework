@@ -163,7 +163,7 @@ export const defaultStyles = (prev?: IContainerComponentPropsV0): IStyleValue & 
     noDefaultStyling,
     gridColumnsCount,
     gap,
-  } = prev || {};
+  } = prev ?? ({});
 
   const isBelow = shadowStyle === 'below';
   const isAbove = shadowStyle === 'above';

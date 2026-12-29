@@ -5,6 +5,8 @@ import classNames from 'classnames';
 import { ConfigurableFormComponent } from '../formDesigner/configurableFormComponent';
 import { ICommonContainerProps } from '@/interfaces';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type AlignmentProps = Pick<
   ICommonContainerProps,
   | 'direction' |
@@ -56,7 +58,7 @@ const getAlignmentStyle = ({
     style['flexWrap'] = flexWrap;
   }
 
-  if (direction === 'horizontal' && justifyContent) {
+  if (direction === 'horizontal' && isNotNullOrWhiteSpace(justifyContent)) {
     style['justifyContent'] = justifyContent;
     style['alignItems'] = alignItems;
     style['justifyItems'] = justifyItems;

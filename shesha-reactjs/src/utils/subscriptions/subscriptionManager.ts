@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils/nullables';
 
 export type SubscriptionHandler<THandlerArgs> = (args: THandlerArgs) => void;
 
@@ -12,7 +13,7 @@ export class SubscriptionManager<TKey extends string, THandlerArgs> {
 
   private getSubscriptions = (type: TKey): Set<SubscriptionHandler<THandlerArgs>> => {
     const existing = this.subscriptions.get(type);
-    if (existing)
+    if (isDefined(existing))
       return existing;
 
     const subscriptions = new Set<SubscriptionHandler<THandlerArgs>>();

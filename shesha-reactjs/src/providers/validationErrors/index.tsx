@@ -3,6 +3,8 @@ import { IModelValidation } from '@/utils/errors';
 import { createNamedContext } from '@/utils/react';
 import { isEqual } from 'lodash';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IComponentValidationError extends IModelValidation {
   componentId: string;
 }
@@ -75,7 +77,7 @@ export const FormComponentValidationProvider: FC<PropsWithChildren<IFormComponen
 
     // Check if validation actually changed using deep equality
     let hasChanged = false;
-    if (validation && validation.hasErrors) {
+    if (isDefined(validation) && validation.hasErrors) {
       // Ensure componentId is included in the stored validation
       const componentValidation: IComponentValidationError = {
         ...validation,

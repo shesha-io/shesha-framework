@@ -11,7 +11,7 @@ import { useAsyncMemo } from '@/hooks/useAsyncMemo';
 import { useStyles } from './style';
 import { DataContextTopLevels } from '@/providers/dataContextManager';
 import { isNavigationActionConfiguration, useShaRouting } from '@/providers/shaRouting';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { useDebouncedCallback } from 'use-debounce';
 
 export interface IConfigurableButtonProps extends Omit<IButtonItem, 'itemSubType'> {
@@ -41,7 +41,7 @@ const ConfigurableButton: FC<IConfigurableButtonProps> = (props) => {
   const debouncedLoading = useDebouncedCallback(setLoading, 100);
 
   const navigationUrl = useAsyncMemo(async () => {
-    if (!isNavigationActionConfiguration(actionConfiguration) || !actionConfiguration.actionArguments)
+    if (!isNavigationActionConfiguration(actionConfiguration) || !isDefined(actionConfiguration.actionArguments))
       return undefined;
     const preparedArguments = await prepareArguments({ actionConfiguration, argumentsEvaluationContext: evaluationContext });
     return getUrlFromNavigationRequest(preparedArguments);
@@ -68,13 +68,13 @@ const ConfigurableButton: FC<IConfigurableButtonProps> = (props) => {
 
     props.onBeforeClick?.(event);
 
-    if (props.onClick) {
+    if (isDefined(props.onClick)) {
       props.onClick(event);
       return;
     }
 
     try {
-      if (actionConfiguration) {
+      if (isDefined(actionConfiguration)) {
         // Show loading indicator only if action is not related to Modal Dialog
         if (!['Show Dialog', 'Show Confirmation Dialog'].includes(actionConfiguration.actionName))
           debouncedLoading(true);
@@ -111,7 +111,7 @@ const ConfigurableButton: FC<IConfigurableButtonProps> = (props) => {
       ghost={isGhostType}
       danger={props.danger ?? false}
       icon={isNullOrWhiteSpace(props.icon) ? undefined : <ShaIcon iconName={props.icon as IconType} />}
-      {...(props.iconPosition ? { iconPlacement: props.iconPosition } : {})}
+      {...(isNotNullOrWhiteSpace(props.iconPosition) ? { iconPlacement: props.iconPosition } : {})}
       className={classNames('sha-toolbar-btn sha-toolbar-btn-configurable', styles.configurableButton, props.className)}
       size={props.size}
       style={{ ...props.styleCss, ...(buttonDisabled && { pointerEvents: "none" }) }}

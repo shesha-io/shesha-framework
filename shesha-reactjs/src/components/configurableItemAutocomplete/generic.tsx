@@ -8,7 +8,7 @@ import { ConfigurableItemFullName, isEntityMetadata } from '@/interfaces';
 import { MetadataProvider, useMetadata } from '@/providers';
 import { StandardEntityActions } from '@/interfaces/metadata';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ItemLabel } from './itemLabel';
 
 interface EditorProps<TValue> {
@@ -104,8 +104,8 @@ const getItemModuleName = (module: IResponseItem['module']): string | undefined 
   typeof module === 'string' ? (module || undefined) : module?.name;
 
 const identifierToString = <TValue extends ConfigurableItemFullName = ConfigurableItemFullName>(id: TValue | undefined): string | undefined => {
-  return id
-    ? id.module
+  return isDefined(id)
+    ? isNotNullOrWhiteSpace(id.module)
       ? `${id.module}:${id.name}`
       : id.name
     : undefined;
@@ -113,15 +113,15 @@ const identifierToString = <TValue extends ConfigurableItemFullName = Configurab
 
 const getItemValue = (item: IResponseItem): string => {
   const moduleName = getItemModuleName(item.module);
-  return moduleName
+  return isNotNullOrWhiteSpace(moduleName)
     ? `${moduleName}:${item.name}`
     : item.name;
 };
 
 const getDisplayText = (item: IResponseItem | undefined): string | null => {
-  if (!item) return null;
+  if (!isDefined(item)) return null;
   const moduleName = getItemModuleName(item.module);
-  return moduleName
+  return isNotNullOrWhiteSpace(moduleName)
     ? `${moduleName}: ${item.name}`
     : item.name;
 };
@@ -158,7 +158,7 @@ const GenericConfigurableItemAutocompleteInternal = <TValue extends Configurable
     },
   );
   useEffect(() => {
-    if (valueFetcher.data?.success && valueFetcher.data.result) {
+    if (valueFetcher.data?.success === true && isDefined(valueFetcher.data.result)) {
       const items = valueFetcher.data.result.items;
       if (items.length === 1) {
         const displayText = getDisplayText(items[0]);
@@ -172,19 +172,19 @@ const GenericConfigurableItemAutocompleteInternal = <TValue extends Configurable
   const valueItems = valueFetcher.data?.result?.items;
 
   const fetchedItems = useMemo<IResponseItem[] | undefined>(() => {
-    return listItems
+    return isDefined(listItems)
       ? listItems
       : valueItems;
   }, [listItems, valueItems]);
 
   const fetchedOptions = useMemo<IOption[] | undefined>(() => {
-    if (fetchedItems) {
+    if (isDefined(fetchedItems)) {
       const result: IOption[] = [];
       fetchedItems.forEach((item) => {
         const moduleName = getItemModuleName(item.module);
         const moduleDto = typeof item.module === 'object'
           ? item.module
-          : moduleName
+          : isNotNullOrWhiteSpace(moduleName)
             ? { name: moduleName, id: moduleName }
             : { name: LEGACY_ITEMS_MODULE_NAME, id: '-' };
 
@@ -203,7 +203,7 @@ const GenericConfigurableItemAutocompleteInternal = <TValue extends Configurable
           },
         };
         let group = result.find((g) => g.value === moduleDto.id);
-        if (!group) {
+        if (!isDefined(group)) {
           group = {
             label: moduleDto.name,
             value: moduleDto.id,
@@ -223,10 +223,10 @@ const GenericConfigurableItemAutocompleteInternal = <TValue extends Configurable
   }, [fetchedItems]);
 
   const options = useMemo<IOption[]>(() => {
-    if (fetchedOptions) {
+    if (isDefined(fetchedOptions)) {
       return fetchedOptions;
     } else {
-      if (value) {
+      if (isDefined(value)) {
         const values = Array.isArray(value) ? value : [value];
         return values.map<IOption>((v) => ({
           label: identifierToString<TValue>(v),
@@ -252,7 +252,7 @@ const GenericConfigurableItemAutocompleteInternal = <TValue extends Configurable
     debouncedFetchItems(term);
   };
   const onFocus = (): void => {
-    if (!listFetcher.loading && !listFetcher.data) {
+    if (!listFetcher.loading && !isDefined(listFetcher.data)) {
       debouncedFetchItems(autocompleteText);
     }
   };

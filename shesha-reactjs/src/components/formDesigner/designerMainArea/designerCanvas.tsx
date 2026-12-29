@@ -4,6 +4,8 @@ import { useFormDesigner, useFormDesignerFormMode, useFormDesignerReadOnly, useF
 import { FC, useCallback, useEffect } from 'react';
 import { useStyles } from '../styles/styles';
 
+import { isDefined } from '@/utils/nullables';
+
 export const DesignerCanvas: FC = () => {
   const { styles } = useStyles();
   const { antdForm } = useShaFormInstance();
@@ -27,7 +29,7 @@ export const DesignerCanvas: FC = () => {
     if (isEditing) return;
 
     // Ignore if focus is inside the properties/settings panel
-    if (settingsPanelElement && settingsPanelElement.contains(target))
+    if (isDefined(settingsPanelElement) && settingsPanelElement.contains(target))
       return;
 
     if (deleteSelectedComponent()) event.preventDefault();

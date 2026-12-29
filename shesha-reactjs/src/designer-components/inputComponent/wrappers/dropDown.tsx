@@ -3,7 +3,7 @@ import * as React from 'react';
 import { FCUnwrapped } from '@/providers/form/models';
 import { Select } from 'antd';
 import { DefaultOptionType } from 'antd/lib/select';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import Icon from '@/components/icon/Icon';
 import { useStyles } from './dropDownStyles';
 import { ensureOptionFontsLoaded } from '@/designer-components/_settings/utils/font/webFonts';
@@ -34,13 +34,13 @@ export const DropDownWrapper: FCUnwrapped<IDropdownSettingsInputProps> = (props)
   return (
     <Select
       value={value}
-      {...(onChange ? { onChange } : {})}
+      {...(isDefined(onChange) ? { onChange } : {})}
       disabled={readOnly ?? false}
       size={size}
-      {...(dropdownMode ? { mode: dropdownMode } : {})}
+      {...(isNotNullOrWhiteSpace(dropdownMode) ? { mode: dropdownMode } : {})}
       allowClear={allowClear ?? true}
-      {...(variant ? { variant } : {})}
-      {...(className ? { className } : {})}
+      {...(isNotNullOrWhiteSpace(variant) ? { variant } : {})}
+      {...(isNotNullOrWhiteSpace(className) ? { className } : {})}
       showSearch={showSearch ?? false}
       style={{ width: width ?? "100%" }}
       placeholder={placeholder}

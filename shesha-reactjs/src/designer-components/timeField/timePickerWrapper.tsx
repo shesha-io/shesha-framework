@@ -7,6 +7,8 @@ import { TimePickerRangeProps, TimeSteps } from '@/components/antd/timepicker';
 import { useStyles } from './styles/styles';
 import { ITimePickerProps, RangePickerChangeEvent, TimePickerChangeEvent } from './models';
 
+import { isDefined } from '@/utils/nullables';
+
 type RangeValue = [moment.Moment, moment.Moment];
 
 const DATE_TIME_FORMAT = 'HH:mm';
@@ -77,7 +79,7 @@ export const TimePickerWrapper: FC<ITimePickerProps> = ({
 
   // onChange?: (date: DateType | DateType[], dateString: string | string[]) => void;
   const handleTimePickerChange = (newValue: Moment | Moment[] | null, timeString: string | string[] | null): void => {
-    if (onChange) {
+    if (isDefined(onChange)) {
       if (Array.isArray(newValue) || Array.isArray(timeString))
         throw new Error('TimePickerWrapper does not support multiple values');
 
@@ -87,7 +89,7 @@ export const TimePickerWrapper: FC<ITimePickerProps> = ({
   };
 
   const handleRangePicker: TimePickerRangeProps['onChange'] = (values, timeString): void => {
-    if (onChange) {
+    if (isDefined(onChange)) {
       const seconds = values?.map((v) => getTotalSeconds(v) ?? null) ?? null;
 
 
@@ -95,19 +97,19 @@ export const TimePickerWrapper: FC<ITimePickerProps> = ({
     }
   };
 
-  if (readOnly) {
+  if (readOnly === true) {
     return <ReadOnlyDisplayFormItem value={evaluatedValue} type="time" timeFormat={format} style={style} />;
   }
 
-  if (range) {
+  if (range === true) {
     return (
       <TimeRangePicker
-        {...(hideBorder ? { variant: 'borderless' } : {})}
+        {...(hideBorder === true ? { variant: 'borderless' } : {})}
         onChange={handleRangePicker}
         format={format}
         value={getRangePickerValues(value ?? undefined) as RangeValue}
         {...steps}
-        {...(style ? { style } : {})}
+        {...(isDefined(style) ? { style } : {})}
         showNow={showNow}
         allowClear={allowClear}
         {...rest}
@@ -121,12 +123,12 @@ export const TimePickerWrapper: FC<ITimePickerProps> = ({
 
   return (
     <TimePicker
-      {...(hideBorder ? { variant: 'borderless' } : {})}
+      {...(hideBorder === true ? { variant: 'borderless' } : {})}
       onChange={handleTimePickerChange}
       format={format}
       value={evaluatedValue}
       {...steps}
-      {...(style ? { style } : {})}
+      {...(isDefined(style) ? { style } : {})}
       className={styles.shaTimepicker}
       placeholder={placeholder}
       showNow={showNow}

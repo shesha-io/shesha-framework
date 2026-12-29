@@ -36,8 +36,8 @@ export const TextFieldWrapper: FCUnwrapped<ITextFieldSettingsInputProps> = (prop
 
         const inputValue: string | undefined = e.target.value;
         const isEmpty = isNullOrWhiteSpace(inputValue);
-        const isRegExpMatch = regExpObj && Boolean(inputValue.match(regExpObj));
-        if ((!isEmpty && isRegExpMatch === true) || !regExpObj || isEmpty) {
+        const isRegExpMatch = isDefined(regExpObj) ? (Boolean(inputValue.match(regExpObj))) : regExpObj;
+        if ((!isEmpty && isRegExpMatch === true) || !isDefined(regExpObj) || isEmpty) {
           onChange(inputValue);
         } else {
           // Workaround because if the value is undefined, input component leave the inputed value
@@ -49,7 +49,7 @@ export const TextFieldWrapper: FCUnwrapped<ITextFieldSettingsInputProps> = (prop
         }
       }}
       readOnly={readOnly}
-      {...(variant ? { variant } : {})}
+      {...(isNotNullOrWhiteSpace(variant) ? { variant } : {})}
       placeholder={placeholder}
       style={{ width: width ?? "100%" }}
       suffix={suffix}

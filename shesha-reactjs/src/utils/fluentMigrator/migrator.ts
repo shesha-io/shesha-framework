@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils/nullables';
 export interface IHasVersion {
   version?: number | 'latest' | undefined;
 }
@@ -55,7 +56,7 @@ implements IMigrationRegistrationsOwner<TDst, TContext> {
       version: payload.version,
       up: payload.migration,
     };
-    if (this.migrations.find((m) => m.version === payload.version))
+    if (isDefined(this.migrations.find((m) => m.version === payload.version)))
       throw `Migration with version ${payload.version} already registered`;
 
     this.migrations.push(registration as unknown as MigrationRegistration);

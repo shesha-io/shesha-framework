@@ -8,6 +8,8 @@ import { getContainerName } from '../formDesigner/containers/containerName';
 import { getDirection } from '../formDesigner/containers/util';
 import { isNullOrWhiteSpace } from '@/utils';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
   const { styles } = useStyles(props);
   const { columns, hidden, orientation, gap, alignItems, styleCss, wrapperStyleCss, isDynamic } = props;
@@ -19,7 +21,7 @@ const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
   const containerStyle = (item: KeyInfomationBarItemProps, gap?: number | undefined): CSSProperties => ({
     textAlign: item.textAlign,
     display: 'flex',
-    flexDirection: item.flexDirection ? item.flexDirection : 'column',
+    flexDirection: isNotNullOrWhiteSpace(item.flexDirection) ? item.flexDirection : 'column',
     alignItems: item.textAlign,
     overflow: 'hidden',
     textOverflow: 'ellipsis',

@@ -9,7 +9,7 @@ import {
 import './styles.css';
 import type { ExpressionContext, ExpressionContextValue } from './contextMetadata';
 import { arrayHasAtLeastNDefined } from '@/utils/array';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { toCamelCase } from '@/utils/string';
 
 export type { ExpressionContext, ExpressionContextValue };
@@ -85,7 +85,7 @@ export const buildExpressionContextFromPaths = (
   paths: Array<string | undefined | null>,
   options?: BuildExpressionContextFromPathsOptions,
 ): ExpressionContext => {
-  const rootKey = options?.rootKey?.trim() || 'data';
+  const rootKey = undefinedIfEmpty(options?.rootKey?.trim()) ?? ('data');
   const additionalRoots = options?.additionalRoots ?? ['globalState', 'pageContext', 'contexts'];
   const leafValue = options?.leafValue ?? null;
 
@@ -103,7 +103,7 @@ export const buildExpressionContextFromPaths = (
 
   const root = context[rootKey] as ExpressionContext;
   paths.forEach((pathValue) => {
-    if (!pathValue) return;
+    if (!isNotNullOrWhiteSpace(pathValue)) return;
 
     // Metadata paths reflect backend (PascalCase) property names, but the runtime data
     // object is JSON-camelCased (see Startup's UseCamelCasing) - convert each segment
@@ -469,7 +469,7 @@ const getSuggestions = (
   functions: ExpressionFunctionDefinition[],
 ): ExpressionSuggestion[] => {
   const mustacheContext = getMustacheContext(text, cursorPos);
-  if (!mustacheContext) return [];
+  if (!isDefined(mustacheContext)) return [];
 
   const { token, prefixPath, inFunctionArg } = extractToken(mustacheContext.partial);
   const normalizedToken = token.toLowerCase();
@@ -549,7 +549,7 @@ const getSafeOverlayZIndex = (element: HTMLElement | null): number => {
   let maxZIndex = BASE_OVERLAY_Z_INDEX;
   let node: HTMLElement | null = element;
 
-  while (node) {
+  while (isDefined(node)) {
     const zIndexValue = Number(window.getComputedStyle(node).zIndex);
     if (!Number.isNaN(zIndexValue) && zIndexValue > maxZIndex) {
       maxZIndex = zIndexValue;
@@ -629,12 +629,12 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
 
   const updateInlineDropdownPosition = useCallback(() => {
     const anchor = wrapperRef.current;
-    if (!anchor) return;
+    if (!isDefined(anchor)) return;
 
     const rect = anchor.getBoundingClientRect();
     // Anchor to the expanded editor's actual bottom edge, not the collapsed preview button's.
     const editorRect = inlinePortalRef.current?.getBoundingClientRect();
-    const bottomEdge = editorRect ? editorRect.bottom : rect.bottom;
+    const bottomEdge = isDefined(editorRect) ? editorRect.bottom : rect.bottom;
 
     const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
     const availableWidth = Math.max(220, viewportWidth - (FLOATING_EDITOR_VIEWPORT_PADDING * 2));
@@ -654,7 +654,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
 
   const updateInlineEditorPosition = useCallback(() => {
     const anchor = wrapperRef.current;
-    if (!anchor) return;
+    if (!isDefined(anchor)) return;
 
     const rect = anchor.getBoundingClientRect();
 
@@ -681,7 +681,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     }
     requestAnimationFrame(() => {
       const textarea = textareaRef.current;
-      if (!textarea) return;
+      if (!isDefined(textarea)) return;
 
       const cursorPos = textarea.value.length;
       textarea.focus();
@@ -721,11 +721,11 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
 
   const insertSuggestion = useCallback((suggestion: ExpressionSuggestion) => {
     const textarea = textareaRef.current;
-    if (!textarea) return;
+    if (!isDefined(textarea)) return;
 
     const cursorPos = textarea.selectionStart;
     const mustacheContext = getMustacheContext(activeValue, cursorPos);
-    if (!mustacheContext) return;
+    if (!isDefined(mustacheContext)) return;
 
     const { partial } = mustacheContext;
     const { token, prefixPath } = extractToken(partial);
@@ -799,7 +799,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
 
   const handleSelect = useCallback(() => {
     const textarea = textareaRef.current;
-    if (!textarea) return;
+    if (!isDefined(textarea)) return;
     updateSuggestions(activeValue, textarea.selectionStart);
   }, [updateSuggestions, activeValue]);
 
@@ -807,10 +807,10 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     if (isExpanded) return;
 
     const nextTarget = event.relatedTarget as Node | null;
-    if (nextTarget && (
-      wrapperRef.current?.contains(nextTarget) ||
-      dropdownRef.current?.contains(nextTarget) ||
-      inlinePortalRef.current?.contains(nextTarget)
+    if (isDefined(nextTarget) && (
+      wrapperRef.current?.contains(nextTarget) === true ||
+      dropdownRef.current?.contains(nextTarget) === true ||
+      inlinePortalRef.current?.contains(nextTarget) === true
     )) {
       return;
     }
@@ -822,7 +822,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     if ((event.ctrlKey || event.metaKey) && event.key === ' ') {
       event.preventDefault();
       const textarea = textareaRef.current;
-      if (!textarea) return;
+      if (!isDefined(textarea)) return;
       updateSuggestions(activeValue, textarea.selectionStart);
       return;
     }
@@ -847,7 +847,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
       case 'Tab':
       case 'Enter':
         event.preventDefault();
-        if (suggestions[activeIndex])
+        if (isDefined(suggestions[activeIndex]))
           insertSuggestion(suggestions[activeIndex]);
         break;
       case 'Escape':
@@ -860,9 +860,9 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
   }, [activeIndex, activeValue, closeEditor, insertSuggestion, showDropdown, suggestions, updateSuggestions]);
 
   useEffect(() => {
-    if (!showDropdown || !dropdownRef.current) return;
+    if (!showDropdown || !isDefined(dropdownRef.current)) return;
     const activeElement = dropdownRef.current.querySelector('.sha-expression-editor-dropdown-item.is-active');
-    if (activeElement) activeElement.scrollIntoView({ block: 'nearest' });
+    if (isDefined(activeElement)) activeElement.scrollIntoView({ block: 'nearest' });
   }, [activeIndex, showDropdown]);
 
   useEffect(() => {
@@ -892,11 +892,11 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
 
     const handleOutsideClick = (event: MouseEvent): void => {
       const target = event.target as Node | null;
-      if (!target) return;
+      if (!isDefined(target)) return;
 
-      if (wrapperRef.current?.contains(target)) return;
-      if (dropdownRef.current?.contains(target)) return;
-      if (inlinePortalRef.current?.contains(target)) return;
+      if (wrapperRef.current?.contains(target) === true) return;
+      if (dropdownRef.current?.contains(target) === true) return;
+      if (inlinePortalRef.current?.contains(target) === true) return;
       closeEditor();
     };
 
@@ -907,7 +907,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
   }, [closeEditor, isFocused, isExpanded]);
 
   const handleScroll = useCallback(() => {
-    if (!textareaRef.current || !backdropRef.current) return;
+    if (!isDefined(textareaRef.current) || !isDefined(backdropRef.current)) return;
 
     backdropRef.current.scrollTop = textareaRef.current.scrollTop;
     backdropRef.current.scrollLeft = textareaRef.current.scrollLeft;
@@ -1076,7 +1076,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
         afterOpenChange={(open) => {
           if (open) {
             const textarea = textareaRef.current;
-            if (!textarea) return;
+            if (!isDefined(textarea)) return;
             const cursorPos = textarea.value.length;
             textarea.focus();
             textarea.setSelectionRange(cursorPos, cursorPos);

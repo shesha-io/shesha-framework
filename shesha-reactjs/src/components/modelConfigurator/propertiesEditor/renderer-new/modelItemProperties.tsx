@@ -8,6 +8,8 @@ import { IModelItem } from '@/interfaces/modelConfigurator';
 import { sheshaStyles } from '@/styles';
 import { OnFormValuesChangeHandler } from '@/components/configurableForm/models';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IModelItemProperties {
   item?: IModelItem | undefined;
   onChange?: ((item: IModelItem) => void) | undefined;
@@ -24,7 +26,7 @@ export const ModelItemProperties: FC<IModelItemProperties> = ({ item, onChange }
     300,
   );
 
-  return item
+  return isDefined(item)
     ? (
       <ConfigurableForm<IModelItem>
         size="small"

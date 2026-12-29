@@ -26,7 +26,7 @@ type TextAlignType = 'left' | 'right' | 'center' | 'justify';
  * because CSSInterpolation is a union type that doesn't directly accept the spread.
  */
 const toCssInterpolation = (style: CSSProperties | undefined): CSSInterpolation => {
-  return (style ? { ...style } : {}) as CSSInterpolation;
+  return (isDefined(style) ? { ...style } : {}) as CSSInterpolation;
 };
 
 export type FileUploadStylesResponse = {
@@ -79,7 +79,7 @@ export const useStyles = createStyles<FileUploadStylesParams, FileUploadStylesRe
     maxHeight,
     minHeight,
     textAlign = 'left',
-  } = style || {};
+  } = style ?? ({});
 
   const fontFamily = withFontFallback(fontFamilyProp) ?? DEFAULT_FONT_FAMILY;
   const { layout: layoutProp, isDragger, hideFileName, listType } = model;

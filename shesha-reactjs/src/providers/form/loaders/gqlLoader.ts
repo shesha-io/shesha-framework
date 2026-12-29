@@ -13,7 +13,7 @@ import { constructUrl } from "@/utils/fetchers";
 import { useState } from "react";
 import { useFormDesignerComponents } from '@/providers/form/hooks';
 import { IFormSettings, isConfigurableFormComponent, useMetadataDispatcher } from "@/providers";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getIdOrUndefined } from "@/utils/entity";
 import { extractErrorInfo } from "@/utils/errors";
 import { isValidEntityType } from "@/providers/metadataDispatcher/entities/utils";
@@ -67,7 +67,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
         return await this.#endpointsEvaluator.getFormActionUrl({ actionName: StandardEntityActions.read, formSettings: formSettings, mappings: [] });
       }
       case 'static': {
-        return staticEndpoint
+        return isDefined(staticEndpoint)
           ? { ...staticEndpoint, httpVerb: staticEndpoint.httpVerb || 'get' }
           : undefined;
       }
@@ -104,7 +104,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
       const endpoint = await this.getEndpointAsync(payload);
 
       // TODO: implement data loading using different http verbs
-      const getDataUrl = endpoint && endpoint.httpVerb.toLowerCase() === 'get' // note: support get only here
+      const getDataUrl = isDefined(endpoint) && endpoint.httpVerb.toLowerCase() === 'get' // note: support get only here
         ? endpoint.url
         : null;
       if (isNullOrWhiteSpace(getDataUrl))
@@ -197,7 +197,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
 
         // get data only for isInput components
         // and for context = null or empty string (form context)
-        if (component && (component.isInput || component.isOutput === true) && isNullOrWhiteSpace(model.context)) {
+        if (isDefined(component) && (component.isInput || component.isOutput === true) && isNullOrWhiteSpace(model.context)) {
           const propName = model.propertyName;
 
           // TODO: AS - calc actual propName from JS setting
@@ -257,7 +257,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
 
     const metadata = await getMetadata({ dataType: DataTypes.entityReference, modelType: formSettings.modelType });
 
-    if (!metadata) {
+    if (!isDefined(metadata)) {
       return Promise.resolve([]);
     }
 
@@ -293,7 +293,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
         pathParts.forEach((part, idx) => {
           let levelChilds = parent?.child ?? fields;
           let field = levelChilds.find((f) => f.name === part);
-          if (!field) {
+          if (!isDefined(field)) {
             const newField: IFieldData = {
               name: part,
               child: [],
@@ -306,7 +306,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
             field = newField;
             // If property metadata is not set - fetch it using dispatcher.
             // Note: it's safe to fetch the same container multiple times because the dispatcher returns the same promise for all requests
-            if (!newField.property) {
+            if (!isDefined(newField.property)) {
               const metaPromise = getContainerProperties({ metadata: metadata, containerPath: containerPath }).then(
                 (response) => {
                   newField.property = response.find((p) => p.path.toLowerCase() === newField.name.toLowerCase());
@@ -318,7 +318,7 @@ class GqlLoader<Values extends object = object> implements IFormDataLoader<Value
 
             levelChilds.push(newField);
           }
-          containerPath += (Boolean(containerPath) ? '.' : '') + part;
+          containerPath += (!isNullOrWhiteSpace(containerPath) ? '.' : '') + part;
           parent = field;
         });
       }

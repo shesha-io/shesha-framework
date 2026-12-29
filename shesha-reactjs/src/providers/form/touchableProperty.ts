@@ -1,5 +1,5 @@
 import { IAnyObject } from "@/interfaces";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { unproxyValue } from "@/utils/object";
 
 interface IPropertyTouch {
@@ -153,7 +153,7 @@ class PropertyTouchAccessor<T = object> implements IPropertyTouched {
   };
 
   addTouchedProp = (propName: string, value?: unknown): void => {
-    if (!this._touchedProps.find((p) => p.propertyName === propName))
+    if (!isDefined(this._touchedProps.find((p) => p.propertyName === propName)))
       this._touchedProps.push({ propertyName: propName, value });
   };
 

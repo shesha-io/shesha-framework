@@ -1,5 +1,7 @@
 import { IDocumentInstance, DocumentType, DocumentDefinition, LoadingStatus, ForceRenderFunc, DocumentFlags, DocumentInstanceFactoryArgs, DocumentLoader, DocumentSaver } from "../models";
 
+import { isDefined } from '@/utils/nullables';
+
 export type DocumentInstanceArgs = DocumentInstanceFactoryArgs & {
   definition: DocumentDefinition;
   itemType: string;
@@ -64,7 +66,7 @@ export class DocumentInstance implements IDocumentInstance {
   };
 
   reloadDocumentAsync = async (): Promise<void> => {
-    if (this._loader) {
+    if (isDefined(this._loader)) {
       this.loadingState = 'loading';
       try {
         await this._loader();
@@ -84,7 +86,7 @@ export class DocumentInstance implements IDocumentInstance {
   };
 
   saveAsync = async (): Promise<void> => {
-    if (!this._saver)
+    if (!isDefined(this._saver))
       throw new Error('Saver is not defined');
 
     await this._saver();

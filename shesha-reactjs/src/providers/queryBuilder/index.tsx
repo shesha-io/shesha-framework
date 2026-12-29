@@ -17,13 +17,13 @@ export interface IQueryBuilderProviderProps {
 const getContainerNode = (properties: IProperty[], containerNames: string[]): IProperty | undefined => {
   let containerNode: IProperty | undefined = undefined;
   containerNames.forEach((containerName) => {
-    const container = containerNode
+    const container = isDefined(containerNode)
       ? containerNode.childProperties
       : properties;
 
     containerNode = container.find((p) => p.propertyName === containerName);
 
-    if (!containerNode) {
+    if (!isDefined(containerNode)) {
       containerNode = {
         dataType: '!struct',
         label: containerName,
@@ -78,7 +78,7 @@ const QueryBuilderProvider: FC<PropsWithChildren<IQueryBuilderProviderProps>> = 
   };
 
   const fetchFields = (fieldNames: string[]): void => {
-    if (!metadata.properties)
+    if (!isDefined(metadata.properties))
       return;
 
     const containers: string[] = [""/* to ensure that root is loaded*/];
@@ -102,13 +102,13 @@ const QueryBuilderProvider: FC<PropsWithChildren<IQueryBuilderProviderProps>> = 
       results.filter((r) => r.status === 'fulfilled').forEach((r) => {
         const properties = r.value;
         properties.forEach((prop) => {
-          if (!fields.find((p) => p.propertyName === prop.propertyName))
+          if (!isDefined(fields.find((p) => p.propertyName === prop.propertyName)))
             missingProperties.push(prop);
         });
       });
 
       // add unknown fields TODO: find a good way to handle these fields
-      const unknownFields = fieldNames.filter((f) => !missingProperties.find((p) => p.propertyName === f));
+      const unknownFields = fieldNames.filter((f) => !isDefined(missingProperties.find((p) => p.propertyName === f)));
       if (unknownFields.length > 0) {
         unknownFields.forEach((f) => {
           missingProperties.push({
@@ -137,7 +137,7 @@ const QueryBuilderProvider: FC<PropsWithChildren<IQueryBuilderProviderProps>> = 
 
     return promise.then((response) => {
       const properties = isDefined(response) ? getPropertiesFromMeta(response, containerPath) : [];
-      const missingProperties = properties.filter((prop) => !fields.find((p) => p.propertyName === prop.propertyName));
+      const missingProperties = properties.filter((prop) => !isDefined(fields.find((p) => p.propertyName === prop.propertyName)));
       if (missingProperties.length > 0) {
         const newFields = [...fields, ...missingProperties];
 

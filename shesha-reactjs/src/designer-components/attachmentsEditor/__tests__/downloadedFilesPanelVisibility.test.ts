@@ -4,6 +4,8 @@ import { getComponentDefinitions } from '@/providers/form/defaults/toolboxCompon
 import { IConfigurableFormComponent } from '@/interfaces';
 import { getSettings } from '../settingsForm';
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * The Downloaded Files panel is gated on Style Downloaded Files, which is device-scoped. The theme
  * settings page renders these settings with the style router removed, so the settings sit flat on
@@ -51,18 +53,18 @@ describe('Downloaded Files panel visibility', () => {
         if (component.type === 'collapsiblePanel' && component.label === 'Downloaded Files') return component;
         for (const value of Object.values(component)) {
           const children = childComponents(value);
-          const found = children ? walk(children) : undefined;
-          if (found) return found;
+          const found = isDefined(children) ? walk(children) : undefined;
+          if (isDefined(found)) return found;
         }
       }
       return undefined;
     };
 
     const root = childComponents(markup);
-    if (!root) throw new Error('Settings markup is not a list of components');
+    if (!isDefined(root)) throw new Error('Settings markup is not a list of components');
 
     const panel = walk(root);
-    if (!panel) throw new Error('Downloaded Files panel not found in the settings markup');
+    if (!isDefined(panel)) throw new Error('Downloaded Files panel not found in the settings markup');
 
     const code = visibilityCode(panel);
     if (code === undefined) throw new Error('Downloaded Files panel carries no visibility condition');

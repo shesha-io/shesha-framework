@@ -12,6 +12,8 @@ import { FormBuilderFactory } from "@/form-factory/interfaces";
 import { isValidGuid } from "@/components/formDesigner/components/utils";
 import { isNullOrWhiteSpace } from "@/utils";
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IFormsApi {
   /**
    * Prepare form markup using form template
@@ -65,7 +67,7 @@ export class FormsApi implements IFormsApi {
       .get<IAbpWrappedGetEntityResponse<FormConfigurationDto>>(url)
       .then(async (response) => {
         const template = response.data.result;
-        if (!template) {
+        if (!isDefined(template)) {
           return '';
         }
 
@@ -81,7 +83,7 @@ export class FormsApi implements IFormsApi {
           if (isNullOrWhiteSpace(markup)) {
             throw new Error('Markup parameter is required');
           }
-          if (!replacements) {
+          if (!isDefined(replacements)) {
             throw new Error('Replacements parameter is required');
           }
           // Determine the correct generation logic for this template

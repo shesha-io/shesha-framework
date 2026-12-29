@@ -10,6 +10,8 @@ import { renderValueForDisplay } from './utils';
 import { isNotNullOrWhiteSpace } from '@/utils';
 import { CustomErrorBoundary } from '@/components/customErrorBoundary';
 
+import { isDefined } from '@/utils/nullables';
+
 /** Stable reference so the Popover does not see a new array on every render. */
 const POPOVER_TRIGGERS: ('hover' | 'focus' | 'click')[] = ['hover', 'focus', 'click'];
 
@@ -33,7 +35,7 @@ export const InputComponent = <TValue = string>(props: InputComponentProps<TValu
   useDefaultModelPropertyUpdateSubscription(defaultModelPropertyName);
 
   // do not memoize because default model can be not initialized
-  const defaultValue = defaultModel
+  const defaultValue = isDefined(defaultModel)
     ? getValueByPropertyName(defaultModel.getDefaultModel() as Record<string, unknown>, defaultModelPropertyName) as TValue | undefined
     : undefined;
 
@@ -70,13 +72,13 @@ export const InputComponent = <TValue = string>(props: InputComponentProps<TValu
     const inheritanceInfo2 = isOverridden
       ? <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>Inherited value: {renderValueForDisplay(defaultValue)}</div>
       : null;
-    return Boolean(inheritanceInfo1) || Boolean(inheritanceInfo2) ? (
+    return isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2) ? (
       <div style={{ width: '100%' }}>
         {Boolean(props.tooltip) && <div>{props.tooltip}</div>}
-        {(Boolean(props.tooltip) && (Boolean(addInfo) || Boolean(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
+        {(Boolean(props.tooltip) && (Boolean(addInfo) || isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
         {addInfo}
-        {(Boolean(addInfo) && (Boolean(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
-        {Boolean(inheritanceInfo1) && <div>{inheritanceInfo1}</div>}
+        {(Boolean(addInfo) && (isNotNullOrWhiteSpace(inheritanceInfo1) || Boolean(inheritanceInfo2))) && <Divider size="small" />}
+        {isNotNullOrWhiteSpace(inheritanceInfo1) && <div>{inheritanceInfo1}</div>}
         {inheritanceInfo2}
         {!isReadOnly && (
           <div>{isInherited
@@ -90,9 +92,9 @@ export const InputComponent = <TValue = string>(props: InputComponentProps<TValu
 
   const newProps = { ...props, defaultModelPropertyName, onChange: internalOnChange } as BaseInputProps;
 
-  if (!Editor) return null;
+  if (!isDefined(Editor)) return null;
 
-  if (content) {
+  if (isDefined(content)) {
     return (
       // `hover` alone made the Override / Reset buttons hard to reach: the popover closed as soon
       // as the pointer left the input on its way to them. `click` keeps it open until dismissed,

@@ -3,6 +3,8 @@ import { IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFor
 import { createNamedContext } from '@/utils/react';
 import { throwError } from '@/utils/errors';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IFormFlatMarkupProviderProps {
   markup: IFlatComponentsStructure;
 }
@@ -35,7 +37,7 @@ export const useChildComponents = (containerId: string): IConfigurableFormCompon
   const result = useMemo(() => {
     const { componentRelations, allComponents } = markup;
     const childIds = componentRelations[containerId];
-    if (!childIds)
+    if (!isDefined(childIds))
       return [];
     const components: IConfigurableFormComponent[] = [];
     childIds.forEach((childId) => {

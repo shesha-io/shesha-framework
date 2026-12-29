@@ -9,6 +9,8 @@ import { getSettings } from './settingsForm';
 import { migratePropertyName, migrateCustomFunctions } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateVisibility } from '@/designer-components/_common-migrations/migrateVisibility';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const ComponentSelectorComponent: IToolboxComponent<IComponentSelectorComponentProps> = {
   type: 'component-selector',
   name: 'Component selector',
@@ -19,13 +21,13 @@ export const ComponentSelectorComponent: IToolboxComponent<IComponentSelectorCom
     const { style, ...model } = passedModel;
     const { data: formData } = useFormData();
 
-    const propertyName = model.propertyAccessor
+    const propertyName = isNotNullOrWhiteSpace(model.propertyAccessor)
       ? evaluateString(model.propertyAccessor, { data: formData })
       : null;
     const { noSelectionItemText, noSelectionItemValue = "" } = model;
     const meta = useMetadataOrUndefined();
 
-    const propertyMeta = propertyName && meta
+    const propertyMeta = isNotNullOrWhiteSpace(propertyName) && isDefined(meta)
       ? meta.getPropertyMeta(propertyName)
       : undefined;
 
@@ -33,7 +35,7 @@ export const ComponentSelectorComponent: IToolboxComponent<IComponentSelectorCom
       <ConfigurableFormItem model={model}>
         <FormComponentSelector
           componentType={model.componentType}
-          noSelectionItem={noSelectionItemText ? { label: noSelectionItemText, value: noSelectionItemValue } : undefined}
+          noSelectionItem={isNotNullOrWhiteSpace(noSelectionItemText) ? { label: noSelectionItemText, value: noSelectionItemValue } : undefined}
           readOnly={model.readOnly}
           propertyMeta={propertyMeta}
         />

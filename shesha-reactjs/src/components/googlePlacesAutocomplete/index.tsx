@@ -11,7 +11,7 @@ import { useStyles } from './styles/styles';
 import { IStyleValue } from '@/interfaces';
 import { getElement, isNonEmptyArray } from '@/utils/array';
 import { throwError } from '@/utils/errors';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 export interface IAddressAndCoords {
   address: string;
@@ -100,7 +100,7 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
 
   const handleChange = (localAddress: string): void => {
     try {
-      if (onChange) {
+      if (isDefined(onChange)) {
         if (localAddress) {
           onChange(localAddress);
         } else {
@@ -114,7 +114,7 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
 
   const handleSelect = (localAddress: string): void => {
     try {
-      if (onChange) {
+      if (isDefined(onChange)) {
         onChange(localAddress);
       }
       geocodeByAddress(localAddress)
@@ -122,7 +122,7 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
           return isNonEmptyArray(results) ? getLatLng(results[0]) : throwError("Failed to get coords");
         })
         .then(({ lat, lng }) => {
-          if (biasedCoordinates) {
+          if (isDefined(biasedCoordinates)) {
             if (pointsInPolygon([lat, lng], biasedCoordinates)) {
               void onGeocodeChange?.({
                 address: localAddress,
@@ -152,8 +152,8 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
     }
   };
 
-  const displayValue = selectedValue || value;
-  const inputPrefix = externalLoader ? <LoadingOutlined /> : <SearchOutlined />;
+  const displayValue = undefinedIfEmpty(selectedValue) ?? (value);
+  const inputPrefix = externalLoader === true ? <LoadingOutlined /> : <SearchOutlined />;
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
     if (!isNonEmptyArray(suggestionRef.current)) return;
@@ -198,8 +198,8 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
       if (highlightedPlaceId) {
         const foundDescription = suggestions.find(({ placeId }) => placeId === highlightedPlaceId)?.description;
 
-        if (foundDescription) {
-          handleSelect(ignoreText ? foundDescription.replace(ignoreText, '') : foundDescription);
+        if (isNotNullOrWhiteSpace(foundDescription)) {
+          handleSelect(isNotNullOrWhiteSpace(ignoreText) ? foundDescription.replace(ignoreText, '') : foundDescription);
           setShowSuggestionsDropdownContainer(false);
         }
       }
@@ -257,7 +257,7 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
 
   return (
     <PlacesAutocomplete
-      value={(prefix ? `${prefix} ${displayValue}` : displayValue) ?? ''}
+      value={(isNotNullOrWhiteSpace(prefix) ? `${prefix} ${displayValue}` : displayValue) ?? ''}
       onChange={handleChange}
       onSelect={handleSelect}
       debounce={debounce}
@@ -282,7 +282,7 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
                     target: { value: realValue },
                   } = e;
                   handleChange(realValue);
-                  if (!disableGoogleEvent?.(value ?? "")) {
+                  if (!(disableGoogleEvent?.(value ?? "") === true)) {
                     inputProps.onChange(e);
                   }
                 }
@@ -309,7 +309,7 @@ const GooglePlacesAutocomplete: FC<IGooglePlacesAutocompleteProps> = ({
           >
             {suggestions.map((suggestion) => {
               const localSuggestion = { ...suggestion };
-              localSuggestion.description = ignoreText
+              localSuggestion.description = isNotNullOrWhiteSpace(ignoreText)
                 ? suggestion.description.replace(ignoreText, '')
                 : suggestion.description;
 

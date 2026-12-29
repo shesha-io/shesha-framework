@@ -1,8 +1,10 @@
 import { IDictionary } from "@/interfaces";
 import { IKeyValue } from "@/interfaces/keyValue";
 
+import { isDefined } from '@/utils/nullables';
+
 export const mapKeyValueToDictionary = (value: IKeyValue[] | undefined): IDictionary<string> | undefined => {
-  if (!value)
+  if (!isDefined(value))
     return undefined;
 
   const result: IDictionary<string> = {};

@@ -5,7 +5,7 @@ import { TypesBuilder } from "@/utils/metadata/typesBuilder";
 import { isEmptyString, trimSuffix } from "@/utils/string";
 import { DTS_EXTENSION, TypesImporter } from "@/utils/metadata/typesImporter";
 import { Environment } from "@/publicJsApis/apis/metadataBuilder";
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface ISourceCodeFile {
   content: string;
@@ -98,7 +98,7 @@ export const buildCodeEditorEnvironmentAsync = async (args: BuildSourceCodeFiles
   // build result type
   let resultTypeName: string = "";
   let localDeclarationsBlock = "";
-  if (resultType) {
+  if (isDefined(resultType)) {
     if (isObjectType(resultType)) {
       const resultTypeDeclaration = await tsBuilder.buildType(resultType);
       const responseFileName = getResponseFileName(fileName);
@@ -144,7 +144,7 @@ export const buildCodeEditorEnvironmentAsync = async (args: BuildSourceCodeFiles
   if (wrapInTemplate && !isNullOrWhiteSpace(functionName)) {
     const variablesImportBlock = await getVariablesImportBlock(availableConstants, trimSuffix(variablesFileName, DTS_EXTENSION));
     const finalResultTypeName = getResultTypeName(resultTypeName, useAsyncDeclaration);
-    const resultTypeClause = finalResultTypeName ? `: ${finalResultTypeName}` : "";
+    const resultTypeClause = isNotNullOrWhiteSpace(finalResultTypeName) ? `: ${finalResultTypeName}` : "";
 
     let header = [variablesImportBlock, localDeclarationsBlock].filter(isNotNullOrWhiteSpace).join("\r\n");
     if (!isEmptyString(header))

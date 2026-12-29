@@ -2,7 +2,7 @@ import { CSSProperties, FC, useMemo } from 'react';
 import { Tag } from 'antd';
 import { isNumeric } from '@/utils/string';
 import { useStyles } from './styles/styles';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export interface IStatusMap {
   code?: number;
@@ -45,7 +45,7 @@ export const StatusTag: FC<IStatusTagProps> = ({
 }) => {
   const { styles } = useStyles({ readOnly });
   const memoized = useMemo(() => {
-    if (!override && (typeof value === 'undefined' || value === null) && !color) {
+    if (!isNotNullOrWhiteSpace(override) && (typeof value === 'undefined' || value === null) && !color) {
       return {};
     }
 
@@ -59,7 +59,7 @@ export const StatusTag: FC<IStatusTagProps> = ({
           return item;
         }
       } else if (typeof value === 'string') {
-        if (!isNullOrWhiteSpace(text) && value.match(text)) {
+        if (!isNullOrWhiteSpace(text) && isDefined(value.match(text))) {
           return item;
         }
       }
@@ -67,11 +67,11 @@ export const StatusTag: FC<IStatusTagProps> = ({
       return null;
     });
 
-    if (!result) {
+    if (!isDefined(result)) {
       result = { ...mappings.default };
     }
 
-    if (override) {
+    if (isNotNullOrWhiteSpace(override)) {
       result.text = override;
     }
 
@@ -82,7 +82,7 @@ export const StatusTag: FC<IStatusTagProps> = ({
     return result;
   }, [override, value, color, mappings]);
 
-  if (!memoized.color) {
+  if (!isNotNullOrWhiteSpace(memoized.color)) {
     return null;
   }
 
@@ -90,7 +90,7 @@ export const StatusTag: FC<IStatusTagProps> = ({
     <Tag
       className={styles.shaStatusTag}
       color={memoized.color}
-      {...(style ? { style } : {})}
+      {...(isDefined(style) ? { style } : {})}
     >
       {memoized.text}
     </Tag>

@@ -4,6 +4,8 @@ import { useConfigurableActionImplementation } from '@/providers/configurableAct
 import { SheshaActionOwners } from '../../configurableActionsDispatcher/models';
 import { executeScript } from '../../form/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IExecuteScriptArguments {
   expression: string;
   executer?: (context: IActionExecutionContext) => Promise<unknown>;
@@ -42,7 +44,7 @@ export const useExecuteScriptAction = (): void => {
       isPermanent: true,
       owner: 'Common',
       executer: ({ expression, executer }, context) => {
-        if (executer) {
+        if (isDefined(executer)) {
           return executer(context);
         } else {
           if (!expression)

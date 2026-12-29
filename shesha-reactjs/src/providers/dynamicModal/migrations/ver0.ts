@@ -4,7 +4,7 @@ import { IKeyValue } from "@/interfaces/keyValue";
 import { ButtonGroupItemProps } from "@/providers/buttonGroupConfigurator";
 import { ModalFooterButtons } from "../models";
 import { extractJsFieldFromKeyValue } from "@/designer-components/_common-migrations/keyValueUtils";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 export interface IShowModalActionArgumentsV0 {
   modalTitle: string;
@@ -43,7 +43,7 @@ export const migrateToV0 = (prev: IShowModalActionArgumentsV0): IShowModalAction
   return {
     ...restProps,
     modalWidth: !isDefined(modalWidth) || (typeof (modalWidth) === "string" && isNullOrWhiteSpace(modalWidth)) ? "60%" : modalWidth,
-    formMode: formMode || "edit",
+    formMode: undefinedIfEmpty(formMode) ?? ("edit"),
     formArguments: isDefined(additionalProperties) ? makeEvaluatorFromItems(additionalProperties) : undefined,
   };
 };

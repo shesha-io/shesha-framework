@@ -70,7 +70,7 @@ const useGetInternal = <TData = unknown, TError = unknown, TQueryParams = IQuery
 
   const [state, setState] = useState<GetState<TData, TError>>({
     error: null,
-    loading: !props.lazy,
+    loading: !(props.lazy === true),
     data: null,
     response: null,
   });
@@ -105,7 +105,7 @@ const useGetInternal = <TData = unknown, TError = unknown, TQueryParams = IQuery
   );
 
   useDeepCompareEffect(() => {
-    if (!props.lazy)
+    if (!(props.lazy === true))
       refetch(props).catch((error) => {
         console.error('Failed to fetch', error);
         throw error;

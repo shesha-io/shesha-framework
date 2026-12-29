@@ -8,6 +8,8 @@ import {
 } from '@/providers/datatableColumnsConfigurator/models';
 import { useStyles } from '@/components/listEditor/styles/styles';
 
+import { isDefined, isNotEmpty } from '@/utils/nullables';
+
 export interface IProps {
   item: ColumnsItemProps;
 }
@@ -19,13 +21,13 @@ export const Column: FC<IProps> = ({ item }) => {
 
   return (
     <>
-      {actionProps && actionProps.icon && <ShaIcon iconName={actionProps.icon as IconType} />}
+      {isDefined(actionProps) && isNotEmpty(actionProps.icon) && (<ShaIcon iconName={actionProps.icon as IconType} />)}
       <span className={styles.listItemName}>{item.caption}</span>
-      {item.description && item.columnType === "data" && (
+      {isNotEmpty(item.description) ? (item.columnType === "data" && ((
         <Tooltip title={item.description}>
           <QuestionCircleOutlined className={styles.helpIcon} />
         </Tooltip>
-      )}
+      ))) : item.description}
     </>
   );
 };

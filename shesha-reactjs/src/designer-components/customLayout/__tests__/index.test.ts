@@ -1,6 +1,8 @@
 import CustomLayoutComponent from '../customLayoutComponent';
 import { ICustomLayoutComponentProps } from '../interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 const buildModel = (overrides: Partial<ICustomLayoutComponentProps> = {}): ICustomLayoutComponentProps => ({
   id: '1',
   type: 'customLayout',
@@ -10,7 +12,7 @@ const buildModel = (overrides: Partial<ICustomLayoutComponentProps> = {}): ICust
 
 const initModel = (model: ICustomLayoutComponentProps): ICustomLayoutComponentProps => {
   const init = CustomLayoutComponent.initModel;
-  if (!init) throw new Error('CustomLayoutComponent.initModel is not defined');
+  if (!isDefined(init)) throw new Error('CustomLayoutComponent.initModel is not defined');
   return init(model);
 };
 

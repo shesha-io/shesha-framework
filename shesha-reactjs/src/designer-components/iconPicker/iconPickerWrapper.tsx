@@ -33,7 +33,7 @@ export const IconPickerWrapper: FC<IconPickerWrapperProps> = (props) => {
   } = props;
 
   const onIconChange = useCallback<Required<IIconPickerProps>["onIconChange"]>((_icon, iconName): void => {
-    if (onChange) onChange(iconName);
+    if (isDefined(onChange)) onChange(iconName);
   }, [onChange]);
 
   // Both non-editable modes must block selection. `IconPicker` gates the modal on `readOnly`

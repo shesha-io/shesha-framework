@@ -1,6 +1,8 @@
 import { FC, PropsWithChildren, useContext, useMemo } from 'react';
 import { ISourcesFolderContext, SourcesFolderContext } from './contexts';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface ISourceFilesFolderProviderProps {
   folder: string;
 }
@@ -21,7 +23,7 @@ export const useSourcesFolderOrUndefined = (): ISourcesFolderContext | undefined
  */
 export const useSourceFullPath = (fileOrFolderName: string): string => {
   const parentContext = useSourcesFolderOrUndefined();
-  return parentContext ? parentContext.path + '/' + fileOrFolderName : fileOrFolderName;
+  return isDefined(parentContext) ? parentContext.path + '/' + fileOrFolderName : fileOrFolderName;
 };
 
 /**

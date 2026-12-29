@@ -10,7 +10,7 @@ import { OnSaveHandler, OnSaveSuccessHandler } from '@/components/dataTable/inte
 import { useComponentValidation } from '@/providers/validationErrors';
 import { parseFetchError } from '@/designer-components/dataTable/utils';
 import { DataListPlaceholder } from './dataListPlaceholder';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ActionRefType } from '@/components/dataList/models';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 import { useMetadataOrUndefined } from '@/providers/metadata';
@@ -90,12 +90,12 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
     if (!isDesignMode) return false;
 
     if (props.formSelectionMode === "name") {
-      if (!props.formId) return true;
+      if (!isDefined(props.formId)) return true;
       if (typeof props.formId === 'string' && props.formId.trim() === '') return true;
       if (typeof props.formId === 'object' && (!props.formId.name || props.formId.name.trim() === '')) return true;
     }
-    if (props.formSelectionMode === "view" && (!props.formType || props.formType.trim() === '')) return true;
-    if (props.formSelectionMode === "expression" && (!props.formIdExpression || props.formIdExpression.trim() === '')) return true;
+    if (props.formSelectionMode === "view" && (!isNotNullOrWhiteSpace(props.formType) || props.formType.trim() === '')) return true;
+    if (props.formSelectionMode === "expression" && (!isNotNullOrWhiteSpace(props.formIdExpression) || props.formIdExpression.trim() === '')) return true;
 
     return false;
   }, [isDesignMode, props.formSelectionMode, props.formId, props.formType, props.formIdExpression]);
@@ -108,7 +108,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
       const errors: Array<{ propertyName: string; error: string }> = [];
 
       // Parse fetch errors from the data source
-      if (fetchTableDataError) {
+      if (isDefined(fetchTableDataError)) {
         errors.push(...parseFetchError(fetchTableDataError));
       }
 
@@ -128,7 +128,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
 
   // Event handlers for the new events
   const handleListItemClick = (index: number, item: ITableRowData): void => {
-    if (onListItemClick) {
+    if (isDefined(onListItemClick)) {
       const evaluationContext = { ...appContext, data: item, index, selectedItem: item, selectedIndex: index };
       executeAction({
         actionConfiguration: onListItemClick,
@@ -138,7 +138,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
   };
 
   const handleListItemHover = (index: number, item: ITableRowData): void => {
-    if (onListItemHover) {
+    if (isDefined(onListItemHover)) {
       const evaluationContext = { ...appContext, data: item, index, selectedItem: item, selectedIndex: index };
       executeAction({
         actionConfiguration: onListItemHover,
@@ -148,7 +148,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
   };
 
   const handleListItemSelect = (index: number, item: ITableRowData): void => {
-    if (onListItemSelect && props.selectionMode !== 'none') {
+    if (isDefined(onListItemSelect) && props.selectionMode !== 'none') {
       const evaluationContext = { ...appContext, data: item, index, selectedItem: item, selectedIndex: index };
       executeAction({
         actionConfiguration: onListItemSelect,
@@ -158,7 +158,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
   };
 
   const handleSelectionChange = (selectedItems: ITableRowData[], selectedIndices: number[]): void => {
-    if (onSelectionChange && props.selectionMode !== 'none') {
+    if (isDefined(onSelectionChange) && props.selectionMode !== 'none') {
       const evaluationContext = {
         ...appContext,
         selectedItems,
@@ -182,7 +182,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
   useConfigurableActionImplementation(actionOwnerId, AddNewItem, {
     owner: actionOwnerName,
     executer: () => {
-      if (dataListRef.current?.addNewItem)
+      if (isDefined(dataListRef.current?.addNewItem))
         dataListRef.current.addNewItem();
       return Promise.resolve();
     },
@@ -212,7 +212,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
   }, [isDesignMode, tableData, effectiveOrientation]);
 
   // http, moment, setFormData
-  const performOnRowDeleteSuccessAction: OnSaveSuccessHandler = !onRowDeleteSuccessAction
+  const performOnRowDeleteSuccessAction: OnSaveSuccessHandler = !isDefined(onRowDeleteSuccessAction)
     ? () => {
       /* nop*/
     }
@@ -224,7 +224,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
       }).catch((error) => console.error('Error executing item delete success action:', error));
     };
 
-  const performOnRowSaveSuccess: OnSaveSuccessHandler = !onListItemSaveSuccessAction
+  const performOnRowSaveSuccess: OnSaveSuccessHandler = !isDefined(onListItemSaveSuccessAction)
     ? () => {
       // nop
     }
@@ -237,7 +237,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
       }).catch((error) => console.error('Error executing item save success action:', error));
     };
 
-  const performOnRowSave: OnSaveHandler = !onListItemSave
+  const performOnRowSave: OnSaveHandler = !isNotNullOrWhiteSpace(onListItemSave)
     ? (data) => Promise.resolve(data)
     : (data) => {
       return executeScript(onListItemSave, { ...appContext, data });
@@ -289,7 +289,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
         : undefined;
 
     return repository.performDelete(rowIndex, rowData, options).then(() => {
-      if (props.onRowDeleteSuccessAction) {
+      if (isDefined(props.onRowDeleteSuccessAction)) {
         performOnRowDeleteSuccessAction(rowData);
       }
       void dataSource.refreshTable();
@@ -303,7 +303,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
       case 'no':
         return false;
       case 'inherit':
-        return !readOnly;
+        return !(readOnly === true);
     }
     return false;
   };
@@ -320,7 +320,7 @@ const DataListControl: FCUnwrapped<IDataListWithDataSourceProps, "dataSourceInst
     return <DataListPlaceholder />;
   }
 
-  const width = props.modalWidth === 'custom' && props.customWidth ? `${props.customWidth}${props.widthUnits}` : props.modalWidth;
+  const width = props.modalWidth === 'custom' && isNotEmpty(props.customWidth) ? `${props.customWidth}${props.widthUnits}` : props.modalWidth;
 
   return (
     <DataList

@@ -9,7 +9,7 @@ import { EntityData, IAnyObject, IPropertyMetadata, IStyleValue } from "@/interf
 import { FetcherOptions } from "@/utils/fetchers";
 import { IEntityTypeIdentifier } from "@/providers/sheshaApplication/publicApi/entities/models";
 import { getEntityTypeIdentifierQueryParams } from "@/providers/metadataDispatcher/entities/utils";
-import { isDefined, isNotNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { getDatePropertyOrUndefined } from "@/utils/object";
 import { isNonEmptyArray } from "@/utils/array";
 import { getNestedPropertyValue } from "@/utils/dotnotation";
@@ -53,7 +53,7 @@ export const validateEntityProperties = (metaData: IPropertyMetadata[], axisProp
   if (!metaData.some((property: IPropertyMetadata) => property.path.toLowerCase() === valueProperty?.split('.')[0]?.toLowerCase())) {
     faultyProperties.push(`'valueProperty'`);
   }
-  if (groupingProperty && !metaData.some((property: IPropertyMetadata) => property.path.toLowerCase() === groupingProperty.split('.')[0]?.toLowerCase())) {
+  if (isNotNullOrWhiteSpace(groupingProperty) && !metaData.some((property: IPropertyMetadata) => property.path.toLowerCase() === groupingProperty.split('.')[0]?.toLowerCase())) {
     faultyProperties.push(`'groupingProperty'`);
   }
   return faultyProperties;
@@ -205,14 +205,14 @@ export const getResponsiveStyle = (props: IChartsProps): CSSProperties => {
 
   return {
     // Responsive height with better mobile support
-    height: props.height
+    height: isNotEmpty(props.height)
       ? `${props.height}px`
       : isSmallScreen
         ? 'clamp(300px, 60vh, 600px)' // Better mobile height utilization
         : 'clamp(400px, 70vh, 800px)', // Better desktop height utilization
 
     // Responsive width - use full available space
-    width: props.width
+    width: isNotEmpty(props.width)
       ? `${props.width}px`
       : '100%', // Use full width available
 
@@ -363,10 +363,10 @@ export const getChartDataRefetchParams = (entityType: string | IEntityTypeIdenti
       ...getEntityTypeIdentifierQueryParams(entityType),
       properties: removePropertyDuplicates((convertNestedPropertiesToObjectFormat([dataProperty, groupingProperty ?? "", axisProperty ?? ""])).replace(/\s/g, '')),
       filter: filters,
-      sorting: orderBy ? `${orderBy} ${orderDirection ?? 'asc'}` : '',
+      sorting: isNotNullOrWhiteSpace(orderBy) ? `${orderBy} ${orderDirection ?? 'asc'}` : '',
       skipCount: skipCount ?? 0,
       maxResultCount: maxResultCount ?? 100,
-      orderBy: orderBy ? `${orderBy} ${orderDirection ?? 'asc'}` : '',
+      orderBy: isNotNullOrWhiteSpace(orderBy) ? `${orderBy} ${orderDirection ?? 'asc'}` : '',
     },
   };
 };
@@ -386,7 +386,7 @@ export const getURLChartDataRefetchParams = (url: string): FetcherOptions => {
  */
 export function getPropertyValue(obj: IAnyObject, path: string): string | number | object | undefined {
   const result = getNestedPropertyValue(obj, path);
-  return result && (typeof (result) === "string" || typeof (result) === "number" || typeof (result) === "object")
+  return isDefined(result) && Boolean(result) && (typeof (result) === "string" || typeof (result) === "number" || typeof (result) === "object")
     ? result
     : undefined;
 }
@@ -422,7 +422,7 @@ export function formatDate(data: EntityData[], timeUnit: TTimeSeriesFormat | und
     properties.forEach((property) => {
       if (property in item) {
         const propertyValue = item[property];
-        if (propertyValue && isIsoString(propertyValue)) {
+        if (Boolean(propertyValue) && isIsoString(propertyValue)) {
           const date = new Date(propertyValue);
 
           let formattedDate;
@@ -639,8 +639,8 @@ export function createFontConfig(
   defaultWeight: FontWeight = 400,
 ): FontConfig {
   return {
-    family: fontConfig?.family || DEFAULT_FONT_TYPE,
-    size: fontConfig?.size || defaultSize,
+    family: undefinedIfEmpty(fontConfig?.family) ?? (DEFAULT_FONT_TYPE),
+    size: undefinedIfEmpty(fontConfig?.size) ?? (defaultSize),
     weight: isDefined(fontConfig?.weight) ? fontConfig.weight as FontWeight : defaultWeight as FontWeight,
   };
 }

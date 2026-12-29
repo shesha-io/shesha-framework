@@ -5,6 +5,7 @@ import { getIcon } from "./tree-utils";
 import { IConfigurationStudio } from "./cs/interfaces";
 import { isDefined } from "../utils/nullables";
 
+
 export type MenuItemType = NonNullable<MenuProps["items"]>[number];
 
 const getDivider = (): MenuItemType => {
@@ -20,7 +21,7 @@ export type BuildNodeMenuArgs<TNode extends TreeNode = TreeNode> = {
 };
 
 const buildConfiguraitonItemActionsMenu = ({ configurationStudio, node }: BuildNodeMenuArgs<ConfigItemTreeNode>): MenuItemType[] => {
-  if (!node)
+  if (!isDefined(node))
     return [];
   return [
     {
@@ -55,7 +56,7 @@ const buildConfiguraitonItemActionsMenu = ({ configurationStudio, node }: BuildN
 };
 
 const buildFolderActionsMenu = ({ configurationStudio, node }: BuildNodeMenuArgs<FolderTreeNode>): MenuItemType[] => {
-  if (!node)
+  if (!isDefined(node))
     return [];
   return [
     {
@@ -112,7 +113,7 @@ const buildExposeAndImportExportMenu = ({ configurationStudio: cs, node }: Build
 };
 
 const buildCreateNewItemsMenu = ({ node, configurationStudio }: BuildNodeMenuArgs): MenuItemType[] => {
-  if (!node)
+  if (!isDefined(node))
     return [];
   const buildCreateCIMenuItem = (label: string, itemType: string, discriminator: string): MenuItemType => {
     return {
@@ -157,7 +158,7 @@ const buildCreateNewItemsMenu = ({ node, configurationStudio }: BuildNodeMenuArg
   ];
 
   configurationStudio.itemTypes.forEach((it) => {
-    if (it.createFormId)
+    if (isDefined(it.createFormId))
       result.push(buildCreateCIMenuItem(it.friendlyName, it.itemType, it.discriminator));
   });
 
@@ -166,10 +167,10 @@ const buildCreateNewItemsMenu = ({ node, configurationStudio }: BuildNodeMenuArg
 
 export const buildConfiguraitonItemMenu = (args: BuildNodeMenuArgs<ConfigItemTreeNode>): MenuItemType[] => {
   const menu = buildConfiguraitonItemActionsMenu(args);
-  if (!args.node)
+  if (!isDefined(args.node))
     return menu;
   const definition = args.getDocumentDefinition?.(args.node.itemType);
-  return definition?.contextMenuBuilder
+  return isDefined(definition?.contextMenuBuilder)
     ? definition.contextMenuBuilder(menu, args.configurationStudio)
     : menu;
 };
@@ -177,7 +178,7 @@ export const buildConfiguraitonItemMenu = (args: BuildNodeMenuArgs<ConfigItemTre
 const buildConfigurationItemNodeContextMenu = (args: BuildNodeMenuArgs<ConfigItemTreeNode>): MenuItemType[] => {
   const { configurationStudio, node } = args;
   const result: MenuItemType[] = [];
-  if (node)
+  if (isDefined(node))
     result.push({
       label: "Open",
       key: "open",
@@ -233,7 +234,7 @@ export const buildNodeContextMenu = (args: BuildNodeMenuArgs): MenuItemType[] =>
   if (isConfigItemTreeNode(args.node)) {
     const menu = buildConfigurationItemNodeContextMenu({ ...args, node: args.node });
     const definition = args.getDocumentDefinition?.(args.node.itemType);
-    return definition && definition.contextMenuBuilder
+    return isDefined(definition) && isDefined(definition.contextMenuBuilder)
       ? definition.contextMenuBuilder(menu, args.configurationStudio)
       : menu;
   }

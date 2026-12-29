@@ -1,3 +1,4 @@
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 interface DotNotation {
   owner: string;
   restPath: string;
@@ -6,7 +7,7 @@ interface DotNotation {
 const unquoteMustache = (value: string, quoteNumber: number): string | undefined => {
   const regex = new RegExp(`^{{${quoteNumber}}([^{]+[^}]+)}{${quoteNumber}}$`);
   const match = value.match(regex);
-  return match && match.length === 2
+  return isDefined(match) && match.length === 2
     ? match[1]
     : undefined;
 };
@@ -24,9 +25,9 @@ const knownOwners = ['data', 'selectedRow', 'form'];
 const valuesToUnwrap = ['true', 'false'];
 export const extractJsFieldFromKeyValue = (value: string): string => {
   const mustacheExpression = extractMustache(value);
-  if (mustacheExpression) {
+  if (isNotNullOrWhiteSpace(mustacheExpression)) {
     const dotNotation = splitDotNotation(mustacheExpression);
-    if (dotNotation) {
+    if (isDefined(dotNotation)) {
       return knownOwners.includes(dotNotation.owner)
         ? `${dotNotation.owner}.${dotNotation.restPath}`
         : `application.utils.evaluateString("${value}")`; // TODO: pass context

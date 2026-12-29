@@ -1,9 +1,9 @@
 import { ThemeConfig } from 'antd';
-import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import type { IConfigurableTheme } from './contexts';
 
 /** Ant Design colour tokens for a theme's application colours; colours it leaves unset are omitted. */
-export const getApplicationColorTokens = (appTheme: IConfigurableTheme['application']): Partial<NonNullable<ThemeConfig['token']>> => appTheme
+export const getApplicationColorTokens = (appTheme: IConfigurableTheme['application']): Partial<NonNullable<ThemeConfig['token']>> => isDefined(appTheme)
   ? {
     ...(isNotNullOrWhiteSpace(appTheme.primaryColor) ? { colorPrimary: appTheme.primaryColor, colorLink: appTheme.primaryColor } : {}),
     ...(isNotNullOrWhiteSpace(appTheme.infoColor) ? { colorInfo: appTheme.infoColor } : {}),

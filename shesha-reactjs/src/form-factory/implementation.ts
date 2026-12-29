@@ -49,7 +49,7 @@ import { linkComponentToModelMetadata, upgradeComponent } from "@/providers/form
 import { fontTypeOptions, fontWeightsOptions, textAlignOptions } from "@/designer-components/_settings/utils/font/utils";
 import { getBorderInputs, getCornerInputs } from "@/designer-components/_settings/utils/border/utils";
 import { backgroundTypeOptions, gradientDirectionOptions, positionOptions, repeatOptions, sizeOptions } from "@/designer-components/_settings/utils/background/utils";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isPropertySettings } from "@/designer-components/_settings/utils/utils";
 import { getEventConfig, StandardEventHandler } from "@/designer-components/_common/events";
 import { ALIGN_ITEMS, ALIGN_ITEMS_GRID, ALIGN_SELF, FLEX_DIRECTION, FLEX_WRAP, JUSTIFY_CONTENT, JUSTIFY_ITEMS, JUSTIFY_SELF } from "@/designer-components/container/data";
@@ -223,15 +223,15 @@ export class FormBuilderImplementation implements FormBuilder, StandardFormBuild
     };
 
     // update header id and parentId for nested components
-    if (fixedProps.header && !fixedProps.header.id)
+    if (isDefined(fixedProps.header) && !fixedProps.header.id)
       fixedProps.header.id = nanoid();
-    if (fixedProps.header && isDefined(fixedProps.header.components) && fixedProps.header.components.length > 0)
+    if (isDefined(fixedProps.header) && isDefined(fixedProps.header.components) && fixedProps.header.components.length > 0)
       fixedProps.header.components = fixedProps.header.components.map((component) => ({ ...component, parentId: component.parentId ?? fixedProps.header?.id }));
 
     // update content id and parentId for nested components
-    if (fixedProps.content && !fixedProps.content.id)
+    if (isDefined(fixedProps.content) && !fixedProps.content.id)
       fixedProps.content.id = nanoid();
-    if (fixedProps.content && isDefined(fixedProps.content.components) && fixedProps.content.components.length > 0)
+    if (isDefined(fixedProps.content) && isDefined(fixedProps.content.components) && fixedProps.content.components.length > 0)
       fixedProps.content.components = fixedProps.content.components.map((component) => ({ ...component, parentId: component.parentId ?? fixedProps.content?.id }));
 
     return this._addProperty(fixedProps, 'collapsiblePanel', meta);
@@ -345,7 +345,7 @@ export class FormBuilderImplementation implements FormBuilder, StandardFormBuild
   stdEventHandlers = (events: readonly StandardEventHandler[], valueType?: string | undefined, prefix?: string | undefined, prefixLabel: string = ''): FormBuilder => {
     events.forEach((event) => {
       const eventConfig = getEventConfig(event, valueType);
-      if (eventConfig)
+      if (isDefined(eventConfig))
         this.stdEventHandler((isDefined(prefix) ? prefix + '.' : '') + eventConfig.propertyName, prefixLabel + eventConfig.label, eventConfig.tooltip, eventConfig.availableConstantsExpression);
     });
     return this;
@@ -688,10 +688,10 @@ export class FormBuilderImplementation implements FormBuilder, StandardFormBuild
       hidden: hidden as any, // eslint-disable-line @typescript-eslint/no-explicit-any
       // TODO: review types and remove `any`
     };
-    if (componentDefinition) {
-      if (componentDefinition.initModel) formComponent = componentDefinition.initModel(formComponent);
+    if (isDefined(componentDefinition)) {
+      if (isDefined(componentDefinition.initModel)) formComponent = componentDefinition.initModel(formComponent);
 
-      if (componentDefinition.migrator) {
+      if (isDefined(componentDefinition.migrator)) {
         formComponent = upgradeComponent(formComponent, componentDefinition, DEFAULT_FORM_SETTINGS, getEmptyFlatMarkup(), true);
       }
     } else
@@ -699,7 +699,7 @@ export class FormBuilderImplementation implements FormBuilder, StandardFormBuild
 
     formComponent = { ...formComponent, ...restProps };
 
-    if (meta && componentDefinition)
+    if (isDefined(meta) && isDefined(componentDefinition))
       formComponent = linkComponentToModelMetadata(componentDefinition, formComponent, meta);
 
     this.form.push(formComponent);

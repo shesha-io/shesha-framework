@@ -11,7 +11,7 @@ import { IConfigurableFormComponent } from '@/interfaces';
 import { useFormActionsOrUndefined } from '@/providers/form';
 import { useShaFormDataUpdate } from '@/providers/form/providers/shaFormProvider';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 // Remembers the last selected tab per tab set, so it survives the component being remounted
 // (e.g. when the settings form re-renders) without depending on any host such as the form designer.
@@ -68,7 +68,7 @@ const SearchableTabs: React.FC<SearchableTabsProps> = ({ model }) => {
       />
     );
 
-    return options?.wrapperStyle ? (
+    return isDefined(options?.wrapperStyle) ? (
       <div className={styles.searchField} style={options.wrapperStyle}>
         {input}
       </div>
@@ -88,11 +88,11 @@ const SearchableTabs: React.FC<SearchableTabsProps> = ({ model }) => {
   const applyComponentFilter = (
     component: IConfigurableFormComponent & { inputs?: IConfigurableFormComponent[] },
   ): (IConfigurableFormComponent & { inputs?: IConfigurableFormComponent[] }) | null => {
-    if (!formActions?.isComponentFiltered) return component;
+    if (!isDefined(formActions?.isComponentFiltered)) return component;
 
     const isComponentFiltered = formActions.isComponentFiltered;
 
-    if (component.inputs) {
+    if (isDefined(component.inputs)) {
       const visibleInputs = component.inputs.filter((input) => {
         if (isNullOrWhiteSpace(input.propertyName)) return true;
         return isComponentFiltered(input);
@@ -118,7 +118,7 @@ const SearchableTabs: React.FC<SearchableTabsProps> = ({ model }) => {
       content?: { components?: IConfigurableFormComponent[] };
     } = { ...component, isDynamic: true };
     if (Array.isArray(c.components)) c.components = c.components.map(markDynamic);
-    if (c.content && Array.isArray(c.content.components)) {
+    if (isDefined(c.content) && Array.isArray(c.content.components)) {
       c.content = { ...c.content, components: c.content.components.map(markDynamic) };
     }
     return c;
@@ -178,7 +178,7 @@ const SearchableTabs: React.FC<SearchableTabsProps> = ({ model }) => {
       {...(isNotNullOrWhiteSpace(effectiveActiveKey) ? { activeKey: effectiveActiveKey } : {})}
       onChange={handleTabChange}
       size={model.size}
-      type={model.tabType || 'card'}
+      type={undefinedIfEmpty(model.tabType) ?? ('card')}
       tabPlacement={model.position ?? 'top'}
       items={newFilteredTabs}
       className={styles.content}

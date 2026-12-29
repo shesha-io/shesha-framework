@@ -2,6 +2,8 @@ import { IPasswordSettingsInputProps } from '@/designer-components/settingsInput
 import { Input } from 'antd';
 import { FCUnwrapped } from '@/providers/form/models';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const { Password } = Input;
 
 export const PasswordWrapper: FCUnwrapped<IPasswordSettingsInputProps> = (props) => {
@@ -14,7 +16,7 @@ export const PasswordWrapper: FCUnwrapped<IPasswordSettingsInputProps> = (props)
       }}
       readOnly={readOnly}
       size={size}
-      {...(variant ? { variant } : {})}
+      {...(isNotNullOrWhiteSpace(variant) ? { variant } : {})}
     />
   );
 };

@@ -65,7 +65,7 @@ export const useComponentValidation = (
 
   useEffect(() => {
     // Register validation errors using the actions from the provider
-    if (validationResult) {
+    if (isDefined(validationResult)) {
       registerValidation(validationResult);
     } else {
       // Clear errors if validation passes

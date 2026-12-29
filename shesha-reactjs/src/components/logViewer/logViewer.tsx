@@ -11,7 +11,7 @@ import { CopyOutlined, DownloadOutlined, DownOutlined, ExpandOutlined, LoadingOu
 import { CheckboxChangeEvent } from 'antd/lib/checkbox';
 import { purple } from '@ant-design/colors';
 import { arrayHasAtLeastNDefined, isNonEmptyArray } from '@/utils/array';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNullOrWhiteSpace } from '@/utils/nullables';
 import { firstNonEmptyString } from '@/utils/string';
 
 type OnListScroll = NonNullable<ListProps<object, "div">["onScroll"]>;
@@ -80,7 +80,7 @@ const parseAzureLogLine = (line: string, index: number): LogLine => {
   // Check for Azure DevOps specific patterns
   for (const [patternLevel, regex] of Object.entries(patterns)) {
     const match = line.match(regex);
-    if (match) {
+    if (isDefined(match)) {
       level = patternLevel as LogLevel;
       message = isNonEmptyArray(match) && !isNullOrWhiteSpace(match[1]) ? match[1] : '';
 
@@ -93,7 +93,7 @@ const parseAzureLogLine = (line: string, index: number): LogLine => {
         isTimeline = true;
         taskName = message.replace('Finishing:', '').trim();
         const timeMatch = line.match(/\((\d+)ms\)$/);
-        if (timeMatch && arrayHasAtLeastNDefined(timeMatch, 2))
+        if (isDefined(timeMatch) && arrayHasAtLeastNDefined(timeMatch, 2))
           duration = parseInt(timeMatch[1], 10);
       }
       break;
@@ -183,7 +183,7 @@ export const LogViewer: FC<LogViewerProps> = ({
       parsedLogs = logs.map((log, index) => ({
         ...parseAzureLogLine(firstNonEmptyString(log.raw, log.message), index),
         ...log,
-        id: log.id || index,
+        id: isNotEmpty(log.id) ? log.id : index,
         originalIndex: index,
       }));
     }
@@ -249,7 +249,7 @@ export const LogViewer: FC<LogViewerProps> = ({
 
     for (let i = 0; i < result.length; i++) {
       const log = result[i];
-      if (!log) continue;
+      if (!isDefined(log)) continue;
 
       if (skipDepth > 0) {
         if (log.hasChildren === true) {
@@ -277,7 +277,7 @@ export const LogViewer: FC<LogViewerProps> = ({
   // Auto-scroll to bottom
   const filteredLogsCount = filteredLogs.length;
   useEffect(() => {
-    if (shouldAutoScroll && follow && scrollToRow && filteredLogsCount > 0) {
+    if (shouldAutoScroll && follow && isDefined(scrollToRow) && filteredLogsCount > 0) {
       scrollToRow({ index: filteredLogsCount - 1 });
     }
   }, [filteredLogsCount, shouldAutoScroll, follow, scrollToRow]);
@@ -295,11 +295,11 @@ export const LogViewer: FC<LogViewerProps> = ({
     setSearchIndex(newIndex);
 
     // Find which log contains this match
-    if (scrollToRow) {
+    if (isDefined(scrollToRow)) {
       let cumulative = 0;
       for (const idx of matchIndices) {
         const matches = searchMatches[idx];
-        if (!matches)
+        if (!isDefined(matches))
           continue;
         if (newIndex < cumulative + matches.length) {
           scrollToRow({ index: idx });
@@ -334,9 +334,9 @@ export const LogViewer: FC<LogViewerProps> = ({
 
   // Handle scroll events
   const handleScroll = useCallback<OnListScroll>(() => {
-    if (listRefCurrent) {
+    if (isDefined(listRefCurrent)) {
       const { element } = listRefCurrent;
-      if (!element)
+      if (!isDefined(element))
         return;
       const { scrollTop, scrollHeight, clientHeight } = element;
       const isAtBottom = Math.abs(scrollHeight - scrollTop - clientHeight) < 10;
@@ -353,7 +353,7 @@ export const LogViewer: FC<LogViewerProps> = ({
     try {
       await navigator.clipboard.writeText(text);
       message.success('Logs copied to clipboard!');
-      if (onCopy) onCopy();
+      if (isDefined(onCopy)) onCopy();
     } catch (err) {
       message.error('Failed to copy logs');
       console.error('Failed to copy logs:', err);
@@ -373,14 +373,14 @@ export const LogViewer: FC<LogViewerProps> = ({
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     message.success('Logs downloaded!');
-    if (onDownload) onDownload();
+    if (isDefined(onDownload)) onDownload();
   }, [filteredLogs, onDownload, message]);
 
   // Expand/collapse all sections
   const toggleAllSections = useCallback((expand: boolean) => {
     if (expand) {
       const allSectionIndices = processedLogs
-        .map((log, idx) => log.hasChildren ? idx : -1)
+        .map((log, idx) => log.hasChildren === true ? idx : -1)
         .filter((idx) => idx !== -1);
       setExpandedSections(new Set(allSectionIndices));
     } else {
@@ -392,7 +392,7 @@ export const LogViewer: FC<LogViewerProps> = ({
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchTerm(value);
-    if (onSearchChange) onSearchChange(value);
+    if (isDefined(onSearchChange)) onSearchChange(value);
   }, [onSearchChange]);
 
   // Handle auto-scroll toggle

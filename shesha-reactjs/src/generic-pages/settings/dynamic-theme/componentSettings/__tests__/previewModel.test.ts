@@ -4,6 +4,8 @@ import { IAutocompleteComponentProps } from '@/designer-components/autocomplete/
 import { getDataTablePreviewModel, getPreviewComponentModel, getPreviewModelExtras, getPreviewValue, getPreviewVariants, SAMPLE_TABLE_PROPERTY } from '../previewModel';
 import { getComponentDefinitions } from '@/providers/form/defaults/toolboxComponents';
 
+import { isDefined } from '@/utils/nullables';
+
 const makeDefinition = (type: string, previewConfiguration?: IConfigurableFormComponent): IToolboxComponent => ({
   type,
   name: type,
@@ -11,7 +13,7 @@ const makeDefinition = (type: string, previewConfiguration?: IConfigurableFormCo
   isInput: true,
   Factory: () => null,
   // spread conditionally: `previewConfiguration` is optional and does not accept an explicit undefined
-  ...(previewConfiguration ? { previewConfiguration } : {}),
+  ...(isDefined(previewConfiguration) ? { previewConfiguration } : {}),
 });
 
 const autocompletePreviewConfiguration: IAutocompleteComponentProps = {
@@ -98,7 +100,7 @@ describe('getPreviewComponentModel', () => {
     ['polarAreaChart', 'polarArea'],
   ])('builds %s as a newly dropped component', (componentType, chartType) => {
     const definition = getComponentDefinitions().get(componentType);
-    if (!definition) throw new Error(`${componentType} is not registered`);
+    if (!isDefined(definition)) throw new Error(`${componentType} is not registered`);
     const model = getPreviewComponentModel(definition) as unknown as Record<string, unknown>;
 
     expect(model['chartType']).toBe(chartType);
@@ -180,7 +182,7 @@ describe('getPreviewComponentModel - variants', () => {
 
 describe('getDataTablePreviewModel', () => {
   const definition = getComponentDefinitions().get('datatable');
-  if (!definition) throw new Error('datatable is not registered');
+  if (!isDefined(definition)) throw new Error('datatable is not registered');
   const context = getDataTablePreviewModel(definition) as unknown as Record<string, unknown>;
   const table = (context['components'] as Array<Record<string, unknown>>)[0];
 
@@ -213,7 +215,7 @@ describe('preview size', () => {
 
   it('renders the sample Data Table at the small size', () => {
     const definition = getComponentDefinitions().get('datatable');
-    if (!definition) throw new Error('datatable is not registered');
+    if (!isDefined(definition)) throw new Error('datatable is not registered');
     const [table] = (getDataTablePreviewModel(definition) as unknown as { components: IConfigurableFormComponent[] }).components;
     expect(table?.size).toBe('small');
   });

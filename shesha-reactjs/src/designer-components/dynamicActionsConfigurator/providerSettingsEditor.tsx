@@ -58,9 +58,9 @@ export const ProviderSettingsEditor = <TSettings extends object = object>({
   if (!isDefined(provider))
     return null;
 
-  const settingsFormFactory = provider.settingsFormFactory
+  const settingsFormFactory = isDefined(provider.settingsFormFactory)
     ? provider.settingsFormFactory
-    : provider.settingsFormMarkup
+    : isDefined(provider.settingsFormMarkup)
       ? getDefaultFactory<TSettings>(fbf, provider.settingsFormMarkup, readOnly)
       : null;
 
@@ -69,11 +69,11 @@ export const ProviderSettingsEditor = <TSettings extends object = object>({
   };
 
   const onSave = (values: TSettings): void => {
-    if (onChange) onChange(values);
+    if (isDefined(onChange)) onChange(values);
   };
 
   const onValuesChange = (_changedValues: Partial<TSettings>, values: TSettings): void => {
-    if (onChange) onChange(values);
+    if (isDefined(onChange)) onChange(values);
   };
 
   return isDefined(settingsFormFactory)

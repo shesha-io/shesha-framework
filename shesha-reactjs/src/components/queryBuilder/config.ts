@@ -22,7 +22,7 @@ interface TypeModifier extends Partial<Type> {
 };
 const modifyType = (types: CoreTypes, typeName: string, modifier: TypeModifier): void => {
   const type: Type | undefined = types[typeName];
-  if (type) {
+  if (isDefined(type)) {
     types[typeName] = { ...type, ...modifier };
   }
 };
@@ -162,7 +162,7 @@ evaluateTypes.forEach((type) => {
 const knownFuncNames = ['NOW', 'LOWER', 'NOW', 'UPPER', 'RELATIVE_DATETIME'];
 const knownFuncs: Funcs = {};
 knownFuncNames.forEach((funcName) => {
-  if (Object.hasOwn(BasicFuncs, funcName) && BasicFuncs[funcName])
+  if (Object.hasOwn(BasicFuncs, funcName) && isDefined(BasicFuncs[funcName]))
     knownFuncs[funcName] = BasicFuncs[funcName];
 });
 

@@ -7,7 +7,7 @@ import { validateTransformationScript } from './transformationRunner';
 import { useAvailableConstantsMetadata } from '@/utils/metadata/hooks';
 import { IObjectMetadataBuilder } from '@/utils/metadata/metadataBuilder';
 import { DataTypes } from '@/interfaces';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isNotEmpty, isNullOrWhiteSpace } from '@/utils/nullables';
 import { useStyles } from './styles';
 
 const { Text } = Typography;
@@ -75,7 +75,7 @@ export const TransformationTab: FC<ITransformationTabProps> = ({ value, onChange
               style={{ height: 280 }}
             />
           </div>
-          {scriptValidation && <div className={styles.jsonError}>{scriptValidation}</div>}
+          {isNotEmpty(scriptValidation) ? (<div className={styles.jsonError}>{scriptValidation}</div>) : scriptValidation}
         </div>
       </Space>
     </div>

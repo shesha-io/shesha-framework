@@ -31,7 +31,7 @@ const DynamicModalWithContent: FC<IDynamicModalWithContentProps> = (props) => {
   const { styles } = useStyles();
 
   const hideForm = (): void => {
-    if (onClose) onClose();
+    if (isDefined(onClose)) onClose();
     if (isDefined(onCancel)) {
       onCancel();
     } else {
@@ -44,7 +44,7 @@ const DynamicModalWithContent: FC<IDynamicModalWithContentProps> = (props) => {
       key={id}
       title={title}
       open={isVisible}
-      {...(onOk ? { onOk } : {})}
+      {...(isDefined(onOk) ? { onOk } : {})}
       onCancel={hideForm}
       footer={renderContent(footer)}
       destroyOnHidden
@@ -94,7 +94,7 @@ const DynamicModalWithForm = <Values extends object = object>(props: IDynamicMod
   };
 
   const onSubmitted: IConfigurableFormProps<Values>["onSubmitted"] = (_values, response): void => {
-    if (props.onSubmitted) {
+    if (isDefined(props.onSubmitted)) {
       props.onSubmitted(response as Values);
     }
 
@@ -105,7 +105,7 @@ const DynamicModalWithForm = <Values extends object = object>(props: IDynamicMod
 
   const handleCancel = (): void => {
     closeModal();
-    if (onCancel) {
+    if (isDefined(onCancel)) {
       onCancel();
     }
   };
@@ -169,7 +169,7 @@ const DynamicModalWithForm = <Values extends object = object>(props: IDynamicMod
 type DynamicModalProps = IDynamicModalWithContentProps | IDynamicModalWithFormProps;
 export const DynamicModal: FC<DynamicModalProps> = (props) => {
   const withFormProps = props as IDynamicModalWithFormProps;
-  if (withFormProps.formId) {
+  if (Boolean(withFormProps.formId)) {
     return <DynamicModalWithForm {...withFormProps} />;
   }
 

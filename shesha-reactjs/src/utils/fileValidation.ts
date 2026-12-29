@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils/nullables';
 /**
  * Validates if a file is allowed based on configured file types
  * @param fileName The name of the file to validate
@@ -5,7 +6,7 @@
  * @returns true if file is allowed, false otherwise
  */
 export const isFileTypeAllowed = (fileName: string, allowedFileTypes?: string[]): boolean => {
-  if (!allowedFileTypes || allowedFileTypes.length === 0) {
+  if (!isDefined(allowedFileTypes) || allowedFileTypes.length === 0) {
     return true;
   }
 

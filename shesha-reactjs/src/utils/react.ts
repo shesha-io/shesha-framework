@@ -1,6 +1,8 @@
 import { Context, createContext } from "react";
 
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 /**
  * Creates a named context with the given default value and display name.
  *
@@ -15,7 +17,7 @@ export const createNamedContext = <T>(defaultValue: T, displayName: string): Con
 };
 
 const getDisplayName = <TProps = unknown>(WrappedComponent: React.FC<TProps>): string => {
-  return WrappedComponent.displayName || WrappedComponent.name || 'Component';
+  return undefinedIfEmpty(WrappedComponent.displayName) ?? (WrappedComponent.name || ('Component'));
 };
 
 export const wrapDisplayName = <TProps = unknown, T extends React.FC<TProps> = React.FC<TProps>>(WrappedComponent: T, hocName: string): T => {

@@ -9,7 +9,7 @@ import { FC, useMemo, useState } from 'react';
 import { editorAdapters } from './adapters';
 import ComponentSettingsModal from './componentSettingsModal';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export type ComponentType = 'input' | 'output';
 
@@ -34,7 +34,7 @@ export const getEditorAdapter = (component: IToolboxComponentBase): IEditorAdapt
 
 const getEditorAdapterByType = (components: IToolboxComponents, type: string): IEditorAdapter | undefined => {
   const component = components[type];
-  return component ? getEditorAdapter(component) : undefined;
+  return isDefined(component) ? getEditorAdapter(component) : undefined;
 };
 
 const canBeUsedAsEditor = (component: IToolboxComponentBase): boolean => {
@@ -71,7 +71,7 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
       // capitalise the first letter of each word
       label: editor.name.replace(/\b\w/g, (char) => char.toUpperCase()),
       value: editor.type }));
-    if (noSelectionItem)
+    if (isDefined(noSelectionItem))
       result.splice(0, 0, noSelectionItem);
 
     return result;
@@ -87,7 +87,7 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
   const selectStyle = { width: isDefined(formComponent) ? 'calc(100% - 100px)' : '100%' };
 
   const getComponentModel = (toolboxComponent: IToolboxComponent | undefined): IConfigurableFormComponent | undefined => {
-    if (!toolboxComponent) return undefined;
+    if (!isDefined(toolboxComponent)) return undefined;
 
     let componentModel: IConfigurableFormComponent = {
       id: nanoid(),
@@ -96,11 +96,11 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
       hidden: false,
       isDynamic: false,
     };
-    if (toolboxComponent.initModel) componentModel = toolboxComponent.initModel(componentModel);
-    if (toolboxComponent.migrator) {
+    if (isDefined(toolboxComponent.initModel)) componentModel = toolboxComponent.initModel(componentModel);
+    if (isDefined(toolboxComponent.migrator)) {
       componentModel = upgradeComponent(componentModel, toolboxComponent, DEFAULT_FORM_SETTINGS, getEmptyFlatMarkup());
     }
-    if (toolboxComponent.linkToModelMetadata && propertyMeta) {
+    if (isDefined(toolboxComponent.linkToModelMetadata) && isDefined(propertyMeta)) {
       componentModel = toolboxComponent.linkToModelMetadata(componentModel, propertyMeta);
     }
 
@@ -108,7 +108,7 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
   };
 
   const onSelectChange = (selectedValue: string): void => {
-    if (onChange) {
+    if (isDefined(onChange)) {
       const component = selectedValue ? allComponents[selectedValue] : undefined;
       const settings = getComponentModel(component);
 
@@ -116,7 +116,7 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
     }
   };
   const onClear = (): void => {
-    if (onChange) onChange(null);
+    if (isDefined(onChange)) onChange(null);
   };
 
   const onConfigureClick = (): void => {
@@ -126,7 +126,7 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
     setIsSettingsVisible(false);
   };
   const onSettingsSaveClick = (data: IConfigurableFormComponent): Promise<void> => {
-    if (onChange && value?.type) {
+    if (isDefined(onChange) && isNotNullOrWhiteSpace(value?.type)) {
       const newValue: ComponentSelectorValue = { ...value, settings: data };
       onChange(newValue);
     }
@@ -136,10 +136,10 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
   };
 
   const propertyFilter = (name: string): boolean => {
-    const adapter = value?.type
+    const adapter = isNotNullOrWhiteSpace(value?.type)
       ? getEditorAdapterByType(allComponents, value.type)
       : null;
-    if (!adapter) return false;
+    if (!isDefined(adapter)) return false;
 
     return adapter.propertiesFilter(name);
   };
@@ -156,7 +156,7 @@ export const FormComponentSelector: FC<IFormComponentSelectorProps> = (props) =>
         size={props.size}
         allowClear
       />
-      {isDefined(formComponent) && value?.settings && (
+      {isDefined(formComponent) && isDefined(value?.settings) && (
         <>
           <Button style={{ width: '100px', borderBottomRightRadius: '5px', borderTopRightRadius: '5px' }} size={props.size} onClick={onConfigureClick}>
             Configure

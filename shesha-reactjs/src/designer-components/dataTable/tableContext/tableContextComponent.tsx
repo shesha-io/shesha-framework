@@ -9,6 +9,8 @@ import { migratePermissionsToVisiblePermissions } from '@/designer-components/_c
 import { migrateHiddenToVisible } from '@/designer-components/_common-migrations';
 import { ExportToExcelAction, RefreshTableAction, ToggleAdvancedFilterAction, ToggleColumnsSelectorAction } from '@/providers/dataTable/configurableActions';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 /**
  * Data Context component (dataContext)
  * This is the new clean implementation of the data context component.
@@ -27,7 +29,7 @@ const TableContextComponent: TableContextComponentDefinition = {
   },
   initModel: (model) => {
     // Set defaults for new components (when dragging from toolbox)
-    const isNewComponent = !model.sourceType && isEntityTypeIdEmpty(model.entityType);
+    const isNewComponent = !isNotNullOrWhiteSpace(model.sourceType) && isEntityTypeIdEmpty(model.entityType);
 
     const initialModel = isNewComponent ? {
       ...model,
@@ -51,7 +53,7 @@ const TableContextComponent: TableContextComponentDefinition = {
     return rawModel.sourceType === 'Form' ? [propertyName] : [];
   },
   validateModel: (model, addModelError) => {
-    if (!model.sourceType) addModelError('sourceType', 'Select `Source type` on the settings panel');
+    if (!isNotNullOrWhiteSpace(model.sourceType)) addModelError('sourceType', 'Select `Source type` on the settings panel');
     if (model.sourceType === 'Entity' && isEntityTypeIdEmpty(model.entityType)) addModelError('entityType', 'Select `Entity Type` on the settings panel');
     if (model.sourceType === 'Url' && isNullOrWhiteSpace(model.endpoint)) addModelError('endpoint', 'Select `Custom Endpoint` on the settings panel');
     if (model.sourceType === 'Form' && isNullOrWhiteSpace(model.propertyName)) addModelError('propertyName', 'Select `propertyName` on the settings panel');

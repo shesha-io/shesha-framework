@@ -8,6 +8,8 @@ import {
 import { IStyleValue } from '@/providers/form/models';
 import { ButtonType } from 'antd/lib/button';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IDynamicItemsEvaluationStore {
   dynamicItems: IResolvedDynamicItem[];
   buttonType?: ButtonType;
@@ -47,7 +49,7 @@ export const getDynamicActionsItemsLevel = (
     } else if (isGroup(item)) {
       return {
         ...item,
-        childItems: item.childItems ? getDynamicActionsItemsLevel(item.childItems, onDynamicItem) : undefined,
+        childItems: isDefined(item.childItems) ? getDynamicActionsItemsLevel(item.childItems, onDynamicItem) : undefined,
       } satisfies ButtonGroupItemProps;
     } else return item;
   });
@@ -62,7 +64,7 @@ export const getItemsWithResolved = (items: ButtonGroupItemProps[], _numResolved
     if (isDynamicItem(item)) {
       if (isResolvedDynamicItem(item) && item.isResolved) result.push(...item.resolvedItems);
     } else if (isGroup(item)) {
-      result.push({ ...item, childItems: item.childItems ? getItemsWithResolved(item.childItems, _numResolved) : undefined });
+      result.push({ ...item, childItems: isDefined(item.childItems) ? getItemsWithResolved(item.childItems, _numResolved) : undefined });
     } else result.push(item);
   });
 

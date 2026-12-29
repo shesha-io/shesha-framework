@@ -11,7 +11,7 @@ import { useModelConfigurator } from '@/providers';
 import { ViewsEditorComponent } from '../viewsEditor';
 import { useStyles } from '../styles/styles';
 import { cloneDeep, filter, isEqual, keys, union } from 'lodash';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ModelConfigurationDto } from '@/apis/modelConfigurations';
 import { isNonEmptyArray } from '@/utils/array';
 
@@ -78,10 +78,10 @@ const ModelConfiguratorRenderer: FC = () => {
       const o2Prop = o2[key as keyof typeof o2];
 
       if (typeof o1Prop === 'object' && isDefined(o1Prop) && typeof o2Prop === 'object' && isDefined(o2Prop))
-        newChanged = newChanged.concat(changedKeys(o1Prop, o2Prop, name ? name + '.' + key : key));
+        newChanged = newChanged.concat(changedKeys(o1Prop, o2Prop, isNotNullOrWhiteSpace(name) ? name + '.' + key : key));
       // Exclude some framework keys
       else if (['chosen', 'selected', 'dependency'].indexOf(key) === -1)
-        newChanged.push(name ? name + '.' + key : key);
+        newChanged.push(isNotNullOrWhiteSpace(name) ? name + '.' + key : key);
     }
     return newChanged;
   };

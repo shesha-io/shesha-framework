@@ -7,7 +7,7 @@ import { ConfigurableForm } from '@/components/configurableForm';
 import { useFormViaFactory } from '@/form-factory/hooks';
 import { OnFormValuesChangeHandler } from '@/components/configurableForm/models';
 import { RefListGroupItemProps } from '../provider/models';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const RefListItemProperties: FC = () => {
   const { selectedItemId, getItem, updateItem, readOnly } = useRefListItemGroupConfigurator();
@@ -42,7 +42,7 @@ const RefListItemProperties: FC = () => {
   const editor = useMemo<ReactNode>(() => {
     if (isNullOrWhiteSpace(selectedItemId)) return null;
     const item = getItem(selectedItemId);
-    if (!item) return null;
+    if (!isDefined(item)) return null;
 
     const componentModel = getComponentModel(item);
 

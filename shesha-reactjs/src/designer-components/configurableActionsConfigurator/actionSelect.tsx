@@ -3,6 +3,8 @@ import { TreeSelect } from 'antd';
 import { IConfigurableActionGroupDictionary } from '@/providers/configurableActionsDispatcher/models';
 import { HelpTextPopover } from '@/components/helpTextPopover';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const getConfigurableActionFullName = (owner: string, name: string): string => {
   return owner
     ? `${owner}:${name}`
@@ -40,7 +42,7 @@ export const ActionSelect: FC<IActionSelectProps> = ({ value, onChange, actions,
       if (!actions.hasOwnProperty(owner))
         continue;
       const ownerActions = actions[owner];
-      if (!ownerActions)
+      if (!isDefined(ownerActions))
         continue;
       const ownerNodes: IActionSelectItem[] = [];
 
@@ -93,12 +95,12 @@ export const ActionSelect: FC<IActionSelectProps> = ({ value, onChange, actions,
       style={{
         width: '100%',
       }}
-      {...(value ? { value } : {})}
+      {...(isNotNullOrWhiteSpace(value) ? { value } : {})}
       styles={treeStyles}
       size="small"
       placeholder="Please select"
       allowClear
-      {...(onChange ? { onChange } : {})}
+      {...(isDefined(onChange) ? { onChange } : {})}
       treeNodeLabelProp="displayText"
       treeData={treeData}
     >

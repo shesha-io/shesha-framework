@@ -46,7 +46,7 @@ const ConfigurationItemsExport: FC<IConfigurationItemsExportProps> = (props) => 
 
   const treeNodes = treeData?.treeNodes;
   const filteredTreeNodes = useMemo<TreeNode[] | undefined>(() => {
-    if (!treeNodes)
+    if (!isDefined(treeNodes))
       return undefined;
 
     const { quickSearch, mode } = filterState;
@@ -138,16 +138,16 @@ const ConfigurationItemsExport: FC<IConfigurationItemsExportProps> = (props) => 
         <Form.Item label="Filter by">
           <ExportFilter value={filterState} onChange={setFilterState} />
         </Form.Item>
-        {error && (
+        {isDefined(error) ? ((
           <Result
             status="500"
             title="500"
             subTitle="Sorry, something went wrong."
             extra={<Button type="primary" onClick={onRefreshClick}>Refresh</Button>}
           />
-        )}
+        )) : error}
         <Skeleton loading={isLoading}>
-          {filteredTreeNodes && (
+          {isDefined(filteredTreeNodes) ? ((
             filteredTreeNodes.length > 0
               ? (
                 <>
@@ -172,7 +172,7 @@ const ConfigurationItemsExport: FC<IConfigurationItemsExportProps> = (props) => 
               : (
                 <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No items found" />
               )
-          )}
+          )) : filteredTreeNodes}
         </Skeleton>
       </Form>
     </Spin>

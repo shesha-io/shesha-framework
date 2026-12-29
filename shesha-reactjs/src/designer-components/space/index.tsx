@@ -9,6 +9,8 @@ import settingsFormJson from './settingsForm.json';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 
+import { isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 interface ISpaceProps extends IConfigurableFormComponent {
   align?: 'start' | 'end' | 'center' | 'baseline';
   direction?: 'vertical' | 'horizontal';
@@ -30,11 +32,11 @@ const SpaceComponent: IToolboxComponent<ISpaceProps> = {
   Factory: ({ model: passedModel }) => {
     const { marginLeft, marginRight, ...model } = passedModel;
     const props: SpaceProps = {
-      ...(model.align ? { align: model.align } : {}),
-      ...(model.direction ? { orientation: model.direction } : {}),
+      ...(isNotNullOrWhiteSpace(model.align) ? { align: model.align } : {}),
+      ...(isNotNullOrWhiteSpace(model.direction) ? { orientation: model.direction } : {}),
       // orientation: model.direction,
-      size: model.size || model.sizeNumber,
-      ...(model.wrap ? { wrap: model.wrap } : {}),
+      size: undefinedIfEmpty(model.size) ?? (model.sizeNumber),
+      ...(model.wrap === true ? { wrap: model.wrap } : {}),
     };
 
     return (

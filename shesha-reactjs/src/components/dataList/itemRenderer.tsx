@@ -12,6 +12,8 @@ import { useStyles } from './styles/styles';
 import { ConfigurationLoadingError } from '@/providers/configurationItemsLoader/errors';
 import { useResolvedFormLayout } from '@/providers/form/useResolvedFormLayout';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: ReactNode;
@@ -44,7 +46,7 @@ class DataListItemErrorBoundary extends Component<ErrorBoundaryProps, ErrorBound
   override render(): ReactNode {
     if (this.state.hasError) {
       // Return fallback or null to show placeholder
-      return this.props.fallback || null;
+      return Boolean(this.props.fallback) ? this.props.fallback : null;
     }
 
     return this.props.children;
@@ -91,7 +93,7 @@ export const DataListItemRenderer = <TValue extends object = object>(props: IDat
   } = props;
   const { styles } = useStyles();
   const formLayout = useResolvedFormLayout(formSettings);
-  const itemListId = `${listId}_${!!itemId ? itemId.toString() : itemIndex}`;
+  const itemListId = `${listId}_${!!isNotNullOrWhiteSpace(itemId) ? itemId.toString() : itemIndex}`;
 
   return (
     <DataListItemErrorBoundary>

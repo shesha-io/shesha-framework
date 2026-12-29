@@ -2,6 +2,8 @@ import { FC, PropsWithChildren, useCallback, useEffect, useRef, useState } from 
 import * as React from 'react';
 import { Tooltip } from 'antd';
 
+import { isDefined } from '@/utils/nullables';
+
 interface TooltipState {
   open: boolean;
   title: string;
@@ -17,14 +19,14 @@ export const PasswordFieldWrapper: FC<PropsWithChildren<Props>> = ({ children, c
 
   useEffect((): (() => void) => {
     const container = containerRef.current;
-    if (!container) return (): void => undefined;
+    if (!isDefined(container)) return (): void => undefined;
 
     let resizeObserver: ResizeObserver | null = null;
 
     const attachResizeObserver = (): void => {
-      if (resizeObserver) return;
+      if (isDefined(resizeObserver)) return;
       const input = container.querySelector<HTMLElement>('.ant-input-affix-wrapper');
-      if (!input) return;
+      if (!isDefined(input)) return;
 
       resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]): void => {
         for (const entry of entries) {
@@ -60,7 +62,7 @@ export const PasswordFieldWrapper: FC<PropsWithChildren<Props>> = ({ children, c
       return;
     }
     const errorEl = e.target.closest<HTMLElement>('.ant-form-item-explain-error');
-    if (errorEl && errorEl.scrollWidth > errorEl.clientWidth) {
+    if (isDefined(errorEl) && errorEl.scrollWidth > errorEl.clientWidth) {
       showTooltip(errorEl.textContent);
     } else {
       hideTooltip();

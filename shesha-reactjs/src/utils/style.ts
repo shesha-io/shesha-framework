@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { isDefined, isNotNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { executeScriptSync } from '@/providers/form/utils';
 import { IPropertySetting } from '..';
 import { getStyleBoxValue } from "@/designer-components/styleBox/utils";
@@ -150,7 +150,7 @@ const parseDimension = (value: string | number | null | undefined | IPropertySet
 
   // Match number with optional unit
   const match = /^(-?\d+(?:\.\d+)?)(px|%|vw|vh|em|rem|fr|in|cm|mm|pt|pc)?$/.exec(value.trim());
-  if (match && match[1] !== undefined) {
+  if (isDefined(match) && match[1] !== undefined) {
     const unit = isDefined(match[2]) ? match[2] : 'px';
 
     // Type guard: validate unit is one of the allowed values
@@ -186,7 +186,7 @@ export const addPx = (value: number | string | null | undefined, context?: objec
   }
 
   const parsed = parseDimension(value, context);
-  if (!parsed) return undefined;
+  if (!isDefined(parsed)) return undefined;
 
   if (parsed.unit === 'auto' || parsed.unit === 'none') {
     return parsed.unit;

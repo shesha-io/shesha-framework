@@ -6,7 +6,7 @@ import { IChartData, IChartDataProps } from '../../model';
 import { useGeneratedTitle } from '../../hooks/hooks';
 import { splitTitleIntoLines, createFontConfig } from '../../utils';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
 interface IPolarAreaChartProps extends IChartDataProps {
   data: IChartData;
 }
@@ -24,9 +24,9 @@ const PolarAreaChart = ({ data }: IPolarAreaChartProps): ReactElement => {
 
   if (dataMode === 'url') {
     data.datasets.forEach((dataset) => {
-      dataset.borderColor = strokeColor || 'black';
+      dataset.borderColor = undefinedIfEmpty(strokeColor) ?? ('black');
       dataset.borderWidth = typeof strokeWidth === 'number' && strokeWidth > 1 ? strokeWidth : 1;
-      dataset.strokeColor = strokeColor || 'black';
+      dataset.strokeColor = undefinedIfEmpty(strokeColor) ?? ('black');
     });
   }
 
@@ -57,7 +57,7 @@ const PolarAreaChart = ({ data }: IPolarAreaChartProps): ReactElement => {
     scales: {
       r: {
         ticks: {
-          color: tickFont?.color || '#000000',
+          color: undefinedIfEmpty(tickFont?.color) ?? ('#000000'),
           font: createFontConfig(tickFont, 14, 400),
           backdropColor: 'rgba(255, 255, 255, 0)', // Remove the tick's backdrop
         },
@@ -68,7 +68,7 @@ const PolarAreaChart = ({ data }: IPolarAreaChartProps): ReactElement => {
     },
     plugins: {
       legend: {
-        display: !!showLegend,
+        display: !!(showLegend === true),
         position: legendPosition ?? 'top',
         align: (legendPosition === 'left' || legendPosition === 'right') ? 'center' : 'center',
         fullSize: false, // This ensures legend doesn't consume chart space
@@ -76,25 +76,25 @@ const PolarAreaChart = ({ data }: IPolarAreaChartProps): ReactElement => {
           boxWidth: 20,
           padding: 10,
           // font: createFontConfig(legendFont, 12, '400'),
-          color: legendFont?.color || '#000000',
+          color: undefinedIfEmpty(legendFont?.color) ?? ('#000000'),
           usePointStyle: true, // Use point style for better visual consistency
           // generateLabels(chart: Chart): LegendItem[];
           generateLabels: function (chart: Chart): LegendItem[] {
             const data = chart.data;
-            if (data.labels && data.labels.length && isNonEmptyArray(data.datasets)) {
+            if (isDefined(data.labels) && data.labels.length && isNonEmptyArray(data.datasets)) {
               const dataset = data.datasets[0];
               return data.labels.map<LegendItem>((label, i) => {
                 // backgroundColor can be an array (one per slice) or a single value
                 const bgColor = (Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[i] : dataset.backgroundColor) as Color | undefined;
                 return {
                   text: String(label), // Ensure label is a string
-                  fillStyle: (bgColor || dataset.borderColor || '#000000') as Color,
-                  strokeStyle: (dataset.borderColor || '#000000') as Color,
+                  fillStyle: (bgColor ?? dataset.borderColor ?? ('#000000')) as Color,
+                  strokeStyle: (dataset.borderColor ?? ('#000000')) as Color,
                   lineWidth: (dataset.borderWidth ?? 1) as number,
                   pointStyle: 'circle',
                   hidden: false,
                   index: i,
-                  fontColor: legendFont?.color || '#000000',
+                  fontColor: undefinedIfEmpty(legendFont?.color) ?? ('#000000'),
                 } satisfies LegendItem;
               });
             }
@@ -103,10 +103,10 @@ const PolarAreaChart = ({ data }: IPolarAreaChartProps): ReactElement => {
         },
       },
       title: {
-        display: !!(showTitle && chartTitle.length > 0),
+        display: !!(showTitle === true && chartTitle.length > 0),
         text: splitTitleIntoLines(chartTitle),
         font: createFontConfig(titleFont, 16, 'bold'),
-        color: titleFont?.color || '#000000',
+        color: undefinedIfEmpty(titleFont?.color) ?? ('#000000'),
         align: 'center',
         fullSize: false, // This ensures title doesn't consume chart space
       },

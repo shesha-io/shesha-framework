@@ -1,5 +1,7 @@
 import { hasProperty } from "@/utils/object";
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Base group accessor
  */
@@ -16,7 +18,7 @@ export class BaseAccessor<TChild extends object = object, TManager = unknown> {
 
   getChildAccessor(accessor: string): TChild {
     const existingChild = this._children.get(accessor);
-    if (existingChild)
+    if (isDefined(existingChild))
       return existingChild;
 
     const children = this.createChild(accessor);

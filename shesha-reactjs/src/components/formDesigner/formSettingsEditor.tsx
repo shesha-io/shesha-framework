@@ -15,6 +15,8 @@ import { useThemeState } from '@/providers/theme';
 import { deepMergeValues } from '@/utils/object';
 import { IFormSettings } from '../..';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IFormSettingsEditorProps {
   isVisible: boolean;
   close: () => void;
@@ -39,7 +41,7 @@ const FormSettingsForm: FC<IFormSettingsFormProps> = ({ readOnly, markup, settin
   const getMergedOrValue = (payload: ISetFormDataPayload<IFormSettings>, _instance: IShaFormInstance<IFormSettings>): IFormSettings => {
     const { values, mergeValues } = payload;
     const data = defaultModel?.getModel();
-    return mergeValues && data ? deepMergeValues(data, values) : values;
+    return mergeValues && isDefined(data) ? deepMergeValues(data, values) : values;
   };
 
   return (
@@ -81,7 +83,7 @@ export const FormSettingsEditor: FC<IFormSettingsEditorProps> = ({ isVisible, cl
     }
   };
 
-  const sourcesFolder = formProps ? `/forms/${formProps.module}/${formProps.name}` : "";
+  const sourcesFolder = isDefined(formProps) ? `/forms/${formProps.module}/${formProps.name}` : "";
 
   return (
     <Modal

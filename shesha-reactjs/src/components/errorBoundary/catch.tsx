@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
 import * as React from "react";
 
+import { isDefined } from '@/utils/nullables';
+
 type ErrorHandler = (error: Error, info: React.ErrorInfo) => void;
 type ErrorHandlingComponent<Props> = (props: Props, error?: Error) => React.ReactNode;
 
@@ -21,7 +23,7 @@ export default function Catch<Props>(
     };
 
     public override componentDidCatch(error: Error, info: React.ErrorInfo): void {
-      if (errorHandler) {
+      if (isDefined(errorHandler)) {
         errorHandler(error, info);
       }
     }

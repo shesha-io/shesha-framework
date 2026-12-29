@@ -39,9 +39,9 @@ const DynamicView: FC<DynamicViewProps> = (model) => {
   }, [staticComponents]);
 
   const propsToRender = useMemo<IPropertyMetadata[]>(() => {
-    if (!currentMeta)
+    if (!isDefined(currentMeta))
       return [];
-    const propertiesToMap = (isPropertiesArray(currentMeta.properties) ? currentMeta.properties : []).filter((property) => property.isVisible && !property.isFrameworkRelated && !staticComponentBindings.includes(camelcaseDotNotation(property.path)));
+    const propertiesToMap = (isPropertiesArray(currentMeta.properties) ? currentMeta.properties : []).filter((property) => property.isVisible === true && !(property.isFrameworkRelated === true) && !staticComponentBindings.includes(camelcaseDotNotation(property.path)));
     return propertiesToMap;
   }, [currentMeta, staticComponentBindings]);
 
@@ -57,7 +57,7 @@ const DynamicView: FC<DynamicViewProps> = (model) => {
         },
       );
 
-      if (component)
+      if (isDefined(component))
         component.isDynamic = true;
       return component;
     }).filter(isDefined);
@@ -65,7 +65,7 @@ const DynamicView: FC<DynamicViewProps> = (model) => {
   }, [allComponents, componentRelations, parents, formSettings, propsToRender, toolboxComponentGroups]);
 
   const { hidden = false } = model;
-  if (hidden)
+  if (Boolean(hidden))
     return null;
 
   return (

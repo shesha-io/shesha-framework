@@ -4,7 +4,7 @@ import { Button } from 'antd';
 import { FormIdentifier } from '@/interfaces';
 import { useShaRouting } from '@/providers/shaRouting';
 import { useStyles } from './styles/styles';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { buildUrl } from '@/utils';
 
 export interface IShaLinkProps {
@@ -36,7 +36,7 @@ const ShaLink: FC<PropsWithChildren<IShaLinkProps>> = ({
   const { styles, cx } = useStyles();
 
   const formRawUrl = useMemo(() => {
-    const formUrl = linkToForm ? getFormUrl(linkToForm) : undefined;
+    const formUrl = isDefined(linkToForm) ? getFormUrl(linkToForm) : undefined;
     return !isNullOrWhiteSpace(formUrl)
       ? buildUrl(formUrl, params)
       : undefined;
@@ -47,14 +47,14 @@ const ShaLink: FC<PropsWithChildren<IShaLinkProps>> = ({
   const changeRoute = (event: React.MouseEvent<HTMLAnchorElement, MouseEvent>): void => {
     event.preventDefault();
 
-    if (url) router.push(url);
+    if (isNotNullOrWhiteSpace(url)) router.push(url);
   };
 
   return (
     <Button
       type="link"
       onClick={changeRoute}
-      {...(url ? { href: url } : {})}
+      {...(isNotNullOrWhiteSpace(url) ? { href: url } : {})}
       className={cx(styles.innerEntityReferenceButtonBoxStyle, className)}
       style={style}
       disabled={disabled}

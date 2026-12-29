@@ -7,7 +7,7 @@ import { useAsyncDeepCompareMemo } from '@/hooks/useAsyncMemo';
 import { evaluateDynamicFilters } from '@/utils/datatable';
 import { useNestedPropertyMetadatAccessor } from '@/providers';
 import { ConfigItemAutocomplete } from '@/components/configurableItemAutocomplete';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNullOrWhiteSpace } from '@/utils/nullables';
 import { validateConfigurationItemReference } from './utils';
 import { getSettings } from './settingsForm';
 
@@ -78,13 +78,13 @@ export const ConfigurableItemAutocompleteComponent: IToolboxComponent<IConfigura
         propertyMetadataAccessor,
       );
 
-      if (response.find((f) => f.unevaluatedExpressions?.length))
+      if (isDefined(response.find((f) => isNotEmpty(f.unevaluatedExpressions?.length))))
         return undefined;
 
       const expression = response.length > 0
         ? response[0]?.expression
         : undefined;
-      if (!expression)
+      if (!isDefined(expression))
         return undefined;
 
       return typeof (expression) === 'string'

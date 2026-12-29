@@ -19,7 +19,7 @@ const CalendarComponent: IToolboxComponent<ICalendarProps> = {
   Factory: ({ model }) => {
     const { allStyles } = model;
 
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     const additionalStyles: CSSProperties = ({
       ...allStyles?.dimensionsStyles,

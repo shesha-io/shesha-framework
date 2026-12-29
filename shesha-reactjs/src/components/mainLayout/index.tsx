@@ -28,6 +28,7 @@ import { SIDEBAR_COLLAPSE } from './constant';
 import LayoutHeader from './header';
 import { useStyles } from './styles/styles';
 
+
 const { Header, Content, Footer, Sider } = Layout;
 
 interface IMenuTriggerProps {
@@ -94,7 +95,7 @@ const DefaultLayout: FC<PropsWithChildren<IMainLayoutProps>> = (props) => {
 
     const updateHeaderHeight = (): void => {
       const headerElement = document.querySelector('.ant-layout-header');
-      if (headerElement) {
+      if (isDefined(headerElement)) {
         const actualHeight = headerElement.getBoundingClientRect().height;
         // Only update if height actually changed to avoid unnecessary DOM writes
         if (actualHeight !== lastHeight) {
@@ -117,7 +118,7 @@ const DefaultLayout: FC<PropsWithChildren<IMainLayoutProps>> = (props) => {
     const headerElement = document.querySelector('.ant-layout-header');
     let resizeObserver: ResizeObserver | undefined;
 
-    if (headerElement) {
+    if (isDefined(headerElement)) {
       resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const actualHeight = entry.contentRect.height;
@@ -134,7 +135,7 @@ const DefaultLayout: FC<PropsWithChildren<IMainLayoutProps>> = (props) => {
     // Only observe specific changes that might affect layout
     const mutationObserver = new MutationObserver(debouncedUpdate);
 
-    if (headerElement) {
+    if (isDefined(headerElement)) {
       mutationObserver.observe(headerElement, {
         childList: true, // Only direct children changes
         subtree: false, // Don't observe deep changes
@@ -221,11 +222,11 @@ const DefaultLayout: FC<PropsWithChildren<IMainLayoutProps>> = (props) => {
           </NodeOrFuncRenderer>
         </Content>
 
-        {footerFormId && (
+        {isDefined(footerFormId) ? ((
           <Footer style={footerStyle}>
             <ConfigurableForm mode="edit" formId={footerFormId} />
           </Footer>
-        )}
+        )) : footerFormId}
       </Layout>
     </Layout>
   );

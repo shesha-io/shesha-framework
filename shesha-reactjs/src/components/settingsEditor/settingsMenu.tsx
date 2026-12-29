@@ -7,7 +7,7 @@ import { useSettingsEditor } from './provider/index';
 import { IFrontEndApplication, ISettingConfiguration } from './provider/models';
 import type { MenuProps } from 'antd';
 import { useDevMode } from '@/hooks/useIsDevMode';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const { Panel } = Collapse;
 type MenuItem = Required<MenuProps>['items'][number];
@@ -56,7 +56,7 @@ const SettingsMenu: FC = () => {
 
       const addSetting = (groupName: string, config: ISettingConfiguration, app: IFrontEndApplication | undefined): void => {
         let group = groups.find((g) => g.name === groupName);
-        if (!group) {
+        if (!isDefined(group)) {
           group = { name: groupName, settings: [] };
           groups.push(group);
         }
@@ -71,10 +71,10 @@ const SettingsMenu: FC = () => {
         // const moduleName = s.configuration.module?.name ?? 'no module';
         const category = s.category ?? '';
 
-        if (s.isClientSpecific && selectedApplication) {
+        if (s.isClientSpecific && isDefined(selectedApplication)) {
           addSetting(category, s, selectedApplication);
         };
-        if (!s.isClientSpecific && !selectedApplication) {
+        if (!s.isClientSpecific && !isDefined(selectedApplication)) {
           addSetting(category, s, undefined);
         }
       });
@@ -110,7 +110,7 @@ const SettingsMenu: FC = () => {
       ? menuState.allSettings[info.key]
       : null;
 
-    if (selectedItem)
+    if (isDefined(selectedItem))
       selectSetting(selectedItem.config, selectedItem.app);
   };
 
@@ -122,7 +122,7 @@ const SettingsMenu: FC = () => {
         <SearchBox value={searchText} onChange={setSearchText} placeholder="Search setting" />
         {filteredGroups.length > 0 && (
           <Collapse
-            {...(activeKey ? { activeKey } : {})}
+            {...(isDefined(activeKey) ? { activeKey } : {})}
             onChange={onCollapseChange}
             accordion
           >
@@ -140,7 +140,7 @@ const SettingsMenu: FC = () => {
                   <Panel header={group.name} key={groupIndex.toString()}>
                     <Menu
                       items={menuItems}
-                      selectedKeys={settingSelection && settingSelection.setting ? [getSettingKey(settingSelection.setting, settingSelection.app)] : []}
+                      selectedKeys={isDefined(settingSelection) && isDefined(settingSelection.setting) ? [getSettingKey(settingSelection.setting, settingSelection.app)] : []}
                       onSelect={onSelect}
                     />
                   </Panel>

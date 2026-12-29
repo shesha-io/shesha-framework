@@ -7,9 +7,11 @@ import {
 import { IDelayedUpdateGroup } from './models';
 import { IAnyObject } from '@/interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 const getOrCreateGroup = (groups: IDelayedUpdateGroup[], groupName: string): IDelayedUpdateGroup => {
   const existing = groups.find((x) => x.name === groupName);
-  if (existing)
+  if (isDefined(existing))
     return existing;
 
   const newGroup = { name: groupName, items: [] };
@@ -24,7 +26,7 @@ const DelayedUpdateProvider: FC<PropsWithChildren> = ({ children }) => {
   const addItem = (groupName: string, id: string, data: IAnyObject): void => {
     const group = getOrCreateGroup(allGroups, groupName);
     const item = group.items.find((x) => x.id === id);
-    if (item)
+    if (isDefined(item))
       item.data = data;
     else
       group.items.push({ id, data });
@@ -32,7 +34,7 @@ const DelayedUpdateProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const removeItem = (groupName: string, id: string): void => {
     const group = allGroups.find((x) => x.name === groupName);
-    if (group)
+    if (isDefined(group))
       group.items = group.items.filter((x) => x.id !== id);
   };
 

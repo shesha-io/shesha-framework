@@ -5,6 +5,8 @@ import FormComponent from '../../components/formDesigner/formComponent/formCompo
 import { IComponentsContainerProps } from '@/components/formDesigner/containers/componentsContainer';
 import { ComponentsContainerRender } from '@/components/formDesigner/containers/componentsContainerRender';
 
+;
+
 interface IComponentsContainerSubFormProps extends IComponentsContainerBaseProps, IComponentsContainerProps { }
 
 export const ComponentsContainerSubForm: FC<IComponentsContainerSubFormProps> = (props) => {
@@ -37,7 +39,7 @@ export const ComponentsContainerSubForm: FC<IComponentsContainerSubFormProps> = 
       };
       return <FormComponent key={model.id} componentModel={componentModel} />;
     });
-    return typeof render === 'function' ? render(components) : components;
+    return typeof render === 'function' ? Boolean(render(components)) : components;
   }, [containerId, context, getChildComponents, readOnly, render]);
 
   return <ComponentsContainerRender {...{ direction, className, wrapperStyle, additionalDomProperties, noDefaultStyling, style, renderedComponents }}></ComponentsContainerRender>;

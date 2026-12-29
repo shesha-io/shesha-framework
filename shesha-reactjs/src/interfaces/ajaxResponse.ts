@@ -25,7 +25,7 @@ export const isAjaxErrorResponse = (value: unknown): value is IAjaxErrorResponse
 
 export const isAxiosResponse = (value: unknown): value is AxiosResponse => {
   const typed = value as AxiosResponse;
-  return value && typeof (typed.status) === 'number' && typed.data && typeof (typed.config) === 'object';
+  return Boolean(value) && typeof (typed.status) === 'number' && Boolean(typed.data) && typeof (typed.config) === 'object';
 };
 
 export const extractAjaxResponse = <T>(response: IAjaxResponse<T>, errorMessage?: string): T => {

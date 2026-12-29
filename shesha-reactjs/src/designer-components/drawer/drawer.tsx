@@ -8,6 +8,8 @@ import { useConfigurableActionDispatcher, useConfigurableActionImplementation } 
 import { IConfigurableFormComponent, IFormComponentStyles } from '@/providers';
 import { IDimensionsValue } from '../_settings/utils/dimensions/interfaces';
 import { CloseDrawer, OpenDrawer } from './configurableActions';
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 interface IShaDrawer {
   id?: string | undefined;
   componentName?: string | undefined;
@@ -93,7 +95,7 @@ const ShaDrawer: FC<IShaDrawer> = (props) => {
 
   /// NAVIGATION
   const executeActionIfConfigured = (actionConfiguration: IConfigurableActionConfiguration | undefined): void => {
-    if (!actionConfiguration) {
+    if (!isDefined(actionConfiguration)) {
       console.warn(`Action not configured`);
       return;
     }
@@ -134,11 +136,11 @@ const ShaDrawer: FC<IShaDrawer> = (props) => {
     globalState: allData.globalState,
   };
 
-  const okButtonDisabled = !!okButtonCustomEnabled
-    ? !executeScriptSync<boolean>(okButtonCustomEnabled, context)
+  const okButtonDisabled = !!isNotNullOrWhiteSpace(okButtonCustomEnabled)
+    ? !(executeScriptSync<boolean>(okButtonCustomEnabled, context) === true)
     : false;
-  const cancelButtonDisabled = !!cancelButtonCustomEnabled
-    ? !executeScriptSync<boolean>(cancelButtonCustomEnabled, context)
+  const cancelButtonDisabled = !!isNotNullOrWhiteSpace(cancelButtonCustomEnabled)
+    ? !(executeScriptSync<boolean>(cancelButtonCustomEnabled, context) === true)
     : false;
 
   if (allData.form?.formMode === 'designer') {
@@ -163,12 +165,12 @@ const ShaDrawer: FC<IShaDrawer> = (props) => {
   return (
     <Drawer
       open={state.open}
-      {...(placement ? { placement } : {})}
+      {...(isNotNullOrWhiteSpace(placement) ? { placement } : {})}
       size={size ?? "large"}
       onClose={closeDrawer}
       styles={{
-        header: { display: showHeader ? 'block' : 'none', ...headerStyle },
-        footer: { display: showFooter ? 'block' : 'none', ...footerStyle },
+        header: { display: showHeader === true ? 'block' : 'none', ...headerStyle },
+        footer: { display: showFooter === true ? 'block' : 'none', ...footerStyle },
         body: {
           backgroundImage,
           backgroundSize,
@@ -200,11 +202,11 @@ const ShaDrawer: FC<IShaDrawer> = (props) => {
       footer={(
         <Space>
           <Button onClick={onCancelHandler} disabled={cancelButtonDisabled}>
-            {cancelText || 'Cancel'}
+            {undefinedIfEmpty(cancelText) ?? ('Cancel')}
           </Button>
 
           <Button type="primary" onClick={onOkHandler} disabled={okButtonDisabled}>
-            {okText || 'Ok'}
+            {undefinedIfEmpty(okText) ?? ('Ok')}
           </Button>
         </Space>
       )}
@@ -212,7 +214,7 @@ const ShaDrawer: FC<IShaDrawer> = (props) => {
       <ParentProvider model={props} name="ShaDrawer">
         <ComponentsContainer
           containerId={id}
-          dynamicComponents={isDynamic ? components?.map((c) => ({ ...c, readOnly: readOnly })) : []}
+          dynamicComponents={isDynamic === true ? components?.map((c) => ({ ...c, readOnly: readOnly })) : []}
         />
       </ParentProvider>
     </Drawer>

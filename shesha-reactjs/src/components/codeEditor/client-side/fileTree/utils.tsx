@@ -19,7 +19,7 @@ const getSourcesDirectory = (path: string[], parentDirectory: Directory, cache: 
   path.forEach((dirName) => {
     fullPath = fullPath + "/" + dirName;
     const existingDirectory = cache.get(fullPath);
-    if (!existingDirectory) {
+    if (!isDefined(existingDirectory)) {
       const directory: Directory = {
         id: fullPath,
         files: [],

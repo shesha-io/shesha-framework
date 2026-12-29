@@ -43,7 +43,7 @@ const BlockOverlay: FC<PropsWithChildren<IBlockOverlayProps>> = ({ onClick, chil
 
   // Clone the children and compose onClick handlers
   const enhancedChildren = React.Children.map(children, (child) => {
-    if (!React.isValidElement<ClickableProps>(child)) return child;
+    if (!React.isValidElement<ClickableProps>(child)) return Boolean(child);
     if (child.type === React.Fragment) return child;
 
     const existingOnClick = child.props.onClick;
@@ -95,7 +95,7 @@ export const ConfigurableComponentRenderer = <TSettings extends object>({
 
 
   const onOverlayClick = (): void => {
-    if (onStartEdit) onStartEdit();
+    if (isDefined(onStartEdit)) onStartEdit();
     else setEditorIsVisible(true);
   };
 

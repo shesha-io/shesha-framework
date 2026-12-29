@@ -10,6 +10,7 @@ import { extractErrorMessage } from './errors';
 import { getNestedPropertyValue } from './dotnotation';
 import { IConfigurableColumnsProps } from '@/providers/datatableColumnsConfigurator/models';
 
+
 export interface IAnchoredColumn {
   isFixed: boolean;
   direction?: IAnchoredDirection;
@@ -112,7 +113,7 @@ export const evaluateDynamicFilters = async (
               evaluationData.hasDynamicExpression = true;
               evaluationData.allFieldsEvaluatedSuccessfully =
                 evaluationData.allFieldsEvaluatedSuccessfully && args.success;
-              if (args.unevaluatedExpressions && args.unevaluatedExpressions.length)
+              if (isDefined(args.unevaluatedExpressions) && args.unevaluatedExpressions.length)
                 evaluationData.unevaluatedExpressions.push(...args.unevaluatedExpressions);
             },
           })
@@ -220,7 +221,7 @@ export const evaluateDynamicFiltersSync = (
       };
 
       const getVariableDataType = (variable: string): string => {
-        return propertyMetadata && isPropertiesArray(propertyMetadata)
+        return isDefined(propertyMetadata) && isPropertiesArray(propertyMetadata)
           ? propertyMetadata.find((m) => m.label === variable)?.dataType ?? ''
           : 'string';
       };
@@ -233,7 +234,7 @@ export const evaluateDynamicFiltersSync = (
           evaluationData.hasDynamicExpression = true;
           evaluationData.allFieldsEvaluatedSuccessfully =
             evaluationData.allFieldsEvaluatedSuccessfully && args.success;
-          if (args.unevaluatedExpressions && args.unevaluatedExpressions.length)
+          if (isDefined(args.unevaluatedExpressions) && args.unevaluatedExpressions.length)
             evaluationData.unevaluatedExpressions.push(...args.unevaluatedExpressions);
         },
       });

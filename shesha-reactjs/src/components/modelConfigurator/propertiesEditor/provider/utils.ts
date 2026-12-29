@@ -18,9 +18,9 @@ export const getItemPositionById = (items: IModelItem[], id: string): IItemPosit
       };
 
     const childs = item.properties;
-    if (childs) {
+    if (isDefined(childs)) {
       const itemPosition = getItemPositionById(childs, id);
-      if (itemPosition) return itemPosition;
+      if (isDefined(itemPosition)) return itemPosition;
     }
   }
   return undefined;
@@ -28,5 +28,5 @@ export const getItemPositionById = (items: IModelItem[], id: string): IItemPosit
 
 export const getItemById = (items: IModelItem[], id: string): IModelItem | undefined => {
   const position = getItemPositionById(items, id);
-  return position ? position.ownerArray[position.index] : undefined;
+  return isDefined(position) ? position.ownerArray[position.index] : undefined;
 };

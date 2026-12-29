@@ -15,6 +15,8 @@ import {
   JsonLogicTree,
 } from '@react-awesome-query-builder/antd';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IQueryBuilderContentProps extends IQueryBuilderProps {
   qbConfig: Config;
 }
@@ -45,14 +47,14 @@ export const QueryBuilderContent: FC<IQueryBuilderContentProps> = ({
   const tree = useMemo<ImmutableTree | undefined>(() => {
     const needRebuildTree = value !== prevValue && changedOutside;
 
-    if (!needRebuildTree && prevTree.current)
+    if (!needRebuildTree && isDefined(prevTree.current))
       return prevTree.current;
 
-    const loadedTree = value
+    const loadedTree = isDefined(value)
       ? loadJsonLogic(value, qbConfig)
       : QbUtils.loadTree({ id: QbUtils.uuid(), type: 'group' });
 
-    const checkedTree = loadedTree ? Utils.Validation.sanitizeTree(loadedTree, qbConfig).fixedTree : undefined;
+    const checkedTree = isDefined(loadedTree) ? Utils.Validation.sanitizeTree(loadedTree, qbConfig).fixedTree : undefined;
 
     prevTree.current = checkedTree;
     lastLocallyChangedValue.current = value;
@@ -72,7 +74,7 @@ export const QueryBuilderContent: FC<IQueryBuilderContentProps> = ({
   };
 
   const handleChange = (_tree: ImmutableTree, _config: Config): void => {
-    if (onChange) {
+    if (isDefined(onChange)) {
       const jsonLogicResult = QbUtils.jsonLogicFormat(_tree, _config);
 
       lastLocallyChangedValue.current = jsonLogicResult.logic;
@@ -82,7 +84,7 @@ export const QueryBuilderContent: FC<IQueryBuilderContentProps> = ({
 
   return (
     <div className={styles.shaQueryBuilder}>
-      {tree && <Query {...qbConfig} value={tree} onChange={handleChange} renderBuilder={renderBuilder} />}
+      {isDefined(tree) ? (<Query {...qbConfig} value={tree} onChange={handleChange} renderBuilder={renderBuilder} />) : tree}
     </div>
   );
 };

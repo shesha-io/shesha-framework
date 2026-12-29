@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils/nullables';
 export interface Disposable {
   dispose(): void;
 }
@@ -40,7 +41,7 @@ export class AmbientScopeProvider<TContext extends object> implements IAmbientSc
    */
   getValue<K extends keyof TContext>(key: K): TContext[K] | undefined {
     const current = this.scopes[this.scopes.length - 1];
-    return current ? current[key] : undefined;
+    return isDefined(current) ? current[key] : undefined;
   }
 
   /**

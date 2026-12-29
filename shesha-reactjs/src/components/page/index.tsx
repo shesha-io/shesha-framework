@@ -7,7 +7,7 @@ import { useShaRouting, useSheshaApplication, useTheme } from '@/providers';
 import { StatusTag, IStatusTagProps } from '@/components/statusTag';
 import { FormIdentifier } from '@/providers/form/models';
 import { ItemType } from 'antd/lib/breadcrumb/Breadcrumb';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 
 interface IPageHeadProps {
@@ -57,9 +57,9 @@ export const Page: FC<PropsWithChildren<IPageProps>> = ({
     };
   }, [applicationName, title]);
 
-  const hasBackUrl = !!backUrl?.trim();
+  const hasBackUrl = !!isNotNullOrWhiteSpace(backUrl?.trim());
 
-  const showHeading = !!title || hasBackUrl;
+  const showHeading = !!isNotNullOrWhiteSpace(title) || hasBackUrl;
 
   const hasStatus = Boolean(status);
 
@@ -82,11 +82,11 @@ export const Page: FC<PropsWithChildren<IPageProps>> = ({
 
   return (
     <section className="sha-page" style={{ background: theme.layoutBackground }}>
-      <ShaSpin spinning={loading || false} tip={loadingText}>
+      <ShaSpin spinning={(loading ?? false) || (false)} tip={loadingText}>
         <Show when={showHeading}>
           <div className="sha-page-heading">
             <div className="sha-page-heading-left">
-              <Show when={!!title?.trim() || hasStatus}>
+              <Show when={!!isNotNullOrWhiteSpace(title?.trim()) || hasStatus}>
                 <h1 className="sha-page-title">
                   <Space>
                     {title}

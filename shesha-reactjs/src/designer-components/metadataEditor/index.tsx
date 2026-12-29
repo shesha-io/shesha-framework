@@ -12,6 +12,8 @@ import { useFormData } from '@/providers';
 import { useMetadataBuilderFactory } from '@/utils/metadata/hooks';
 import { IModelItem } from '@/interfaces/modelConfigurator';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const settingsForm = settingsFormJson as FormMarkup;
 
 const EMPTY_MODEL: IModelItem[] = [];
@@ -30,7 +32,7 @@ export const MetadataEditorComponent: IToolboxComponent<IMetadataEditorComponent
     const metadataBuilderFactory = useMetadataBuilderFactory();
 
     const baseProperties = useMemo<IPropertyMetadata[]>(() => {
-      if (!model.baseProperties)
+      if (!isNotNullOrWhiteSpace(model.baseProperties))
         return [];
 
       const metadataBuilder = metadataBuilderFactory();

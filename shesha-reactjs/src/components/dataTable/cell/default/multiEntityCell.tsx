@@ -9,7 +9,7 @@ type IMultiEntityCellProps<D extends object = object, V = unknown> = IDataCellPr
 const MultiEntityCell = <D extends object = object, V = unknown>(props: IMultiEntityCellProps<D, V>): ReactNode => {
   const { styles } = useStyles();
   const { value } = props;
-  if (!props.value) return null;
+  if (!Boolean(props.value)) return null;
 
   const values = Array.isArray(value)
     ? value.map((item) => ({ label: getDisplayNameOrUndefined(item) }))

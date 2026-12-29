@@ -4,6 +4,7 @@ import { FC, PropsWithChildren, ReactNode, useEffect, useRef, useState } from 'r
 import { PinnablePanel } from './pinnablePanel';
 import { useSplitterStyles } from './splitter-styles';
 
+
 export interface SplitLayoutProps {
   defaultPanelSize?: number;
   orientation?: 'horizontal' | 'vertical';
@@ -43,14 +44,14 @@ export const SplitLayout: FC<PropsWithChildren<SplitLayoutProps>> = (props) => {
   const [panelPinned, setPanelPinned] = useState<boolean>(defaultPinned);
   const handlePanelPinnedToggle = (): void => {
     setPanelPinned(!panelPinned);
-    if (props.onPinnedToggle) {
+    if (isDefined(props.onPinnedToggle)) {
       props.onPinnedToggle(!panelPinned);
     }
   };
   const [panelExpanded, setPanelExpanded] = useState<boolean>(defaultExpanded);
   const handlePanelExpandedToggle = (): void => {
     setPanelExpanded(!panelExpanded);
-    if (props.onExpandedToggle) {
+    if (isDefined(props.onExpandedToggle)) {
       props.onExpandedToggle(!panelExpanded);
     }
   };
@@ -64,13 +65,13 @@ export const SplitLayout: FC<PropsWithChildren<SplitLayoutProps>> = (props) => {
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent): void => {
       // If the click is on the splitter handle, ignore it
-      if (e.target instanceof Element && e.target.closest('.ant-splitter-bar'))
+      if (e.target instanceof Element && isDefined(e.target.closest('.ant-splitter-bar')))
         return;
 
       if (
         !panelPinned &&
         panelExpanded &&
-        panelRef.current &&
+        isDefined(panelRef.current) &&
         !panelRef.current.contains(e.target as Node)
       ) {
         setPanelExpanded(false);

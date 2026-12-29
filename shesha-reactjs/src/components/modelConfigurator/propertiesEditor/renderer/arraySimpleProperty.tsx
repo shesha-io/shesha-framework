@@ -7,13 +7,15 @@ import { DataTypes, NumberFormats } from '@/interfaces/dataTypes';
 import PropertyWrapper from './propertyWrapper';
 import { getIconByDataType } from '@/utils/metadata/helpers';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IProps extends IModelItem {
   index: number[];
   parent?: IModelItem | undefined;
 }
 
 const getListType = (itemsType: IModelItem | undefined): string => {
-  if (itemsType) {
+  if (isDefined(itemsType)) {
     switch (itemsType.dataType) {
       case DataTypes.string: return 'string';
       case DataTypes.number:
@@ -29,7 +31,7 @@ const getListType = (itemsType: IModelItem | undefined): string => {
       case DataTypes.date: return 'date';
       case DataTypes.time: return 'time';
       case DataTypes.boolean: return 'boolean';
-      case DataTypes.referenceListItem: return itemsType.referenceListId?.name ? itemsType.referenceListId.name : 'reference list item';
+      case DataTypes.referenceListItem: return isNotNullOrWhiteSpace(itemsType.referenceListId?.name) ? itemsType.referenceListId.name : 'reference list item';
       case DataTypes.geometry: return 'geometry';
     }
   }
@@ -41,20 +43,20 @@ const ArraySimpleProperty: FC<IProps> = (props) => {
 
   const icon = getIconByDataType(props.dataType, props.dataFormat);
 
-  const itemsType = props.properties?.find((p) => p.isItemsType);
-  const listIcon = itemsType ? getIconByDataType(itemsType.dataType, itemsType.dataFormat) : null;
+  const itemsType = props.properties?.find((p) => p.isItemsType === true);
+  const listIcon = isDefined(itemsType) ? getIconByDataType(itemsType.dataType, itemsType.dataFormat) : null;
 
   const listType = getListType(itemsType);
 
   return (
     <PropertyWrapper {...props}>
       {icon}<span> </span>{listIcon}
-      <span className={styles.shaToolbarItemName}>{props.name} {props.label && <>({props.label})</>}: <i>List of {`<${listType}>`}</i></span>
-      {props.description && (
+      <span className={styles.shaToolbarItemName}>{props.name} {isNotEmpty(props.label) ? (<>({props.label})</>) : props.label}: <i>List of {`<${listType}>`}</i></span>
+      {isNotEmpty(props.description) ? ((
         <Tooltip title={props.description}>
           <QuestionCircleOutlined className={styles.shaHelpIcon} />
         </Tooltip>
-      )}
+      )) : props.description}
     </PropertyWrapper>
   );
 };

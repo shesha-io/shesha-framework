@@ -6,6 +6,8 @@ import { ILayoutColor } from "../menu/model";
 import { ScopedMenuStyles } from "../menu/styles";
 import { convertJsonToCss, convertJsonToCssWithImportant } from "@/utils";
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 type MenuItem = Required<MenuProps>["items"][number];
 
 interface IProps {
@@ -37,7 +39,7 @@ const ShaMenuDrawer: FC<IProps> = ({
   menuItemStyle,
   menuId,
 }) => {
-  const backgroundColor = itemStyle?.backgroundColor || colors?.itemBackground || 'transparent';
+  const backgroundColor = (itemStyle?.backgroundColor ?? (undefinedIfEmpty(colors?.itemBackground)) ?? ('transparent'));
   const textAlign = typeof fontStyles?.textAlign === 'string' ? fontStyles.textAlign : undefined;
 
   return (
@@ -45,9 +47,9 @@ const ShaMenuDrawer: FC<IProps> = ({
       title=""
       placement="left"
       closable={false}
-      {...(onClose ? { onClose: onClose } : {})}
+      {...(isDefined(onClose) ? { onClose: onClose } : {})}
       open={open}
-      {...(menuId ? { className: `horizontal-menu-drawer-${menuId}` } : {})}
+      {...(isNotNullOrWhiteSpace(menuId) ? { className: `horizontal-menu-drawer-${menuId}` } : {})}
       styles={{
         body: {
           backgroundColor,
@@ -66,7 +68,7 @@ const ShaMenuDrawer: FC<IProps> = ({
         backgroundColor,
       }}
     >
-      {colors && menuId && (
+      {(isDefined(colors) && isNotEmpty(menuId) ? ((
         <ScopedMenuStyles
           colors={colors}
           padding={padding}
@@ -78,7 +80,7 @@ const ShaMenuDrawer: FC<IProps> = ({
           fontStyles={fontStyles}
           menuId={menuId}
         />
-      )}
+      )) : menuId)}
       <Menu
         mode="inline"
         items={items}

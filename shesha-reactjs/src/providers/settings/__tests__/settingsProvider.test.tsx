@@ -3,6 +3,8 @@ import { FC, useEffect } from 'react';
 import { SettingsProvider, useSettingValue, useSettings, SETTINGS_INVALIDATION_STORAGE_KEY } from '../index';
 import { ISettingsClientContext } from '../contexts';
 
+import { isDefined } from '@/utils/nullables';
+
 const get = vi.fn();
 const post = vi.fn();
 
@@ -21,7 +23,7 @@ const SettingValueView: FC = () => {
   return (
     <div>
       <span data-testid="state">{loadingState}</span>
-      <span data-testid="value">{value ? String(value.useAutoLogoff) : 'none'}</span>
+      <span data-testid="value">{isDefined(value) ? String(value.useAutoLogoff) : 'none'}</span>
     </div>
   );
 };
@@ -50,7 +52,7 @@ const renderAll = (): { client: () => ISettingsClientContext } => {
   );
   return {
     client: () => {
-      if (!captured) throw new Error('settings client is not captured');
+      if (!isDefined(captured)) throw new Error('settings client is not captured');
       return captured;
     },
   };

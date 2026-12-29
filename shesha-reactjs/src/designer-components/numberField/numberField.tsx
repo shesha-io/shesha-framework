@@ -21,7 +21,7 @@ import { InputNumber, InputNumberProps } from 'antd';
 import { ShaIcon } from '@/components/shaIcon';
 import { isPropertySettings } from '../_settings/utils/utils';
 import { NumberFieldApi } from '../../componentsApi/componentApi';
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { ALL_INPUT_EVENTS_WITHOUT_CHANGE_AND_DOUBLE_CLICK, getComponentEvents } from '../_common/events';
 import { useComponentApi } from '@/providers/componentApi/hooks';
@@ -73,12 +73,12 @@ const NumberFieldComponent: NumberFieldComponentDefinition = {
 
     const prefix = useMemo(() => {
       return ["currency", "custom"].includes(model.numberFormat ?? '')
-        ? <>{model.prefixIcon && <ShaIcon iconName={model.prefixIcon} style={suffixStyle} />}{model.prefix}</>
+        ? <>{isNotEmpty(model.prefixIcon) ? (<ShaIcon iconName={model.prefixIcon} style={suffixStyle} />) : model.prefixIcon}{model.prefix}</>
         : null;
     }, [model.numberFormat, model.prefix, model.prefixIcon]);
     const suffix = useMemo(() => {
       return ["currency", "custom"].includes(model.numberFormat ?? '')
-        ? <>{model.suffix}{model.suffixIcon && <ShaIcon iconName={model.suffixIcon} style={suffixStyle} />}</>
+        ? <>{model.suffix}{isNotEmpty(model.suffixIcon) ? (<ShaIcon iconName={model.suffixIcon} style={suffixStyle} />) : model.suffixIcon}</>
         : null;
     }, [model.numberFormat, model.suffix, model.suffixIcon]);
 
@@ -131,7 +131,7 @@ const NumberFieldComponent: NumberFieldComponentDefinition = {
         const regex = new RegExp(`[+-]?(?:\\d+${(isDefined(ts) ? `(?:${escapedTs}\\d*)*` : '')}(?:\\.\\d*)?|\\.\\d+)`, 'g');
 
         const match = value.match(regex);
-        if (match) {
+        if (isDefined(match)) {
           const rawNumber = match[0]; // "-1,234.56"
           const cleanNumber = !isNullOrWhiteSpace(ts) ? rawNumber.replaceAll(ts, '') : rawNumber; // "-1234.56"
           return parseFloat(cleanNumber); // -1234.56

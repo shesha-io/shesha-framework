@@ -8,6 +8,8 @@ import { IEntityTypeIdentifier } from "../../entities/models";
 import { isEntityTypeId } from "@/providers/metadataDispatcher/entities/utils";
 import { FormBuilder, FormBuilderFactory } from "@/form-factory/interfaces";
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Abstract base class for generation logic implementations
  * Contains common functionality for template processing
@@ -33,7 +35,7 @@ export abstract class BaseGenerationLogic implements GenerationLogic {
       let processedMarkup = processBaseMarkup(markup, replacements);
       const markupObj = JSON.parse(processedMarkup) as object;
 
-      if (metadataHelper && this.shouldFetchMetadata(replacements)) {
+      if (isDefined(metadataHelper) && this.shouldFetchMetadata(replacements)) {
         try {
           const { entity, nonFrameworkProperties } = await this.fetchEntityMetadata(replacements, metadataHelper);
 

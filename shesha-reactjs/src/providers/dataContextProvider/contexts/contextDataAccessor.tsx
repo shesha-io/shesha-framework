@@ -7,6 +7,8 @@ import { useWebStorage } from "@/hooks";
 import { useEffectOnce } from "react-use";
 import { WebStorageType } from "./webStorageProxy";
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export type GetShaDataContextAccessor<TData extends object = object> = (
   onChangeCallback: RefreshContext<TData>,
   initialData?: TData,
@@ -23,7 +25,7 @@ const GetShaContextDataAccessor = <TData extends object = object>(
   const setFieldValue: ContextSetFieldValue<TData> = (propertyName, value, refreshContext): void => {
     setValueByPropertyName(data, propertyName.toString(), value);
     setStorageData?.(data);
-    if (refreshContext)
+    if (isDefined(refreshContext))
       refreshContext(data);
     else
       onChangeCallback(data);
@@ -32,7 +34,7 @@ const GetShaContextDataAccessor = <TData extends object = object>(
   const setData: ContextSetData<TData> = (inputData: TData, refreshContext): void => {
     if (data !== inputData) {
       data = inputData;
-      if (refreshContext)
+      if (isDefined(refreshContext))
         refreshContext(data);
       else
         onChangeCallback(data);
@@ -53,14 +55,14 @@ export const useShaDataContextAccessor = <TData extends object = object>(
 ): IShaDataWrapper<TData> => {
   const shaRouter = useShaRouting();
   const path = shaRouter.router.path;
-  const key = Boolean(webStorageType)
+  const key = isNotNullOrWhiteSpace(webStorageType)
     ? webStorageType === 'sessionStorage'
       ? `${id}:${path}`
       // localStorage stores data for all paths
       : id
     : 'no-key';
 
-  const needStore = Boolean(webStorageType);
+  const needStore = isNotNullOrWhiteSpace(webStorageType);
 
   const [storedData, setStorageData] = useWebStorage(webStorageType ?? 'sessionStorage', key, emptyData as TData);
 

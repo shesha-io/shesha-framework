@@ -13,6 +13,8 @@ import { useResultTypeEvaluator } from './hooks/useResultType';
 import { useConstantsEvaluator } from './hooks/useConstantsEvaluator';
 import { Environment } from '@/publicJsApis/apis/metadataBuilder';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 const settingsForm = settingsFormJson as FormMarkup;
 
 const CodeEditorComponent: CodeEditorComponentDefinition = {
@@ -40,7 +42,7 @@ const CodeEditorComponent: CodeEditorComponentDefinition = {
             onChange: onChange,
             language: "typescript",
             ...editorProps,
-            mode: model.mode || 'dialog',
+            mode: undefinedIfEmpty(model.mode) ?? ('dialog'),
             readOnly: model.readOnly,
           };
 

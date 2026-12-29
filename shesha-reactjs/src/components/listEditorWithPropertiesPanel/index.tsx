@@ -51,7 +51,7 @@ const findAndUpdateItemRecursively = <TItem extends ListItemWithId>(
     }
 
     // If this is a group with childItems, search recursively
-    if (isGroup(item) && item.childItems) {
+    if (isGroup(item) && isDefined(item.childItems)) {
       const result = findAndUpdateItemRecursively(item.childItems as TItem[], targetId, newValues, isGroup);
       if (result.updated) {
         newItems[i] = { ...item, childItems: result.newItems };
@@ -90,7 +90,7 @@ export const ListEditorWithPropertiesPanel = <TItem extends ListItemWithId>({
   };
 
   const onItemUpdate = (newValues: TItem): void => {
-    if (!selectedItem || selectedItem.id !== newValues.id) return;
+    if (!isDefined(selectedItem) || selectedItem.id !== newValues.id) return;
 
     const result = findAndUpdateItemRecursively(value, newValues.id, newValues, isGroup);
     if (result.updated) {
@@ -106,9 +106,9 @@ export const ListEditorWithPropertiesPanel = <TItem extends ListItemWithId>({
         title: 'Properties',
         content: isPending
           ? <Skeleton loading />
-          : selectedItem
+          : isDefined(selectedItem)
             ? itemProperties({ item: selectedItem, onChange: onItemUpdate, readOnly: readOnly })
-            : !noSelectionProperties || typeof (noSelectionProperties) === 'string'
+            : !isDefined(noSelectionProperties) || typeof (noSelectionProperties) === 'string'
               ? <NoSelection message="noSelectionProperties" readOnly={readOnly} />
               : noSelectionProperties,
       }}

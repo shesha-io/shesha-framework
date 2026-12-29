@@ -6,6 +6,8 @@ import { SettingInput } from '../settingsInput/settingsInput';
 import { nanoid } from '@/utils/uuid';
 import { IRadioOption } from '../settingsInput/interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 interface ILabelProps {
   readOnly?: boolean | undefined;
   label: string | React.ReactNode;
@@ -29,7 +31,7 @@ const LabelConfiguratorComponent: FC<ILabelProps> = ({ hideLabel: value, readOnl
           readOnly={readOnly}
           type="radio"
           visible={value !== true}
-          buttonGroupOptions={labelAlign ? labelAlign : labelAlignOptions}
+          buttonGroupOptions={isDefined(labelAlign) ? labelAlign : labelAlignOptions}
           jsSetting={false}
           id={ids[0]}
         />

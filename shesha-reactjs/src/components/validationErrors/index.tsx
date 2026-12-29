@@ -32,7 +32,7 @@ export const ValidationErrors: FC<IValidationErrorsProps> = ({
 }) => {
   const { styles } = useStyles();
   const parsedError = extractErrorInfo(error);
-  if (!parsedError) return null;
+  if (!isDefined(parsedError)) return null;
 
   const renderValidationErrors = (props: AlertProps): React.JSX.Element => {
     const widthStyle = isDefined(props.style) && isDefined(props.style.width) && isDefined(props.style.marginLeft) && isDefined(props.style.marginRight)

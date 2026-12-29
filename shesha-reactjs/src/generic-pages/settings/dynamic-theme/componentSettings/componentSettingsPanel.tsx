@@ -60,12 +60,12 @@ const filterMenuItems = (items: IMenuItem[], searchText: string): IMenuItem[] =>
   const result: IMenuItem[] = [];
   items.forEach((item) => {
     const matches = item.title.toLowerCase().includes(query);
-    const children = item.children ? filterMenuItems(item.children, query) : undefined;
+    const children = isDefined(item.children) ? filterMenuItems(item.children, query) : undefined;
 
     if (matches) {
       // A matching group keeps all of its components so they remain selectable.
       result.push(item);
-    } else if (children && children.length > 0) {
+    } else if (isDefined(children) && children.length > 0) {
       result.push({ ...item, children });
     }
   });
@@ -143,7 +143,7 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
     if (!isDefined(components)) return undefined;
 
     const searchableTabs = components.find(isSearchableTabsMarkup);
-    if (!searchableTabs) return undefined;
+    if (!isDefined(searchableTabs)) return undefined;
 
     const appearanceTab = searchableTabs.tabs.find(
       (tab) => tab.key === 'appearance' || tab.title.toLowerCase() === 'appearance',
@@ -156,7 +156,7 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
         ? tabComponents.components
         : undefined;
 
-    if (!appearanceMarkupComponents) return undefined;
+    if (!isDefined(appearanceMarkupComponents)) return undefined;
 
     return {
       components: appearanceMarkupComponents,
@@ -168,14 +168,14 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
   const selectedKeys = useMemo(() => [selectedKey], [selectedKey]);
   const menuOnClick = useCallback((item: MenuInfo) => {
     const node = findComponentNode(item.key);
-    if (Boolean(node?.type)) {
+    if (isNotNullOrWhiteSpace(node?.type)) {
       setSelectedKey(item.key);
     }
   }, [setSelectedKey]);
 
   // Handle form data change — deep-merge so nested keys (e.g. application) are not replaced wholesale
   const handleFormDataChange = (changedValues: Record<string, unknown>): void => {
-    if (!onChange) return;
+    if (!isDefined(onChange)) return;
     onChange({ ...theme, components: { ...(theme?.components ?? {}), ...(isNotNullOrWhiteSpace(componentType) ? { [componentType]: { ...changedValues } } : {}) } });
   };
 
@@ -197,7 +197,7 @@ export const ComponentDefaultsPanel: FC<IComponentDefaultsPanelProps> = ({ value
                 mode="inline"
                 selectedKeys={selectedKeys}
                 onClick={menuOnClick}
-                {...(openKeys ? { openKeys } : {})}
+                {...(isDefined(openKeys) ? { openKeys } : {})}
               />
             )
             : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Components not found" />}

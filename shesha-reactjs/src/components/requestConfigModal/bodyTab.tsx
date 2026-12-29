@@ -12,6 +12,8 @@ import { asPropertiesArray } from '@/interfaces/metadata';
 import { useMetadataOrUndefined } from '@/providers/metadata';
 import { useStyles } from './styles';
 
+import { isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 // The raw JavaScript body is executed as a script that returns the payload, so its wrapper reads
 // `async (): Promise<any>` (returning any value, not void). Stable reference avoids editor rebuilds.
 const JS_BODY_RESULT_TYPE = { dataType: DataTypes.any };
@@ -287,7 +289,7 @@ export const BodyTab: FC<IBodyTabProps> = ({ body, onChange, expressionContext }
                 style={{ height: 300 }}
               />
             </div>
-            {jsonError && <div className={styles.jsonError}>{jsonError}</div>}
+            {isNotEmpty(jsonError) ? (<div className={styles.jsonError}>{jsonError}</div>) : jsonError}
           </>
         );
       }
@@ -353,7 +355,7 @@ export const BodyTab: FC<IBodyTabProps> = ({ body, onChange, expressionContext }
   };
 
   const hasContent = typeof body.content === 'string'
-    ? Boolean(body.content.trim())
+    ? isNotNullOrWhiteSpace(body.content)
     : Array.isArray(body.content) && body.content.length > 0;
 
   return (

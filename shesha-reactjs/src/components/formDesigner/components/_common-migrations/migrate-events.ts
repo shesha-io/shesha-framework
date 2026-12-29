@@ -1,5 +1,7 @@
 import { IConfigurableActionConfiguration } from "@/interfaces/configurableAction";
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IHasDispatchEvent {
   eventName?: string | undefined;
   customEventNameToDispatch?: string | undefined;
@@ -28,7 +30,7 @@ const ListControlEvents = {
 };
 
 export const getDispatchEventReplacement = (eventCallerProps: IHasDispatchEvent): IConfigurableActionConfiguration | undefined => {
-  const eventName = eventCallerProps.eventName === 'CUSTOM_EVENT' && eventCallerProps.customEventNameToDispatch
+  const eventName = eventCallerProps.eventName === 'CUSTOM_EVENT' && isNotNullOrWhiteSpace(eventCallerProps.customEventNameToDispatch)
     ? eventCallerProps.customEventNameToDispatch
     : eventCallerProps.eventName;
   const target = eventCallerProps.uniqueStateId ?? "";

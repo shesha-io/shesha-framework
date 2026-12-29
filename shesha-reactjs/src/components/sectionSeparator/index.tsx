@@ -4,7 +4,7 @@ import { Show } from '../show';
 import { Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import { ISectionSeparatorComponentProps } from '@/designer-components/sectionSeprator/interfaces';
-import { isDefined } from '@/utils';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils';
 
 export interface ISectionSeparatorProps extends Omit<ISectionSeparatorComponentProps, 'containerStyle' | 'titleStyle' | 'labelAlign' | 'type' | 'id'> {
   title?: string | ReactNode;
@@ -50,7 +50,7 @@ export const SectionSeparator: FC<ISectionSeparatorProps> = (props) => {
               {labelAlign !== 'left' && <div className={styles.shaSectionSeparatorLineLeft} />}
               <div className={styles.shaSectionSeparatorTitle} style={titleStyle}>
                 {title}
-                <Show when={Boolean(tooltip?.trim())}><Tooltip title={tooltip}><QuestionCircleOutlined className={styles.helpIcon} /></Tooltip></Show>
+                <Show when={isNotNullOrWhiteSpace(tooltip)}><Tooltip title={tooltip}><QuestionCircleOutlined className={styles.helpIcon} /></Tooltip></Show>
               </div>
               {labelAlign !== 'right' && <div className={styles.shaSectionSeparatorLineRight} />}
             </div>

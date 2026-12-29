@@ -10,6 +10,8 @@ import { getEntityTypeIdentifierQueryParams } from '@/providers/metadataDispatch
 import { isNullOrWhiteSpace } from './nullables';
 import { getIdOrUndefined } from './entity';
 
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
+
 interface AutocompleteReturn {
   data: EntityData[];
   error: unknown;
@@ -28,7 +30,7 @@ export interface IAutocompleteProps {
 }
 
 const buildFilterById = (value: AutocompleteValueType | undefined): string | undefined => {
-  if (!value) return undefined;
+  if (!isDefined(value)) return undefined;
 
   const ids = (Array.isArray(value) ? value : [value]).map<string | undefined>((val) => {
     return typeof val === 'string'
@@ -48,7 +50,7 @@ const autocompleteValueIsEmpty = (value: AutocompleteValueType | undefined | nul
  */
 export const useEntityAutocomplete = (props: IAutocompleteProps): AutocompleteReturn => {
   const previousQueryParams = useRef<IGenericGetAllPayload>(undefined);
-  const displayProperty = props.displayProperty || '_displayName';
+  const displayProperty = undefinedIfEmpty(props.displayProperty) ?? ('_displayName');
 
   const [searchIsValid, setSearchIsValid] = useState<boolean>(false);
 
@@ -121,7 +123,7 @@ export const useEntityAutocomplete = (props: IAutocompleteProps): AutocompleteRe
   const allItems = useMemo(() => {
     const result = listItems ?? [];
 
-    if (valueItems && props.value) {
+    if (isDefined(valueItems) && isDefined(props.value)) {
       valueItems.forEach((i) => {
         if (result.findIndex((fi) => fi.id === i.id) === -1) result.push(i);
       });

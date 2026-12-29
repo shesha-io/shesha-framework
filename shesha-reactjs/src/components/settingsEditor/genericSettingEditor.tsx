@@ -8,6 +8,8 @@ import { ISettingEditorWithValueProps } from './models';
 import { useShaFormRef } from '@/providers/form/providers/shaFormProvider';
 import { useFormBuilderFactory } from '@/form-factory/hooks';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type FormType = { value: SettingValue };
 
 export const GenericSettingEditor: FC<ISettingEditorWithValueProps> = (props) => {
@@ -18,7 +20,7 @@ export const GenericSettingEditor: FC<ISettingEditorWithValueProps> = (props) =>
   const { setEditor, saveSettingValue, editorMode } = useSettingsEditor();
 
   const startSave = (): Promise<void> => {
-    if (!formRef.current)
+    if (!isDefined(formRef.current))
       return Promise.reject("No form ref");
     return formRef.current.validateFields().then((values) => {
       const settingId: ISettingIdentifier = {
@@ -48,7 +50,7 @@ export const GenericSettingEditor: FC<ISettingEditorWithValueProps> = (props) =>
 
   const formMarkup: FormMarkup = useMemo(() => {
     const builder = fbf();
-    if (configuration.description) {
+    if (isNotNullOrWhiteSpace(configuration.description)) {
       builder.addAlert({
         id: 'descriptionAlert',
         propertyName: 'descriptionAlert',

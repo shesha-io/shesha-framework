@@ -5,6 +5,8 @@ import { nanoid } from "@/utils/uuid";
 import { Button, Divider } from "antd";
 import { useStyles } from '@/designer-components/_common/styles/listConfiguratorStyles';
 
+import { isDefined, isNotEmpty } from '@/utils/nullables';
+
 export const ItemGroupHeader = ({ contextAccessor, level, parentItem }: ListEditorSectionRenderingArgs<ISidebarMenuItem>): ReactNode => {
   const { addItem, readOnly } = contextAccessor();
   const { styles } = useStyles();
@@ -32,7 +34,7 @@ export const ItemGroupHeader = ({ contextAccessor, level, parentItem }: ListEdit
     ? parentItem
     : undefined;
 
-  return !readOnly
+  return !(readOnly === true)
     ? level === 1
       ? (
         <div className={styles.customActionButtons}>
@@ -40,7 +42,7 @@ export const ItemGroupHeader = ({ contextAccessor, level, parentItem }: ListEdit
           <Button onClick={onAddItemClick} type="primary">Add New Item</Button>
         </div>
       )
-      : parent && !(parent.childItems?.length)
+      : isDefined(parent) && !(isNotEmpty(parent.childItems?.length))
         ? (
           <Divider style={{ marginTop: 0, marginBottom: 0 }}>
             <Button shape="round" size="small" type="link" onClick={onAddItemClick}>Add item</Button>

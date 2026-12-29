@@ -8,7 +8,7 @@ export interface IBasicDisplayFormItemProps extends FormItemProps {
 const BasicDisplayFormItem: FC<IBasicDisplayFormItemProps> = ({ children, notProvidedText = '', ...rest }) => {
   return (
     <FormItem className="display-form-item" {...rest}>
-      {children || notProvidedText}
+      {Boolean(children) ? children : (notProvidedText)}
     </FormItem>
   );
 };

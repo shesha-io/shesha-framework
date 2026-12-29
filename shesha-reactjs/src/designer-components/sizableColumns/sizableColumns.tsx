@@ -20,7 +20,7 @@ import { isValidGuid } from '@/components/formDesigner/components/utils';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { defaultStyles } from './utils';
 import { getSettings } from './settingsForm';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { useDeepCompareMemo } from '@/hooks';
 import { useBackgroundStyles } from '../_settings/utils/background/useBackground';
 
@@ -51,12 +51,12 @@ const SizableColumnsComponent: IToolboxComponent<ISizableColumnComponentProps> =
     const backgroundStyles = useBackgroundStyles({ background, jsStyle });
     const shadowStyles = useMemo(() => getShadowStyle(shadow), [shadow]);
 
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
-    if (isDefined(background) && background.type === 'storedFile' && background.storedFile?.id && !isValidGuid(background.storedFile.id)) {
+    if (isDefined(background) && background.type === 'storedFile' && isNotNullOrWhiteSpace(background.storedFile?.id) && !isValidGuid(background.storedFile.id)) {
       return <ValidationErrors error="The provided StoredFileId is invalid" />;
     }
-    const styling = jsonSafeParse<StyleBoxValue>(model.stylingBox || '{}');
+    const styling = jsonSafeParse<StyleBoxValue>(undefinedIfEmpty(model.stylingBox) ?? ('{}'));
     const stylingBoxAsCSS = pickStyleFromModel(styling);
     const additionalStyles: CSSProperties = removeUndefinedProps({
       ...style,
@@ -80,16 +80,15 @@ const SizableColumnsComponent: IToolboxComponent<ISizableColumnComponentProps> =
           style={finalStyle}
           sizes={columns?.map((col) => col.size)}
         >
-          {columns &&
-            columns.map((col, index) => (
-              <Fragment key={col.id}>
-                <ComponentsContainer
-                  containerId={col.id}
-                  name={getContainerName(model, `Column ${index + 1}`)}
-                  dynamicComponents={model.isDynamic ? col.components : []}
-                />
-              </Fragment>
-            ))}
+          {isDefined(columns) ? (columns.map((col, index) => (
+            <Fragment key={col.id}>
+              <ComponentsContainer
+                containerId={col.id}
+                name={getContainerName(model, `Column ${index + 1}`)}
+                dynamicComponents={model.isDynamic === true ? col.components : []}
+              />
+            </Fragment>
+          ))) : columns}
 
         </SizableColumns>
       </ParentProvider>
@@ -114,7 +113,7 @@ const SizableColumnsComponent: IToolboxComponent<ISizableColumnComponentProps> =
         ...c,
         components: c.components.map((c) => ({
           ...c,
-          propertyName: c.propertyName || c.id,
+          propertyName: undefinedIfEmpty(c.propertyName) ?? (c.id),
         })),
       }));
 

@@ -6,7 +6,7 @@ import { getIconByDataType } from '@/utils/metadata';
 import { useStyles } from '@/designer-components/_common/styles/listConfiguratorStyles';
 import PropertyWrapper from './propertyWrapper';
 import { getEntityTypeName } from '@/providers/metadataDispatcher/entities/utils';
-import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 interface IProps extends IModelItem {
   index: number[];
@@ -20,7 +20,7 @@ const ArrayEntityProperty: FC<IProps> = (props) => {
 
   const itemsType = props.properties?.find((p) => p.isItemsType === true);
   const listType = getEntityTypeName(itemsType?.entityType);
-  const listIcon = itemsType ? getIconByDataType(itemsType.dataType, itemsType.dataFormat) : null;
+  const listIcon = isDefined(itemsType) ? getIconByDataType(itemsType.dataType, itemsType.dataFormat) : null;
 
   return (
     <PropertyWrapper {...props}>

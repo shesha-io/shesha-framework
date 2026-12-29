@@ -2,7 +2,7 @@ import { isPropertySettings } from '@/designer-components/_settings/utils/utils'
 import { CellStyleFunc, IAnchoredColumnProps, ITableColumn } from '@/providers/dataTable/interfaces';
 import { FunctionExecutor, getFunctionExecutor } from '@/providers/form/utils';
 import { calculatePositionShift, calculateTotalColumnsOnFixed, getColumnAnchored, getConfigurableColumn } from '@/utils/datatable';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { Cell } from 'react-table';
 
 export const getCellStyleAccessor = (columnItem: ITableColumn): CellStyleFunc => {
@@ -10,7 +10,7 @@ export const getCellStyleAccessor = (columnItem: ITableColumn): CellStyleFunc =>
     ? columnItem.backgroundColor
     : undefined;
 
-  const backgroundColorAccessor: FunctionExecutor<string | undefined> = backgroundSetting
+  const backgroundColorAccessor: FunctionExecutor<string | undefined> = isDefined(backgroundSetting)
     ? backgroundSetting._mode === 'value'
       ? () => backgroundSetting._value
       : !isNullOrWhiteSpace(backgroundSetting._code)
@@ -66,15 +66,15 @@ export const getAnchoredCellStyleAccessor = <D extends object = object>(
 
   const direction = anchored.direction === 'left' ? 'left' : 'right';
 
-  const shiftedBy = leftColumn.shift || rightColumn.shift;
+  const shiftedBy = undefinedIfEmpty(leftColumn.shift) ?? (rightColumn.shift);
 
-  const numOfFixed = leftColumn.shadowPosition || rightColumn.shadowPosition;
+  const numOfFixed = undefinedIfEmpty(leftColumn.shadowPosition) ?? (rightColumn.shadowPosition);
 
   const hasShadow = numOfFixed === index && anchored.isFixed;
 
 
   const fixedStyled: React.CSSProperties = {
-    [direction]: anchored.direction && shiftedBy,
+    [direction]: isNotEmpty(anchored.direction) ? (shiftedBy) : anchored.direction,
     backgroundColor: isFixed ? background : 'unset',
     boxShadow: hasShadow ? (anchored.direction === 'left' ? '5px 0 3px -2px #ccc' : '-5px 0 3px -2px #ccc') : 'unset',
   };

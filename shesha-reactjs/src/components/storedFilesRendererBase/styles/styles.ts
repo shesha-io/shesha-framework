@@ -226,7 +226,7 @@ export const useStyles = createStyles((
   `);
 
   const downloadedIcon = cx("sha-downloaded-icon", css`
-    position: ${layout ? 'absolute' : 'relative'};
+    position: ${layout === true ? 'absolute' : 'relative'};
     top: 4px;
     right: 4px;
     background: ${downloadedColor};
@@ -351,14 +351,14 @@ export const useStyles = createStyles((
       }
 
       .${prefixCls}-upload-drag {
-          border: ${model.hasFiles ? 'none' : ''};
+          border: ${model.hasFiles === true ? 'none' : ''};
 
         /* The trigger fills the drop area's width, but its content stays centred with the icon and
            prompt beneath it — a dragger is a centred block, so the configured Align deliberately
            does not reach it. */
         .${prefixCls}-btn {
           width: 100% !important;
-          justify-content: ${model.hasFiles ? justifyContent : ''}
+          justify-content: ${model.hasFiles === true ? justifyContent : ''}
         }
 
         .${prefixCls}-upload-btn {

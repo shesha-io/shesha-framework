@@ -35,6 +35,8 @@ import { ShaFormProvider } from '../form/providers/shaFormProvider';
 import { useShaForm } from '../form/store/shaFormInstance';
 import { extractErrorInfo, throwError } from '@/utils/errors';
 
+import { isDefined } from '@/utils/nullables';
+
 type DataProcessor<TData extends object = object> = (data: TData) => Promise<TData>;
 
 interface ICrudProviderProps<TData extends object = object> {
@@ -222,7 +224,7 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
         // send data of stored files
         if (Boolean(delayedUpdate)) (postData as Record<string, unknown>)['_delayedUpdate'] = delayedUpdate.current;
 
-        const finalDataPromise = onSave ? Promise.resolve(onSave(postData)) : Promise.resolve(postData);
+        const finalDataPromise = isDefined(onSave) ? Promise.resolve(onSave(postData)) : Promise.resolve(postData);
 
         return finalDataPromise.then((finalData) => {
           return processor(finalData)
@@ -242,7 +244,7 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
   };
 
   const performUpdate = (): Promise<void> => {
-    if (!updater) return Promise.reject('CrudProvider: `updater` property is not specified');
+    if (!isDefined(updater)) return Promise.reject('CrudProvider: `updater` property is not specified');
 
     return performSave(updater, 'Update');
   };
@@ -254,13 +256,13 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
   );
 
   const performCreate = (): Promise<void> => {
-    if (!creater) return Promise.reject('CrudProvider: `creater` property is not specified');
+    if (!isDefined(creater)) return Promise.reject('CrudProvider: `creater` property is not specified');
 
     return performSave(creater, 'Create');
   };
 
   const performDelete = async (): Promise<void> => {
-    if (!deleter) throw 'CrudProvider: `deleter` property is not specified';
+    if (!isDefined(deleter)) throw 'CrudProvider: `deleter` property is not specified';
 
     dispatch(deleteStartedAction());
 

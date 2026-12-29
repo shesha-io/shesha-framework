@@ -5,7 +5,7 @@ import { isAjaxSuccessResponse } from "@/interfaces/ajaxResponse";
 import { IConfigurationItemDto } from "@/providers/configurationItemsLoader/models";
 import { IEntityTypeIdentifierQueryParams, IPropertyMetadata } from "@/interfaces/metadata";
 import { isNonEmptyArray } from "@/utils/array";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export const ENTITY_CACHE = {
   ENTITIES: 'entity',
@@ -55,7 +55,7 @@ const getEntitiesSyncRequest = async (context: ISyncEntitiesContext): Promise<Sy
   const getModuleSyncRequest = (module: string | null): ModuleSyncRequest => {
     const key = unwrapModuleName(module);
     const existingRequest = modulesMap.get(key);
-    if (existingRequest) {
+    if (isDefined(existingRequest)) {
       return existingRequest;
     } else {
       const newRequest = {
@@ -233,7 +233,7 @@ export const isEntityTypeId = (id: string | IEntityTypeIdentifier | null | undef
 
 export const getEntityTypeName = (modelType: string | IEntityTypeIdentifier | null | undefined): string | undefined =>
   isEntityTypeIdentifier(modelType)
-    ? Boolean(modelType.module)
+    ? !isNullOrWhiteSpace(modelType.module)
       ? `${modelType.module}:${modelType.name}`
       : modelType.name
     : modelType ?? undefined;

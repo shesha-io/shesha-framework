@@ -24,7 +24,7 @@ import { Environment } from "@/publicJsApis/apis/metadataBuilder";
 import { useIsDevMode } from "@/hooks/useIsDevMode";
 import { useEffectOnce } from "@/hooks/useEffectOnce";
 import { isNonEmptyArray } from "@/utils/array";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { withMonaco } from "./loaderWrapper";
 import { firstNonEmptyString } from "@/utils/string";
 import { NO_CONSOLE_OWNER, ScriptAnalyser, registerNoConsoleAnalyser } from "./scriptAnalyser";
@@ -49,10 +49,10 @@ const CodeWrapper: FC<CodeWrapperProps> = ({ children, leftPane }) => {
   const { styles } = useStyles();
   return (
     <SizableColumns
-      sizes={leftPane ? [25, 75] : [0, 100]}
-      minSize={leftPane ? 100 : 0}
+      sizes={isDefined(leftPane) ? [25, 75] : [0, 100]}
+      minSize={isDefined(leftPane) ? 100 : 0}
       expandToMin={false}
-      gutterSize={leftPane ? 8 : 0}
+      gutterSize={isDefined(leftPane) ? 8 : 0}
       gutterAlign="center"
       snapOffset={30}
       dragInterval={1}
@@ -60,7 +60,7 @@ const CodeWrapper: FC<CodeWrapperProps> = ({ children, leftPane }) => {
       cursor="col-resize"
       className={styles.workspaceSplit}
     >
-      <div className={leftPane ? styles.tree : undefined}>
+      <div className={isDefined(leftPane) ? styles.tree : undefined}>
         {leftPane}
       </div>
       <div className={styles.code}>
@@ -201,7 +201,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
   const addExtraLib = (monaco: Monaco, content: string, filePath: string): IDisposable | null => {
     const uri = monaco.Uri.parse(filePath);
     let model = monaco.editor.getModel(uri);
-    if (!model) {
+    if (!isDefined(model)) {
       try {
         model = monaco.editor.createModel(content, "typescript", uri);
         addDisposable(model);
@@ -258,7 +258,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
   };
 
   const navigateToModel = (fileUri?: UriComponents, selectionOrPosition?: IRange | IPosition): void => {
-    if (!monacoInst.current || !editorRef.current || !fileUri)
+    if (!isDefined(monacoInst.current) || !isDefined(editorRef.current) || !isDefined(fileUri))
       return;
 
     const model = monacoInst.current.Uri.isUri(fileUri)
@@ -283,7 +283,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
   };
 
   const onEditorMount = (editor: editor.IStandaloneCodeEditor, monaco: Monaco): void => {
-    if (!codeEditorEnvironment)
+    if (!isDefined(codeEditorEnvironment))
       throw new Error('Code editor environment is not ready');
 
     editorRef.current = editor;
@@ -327,12 +327,12 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     addDisposable(createEditorSubscription);
 
     const { template } = codeEditorEnvironment;
-    if (template && availableConstants && typeof (availableConstants) !== "function" && asPropertiesArray(availableConstants.properties, []).length > 0)
+    if (isDefined(template) && isDefined(availableConstants) && typeof (availableConstants) !== "function" && asPropertiesArray(availableConstants.properties, []).length > 0)
       editor.trigger(null, 'editor.fold', { selectionLines: [0] });
 
     const model = editor.getModel();
     const applyDeprecatedDecorations = (): void => {
-      if (!model)
+      if (!isDefined(model))
         return;
       const markers = monaco.editor.getModelMarkers({ resource: model.uri });
       const deprecatedMarkers = markers.filter((m) => (
@@ -353,7 +353,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     };
 
     monaco.editor.onDidChangeMarkers(() => applyDeprecatedDecorations());
-    if (model)
+    if (isDefined(model))
       model.onDidChangeContent(() => setTimeout(applyDeprecatedDecorations, 100));
     setTimeout(applyDeprecatedDecorations, 500);
 
@@ -377,7 +377,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
   const finalReadOnly = readOnly || internalReadOnly;
 
   const renderCodeEditor = (): React.JSX.Element => {
-    return codeEditorEnvironment
+    return isDefined(codeEditorEnvironment)
       ? (
         <div className={styles.editorColumn}>
           <div className={styles.editorPane}>
@@ -424,7 +424,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
         </div>
         <div className={styles.workspace}>
           <CodeWrapper
-            leftPane={activePane === "explorer" && monacoInst.current
+            leftPane={activePane === "explorer" && isDefined(monacoInst.current)
               ? (
                 <FileTree
                   monaco={monacoInst.current}

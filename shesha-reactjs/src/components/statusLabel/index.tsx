@@ -3,6 +3,8 @@ import { Tag } from 'antd';
 import invertColor from 'invert-color';
 import { css, cx } from 'antd-style';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const COLORS: Record<string, string> = {
   red: '#FF0000',
   pink: '#FFC0CB',
@@ -54,7 +56,7 @@ export interface IStatusLabelProps {
 }
 
 const StatusLabel: FC<IStatusLabelProps> = ({ text, color }) => {
-  const hexColor = color ? COLORS[color] : undefined;
+  const hexColor = isNotNullOrWhiteSpace(color) ? COLORS[color] : undefined;
 
   const className = cx("sha-status-label", css`
     text-transform: uppercase;
@@ -63,7 +65,7 @@ const StatusLabel: FC<IStatusLabelProps> = ({ text, color }) => {
   `);
 
   return (
-    <Tag className={className} style={hexColor ? { color: invertColor(hexColor, true), background: hexColor } : {}}>
+    <Tag className={className} style={isNotNullOrWhiteSpace(hexColor) ? { color: invertColor(hexColor, true), background: hexColor } : {}}>
       {text}
     </Tag>
   );

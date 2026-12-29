@@ -12,6 +12,8 @@ import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { defaultStyles } from './utils';
 import { ITimePickerComponentProps, TimeFieldComponentDefinition, TimeFieldValueType } from './models';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const DATE_TIME_FORMAT = 'HH:mm';
 
 export const TimeFieldComponent: TimeFieldComponentDefinition = {
@@ -25,7 +27,7 @@ export const TimeFieldComponent: TimeFieldComponentDefinition = {
   preserveDimensionsInDesigner: true,
   dataTypeSupported: ({ dataType }) => dataType === DataTypes.time,
   Factory: ({ model }) => {
-    const finalStyle = !model.enableStyleOnReadonly && model.readOnly ? {
+    const finalStyle = !(model.enableStyleOnReadonly === true) && model.readOnly === true ? {
       ...model.allStyles?.fontStyles,
       ...model.allStyles?.dimensionsStyles,
     } : model.allStyles?.fullStyle;
@@ -81,7 +83,7 @@ export const TimeFieldComponent: TimeFieldComponentDefinition = {
   linkToModelMetadata: (model, metadata): ITimePickerComponentProps => {
     return {
       ...model,
-      format: metadata.dataFormat ? metadata.dataFormat : DATE_TIME_FORMAT,
+      format: isNotNullOrWhiteSpace(metadata.dataFormat) ? metadata.dataFormat : DATE_TIME_FORMAT,
     };
   },
 };

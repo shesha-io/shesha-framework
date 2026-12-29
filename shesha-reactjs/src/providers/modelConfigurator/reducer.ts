@@ -47,7 +47,7 @@ const errorIntoToModelErrors = (errorInfo: IErrorInfo): ModelConfigurationError[
   const errors: ModelConfigurationError[] = [];
   if (!isNullOrWhiteSpace(errorInfo.message))
     errors.push(errorInfo.message);
-  if (errorInfo.validationErrors)
+  if (isDefined(errorInfo.validationErrors))
     errorInfo.validationErrors.forEach((e) => {
       if (!isNullOrWhiteSpace(e.message))
         errors.push(e.message);

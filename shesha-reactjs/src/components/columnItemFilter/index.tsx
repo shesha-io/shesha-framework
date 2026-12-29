@@ -45,7 +45,7 @@ const allOptions: IDictionary<IndexColumnFilterOption[]> = {
 };
 
 export const getFilterOptions = (dataType: string): IndexColumnFilterOption[] => {
-  return allOptions[dataType] || [];
+  return allOptions[dataType] ?? ([]);
 };
 
 interface IFilterBaseProps {
@@ -158,7 +158,7 @@ const RefListFilter: FC<IRefListFilterProps> = (props) => {
       onChange={props.onChange}
       value={props.value ?? null}
       loading={refListLoading}
-      options={refListItems
+      options={isDefined(refListItems)
         ? refListItems.items.map(({ id: _id, itemValue, item }) => ({ value: itemValue, label: item }))
         : []}
     />
@@ -194,7 +194,7 @@ const EntityFilter: FC<IEntityFilterProps> = (props) => {
     entityType: entityType?.fullClassName,
     value: props.value,
   });
-  const isLoadingMetadata = !entityType;
+  const isLoadingMetadata = !isDefined(entityType);
   const isLoading = loading || isLoadingMetadata;
   const dataLoaded = isDefined(data) && data.length > 0;
   const selectValue = props.value && dataLoaded ? props.value : undefined;
@@ -355,7 +355,7 @@ export const ColumnItemFilter: FC<IColumnItemFilterProps> = ({
 }) => {
   const { styles } = useStyles();
   const options = useMemo(() => {
-    return allOptions[dataType] || [];
+    return allOptions[dataType] ?? ([]);
   }, [dataType]);
 
   const filterOptions = useMemo<MenuItem[]>(() => {
@@ -377,7 +377,7 @@ export const ColumnItemFilter: FC<IColumnItemFilterProps> = ({
 
   // Make sure that you initialize the `IndexColumnFilterOption` once when the component gets rendered
   useEffectOnce(() => {
-    if (!filter && isNonEmptyArray(options)) {
+    if (!Boolean(filter) && isNonEmptyArray(options)) {
       onChangeFilterOption?.(id, options[0]);
     }
   });
@@ -385,7 +385,7 @@ export const ColumnItemFilter: FC<IColumnItemFilterProps> = ({
   const handleStringFilter = (changeValue: ChangeEvent<HTMLInputElement>): void => {
     const value = (changeValue as ChangeEvent<HTMLInputElement>).target.value;
     if (value === '') {
-      if (removeColumnFilter) {
+      if (isDefined(removeColumnFilter)) {
         removeColumnFilter(id);
       } else {
         onChangeFilter?.(id, '');
@@ -401,7 +401,7 @@ export const ColumnItemFilter: FC<IColumnItemFilterProps> = ({
 
 
   const handlePressEnter = (): void => {
-    if (applyFilters) applyFilters();
+    if (isDefined(applyFilters)) applyFilters();
   };
 
   const handleDeleteFilter = (): void => {

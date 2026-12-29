@@ -22,7 +22,7 @@ import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/e
 import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 import { buildUrl } from '@/utils';
 import { extractAjaxResponse, IAjaxResponse, IAnyObject } from '@/interfaces';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { extractErrorInfo } from '@/utils/errors';
 import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 
@@ -111,12 +111,12 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
 
   useEffect(() => {
     // Skip markup fetch when using formArguments - the ConfigurableForm will handle loading via formId
-    if (formArguments) {
+    if (isDefined(formArguments)) {
       return;
     }
 
     // Only fetch markup for backward compatibility when not using formArguments
-    if (formIdentifier) {
+    if (isDefined(formIdentifier)) {
       getFormAsync({ formId: formIdentifier, skipCache: false })
         .then((response) => {
           const form: FormMarkupWithSettings = {
@@ -135,19 +135,19 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
   // When using formArguments, the form's data loader will handle data fetching
   // Only use manual data fetching logic if formArguments is not provided (backward compatibility)
   useEffect(() => {
-    if (formArguments && formIdentifier) {
+    if (isDefined(formArguments) && isDefined(formIdentifier)) {
       // When using formArguments, let the form handle loading via its data loader
       // But only after we have the formIdentifier
       setLoadingState('success');
-    } else if (formArguments && !isDefined(formIdentifier)) {
+    } else if (isDefined(formArguments) && !isDefined(formIdentifier)) {
       // Dynamic form id resolution failed
       setLoadingState('error');
-    } else if (!formArguments && !formData && entityId && formMarkup) {
+    } else if (!isDefined(formArguments) && !isDefined(formData) && isNotNullOrWhiteSpace(entityId) && isDefined(formMarkup)) {
       // Fallback to manual data fetching for backward compatibility
       const getUrl = getEntityUrl ?? formMarkup.formSettings.getUrl;
 
       // If no GET URL is available, show form without data
-      if (!getUrl) {
+      if (!isNotNullOrWhiteSpace(getUrl)) {
         setLoadingState('success');
         return;
       }
@@ -158,14 +158,14 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
           const result = extractAjaxResponse(resp.data, 'Error fetching entity data');
           setFormData(result);
           setLoadingState('success');
-          if (result[displayProperty] && typeof (result[displayProperty]) === "string") setFormTitle(result[displayProperty]);
+          if (typeof result[displayProperty] === "string" && result[displayProperty] !== "") setFormTitle(result[displayProperty]);
         })
         .catch((reason) => {
           setLoadingState('error');
           notification.error({ message: <ValidationErrors error={extractErrorInfo(reason)} renderMode="raw" /> });
         });
       setLoadingState('loading');
-    } else if (!formArguments && formMarkup && !entityId) {
+    } else if (!isDefined(formArguments) && isDefined(formMarkup) && !isNotNullOrWhiteSpace(entityId)) {
       // Form is loaded but no entityId - show form without data
       setLoadingState('success');
     }
@@ -174,19 +174,19 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
   const formContent = useMemo(() => {
     // When using formArguments, require formIdentifier (data will be loaded by form's data loader)
     // When not using formArguments, require formMarkup (formData is optional for empty forms)
-    const canRenderForm = formArguments ? formIdentifier : formMarkup;
+    const canRenderForm = isDefined(formArguments) ? formIdentifier : formMarkup;
 
-    return canRenderForm ? (
+    return isDefined(canRenderForm) ? (
       <div className={styles.formLabel}>
         <FormItemProvider namePrefix={undefined}>
-          <ConditionalMetadataProvider id="dynamic" modelType={formArguments ? entityType : formMarkup?.formSettings.modelType}>
+          <ConditionalMetadataProvider id="dynamic" modelType={isDefined(formArguments) ? entityType : formMarkup?.formSettings.modelType}>
             <ParentProvider
               name="QuickView"
               formMode="readonly"
               model={{ editMode: 'readOnly', readOnly: true } /* force readonly to show popup dialog always read only */}
             >
-              {formArguments
-                ? formIdentifier && (
+              {isDefined(formArguments)
+                ? isDefined(formIdentifier) ? ((
                   <ConfigurableForm
                     mode="readonly"
                     {...formItemLayout}
@@ -195,8 +195,8 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
                     // Use formArguments to enable form's data loader (same as dialog mode)
                     formArguments={formArguments}
                   />
-                )
-                : formMarkup && (
+                )) : formIdentifier
+                : isDefined(formMarkup) ? ((
                   <ConfigurableForm
                     mode="readonly"
                     {...formItemLayout}
@@ -205,7 +205,7 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
                     // Only use initialValues when formArguments is not provided (backward compatibility)
                     initialValues={getQuickViewInitialValues(formData, dataProperties)}
                   />
-                )}
+                )) : formMarkup}
             </ParentProvider>
           </ConditionalMetadataProvider>
         </FormItemProvider>
@@ -216,14 +216,14 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
   }, [formMarkup, formData, dataProperties, formArguments, formIdentifier, entityType, styles.formLabel]);
 
   const render = (): ReactNode => {
-    if (children) {
+    if (Boolean(children)) {
       return <div className={cx(styles.innerEntityReferenceButtonBoxStyle, className)}>{children}</div>;
     }
 
     if (displayType === 'icon') {
       return (
         <Button type="link" className={cx(styles.innerEntityReferenceButtonBoxStyle, className)} style={style}>
-          {iconName && <ShaIcon iconName={iconName} />}
+          {isNotEmpty(iconName) ? (<ShaIcon iconName={iconName} />) : iconName}
         </Button>
       );
     }
@@ -231,7 +231,7 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
     if (displayType === 'textTitle') {
       return (
         <Button type="link" className={cx(styles.innerEntityReferenceButtonBoxStyle, className)} style={style}>
-          {textTitle ? (
+          {isNotNullOrWhiteSpace(textTitle) ? (
             <span className={styles.innerEntityReferenceSpanBoxStyle}>{textTitle}</span>
           ) : (
             <>
@@ -244,7 +244,7 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
 
     const renderLoadedContent = (): ReactNode => {
       if (loadingState === 'success') {
-        return <span className={styles.innerEntityReferenceSpanBoxStyle}>{formTitle || displayName || emptyText}</span>;
+        return <span className={styles.innerEntityReferenceSpanBoxStyle}>{undefinedIfEmpty(formTitle) ?? undefinedIfEmpty(displayName) ?? (emptyText)}</span>;
       }
       if (loadingState === 'error') {
         return <span className={styles.innerEntityReferenceSpanBoxStyle}>Quickview not configured properly</span>;
@@ -263,10 +263,10 @@ const QuickView: FC<Omit<IQuickViewProps, 'formType'>> = ({
     );
   };
 
-  if (disabled)
+  if (disabled === true)
     return (
       <Button disabled type="link" className={cx(styles.innerEntityReferenceButtonBoxStyle, className)} style={style}>
-        <span className={styles.innerEntityReferenceSpanBoxStyle}>{formTitle || emptyText}</span>
+        <span className={styles.innerEntityReferenceSpanBoxStyle}>{undefinedIfEmpty(formTitle) ?? (emptyText)}</span>
       </Button>
     );
 
@@ -312,9 +312,9 @@ export const GenericQuickView: FC<IQuickViewProps> = (props) => {
   // which would otherwise re-fire this effect and trigger a redundant GetEntityConfigForm call.
   useDeepCompareEffect(() => {
     // If formIdentifier is provided directly, use it
-    if (props.formIdentifier) {
+    if (isDefined(props.formIdentifier)) {
       setFormConfig(props.formIdentifier);
-    } else if (!isEntityTypeIdEmpty(props.entityType) && props.formType) {
+    } else if (!isEntityTypeIdEmpty(props.entityType) && isNotNullOrWhiteSpace(props.formType)) {
       // Otherwise, fetch form ID dynamically using className and formType
       getEntityFormIdAsync(props.entityType, props.formType)
         .then((f) => {
@@ -352,7 +352,7 @@ export const GenericQuickView: FC<IQuickViewProps> = (props) => {
           aria-label="Quickview configuration error"
         >
           <span className={styles.innerEntityReferenceSpanBoxStyle}>
-            {props.displayName || 'Configuration Error'}
+            {undefinedIfEmpty(props.displayName) ?? ('Configuration Error')}
           </span>
         </Button>
       </Popover>

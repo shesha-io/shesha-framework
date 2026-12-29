@@ -2,6 +2,7 @@ import { createStyles, SerializedStyles } from 'antd-style';
 import { getBorderStyle } from '@/designer-components/_settings/utils/border/utils';
 import { getShadowStyle } from '@/designer-components/_settings/utils/shadow/utils';
 import { TableStyleProps } from '../interfaces';
+import { firstNotEmpty, isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const tableClassNames = {
   shaTable: 'sha-table',
@@ -111,26 +112,27 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
     shaSpanCenterVertically,
   } = tableClassNames;
 
-  const borderStyles = getBorderStyle(border || {}, {});
-  const headerBorderStyles = getBorderStyle(headerBorder || {}, {});
-  const cellBorderStyles = getBorderStyle(cellBorder || {}, {});
+  const borderStyles = getBorderStyle((border ?? (({}))), {});
+  const headerBorderStyles = getBorderStyle((headerBorder ?? (({}))), {});
+  const cellBorderStyles = getBorderStyle((cellBorder ?? (({}))), {});
   const headerShadowStyles = getShadowStyle(headerShadow);
   const rowShadowStyles = getShadowStyle(rowShadow);
 
   const effectivePadding = rowPadding;
+  const actionIconSizeStyle = isNotEmpty(actionIconSize) ? actionIconSize : isNotEmpty(bodyFontSize) ? bodyFontSize : '16px';
 
-  const hasBorderRadius = border?.radius && (
-    (border.radius.all && parseFloat(String(border.radius.all)) !== 0) ||
-    (border.radius.topLeft && parseFloat(String(border.radius.topLeft)) !== 0) ||
-    (border.radius.topRight && parseFloat(String(border.radius.topRight)) !== 0) ||
-    (border.radius.bottomLeft && parseFloat(String(border.radius.bottomLeft)) !== 0) ||
-    (border.radius.bottomRight && parseFloat(String(border.radius.bottomRight)) !== 0)
-  );
+  const hasBorderRadius = (isDefined(border?.radius) && ((
+    (isNotEmpty(border.radius.all) && parseFloat(String(border.radius.all)) !== 0) ||
+    (isNotEmpty(border.radius.topLeft) && parseFloat(String(border.radius.topLeft)) !== 0) ||
+    (isNotEmpty(border.radius.topRight) && parseFloat(String(border.radius.topRight)) !== 0) ||
+    (isNotEmpty(border.radius.bottomLeft) && parseFloat(String(border.radius.bottomLeft)) !== 0) ||
+    (isNotEmpty(border.radius.bottomRight) && parseFloat(String(border.radius.bottomRight)) !== 0)
+  )));
 
   // var(--ant-primary-3)
   const hoverableRow = rowHoverBackgroundColor !== undefined ? `
         &:not(.${trSelected}) {
-            background: ${rowHoverBackgroundColor || token.colorPrimaryBgHover} !important;
+            background: ${isNullOrWhiteSpace(rowHoverBackgroundColor) ? token.colorPrimaryBgHover : rowHoverBackgroundColor} !important;
         }
     ` : '';
 
@@ -168,8 +170,8 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
       width: calc(100% - 16px);
       /* These styles are required for a horizontaly scrollable table overflow */
       /* IMPORTANT: freezeHeaders requires overflow: auto for position: sticky to work */
-      overflow-y: ${freezeHeaders ? 'auto' : (boxShadow ? 'visible' : 'auto')};
-      ${boxShadow && !freezeHeaders ? `
+      overflow-y: ${freezeHeaders === true ? 'auto' : (isNotNullOrWhiteSpace(boxShadow) ? 'visible' : 'auto')};
+      ${isNotNullOrWhiteSpace(boxShadow) && freezeHeaders !== true ? `
         /* Apply box shadow to container */
         box-shadow: ${boxShadow};
         /* Add margin to create space for shadow without affecting table width */
@@ -177,7 +179,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         /* Remove margin from parent to compensate */
         position: relative;
       ` : ''}
-      ${boxShadow && freezeHeaders ? `
+      ${isNotNullOrWhiteSpace(boxShadow) && freezeHeaders === true ? `
         /* When both boxShadow and freezeHeaders are enabled, apply shadow differently */
         /* to avoid breaking sticky positioning */
         box-shadow: ${boxShadow};
@@ -186,9 +188,9 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
       ` : ''}
 
 
-      ${dimensions?.height ? `height: ${dimensions.height};` : ''}
-      ${dimensions?.minHeight ? `min-height: ${dimensions.minHeight};` : ''}
-      ${dimensions?.maxHeight ? `max-height: ${dimensions.maxHeight};` : ''}
+      ${isNotEmpty(dimensions?.height) ? `height: ${dimensions.height};` : ''}
+      ${isNotEmpty(dimensions?.minHeight) ? `min-height: ${dimensions.minHeight};` : ''}
+      ${isNotEmpty(dimensions?.maxHeight) ? `max-height: ${dimensions.maxHeight};` : ''}
 
       .${shaSpanCenterVertically} {
         display: flex;
@@ -210,7 +212,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         box-sizing: border-box;
         
         /* Background applied to table ensures it covers all rows when scrolling with freezeHeaders */
-        ${backgroundColor ? `background: ${backgroundColor};` : 'background: white;'}
+        ${isNotNullOrWhiteSpace(backgroundColor) ? `background: ${backgroundColor};` : 'background: white;'}
 
         /* Apply border styles to the inner table */
         ${Object.entries(borderStyles).map(([key, value]) => {
@@ -289,17 +291,17 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
         .${tr} {
           &.${trHead} {
             box-shadow: 0 2px 15px 0 rgb(0 0 0 / 15%);
-            ${headerBackgroundColor ? `background-color: ${headerBackgroundColor} !important;` : `background-color: ${backgroundColor} !important;`}
-            ${headerFontFamily ? `font-family: ${headerFontFamily};` : ''}
-            ${headerFontSize ? `font-size: ${headerFontSize};` : ''}
-            ${headerFontWeight ? `font-weight: ${headerFontWeight} !important;` : ''}
-            ${headerTextColor ? `color: ${headerTextColor};` : 'color: #000000ff !important;'}
+            ${isNotNullOrWhiteSpace(headerBackgroundColor) ? `background-color: ${headerBackgroundColor} !important;` : `background-color: ${backgroundColor} !important;`}
+            ${isNotNullOrWhiteSpace(headerFontFamily) ? `font-family: ${headerFontFamily};` : ''}
+            ${isNotNullOrWhiteSpace(headerFontSize) ? `font-size: ${headerFontSize};` : ''}
+            ${isNotNullOrWhiteSpace(headerFontWeight) ? `font-weight: ${headerFontWeight} !important;` : ''}
+            ${isNotNullOrWhiteSpace(headerTextColor) ? `color: ${headerTextColor};` : 'color: #000000ff !important;'}
             ${Object.entries(headerBorderStyles).map(([key, value]) => `${key.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${value};`).join(' ')}
             ${Object.entries(headerShadowStyles).map(([key, value]) => `${key.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${value};`).join(' ')}
 
             /* Apply text alignment to header cells */
             .${th} {
-              ${headerTextAlign ? `text-align: ${headerTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(headerTextAlign) ? `text-align: ${headerTextAlign} !important;` : ''}
 
               /* Map headerTextAlign to justify-content for flex containers */
               ${headerTextAlign === 'left' ? 'justify-content: flex-start !important;' : ''}
@@ -310,56 +312,56 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
 
             /* Apply header background to relative columns within headers */
             .${relativeColumn} {
-              ${headerBackgroundColor ? `background-color: ${headerBackgroundColor} !important;` : `background-color: ${backgroundColor} !important;`}
+              ${isNotNullOrWhiteSpace(headerBackgroundColor) ? `background-color: ${headerBackgroundColor} !important;` : `background-color: ${backgroundColor} !important;`}
             }
           }
 
           &.${trBody} {
-            ${rowHeight ? `height: ${rowHeight};` : 'height: auto;'}
+            ${isNotNullOrWhiteSpace(rowHeight) ? `height: ${rowHeight};` : 'height: auto;'}
             /* Row must be positioned and use flex for separators to work */
             position: relative;
             display: flex;
             align-items: stretch;
             ${(() => {
               // Prefer rowBorderStyle over rowBorder for full border control
-              if (rowBorderStyle) {
+              if (isDefined(rowBorderStyle)) {
                 const borderStyles = getBorderStyle(rowBorderStyle, {});
                 return Object.entries(borderStyles)
                   .map(([key, value]) => `${key.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${value};`)
                   .join(' ');
               }
-              return rowBorder ? `border: ${rowBorder};` : '';
+              return isNotNullOrWhiteSpace(rowBorder) ? `border: ${rowBorder};` : '';
             })()}
-            ${rowBackgroundColor ? `background: ${rowBackgroundColor} !important;` : 'background: transparent !important;'}
+            ${isNotNullOrWhiteSpace(rowBackgroundColor) ? `background: ${rowBackgroundColor} !important;` : 'background: transparent !important;'}
             ${Object.entries(rowShadowStyles).map(([key, value]) => `${key.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${value};`).join(' ')}
-            ${rowDividers ? `border-bottom: 1px solid ${token.colorBorderSecondary};` : 'border-bottom: none;'}
+            ${rowDividers === true ? `border-bottom: 1px solid ${token.colorBorderSecondary};` : 'border-bottom: none;'}
 
             /* Apply text alignment and font styles to body cells */
             .${td} {
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize};` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight};` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor};` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize};` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight};` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor};` : ''}
             }
 
             /* Apply body font styles to custom component wrappers */
             .sha-data-cell,
             .sha-form-cell {
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
             }
 
             /* Apply body font styles to form component content */
             .sha-form-cell .ant-form-item-control-input-content {
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
             }
 
             /* Override Ant Design component defaults with table body font styles */
@@ -370,46 +372,46 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             .ant-picker-input > input,
             .sha-data-cell input,
             .sha-data-cell .ant-select-selection-search-input {
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
             }
 
             /* Apply to autocomplete and entity reference components */
             .sha-autocomplete-raw-value,
             .sha-entity-reference-display-name {
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
             }
 
             /* Apply to readonly display components */
             .read-only-display-form-item,
             .read-only-display-form-item div {
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
             }
 
             /* Apply to text field components */
             .sha-input {
-              ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-              ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-              ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-              ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-              ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+              ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+              ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
               input {
-                ${bodyFontFamily ? `font-family: ${bodyFontFamily} !important;` : ''}
-                ${bodyFontSize ? `font-size: ${bodyFontSize} !important;` : ''}
-                ${bodyFontWeight ? `font-weight: ${bodyFontWeight} !important;` : ''}
-                ${bodyFontColor ? `color: ${bodyFontColor} !important;` : ''}
-                ${bodyTextAlign ? `text-align: ${bodyTextAlign} !important;` : ''}
+                ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily} !important;` : ''}
+                ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize} !important;` : ''}
+                ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight} !important;` : ''}
+                ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor} !important;` : ''}
+                ${isNotNullOrWhiteSpace(bodyTextAlign) ? `text-align: ${bodyTextAlign} !important;` : ''}
 
               }
             }
@@ -428,7 +430,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
 
           .${td} {
             vertical-align: middle;
-            ${cellBorders && cellBorderColor ? `border: 1px solid ${cellBorderColor};` : ''}
+            ${cellBorders === true && isNotNullOrWhiteSpace(cellBorderColor) ? `border: 1px solid ${cellBorderColor};` : ''}
             ${Object.entries(cellBorderStyles).map(([key, value]) => `${key.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${value};`).join(' ')}
 
             /* Action icons styling for all table cells */
@@ -440,19 +442,19 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
               width: 100%;
 
               .${iconPrefixCls} {
-                font-size: ${actionIconSize || bodyFontSize || '16px'};
-                width: ${actionIconSize || bodyFontSize || '16px'};
-                height: ${actionIconSize || bodyFontSize || '16px'};
-                min-width: ${actionIconSize || bodyFontSize || '16px'};
-                min-height: ${actionIconSize || bodyFontSize || '16px'};
-                ${actionIconColor ? `color: ${actionIconColor};` : ''}
+                font-size: ${actionIconSizeStyle};
+                width: ${actionIconSizeStyle};
+                height: ${actionIconSizeStyle};
+                min-width: ${actionIconSizeStyle};
+                min-height: ${actionIconSizeStyle};
+                ${isNotNullOrWhiteSpace(actionIconColor) ? `color: ${actionIconColor};` : ''}
               }
             }
           }
 
           .${th} {
             vertical-align: middle;
-            ${headerTextAlign ? `text-align: ${headerTextAlign};` : ''}
+            ${isNotNullOrWhiteSpace(headerTextAlign) ? `text-align: ${headerTextAlign};` : ''}
           }
 
           .${shaCrudCell} {
@@ -462,10 +464,10 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             height: 100%;
             justify-content: center;
             align-items: center;
-            ${bodyFontFamily ? `font-family: ${bodyFontFamily};` : ''}
-            ${bodyFontSize ? `font-size: ${bodyFontSize};` : ''}
-            ${bodyFontWeight ? `font-weight: ${bodyFontWeight};` : ''}
-            ${bodyFontColor ? `color: ${bodyFontColor};` : ''}
+            ${isNotNullOrWhiteSpace(bodyFontFamily) ? `font-family: ${bodyFontFamily};` : ''}
+            ${isNotNullOrWhiteSpace(bodyFontSize) ? `font-size: ${bodyFontSize};` : ''}
+            ${isNotEmpty(bodyFontWeight) ? `font-weight: ${bodyFontWeight};` : ''}
+            ${isNotNullOrWhiteSpace(bodyFontColor) ? `color: ${bodyFontColor};` : ''}
 
             .sha-link {
               border: none;
@@ -474,12 +476,12 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
               height: auto;
 
               .${iconPrefixCls} {
-                font-size: ${actionIconSize || bodyFontSize || '16px'};
-                width: ${actionIconSize || bodyFontSize || '16px'};
-                height: ${actionIconSize || bodyFontSize || '16px'};
-                min-width: ${actionIconSize || bodyFontSize || '16px'};
-                min-height: ${actionIconSize || bodyFontSize || '16px'};
-                ${actionIconColor ? `color: ${actionIconColor};` : ''}
+                font-size: ${actionIconSizeStyle};
+                width: ${actionIconSizeStyle};
+                height: ${actionIconSizeStyle};
+                min-width: ${actionIconSizeStyle};
+                min-height: ${actionIconSizeStyle};
+                ${isNotNullOrWhiteSpace(actionIconColor) ? `color: ${actionIconColor};` : ''}
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -492,12 +494,12 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
               align-items: center;
 
               .${iconPrefixCls} {
-                font-size: ${actionIconSize || bodyFontSize || '16px'};
-                width: ${actionIconSize || bodyFontSize || '16px'};
-                height: ${actionIconSize || bodyFontSize || '16px'};
-                min-width: ${actionIconSize || bodyFontSize || '16px'};
-                min-height: ${actionIconSize || bodyFontSize || '16px'};
-                ${actionIconColor ? `color: ${actionIconColor};` : ''}
+                font-size: ${actionIconSizeStyle};
+                width: ${actionIconSizeStyle};
+                height: ${actionIconSizeStyle};
+                min-width: ${actionIconSizeStyle};
+                min-height: ${actionIconSizeStyle};
+                ${isNotNullOrWhiteSpace(actionIconColor) ? `color: ${actionIconColor};` : ''}
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -533,7 +535,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
           }
 
           &.${trOdd} {
-            ${(rowAlternateBackgroundColor || rowBackgroundColor) ? `background: ${rowAlternateBackgroundColor || rowBackgroundColor} !important;` : 'background: transparent !important;'}
+            background: ${firstNotEmpty(rowAlternateBackgroundColor, rowBackgroundColor) ?? 'transparent'} !important;
 
             /* Make dropdowns transparent to inherit row background by default */
             /* Can be overridden by component-level appearance settings */
@@ -551,7 +553,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
             .sha-link {
               color: white;
             }
-            background: ${rowSelectedBackgroundColor || token.colorPrimary} !important;
+            background: ${isNullOrWhiteSpace(rowSelectedBackgroundColor) ? token.colorPrimary : rowSelectedBackgroundColor} !important;
             color: white;
 
             .ant-form-item-control-input-content, button, a {
@@ -618,7 +620,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
 
           /* Ensure selected row styling always takes priority over striped rows */
           &.${trOdd}.${trSelected} {
-            background: ${rowSelectedBackgroundColor || token.colorPrimary} !important;
+            background: ${isNullOrWhiteSpace(rowSelectedBackgroundColor) ? token.colorPrimary : rowSelectedBackgroundColor} !important;
             color: white;
           }
 
@@ -682,18 +684,18 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
           margin-right: 5px;
         }
         .${th} {
-          ${headerBackgroundColor ? `background-color: ${headerBackgroundColor} !important;` : ''}
-          ${headerFontFamily ? `font-family: ${headerFontFamily};` : ''}
-          ${headerFontSize ? `font-size: ${headerFontSize};` : ''}
-          ${headerFontWeight ? `font-weight: ${headerFontWeight} !important;` : ''}
-          ${headerTextColor ? `color: ${headerTextColor};` : 'color: #000000ff !important;'}
+          ${isNotNullOrWhiteSpace(headerBackgroundColor) ? `background-color: ${headerBackgroundColor} !important;` : ''}
+          ${isNotNullOrWhiteSpace(headerFontFamily) ? `font-family: ${headerFontFamily};` : ''}
+          ${isNotNullOrWhiteSpace(headerFontSize) ? `font-size: ${headerFontSize};` : ''}
+          ${isNotNullOrWhiteSpace(headerFontWeight) ? `font-weight: ${headerFontWeight} !important;` : ''}
+          ${isNotNullOrWhiteSpace(headerTextColor) ? `color: ${headerTextColor};` : 'color: #000000ff !important;'}
 
           &.${sortedAsc} {
-            border-top: 3px solid ${sortableIndicatorColor || token.colorPrimary};
+            border-top: 3px solid ${isNullOrWhiteSpace(sortableIndicatorColor) ? token.colorPrimary : sortableIndicatorColor};
             padding-top: 5px;
           }
           &.${sortedDesc} {
-            border-bottom: 3px solid ${sortableIndicatorColor || token.colorPrimary};
+            border-bottom: 3px solid ${isNullOrWhiteSpace(sortableIndicatorColor) ? token.colorPrimary : sortableIndicatorColor};
           }
           &.${fixedColumn} {
             position: sticky;
@@ -741,7 +743,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
           }
 
           /* Only apply minimum height when rowHeight is auto to prevent empty cell collapse */
-          ${!rowHeight || rowHeight === 'auto' ? `
+          ${isNullOrWhiteSpace(rowHeight) || rowHeight === 'auto' ? `
             /* Force cells to stretch to row height - !important overrides React Table inline styles */
             min-height: 44px !important;
             height: auto !important;
@@ -818,7 +820,7 @@ export const useMainStyles = createStyles(({ css, cx, token, prefixCls, iconPref
 
         /* Table body cell-specific padding from rowPadding prop */
         .${td} {
-          ${effectivePadding ? `padding: ${effectivePadding};` : ''}
+          ${isNotNullOrWhiteSpace(effectivePadding) ? `padding: ${effectivePadding};` : ''}
         }
 
         /* Top-align siblings of a tall form cell so CRUD/data cells don't drift to the middle (issue #4054) */

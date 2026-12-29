@@ -8,6 +8,8 @@ import { useLayerGroupConfigurator } from '@/providers/layersProvider';
 import { ILayerFormModel } from '@/providers/layersProvider/models';
 import { ShaIcon, IconType } from '../shaIcon';
 
+import { isDefined, isNotEmpty, undefinedIfEmpty } from '@/utils/nullables';
+
 interface ILayerGroupItemProps extends ILayerFormModel {
   index: number[];
   onConfigClick?: ((selectedItemId: string) => void) | undefined;
@@ -22,7 +24,7 @@ const LayerItem: FC<ILayerGroupItemProps> = (props) => {
   };
 
   const onEditBtnClick = (): void => {
-    if (props.onConfigClick) {
+    if (isDefined(props.onConfigClick)) {
       props.onConfigClick(props.id);
     }
   };
@@ -32,8 +34,8 @@ const LayerItem: FC<ILayerGroupItemProps> = (props) => {
       <div className={classNames(styles.shaToolbarItemHeader)} style={{ display: 'flex' }}>
         <DragHandle id={props.id} />
         <span className={styles.shaToolbarItemName}>
-          {props.icon && <ShaIcon iconName={props.icon as IconType} />}
-          {props.label || props.name}
+          {isNotEmpty(props.icon) ? (<ShaIcon iconName={props.icon as IconType} />) : props.icon}
+          {undefinedIfEmpty(props.label) ?? (props.name)}
         </span>
         <div className={styles.shaToolbarItemControls}>
           <Button icon={<SettingOutlined />} onClick={onEditBtnClick} size="small" />

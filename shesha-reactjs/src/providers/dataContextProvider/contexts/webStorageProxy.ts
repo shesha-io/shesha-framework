@@ -1,4 +1,4 @@
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { hasProperty } from "@/utils/object";
 
 export type WebStorageType = 'localStorage' | 'sessionStorage';
@@ -31,19 +31,19 @@ export class WebStorageProxy {
 
   setItem(key: string, value: unknown): void {
     window[this._storage].setItem(`${this._prefix}${key}`, this.serialize(value));
-    if (this._onChangeHandler)
+    if (isDefined(this._onChangeHandler))
       this._onChangeHandler();
   }
 
   removeItem(key: string): void {
     window[this._storage].removeItem(`${this._prefix}${key}`);
-    if (this._onChangeHandler)
+    if (isDefined(this._onChangeHandler))
       this._onChangeHandler();
   }
 
   clear(): void {
     window[this._storage].clear();
-    if (this._onChangeHandler)
+    if (isDefined(this._onChangeHandler))
       this._onChangeHandler();
   }
 

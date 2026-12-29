@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { IconBaseProps } from '@ant-design/icons/lib/components/Icon';
 import { useThemeState } from '@/providers';
 import * as AntdIcons from '@ant-design/icons';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
 import { getReactIconComponent, parseReactIconValue } from './reactIconFamilies';
 
 export type IconType = keyof typeof AntdIcons;
@@ -25,7 +25,7 @@ export const ShaIcon: FC<IShaIconProps> = ({ iconName = 'WarningFilled', style, 
   if (!isDefined(iconName)) return undefined;
 
   const reactIcon = parseReactIconValue(iconName);
-  if (reactIcon) {
+  if (isDefined(reactIcon)) {
     // React.lazy isn't supported by classic (non-streaming) SSR - render the same fallback directly instead.
     if (typeof window === 'undefined') return <ReactIconFallback style={style} className={className} />;
 
@@ -38,11 +38,11 @@ export const ShaIcon: FC<IShaIconProps> = ({ iconName = 'WarningFilled', style, 
   }
 
   const IconComponent = AntdIcons[iconName as IconType] as FC<IconBaseProps & { twoToneColor?: string }> | undefined;
-  if (!IconComponent)
+  if (!isDefined(IconComponent))
     return undefined;
 
   // Two-tone icons need a secondary colour; honour an explicitly supplied one and fall back to the theme.
-  const resolvedTwoToneColor = twoToneColor ?? (theme.application?.primaryColor || '#1890ff');
+  const resolvedTwoToneColor = twoToneColor ?? (undefinedIfEmpty(theme.application?.primaryColor) ?? ('#1890ff'));
 
   return <IconComponent style={style} className={className} twoToneColor={resolvedTwoToneColor} {...rest} />;
 };

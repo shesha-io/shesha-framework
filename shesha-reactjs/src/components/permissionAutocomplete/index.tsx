@@ -3,6 +3,8 @@ import { Select } from 'antd';
 import { PermissionsTree } from '@/components/permissionsTree';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IPermissionAutocompleteProps {
   onChange?: ((value: string[]) => void) | undefined;
   value?: string[] | undefined;
@@ -19,7 +21,7 @@ export const PermissionAutocomplete: FC<IPermissionAutocompleteProps> = (props) 
 
   const internalOnChange = (values: string[] | null): void => {
     // setSearchText('');
-    if (onChange) {
+    if (isDefined(onChange)) {
       onChange(values ?? []);
     }
   };

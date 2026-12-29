@@ -30,12 +30,12 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
 
   const onOkClick = (): void => {
     if (isDefined(jsonLogicResult)) {
-      if (jsonLogicResult.errors && jsonLogicResult.errors.length > 0) {
+      if (isDefined(jsonLogicResult.errors) && jsonLogicResult.errors.length > 0) {
         // show errors
         return;
       }
 
-      if (onChange) {
+      if (isDefined(onChange)) {
         const newValue = isDefined(jsonLogicResult.logic)
           ? valueFormat === 'object'
             ? jsonLogicResult.logic
@@ -98,7 +98,7 @@ const QueryBuilderField: FC<IQueryBuilderFieldProps> = (props) => {
                     size="small"
                     danger
                     onClick={() => {
-                      if (onChange) onChange(null);
+                      if (isDefined(onChange)) onChange(null);
                     }}
                   >
                     Clear

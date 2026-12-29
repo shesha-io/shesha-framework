@@ -3,6 +3,8 @@ import { BasicConfig } from '@react-awesome-query-builder/antd';
 import type { FieldWidget as BaseFieldWidget } from '@react-awesome-query-builder/antd';
 import { FieldWidgetProvider } from './fieldWidgetContext';
 
+import { isDefined } from '@/utils/nullables';
+
 type FieldWidgetType = BaseFieldWidget & {
   valueSrc: "field";
 };
@@ -27,7 +29,7 @@ const FieldWidget: FieldWidgetType = {
     return (
       <>
         <FieldWidgetProvider widgetProps={props}>
-          {ValueFieldWidget && RCE(ValueFieldWidget, fieldSelectorProps)}
+          {isDefined(ValueFieldWidget) ? (RCE(ValueFieldWidget, fieldSelectorProps)) : ValueFieldWidget}
         </FieldWidgetProvider>
       </>
     );

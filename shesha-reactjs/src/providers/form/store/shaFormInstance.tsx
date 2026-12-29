@@ -40,7 +40,7 @@ import { IDelayedUpdateGroup } from "@/providers/delayedUpdateProvider/models";
 import { removeGhostKeys } from "@/utils/form";
 import { FieldValueSetter } from "@/utils/dotnotation";
 import { addDelayedUpdateProperty } from "@/providers/delayedUpdateProvider";
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { extractErrorInfo, throwError } from "@/utils/errors";
 import { GetShaFormDataAccessor } from "@/providers/dataContextProvider/contexts/shaDataAccessProxy";
 import { IComponentApi } from "@/providers/componentApi/model";
@@ -355,7 +355,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
 
   private unsubscribe(type: ShaFormSubscriptionType, callback: () => void): void {
     const current = this.subscriptions.get(type);
-    if (!current)
+    if (!isDefined(current))
       return;
     current.delete(callback);
     this.subscriptions.set(type, current);
@@ -369,7 +369,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
   //#endregion
 
   getDelayedUpdates = (): IDelayedUpdateGroup[] => {
-    return this.dataSubmitContext?.getDelayedUpdates?.() || [];
+    return this.dataSubmitContext?.getDelayedUpdates?.() ?? ([]);
   };
 
   setDataSubmitContext = (context: IDataSubmitContext): void => {
@@ -400,9 +400,9 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
   #setInternalFormData = (changedValues: Partial<Values>, values: Values): void => {
     this.formData = values;
     this.#setIsDataModified(true);
-    if (this.onValuesChange)
+    if (isDefined(this.onValuesChange))
       this.onValuesChange(changedValues, values);
-    if (this.events.onValuesUpdate)
+    if (isDefined(this.events.onValuesUpdate))
       this.events.onValuesUpdate({ data: removeGhostKeys({ ...values }) }).catch((error) => {
         console.error('Failed to call events.onValuesUpdate', error);
       });
@@ -417,7 +417,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
 
     const newData = typeof this.getMergedOrValue === "function"
       ? this.getMergedOrValue({ ...payload, values }, this)
-      : mergeValues && this.formData
+      : mergeValues && isDefined(this.formData)
         ? deepMergeValues(this.formData, values)
         : values;
 
@@ -522,12 +522,12 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
 
   setFormSettings = async (settings?: IFormSettings | undefined): Promise<void> => {
     // wait previous call
-    const previous = this.pendingSetFormSettingsPromise || Promise.resolve();
+    const previous = this.pendingSetFormSettingsPromise ?? (Promise.resolve());
     const current = previous.finally(async () => { // Use finaaly to update the new settings regardless of the result of the previous execution
-      if (!this.form) return;
+      if (!isDefined(this.form)) return;
 
       // If the settings were not passed in the parameter, then we use those already set in the form.
-      if (settings)
+      if (isDefined(settings))
         this.form.settings = settings;
 
       await this.applyFormSettingsAsync();
@@ -561,7 +561,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
     };
 
     this.events = {};
-    if (settings) {
+    if (isDefined(settings)) {
       this.events.onPrepareSubmitData = makeCaller<IDataArguments<Values>, Values>(settings.onPrepareSubmitData);
       this.events.onBeforeSubmit = makeCaller<IDataArguments<Values>, void>(settings.onBeforeSubmit);
       this.events.onSubmitSuccess = makeCaller<void, void>(settings.onSubmitSuccess);
@@ -581,19 +581,19 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
   };
 
   get defaultApiEndpoints(): IEntityEndpoints {
-    return this.modelMetadata && isEntityMetadata(this.modelMetadata)
+    return isDefined(this.modelMetadata) && isEntityMetadata(this.modelMetadata)
       ? this.modelMetadata.apiEndpoints
       : {};
   };
 
   loadDataWithBeforeAfterLoad = async (dataLoader?: () => Promise<void>): Promise<void> => {
     if (this.markupLoadingState.status === "ready") {
-      if (this.events.onBeforeDataLoad) {
+      if (isDefined(this.events.onBeforeDataLoad)) {
         this.log('LOG: fireEvents - onBeforeDataLoad');
         await this.events.onBeforeDataLoad();
       }
 
-      if (dataLoader) {
+      if (isDefined(dataLoader)) {
         this.log('LOG: fireEvents - dataLoader');
         await dataLoader();
       }
@@ -616,7 +616,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
       this.form = form;
       await this.setFormSettings(); // use setFormSettings instead of applyFormSettingsAsync to avoid race conditions if markup or settings are updated before form is loaded
 
-      if (this.onMarkupLoaded)
+      if (isDefined(this.onMarkupLoaded))
         await this.onMarkupLoaded(this);
 
       this.markupLoadingState = { status: 'ready' };
@@ -648,13 +648,13 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
       this.form = form;
       await this.setFormSettings(); // use setFormSettings instead of applyFormSettingsAsync to avoid race conditions if markup or settings are updated before form is loaded
 
-      if (this.onMarkupLoaded)
+      if (isDefined(this.onMarkupLoaded))
         await this.onMarkupLoaded(this);
 
       this.log('LOG: initialValues', initialValues);
       this.initialValues = initialValues;
       this.formData = initialValues as Values;
-      if (initialValues) {
+      if (isDefined(initialValues)) {
         this.antdForm.resetFields();
         this.antdForm.setFieldsValue(initialValues as Values);
       }
@@ -681,7 +681,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
       };
       await this.setFormSettings(); // use setFormSettings instead of applyFormSettingsAsync to avoid race conditions if markup or settings are updated before form is loaded
 
-      if (this.onMarkupLoaded)
+      if (isDefined(this.onMarkupLoaded))
         await this.onMarkupLoaded(this);
 
       this.markupLoadingState = { status: 'ready' };
@@ -694,7 +694,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
   };
 
   triggerAfterDataLoad = async (): Promise<void> => {
-    if (this.events.onAfterDataLoad) {
+    if (isDefined(this.events.onAfterDataLoad)) {
       this.log('LOG: fireEvents - onAfterDataLoad');
       await this.events.onAfterDataLoad();
     }
@@ -729,7 +729,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
   initInitialData = async (): Promise<void> => {
     await this.loadDataWithBeforeAfterLoad(() => {
       this.antdForm.resetFields();
-      if (this.initialValues)
+      if (isDefined(this.initialValues))
         this.antdForm.setFieldsValue(this.initialValues);
 
       this.dataLoadingState = { status: 'ready', hint: undefined, error: undefined };
@@ -868,7 +868,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
       this.forceRootUpdate();
 
       try {
-        if (!this.dataSubmitter)
+        if (!isDefined(this.dataSubmitter))
           throw new Error('Submit handler is not configured for the form');
 
         const { settings, flatStructure } = this.form ?? throwError("Form is not initialized");
@@ -890,7 +890,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
 
         this.log('LOG: submitted successfully');
 
-        if (this.onAfterSubmit)
+        if (isDefined(this.onAfterSubmit))
           this.onAfterSubmit(data, result);
 
         this.dataSubmitState = { status: 'ready', hint: undefined };
@@ -910,7 +910,7 @@ class ShaFormInstance<Values extends object = object> implements IShaFormInstanc
       this.log('LOG: use onFinish');
       this.onFinish?.(data);
 
-      if (this.onAfterSubmit)
+      if (isDefined(this.onAfterSubmit))
         this.onAfterSubmit(data, data);
 
       this.#setIsDataModified(false);
@@ -952,7 +952,7 @@ const useShaForm = <Values extends object = object>(args: UseShaFormArgs<Values>
   const blockingLoader = useBlockingLoader('form');
 
   const [formInstance] = useState<IShaFormInstance<Values>>(() => {
-    if (form) {
+    if (isDefined(form)) {
       return form;
     } else {
       // Create a new FormStore if not provided

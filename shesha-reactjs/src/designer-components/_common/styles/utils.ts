@@ -2,7 +2,7 @@ import { BorderStyle, getGradientColors, IBackgroundValue, IBorderValue, IDimens
 import { IConfigurableFormComponent, IStyleValue, StyleBoxValue } from "../../../providers/form/models";
 import { addPx, hasNumber } from "@/utils/style";
 import { StringBuilder } from "@/utils";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { withFontFallback } from '@/designer-components/_settings/utils/font/utils';
 import { CSSProperties } from "react";
 
@@ -142,7 +142,7 @@ const gradientCss = (g: IGradientValue): string => {
   return colorsString
     ? isRadial || isConic
       ? `${direction}-gradient(${colorsString})`
-      : `linear-gradient(${direction || 'to right'}, ${colorsString})`
+      : `linear-gradient(${undefinedIfEmpty(direction) ?? ('to right')}, ${colorsString})`
     : '';
 };
 
@@ -157,32 +157,32 @@ const dimensionCss = (value: string | number, _canvasValue?: string): string | n
   return !hasNumber(value) ? value : addPx(value) ?? 0;
 };
 
-export const shadowStyles = (model: IShadowValue | undefined, propertyName: string = 'box-shadow', important: boolean = false): string => model
-  ? `${propertyName}: ${model.offsetX ?? 0}px ${model.offsetY ?? 0}px ${model.blurRadius ?? 0}px ${model.spreadRadius ?? 0}px ${Boolean(model.color) ? model.color : '#00000004'}${important === true ? ' !important' : ''};`
+export const shadowStyles = (model: IShadowValue | undefined, propertyName: string = 'box-shadow', important: boolean = false): string => isDefined(model)
+  ? `${propertyName}: ${model.offsetX ?? 0}px ${model.offsetY ?? 0}px ${model.blurRadius ?? 0}px ${model.spreadRadius ?? 0}px ${isNotNullOrWhiteSpace(model.color) ? model.color : '#00000004'}${important === true ? ' !important' : ''};`
   : '';
 
 export const borderRadiusStyles = (model: IBorderValue | undefined, important: boolean = false): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
   if (model.radiusType === 'all' && isDefined(model.radius?.all)) sb.append(`border-radius: ${addPx(model.radius.all)} ${important === true ? '!important' : ''};`);
-  if (model.radiusType !== 'all' && model.radius)
+  if (model.radiusType !== 'all' && isDefined(model.radius))
     sb.append(`border-radius: ${addPx(model.radius.topLeft ?? 0)} ${addPx(model.radius.topRight ?? 0)} ${addPx(model.radius.bottomRight ?? 0)} ${addPx(model.radius.bottomLeft ?? 0)} ${important === true ? '!important' : ''};`);
   return sb.build();
 };
 
 export const borderLinesStyles = (model: IBorderValue | undefined, important: boolean = false): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
-  if (model.borderType === 'all' && model.border?.all) sb.append(`border: ${borderCss(model.border.all)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.top) sb.append(`border-top: ${borderCss(model.border.top)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.right) sb.append(`border-right: ${borderCss(model.border.right)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.bottom) sb.append(`border-bottom: ${borderCss(model.border.bottom)} ${important === true ? '!important' : ''};`);
-  if (model.borderType !== 'all' && model.border?.left) sb.append(`border-left: ${borderCss(model.border.left)} ${important === true ? '!important' : ''};`);
+  if (model.borderType === 'all' && isDefined(model.border?.all)) sb.append(`border: ${borderCss(model.border.all)} ${important === true ? '!important' : ''};`);
+  if (model.borderType !== 'all' && isDefined(model.border?.top)) sb.append(`border-top: ${borderCss(model.border.top)} ${important === true ? '!important' : ''};`);
+  if (model.borderType !== 'all' && isDefined(model.border?.right)) sb.append(`border-right: ${borderCss(model.border.right)} ${important === true ? '!important' : ''};`);
+  if (model.borderType !== 'all' && isDefined(model.border?.bottom)) sb.append(`border-bottom: ${borderCss(model.border.bottom)} ${important === true ? '!important' : ''};`);
+  if (model.borderType !== 'all' && isDefined(model.border?.left)) sb.append(`border-left: ${borderCss(model.border.left)} ${important === true ? '!important' : ''};`);
   return sb.build();
 };
 
 export const borderStyles = (model: IBorderValue | undefined, important: boolean = false): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
   sb.append(borderLinesStyles(model, important));
   sb.append(borderRadiusStyles(model, important));
@@ -200,21 +200,21 @@ export const backgroundCss = (bg: IBackgroundValue | undefined): string => {
 };
 
 export const backgroundStyles = (model: IBackgroundValue | undefined): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
-  if (model.type === 'color' && Boolean(model.color)) sb.append(`background: ${model.color};`);
-  if (model.type === 'gradient' && model.gradient) sb.append(`background: ${gradientCss(model.gradient)};`);
-  if (model.type === 'image' && model.uploadFile) sb.append(`background-image: url(${model.uploadFile.url || model.uploadFile});`);
-  if (model.type === 'url' && Boolean(model.url)) sb.append(`background-image: url(${model.url});`);
-  if (model.type === 'storedFile' && Boolean(model.url)) sb.append(`background-image: url(${model.url});`);
-  if (Boolean(model.size)) sb.append(`background-size: ${model.size};`);
-  if (model.repeat) sb.append(`background-repeat: ${model.repeat};`);
-  if (Boolean(model.position)) sb.append(`background-position: ${model.position};`);
+  if (model.type === 'color' && isNotNullOrWhiteSpace(model.color)) sb.append(`background: ${model.color};`);
+  if (model.type === 'gradient' && isDefined(model.gradient)) sb.append(`background: ${gradientCss(model.gradient)};`);
+  if (model.type === 'image' && isDefined(model.uploadFile)) sb.append(`background-image: url(${model.uploadFile.url || model.uploadFile});`);
+  if (model.type === 'url' && isNotNullOrWhiteSpace(model.url)) sb.append(`background-image: url(${model.url});`);
+  if (model.type === 'storedFile' && isNotNullOrWhiteSpace(model.url)) sb.append(`background-image: url(${model.url});`);
+  if (isNotNullOrWhiteSpace(model.size)) sb.append(`background-size: ${model.size};`);
+  if (isNotNullOrWhiteSpace(model.repeat)) sb.append(`background-repeat: ${model.repeat};`);
+  if (isNotNullOrWhiteSpace(model.position)) sb.append(`background-position: ${model.position};`);
   return sb.build();
 };
 
 export const dimensionsStyles = (model: IDimensionsValue | undefined): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
   if (isDefined(model.width)) sb.append(`width: ${dimensionCss(model.width)};`);
   if (isDefined(model.minWidth)) sb.append(`min-width: ${dimensionCss(model.minWidth)};`);
@@ -228,7 +228,7 @@ export const dimensionsStyles = (model: IDimensionsValue | undefined): string =>
 };
 
 export const marginStyles = (model: StyleBoxValue | undefined): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
   if (isDefined(model.marginBottom)) sb.append(`margin-bottom: ${addPx(model.marginBottom)};`);
   if (isDefined(model.marginTop)) sb.append(`margin-top: ${addPx(model.marginTop)};`);
@@ -238,7 +238,7 @@ export const marginStyles = (model: StyleBoxValue | undefined): string => {
 };
 
 export const paddingStyles = (model: StyleBoxValue | undefined): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = new StringBuilder();
   if (isDefined(model.paddingBottom)) sb.append(`padding-bottom: ${addPx(model.paddingBottom)};`);
   if (isDefined(model.paddingTop)) sb.append(`padding-top: ${addPx(model.paddingTop)};`);
@@ -248,7 +248,7 @@ export const paddingStyles = (model: StyleBoxValue | undefined): string => {
 };
 
 export const paddingValue = (model: StyleBoxValue | undefined): string => {
-  if (!model) return '';
+  if (!isDefined(model)) return '';
   const sb = [];
   sb.push(addPx(isDefined(model.paddingTop) ? model.paddingTop : 0));
   sb.push(addPx(isDefined(model.paddingRight) ? model.paddingRight : 0));

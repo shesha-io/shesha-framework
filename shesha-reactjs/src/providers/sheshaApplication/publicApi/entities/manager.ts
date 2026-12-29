@@ -8,6 +8,8 @@ import qs from "qs";
 import { IEntityEndpoints } from "./entityTypeAccessor";
 import { throwError } from "@/utils/errors";
 
+import { isDefined } from '@/utils/nullables';
+
 const ENTITIES_URLS = {
   GET_CONFIGURATIONS: '/api/services/app/EntityConfig/GetClientApiConfigurations',
 };
@@ -23,7 +25,7 @@ export class EntitiesManager {
 
   getApiEndpointsAsync = async (typeAccessor: IEntityTypeIdentifier): Promise<IEntityEndpoints> => {
     const meta = await this.#resolveEntityTypeAsync(typeAccessor);
-    if (!meta?.apiEndpoints)
+    if (!isDefined(meta?.apiEndpoints))
       throw new Error("Failed to get endpoints");
 
     return meta.apiEndpoints;
@@ -31,7 +33,7 @@ export class EntitiesManager {
 
   createEntityAsync = async <TId, TEntity extends IEntity<TId>>(typeAccessor: IEntityTypeIdentifier, value: TEntity): Promise<TEntity> => {
     const meta = await this.#resolveEntityTypeAsync(typeAccessor);
-    if (!meta)
+    if (!isDefined(meta))
       throw new Error(`Failed to create entity. '${typeAccessor.module}.${typeAccessor.name}' not found`);
     const endpoint = this.#getApiEndpoint(meta, StandardEntityActions.create);
 
@@ -44,7 +46,7 @@ export class EntitiesManager {
 
   getEntityAsync = async <TId, TEntity extends IEntity<TId>>(typeAccessor: IEntityTypeIdentifier, id: TId): Promise<TEntity> => {
     const meta = await this.#resolveEntityTypeAsync(typeAccessor);
-    if (!meta)
+    if (!isDefined(meta))
       throw new Error(`Failed to get entity. '${typeAccessor.module}.${typeAccessor.name}' not found`);
     const endpoint = this.#getApiEndpoint(meta, StandardEntityActions.read);
 
@@ -59,7 +61,7 @@ export class EntitiesManager {
 
   updateEntityAsync = async <TId, TEntity extends IEntity<TId>>(typeAccessor: IEntityTypeIdentifier, value: TEntity): Promise<TEntity> => {
     const meta = await this.#resolveEntityTypeAsync(typeAccessor);
-    if (!meta)
+    if (!isDefined(meta))
       throw new Error(`Failed to update entity. '${typeAccessor.module}.${typeAccessor.name}' not found`);
     const endpoint = this.#getApiEndpoint(meta, StandardEntityActions.update);
 
@@ -74,7 +76,7 @@ export class EntitiesManager {
 
   deleteEntityAsync = async <TId>(typeAccessor: IEntityTypeIdentifier, id: TId): Promise<void> => {
     const meta = await this.#resolveEntityTypeAsync(typeAccessor);
-    if (!meta)
+    if (!isDefined(meta))
       throw new Error(`Failed to delete entity. '${typeAccessor.module}.${typeAccessor.name}' not found`);
     const endpoint = this.#getApiEndpoint(meta, StandardEntityActions.delete);
 
@@ -101,7 +103,7 @@ export class EntitiesManager {
   }
 
   static fetchConfigurationsAsync = (httpClient: HttpClientApi): Promise<EntityConfigurationDto[]> => {
-    if (this.#configurationsPromise)
+    if (isDefined(this.#configurationsPromise))
       return this.#configurationsPromise;
 
     this.#configurationsPromise = httpClient.get<IAjaxResponse<EntityConfigurationDto[]>>(ENTITIES_URLS.GET_CONFIGURATIONS)

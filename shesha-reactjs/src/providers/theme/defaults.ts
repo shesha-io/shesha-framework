@@ -38,7 +38,7 @@ export const upgradeLegacyThemeFonts = (theme: IConfigurableTheme): IConfigurabl
     const ownFont = definedFontParts(groupFont, DEFAULT_INPUT_FONT);
     result.componentGroups = {
       ...theme.componentGroups,
-      input: { ...inputGroup, ...(ownLabelFont ? { labelFont: ownLabelFont } : {}), ...(ownFont ? { font: ownFont } : {}) },
+      input: { ...inputGroup, ...(isDefined(ownLabelFont) ? { labelFont: ownLabelFont } : {}), ...(isDefined(ownFont) ? { font: ownFont } : {}) },
     };
   }
   return result;

@@ -8,6 +8,8 @@ import { useFileUploadWithStateOrUndefined } from '@/providers/storedFile';
 import { useSheshaApplication } from '@/providers/sheshaApplication';
 import { toBase64 } from '@/providers/form/utils';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export type ImageSourceType = 'url' | 'storedFile' | 'base64';
 
 export interface IImageFieldProps {
@@ -35,8 +37,8 @@ export const ImageField: FC<IImageFieldProps> = (props) => {
   const [fileUrl, setFileUrl] = useState<string>();
 
   const isStoredFile = imageSource === 'storedFile';
-  const isRawUrl = imageSource === 'url' && Boolean(value);
-  const isBase64 = imageSource === 'base64' && Boolean(value);
+  const isRawUrl = imageSource === 'url' && isNotNullOrWhiteSpace(value);
+  const isBase64 = imageSource === 'base64' && isNotNullOrWhiteSpace(value);
 
   const fetchStoredFile = useCallback((url: string): void => {
     fetch(`${backendUrl}${url}`,
@@ -54,10 +56,10 @@ export const ImageField: FC<IImageFieldProps> = (props) => {
 
   useEffect(() => {
     if (isStoredFile) {
-      if (fileInfo?.url)
+      if (isNotNullOrWhiteSpace(fileInfo?.url))
         fetchStoredFile(fileInfo.url);
       else
-        if (!fileInfo)
+        if (!isDefined(fileInfo))
           setFileUrl(undefined);
     }
   }, [isStoredFile, fileInfo, fetchStoredFile]);
@@ -67,14 +69,14 @@ export const ImageField: FC<IImageFieldProps> = (props) => {
       ? value
       : isBase64
         ? value
-        : isStoredFile && Boolean(fileUrl)
+        : isStoredFile && isNotNullOrWhiteSpace(fileUrl)
           ? fileUrl
           : null;
   }, [isRawUrl, value, isBase64, isStoredFile, fileUrl]);
 
   const onRemove = (): void => {
     if (imageSource === 'base64') {
-      if (onChange)
+      if (isDefined(onChange))
         onChange(null);
     } else if (imageSource === 'storedFile') {
       deleteFile?.().catch((error) => {
@@ -85,16 +87,16 @@ export const ImageField: FC<IImageFieldProps> = (props) => {
   };
 
   const uploadProps: UploadProps = {
-    ...(props.allowedFileTypes ? { accept: props.allowedFileTypes.join(',') } : {}),
+    ...(isDefined(props.allowedFileTypes) ? { accept: props.allowedFileTypes.join(',') } : {}),
     showUploadList: false,
     beforeUpload: async (file) => {
-      if (allowedFileTypes && !isFileTypeAllowed(file.name, allowedFileTypes)) {
+      if (isDefined(allowedFileTypes) && !isFileTypeAllowed(file.name, allowedFileTypes)) {
         message.error(`File type not allowed. Only ${allowedFileTypes.join(', ')} files are accepted.`);
         return Upload.LIST_IGNORE;
       }
 
       if (imageSource === 'base64') {
-        if (onChange)
+        if (isDefined(onChange))
           onChange(await toBase64(file));
       } else if (imageSource === 'storedFile') {
         await uploadFile?.({ file: file });
@@ -106,7 +108,7 @@ export const ImageField: FC<IImageFieldProps> = (props) => {
 
   return (
     <div className={classes.imageWrapper}>
-      {content && (
+      {isNotEmpty(content) ? ((
         <Image
           src={content}
           alt={props.alt}
@@ -115,19 +117,19 @@ export const ImageField: FC<IImageFieldProps> = (props) => {
           preview={allowPreview}
           style={styles}
         />
-      )}
+      )) : content}
       {!readOnly && (
         <>
-          <div style={content ? { position: 'absolute', top: 'calc(50% - 50px)', left: 'calc(50% - 40px)' } : {}}>
+          <div style={isNotNullOrWhiteSpace(content) ? { position: 'absolute', top: 'calc(50% - 50px)', left: 'calc(50% - 40px)' } : {}}>
             <Upload
               {...uploadProps}
             >
-              {content && <Tooltip title="Upload"><Button shape="circle" ghost icon={<UploadOutlined />} /></Tooltip>}
-              {!content && <Button icon={<UploadOutlined />} type="link">(press to upload)</Button>}
+              {isNotEmpty(content) ? (<Tooltip title="Upload"><Button shape="circle" ghost icon={<UploadOutlined />} /></Tooltip>) : content}
+              {!isNotNullOrWhiteSpace(content) && <Button icon={<UploadOutlined />} type="link">(press to upload)</Button>}
             </Upload>
           </div>
           <div style={{ position: 'absolute', top: 'calc(50% - 50px)', left: 'calc(50% + 10px)' }}>
-            {content && <Tooltip title="Remove"><Button shape="circle" ghost icon={<DeleteOutlined />} onClick={onRemove} /></Tooltip>}
+            {isNotEmpty(content) ? (<Tooltip title="Remove"><Button shape="circle" ghost icon={<DeleteOutlined />} onClick={onRemove} /></Tooltip>) : content}
           </div>
         </>
       )}

@@ -12,6 +12,8 @@ import { EditOutlined } from '@ant-design/icons';
 import { useEffect, useMemo, useRef } from 'react';
 import settingsFormJson from './settingsForm.json';
 
+import { isDefined } from '@/utils/nullables';
+
 const settingsForm = settingsFormJson as FormMarkup;
 
 const EMPTY_THEME: IConfigurableTheme = {};
@@ -33,15 +35,15 @@ const ThemeEditorComponent: IToolboxComponent = {
     const localTheme = useRef<IConfigurableTheme | undefined>(undefined);
 
     useEffectOnce(() => {
-      if (!settingsEditor)
+      if (!isDefined(settingsEditor))
         return;
       const { selectedApplication = null, settingSelection, setEditor, saveSettingValue } = settingsEditor;
 
       setEditor({
         save: () => {
-          if (!localTheme.current)
+          if (!isDefined(localTheme.current))
             throw new Error('Theme is not defined');
-          if (!settingSelection?.setting)
+          if (!isDefined(settingSelection?.setting))
             throw new Error('Setting is not defined');
 
           changeTheme(localTheme.current, applicationKey === (selectedApplication?.appKey ?? FRONTEND_DEFAULT_APP_KEY));
@@ -60,7 +62,7 @@ const ThemeEditorComponent: IToolboxComponent = {
             });
         },
         cancel() {
-          if (initialValues.current)
+          if (isDefined(initialValues.current))
             changeTheme(initialValues.current);
         },
       });
@@ -81,7 +83,7 @@ const ThemeEditorComponent: IToolboxComponent = {
     }, [form, themeValue]);
 
     useEffect(() => {
-      if (form.formData) {
+      if (isDefined(form.formData)) {
         changeTheme(themeValue);
         localTheme.current = themeValue;
       }

@@ -1,6 +1,6 @@
 import ConditionalWrap from "@/components/conditionalWrapper";
 import { throwError } from "@/utils/errors";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { createNamedContext } from "@/utils/react";
 import { PropsWithChildren, useContext, useId, useMemo } from "react";
 import * as React from "react";
@@ -54,7 +54,7 @@ export const useParent = (): IParentProviderStateContext => useParentOrUndefined
 const getChildComponents = (formFlatMarkup: IFlatComponentsStructure, componentId: string): IConfigurableFormComponent[] => {
   if (isDefined(formFlatMarkup)) {
     const childIds = formFlatMarkup.componentRelations[componentId];
-    if (!childIds) return [];
+    if (!isDefined(childIds)) return [];
     const components: IConfigurableFormComponent[] = [];
     childIds.forEach((childId) => {
       if (isConfigurableFormComponent(formFlatMarkup.allComponents[childId]))
@@ -95,7 +95,7 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
       formApi: formApiLocal as IFormApi<object>,
       model: { ...parent?.model, ...model },
       parent,
-      getChildComponents: (id) => formFlatMarkupLocal ? getChildComponents(formFlatMarkupLocal, id) : [],
+      getChildComponents: (id) => isDefined(formFlatMarkupLocal) ? getChildComponents(formFlatMarkupLocal, id) : [],
     };
   }, [
     id,
@@ -108,7 +108,7 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
   ]);
 
   const apiId = firstNonEmptyString(props.name, id);
-  const contextProps: IDataContextProviderProps<object> | undefined = addContext && !props.contextProps
+  const contextProps: IDataContextProviderProps<object> | undefined = addContext && !isDefined(props.contextProps)
     ? { id: SheshaCommonContexts.FormContext, name: SheshaCommonContexts.FormContext, type: "form", webStorageType: "sessionStorage", description: `${apiId}` }
     : props.contextProps;
 
@@ -122,7 +122,7 @@ const ParentProvider = <TValue extends object = object>(props: PropsWithChildren
               <DataContextManager id={id}>
                 <ConfigurableActionDispatcherProvider>
                   <FormFlatMarkupProvider markup={formFlatMarkupLocal ?? { allComponents: {}, componentRelations: {}, parents: {} }}>
-                    {addContext && contextProps
+                    {addContext && isDefined(contextProps)
                       ? <DataContextProvider {...contextProps}>{children}</DataContextProvider>
                       : children}
                   </FormFlatMarkupProvider>

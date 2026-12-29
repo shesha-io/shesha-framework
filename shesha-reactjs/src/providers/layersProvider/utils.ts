@@ -1,5 +1,7 @@
 import { ILayerGroup, isLayerGroup, LayerGroupItemProps } from './models';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IItemPosition {
   ownerArray: LayerGroupItemProps[];
   index: number;
@@ -8,7 +10,7 @@ interface IItemPosition {
 const getItemPositionById = (items: LayerGroupItemProps[], id: string): IItemPosition | null => {
   for (let index = 0; index < items.length; index++) {
     const item = items[index];
-    if (!item)
+    if (!isDefined(item))
       continue;
     if (item.id === id)
       return {
@@ -16,9 +18,9 @@ const getItemPositionById = (items: LayerGroupItemProps[], id: string): IItemPos
         index,
       };
 
-    if (isLayerGroup(item) && item.childItems) {
+    if (isLayerGroup(item) && isDefined(item.childItems)) {
       const itemPosition: IItemPosition | null = getItemPositionById(item.childItems, id);
-      if (itemPosition) return itemPosition;
+      if (isDefined(itemPosition)) return itemPosition;
     }
   }
 
@@ -27,7 +29,7 @@ const getItemPositionById = (items: LayerGroupItemProps[], id: string): IItemPos
 
 export const getItemById = (items: LayerGroupItemProps[], id: string): LayerGroupItemProps | null => {
   const position = getItemPositionById(items, id);
-  return position ? position.ownerArray[position.index] ?? null : null;
+  return isDefined(position) ? position.ownerArray[position.index] ?? null : null;
 };
 
 export const getComponentModel = (item: LayerGroupItemProps): LayerGroupItemProps & { visible: boolean; allowChangeVisibility: boolean } => ({
@@ -52,7 +54,7 @@ export const updateItemAtPath = (
 
     // If this is a group, recursively search and clone children
     const group = item as ILayerGroup;
-    if (group.childItems) {
+    if (isDefined(group.childItems)) {
       const updatedChildren = updateItemAtPath(group.childItems, targetId, updateFn);
       // Only clone if children actually changed
       if (updatedChildren !== group.childItems) {
@@ -79,7 +81,7 @@ export const deleteItemAtPath = (
 
     // If this is a group, recursively search and clone children
     const group = item as ILayerGroup;
-    if (group.childItems) {
+    if (isDefined(group.childItems)) {
       const filteredChildren = deleteItemAtPath(group.childItems, targetId);
       // Only clone if children actually changed
       if (filteredChildren.length !== group.childItems.length) {
@@ -122,7 +124,7 @@ export const updateChildItemsAtPath = (
     }
 
     // Recursively update nested children
-    if (group.childItems) {
+    if (isDefined(group.childItems)) {
       return {
         ...group,
         childItems: updateChildItemsAtPath(group.childItems, restPath, newChildren),

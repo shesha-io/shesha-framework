@@ -3,7 +3,7 @@ import { IDataCellProps } from '../interfaces';
 import { useReferenceList } from '@/providers/referenceListDispatcher';
 import { asNumber } from '../utils';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 export type IMultivalueReferenceListCellProps<D extends object = object, V = unknown> = IDataCellProps<D, V>;
 
@@ -29,7 +29,7 @@ const MultivalueReferenceListCellInternal = (props: MultivalueReferenceListCellI
         const found = !isDefined(numericValue)
           ? null
           : refListItems.find((i) => i.itemValue === numericValue);
-        return found?.item || null;
+        return undefinedIfEmpty(found?.item) ?? (null);
       })
       .filter((item) => isDefined(item));
     return mappedArray.join(', ');

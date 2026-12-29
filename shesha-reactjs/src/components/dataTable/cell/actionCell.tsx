@@ -14,7 +14,7 @@ import { useAsyncDeepCompareMemo } from '@/hooks/useAsyncMemo';
 import { isProxyWithRefresh } from '@/providers/form/observableProxy';
 import { useAvailableConstantsData } from '@/providers/form/utils';
 import { ShaIcon, IconType } from '@/components/shaIcon';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNullOrWhiteSpace } from '@/utils/nullables';
 
 type IActionCellProps<D extends object = object, V = unknown> = ICommonCellProps<ITableActionColumn, D, V>;
 
@@ -33,7 +33,7 @@ const ActionCell = <D extends ITableRowData = ITableRowData, V = unknown>(props:
   const clickHandler: MouseEventHandler<HTMLAnchorElement> = (event): void => {
     event.preventDefault();
 
-    if (actionConfiguration) {
+    if (isDefined(actionConfiguration)) {
       changeActionedRow(props.row.original);
       void executeAction({
         actionConfiguration: actionConfiguration,
@@ -43,7 +43,7 @@ const ActionCell = <D extends ITableRowData = ITableRowData, V = unknown>(props:
   };
 
   const navigationUrl = useAsyncDeepCompareMemo(async () => {
-    if (!isNavigationActionConfiguration(actionConfiguration) || !actionConfiguration.actionArguments)
+    if (!isNavigationActionConfiguration(actionConfiguration) || !isDefined(actionConfiguration.actionArguments))
       return "";
 
     const preparedArguments = await prepareArguments({ actionConfiguration, argumentsEvaluationContext: evaluationContext });
@@ -62,11 +62,11 @@ const ActionCell = <D extends ITableRowData = ITableRowData, V = unknown>(props:
       {isNullOrWhiteSpace(navigationUrl)
         ? (
           <a className="sha-link" onClick={clickHandler}>
-            {icon && (
+            {isNotEmpty(icon) ? ((
               <Tooltip title={description}>
                 <ShaIcon iconName={icon as IconType} />
               </Tooltip>
-            )}
+            )) : icon}
           </a>
         )
         : (
@@ -75,11 +75,11 @@ const ActionCell = <D extends ITableRowData = ITableRowData, V = unknown>(props:
             href={navigationUrl}
             onClick={clickHandler}
           >
-            {icon && (
+            {isNotEmpty(icon) ? ((
               <Tooltip title={description}>
                 <ShaIcon iconName={icon as IconType} />
               </Tooltip>
-            )}
+            )) : icon}
           </Link>
         )}
     </>

@@ -21,7 +21,7 @@ import {
   ROOT_COMPONENT_KEY,
   ValidationNodeRef,
 } from "@/interfaces";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { camelcaseDotNotation } from '@/utils/string';
 import { nanoid } from "@/utils/uuid";
 import { FormDesignerComponentGetter, toolbarGroupsToComponents } from "../form/hooks";
@@ -311,7 +311,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
     // handle nested components by id of the parent
     const srcNestedComponents = formFlatMarkup.componentRelations[component.id];
-    if (srcNestedComponents) {
+    if (isDefined(srcNestedComponents)) {
       const relations: string[] = [];
       nestedRelations[clone.id] = relations;
 
@@ -338,7 +338,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         const srcContainer = cntName in component && typeof (component[cntName]) === 'object' && (isConfigurableFormComponent(component[cntName]) || isRawComponentsContainer(component[cntName]) || Array.isArray(component[cntName]))
           ? component[cntName]
           : undefined;
-        if (srcContainer) {
+        if (isDefined(srcContainer)) {
           // add clone recursively
           const relations: string[] = [];
           nestedRelations[clone.id] = relations;
@@ -374,7 +374,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   };
 
   private getContainerNames = (toolboxComponent: IToolboxComponent): string[] => {
-    return toolboxComponent.customContainerNames
+    return isDefined(toolboxComponent.customContainerNames)
       ? [...(toolboxComponent.customContainerNames ?? [])]
       : ['components'];
   };
@@ -461,7 +461,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     this.updateState((state): FormDesignerFormState => {
       const { formFlatMarkup } = state;
       const { [payload.componentId]: component, ...allComponents } = formFlatMarkup.allComponents;
-      if (!component)
+      if (!isDefined(component))
         throw new Error(`Cannot find component with id ${payload.componentId}`);
 
       // delete self as parent
@@ -767,9 +767,9 @@ export class FormDesignerInstance implements IFormDesignerInstance {
           isDynamic: false,
         };
         this.log(`FD: addComponent ${formComponent.id} (${formComponent.type})`, payload);
-        if (toolboxComponent.initModel) formComponent = toolboxComponent.initModel(formComponent);
+        if (isDefined(toolboxComponent.initModel)) formComponent = toolboxComponent.initModel(formComponent);
 
-        if (toolboxComponent.migrator) {
+        if (isDefined(toolboxComponent.migrator)) {
           formComponent = upgradeComponent(formComponent, toolboxComponent, state.formSettings, {
             allComponents: newFlatMarkup.allComponents,
             componentRelations: newFlatMarkup.componentRelations,
@@ -1064,7 +1064,7 @@ export class FormDesignerInstance implements IFormDesignerInstance {
 
   private getSubscriptions = (type: FormDesignerSubscriptionType): Set<FormDesignerSubscription> => {
     const existing = this.subscriptions.get(type);
-    if (existing)
+    if (isDefined(existing))
       return existing;
 
     const subscriptions = new Set<FormDesignerSubscription>();

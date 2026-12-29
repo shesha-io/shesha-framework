@@ -8,7 +8,7 @@ export type RequiredParentGetter = (type: string) => IRequiredParent | undefined
 /** The required parent (see `IToolboxComponent.requiredParent`) a component of `type` misses among `ancestorTypes`. */
 export const getUnmetRequirement = (type: string, ancestorTypes: readonly string[], getRequiredParent: RequiredParentGetter): IRequiredParent | undefined => {
   const requirement = getRequiredParent(type);
-  if (!requirement) return undefined;
+  if (!isDefined(requirement)) return undefined;
   return ancestorTypes.some((ancestorType) => requirement.types.includes(ancestorType)) ? undefined : requirement;
 };
 
@@ -98,7 +98,7 @@ export const getRequiredParentViolation = (
     return undefined;
   }
   const outermost = chain[0];
-  if (!outermost || !isOnForm(markup, outermost)) return undefined;
+  if (!isDefined(outermost) || !isOnForm(markup, outermost)) return undefined;
   const ancestorTypes = chain.slice(0, -1).map((ancestor) => ancestor.type);
   return getUnmetRequirement(component.type, ancestorTypes, getRequiredParent)?.message;
 };

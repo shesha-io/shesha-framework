@@ -64,9 +64,9 @@ export const ActionArgumentsEditor = <TArguments extends ActionParametersDiction
   const fbf = useFormBuilderFactory();
 
   const argumentsEditor = useMemo(() => {
-    const settingsFormFactory = action.argumentsFormFactory
+    const settingsFormFactory = isDefined(action.argumentsFormFactory)
       ? action.argumentsFormFactory
-      : action.argumentsFormMarkup
+      : isDefined(action.argumentsFormMarkup)
         ? getDefaultFactory<TArguments>(fbf, action, readOnly)
         : null;
 
@@ -75,24 +75,24 @@ export const ActionArgumentsEditor = <TArguments extends ActionParametersDiction
     };
 
     const onSave = (values: TArguments): void => {
-      if (onChange) onChange(values);
+      if (isDefined(onChange)) onChange(values);
     };
 
     const onValuesChange = (_changedValues: Partial<TArguments>, values: TArguments): void => {
-      if (onChange) onChange(values);
+      if (isDefined(onChange)) onChange(values);
     };
 
     const actualValue = getActualActionArguments(action, value) ?? {} as TArguments;
 
-    return settingsFormFactory
-      ? settingsFormFactory({
+    return isDefined(settingsFormFactory)
+      ? Boolean(settingsFormFactory({
         model: actualValue,
         onSave,
         onCancel,
         onValuesChange,
         readOnly,
         availableConstants,
-      })
+      }))
       : null;
   // Disable eslint verification to avoid unnecessary re-creation of the argument editor.
   // eslint-disable-next-line react-hooks/exhaustive-deps

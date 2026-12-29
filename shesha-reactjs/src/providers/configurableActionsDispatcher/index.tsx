@@ -28,7 +28,7 @@ import { mergeActionGroups } from './utils';
 
 const getActualActionArguments = <TArguments extends ActionParametersDictionary = ActionParametersDictionary>(action: IActionDescriptor<TArguments>, actionArguments: TArguments | undefined): TArguments | undefined => {
   const { migrator } = action;
-  if (!migrator)
+  if (!isDefined(migrator))
     return actionArguments;
 
   const migratorInstance = new Migrator<TArguments, TArguments, ConfigurableActionArgumentsMigrationContext>();
@@ -83,18 +83,18 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
 
     const actionsGroup = actions.current[owner];
 
-    const action = actionsGroup?.actions
+    const action = isDefined(actionsGroup?.actions)
       ? actionsGroup.actions.find((a) => a.name === name)
       : null;
 
-    return action
+    return isDefined(action)
       ? action as unknown as IConfigurableActionDescriptor<TArguments>
       : parent?.getConfigurableActionOrNull(payload) ?? null;
   };
 
   const getConfigurableAction = <TArguments extends ActionParametersDictionary = ActionParametersDictionary>(payload: IGetConfigurableActionPayload): IConfigurableActionDescriptor<TArguments> => {
     const action = getConfigurableActionOrNull<TArguments>(payload);
-    if (!action) throw `Action '${payload.name}' in the owner '${payload.owner}' not found.`;
+    if (!isDefined(action)) throw `Action '${payload.name}' in the owner '${payload.owner}' not found.`;
 
     return action;
   };
@@ -120,7 +120,7 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
   const unregisterAction = (payload: IConfigurableActionIdentifier): void => {
     if (!payload.ownerUid) return;
     const ownerActions = actions.current[payload.ownerUid];
-    if (!ownerActions) return;
+    if (!isDefined(ownerActions)) return;
 
     const newActions = ownerActions.actions.filter((action) => action.name !== payload.name);
     if (newActions.length > 0) {
@@ -139,7 +139,7 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
     const action = getConfigurableAction<TArguments>({ owner: actionOwner, name: actionName });
 
     const argumentsEvaluator = action.evaluateArguments ?? genericActionArgumentsEvaluator;
-    return actionArguments
+    return isDefined(actionArguments)
       ? argumentsEvaluator(actionArguments, argumentsEvaluationContext)
       : Promise.resolve(undefined);
   };
@@ -167,7 +167,7 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
           .executer(preparedActionArguments ?? {}, executionContext)
           .then(async (actionResponse) => {
             if (handleSuccess) {
-              if (onSuccess) {
+              if (isDefined(onSuccess)) {
                 const onSuccessContext = { ...argumentsEvaluationContext, actionResponse };
                 await executeAction({
                   actionConfiguration: { ...onSuccess },
@@ -179,13 +179,13 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
                 console.warn(`onSuccess handled is not defined for action '${actionOwner}:${actionName}'`);
               };
             } else {
-              if (payload.success) payload.success(actionResponse);
+              if (isDefined(payload.success)) payload.success(actionResponse);
             };
           })
           .catch(async (error: unknown) => {
             console.error(`Failed to execute action '${actionOwner}:${actionName}', error:`, error);
             if (handleFail) {
-              if (onFail) {
+              if (isDefined(onFail)) {
                 const onFailContext = { ...argumentsEvaluationContext, actionError: error };
                 await executeAction({
                   actionConfiguration: { ...onFail },
@@ -197,14 +197,14 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
                 console.warn(`onFail handled is not defined for action '${actionOwner}:${actionName}'`);
               }
             } else {
-              if (payload.fail) payload.fail(error);
+              if (isDefined(payload.fail)) payload.fail(error);
             };
           });
       });
   };
 
   const getDynamicContextHook = (actionConfiguration: IConfigurableActionConfiguration | undefined): DynamicContextHook => {
-    if (!actionConfiguration)
+    if (!isDefined(actionConfiguration))
       return EMPTY_DYNAMIC_CONTEXT_HOOK;
 
     const { actionOwner, actionName } = actionConfiguration;
@@ -212,7 +212,7 @@ const ConfigurableActionDispatcherProvider: FC<PropsWithChildren> = ({
       return EMPTY_DYNAMIC_CONTEXT_HOOK;
 
     const action = getConfigurableActionOrNull({ owner: actionOwner, name: actionName });
-    if (!action)
+    if (!isDefined(action))
       return EMPTY_DYNAMIC_CONTEXT_HOOK;
 
     return action.useDynamicContextHook ?? EMPTY_DYNAMIC_CONTEXT_HOOK;

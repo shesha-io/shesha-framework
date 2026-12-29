@@ -18,7 +18,7 @@ import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { getSettings } from './settingsForm';
 import { applyGroupFormatting, buildFormatValidatorString, defaultStyles, buildPasswordValidatorString, parseGroupLengths, stripSeparator, TEXT_TYPE_FORMATS, totalGroupLength, usePasswordComplexitySettings, validatePasswordValue } from './utils';
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { ALL_INPUT_EVENTS_WITHOUT_CHANGE_AND_DOUBLE_CLICK, getComponentEvents } from '../_common/events';
 
 import { useComponentApi } from '@/providers/componentApi/hooks';
@@ -92,7 +92,7 @@ const TextFieldComponent: TextFieldComponentDefinition = {
       return {
         ...model,
         validate: {
-          ...(model.validate || {}),
+          ...(model.validate ?? ({})),
           minLength: undefined,
           maxLength: undefined,
           validator: builtInValidator,
@@ -103,8 +103,8 @@ const TextFieldComponent: TextFieldComponentDefinition = {
     const inputProps: InputProps = {
       className: `sha-input ${styles.textField}`,
       placeholder: model.placeholder,
-      prefix: <>{model.prefix}{model.prefixIcon && <ShaIcon iconName={model.prefixIcon} style={{ color: 'rgba(0,0,0,.45)' }} />}</>,
-      suffix: <>{model.suffix}{model.suffixIcon && <ShaIcon iconName={model.suffixIcon as IconType} style={{ color: 'rgba(0,0,0,.45)' }} />}</>,
+      prefix: <>{model.prefix}{isNotEmpty(model.prefixIcon) ? (<ShaIcon iconName={model.prefixIcon} style={{ color: 'rgba(0,0,0,.45)' }} />) : model.prefixIcon}</>,
+      suffix: <>{model.suffix}{isNotEmpty(model.suffixIcon) ? (<ShaIcon iconName={model.suffixIcon as IconType} style={{ color: 'rgba(0,0,0,.45)' }} />) : model.suffixIcon}</>,
       size: model.size,
       disabled: model.disabled === true,
       spellCheck: model.spellCheck ?? false,

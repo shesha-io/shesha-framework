@@ -5,6 +5,8 @@ import { IComponentsContainerProps } from './componentsContainer';
 import { useDeepCompareMemo } from '@/hooks';
 import { ComponentsContainerRender } from './componentsContainerRender';
 
+;
+
 export const ComponentsContainerLive: FC<PropsWithChildren<IComponentsContainerProps>> = (props) => {
   const {
     containerId,
@@ -23,7 +25,7 @@ export const ComponentsContainerLive: FC<PropsWithChildren<IComponentsContainerP
     const rendered = components.map((c) => (
       <ConfigurableFormComponent id={c.id} key={c.id} />
     ));
-    return typeof render === 'function' ? render(rendered) : rendered;
+    return typeof render === 'function' ? Boolean(render(rendered)) : rendered;
   }, [components, render]);
 
   return <ComponentsContainerRender {...{ direction, className, wrapperStyle, children, additionalDomProperties, noDefaultStyling, style, renderedComponents }}>{children}</ComponentsContainerRender>;

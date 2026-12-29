@@ -3,6 +3,8 @@ import { JsonLogicFilter } from '@/interfaces/jsonLogic';
 import { FilterExpression, IStoredFilter } from '@/providers/dataTable/interfaces';
 import { getBooleanPropertyOrUndefined } from '@/utils/object';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IArgumentEvaluationResult {
   handled: boolean;
   value?: JsonLogicFilter | undefined;
@@ -14,7 +16,7 @@ type JsonLogicContainerProcessingCallback = (
 ) => IArgumentEvaluationResult;
 
 const convertJsonLogicNode = (jsonLogic: JsonLogicFilter | undefined, argumentEvaluator: JsonLogicContainerProcessingCallback): JsonLogicFilter | undefined => {
-  if (!jsonLogic) return undefined;
+  if (!isDefined(jsonLogic)) return undefined;
 
   const result: JsonLogicFilter = {};
   for (const operator in jsonLogic) {
@@ -53,7 +55,7 @@ export const migrateDynamicExpression = (expression: FilterExpression | undefine
       parsedExpression,
       (_operator: string, args: object[], argIndex: number) => {
         const argValue = args[argIndex];
-        if (argValue && typeof argValue === 'string' && (argValue as string).includes('{{')) {
+        if (isDefined(argValue) && typeof argValue === 'string' && (argValue as string).includes('{{')) {
           return {
             handled: true,
             value: { evaluate: [{ expression: argValue }] },

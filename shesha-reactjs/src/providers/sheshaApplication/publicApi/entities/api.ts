@@ -4,6 +4,8 @@ import { EntitiesManager } from "./manager";
 import { EntitiesModuleAccessor } from "./moduleAccessor";
 import { createProxy } from "@/utils/proxy";
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Entities API. Provides settings to the entities groupped by modules.
  */
@@ -14,7 +16,7 @@ export class EntitiesApi {
 
   getModuleEntities(name: string): EntitiesModuleAccessor {
     const existing = this._modules.get(name);
-    if (existing)
+    if (isDefined(existing))
       return existing;
 
     const moduleApi = new EntitiesModuleAccessor(this._manager, name);

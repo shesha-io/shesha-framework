@@ -16,12 +16,12 @@ const QueryBuilderPlain: FC<IQueryBuilderPlainProps> = ({ value, onChange, readO
   const handleChange = (jsonLogicResult: JsonLogicResult): void => {
     if (readOnly) return;
     if (isDefined(jsonLogicResult)) {
-      if (jsonLogicResult.errors && jsonLogicResult.errors.length > 0) {
+      if (isDefined(jsonLogicResult.errors) && jsonLogicResult.errors.length > 0) {
         // show errors
         return;
       }
 
-      if (onChange) {
+      if (isDefined(onChange)) {
         onChange(jsonLogicResult.logic ?? null);
       }
     }

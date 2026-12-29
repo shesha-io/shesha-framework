@@ -6,7 +6,7 @@ import { IKeyValue } from '@/interfaces/keyValue';
 import { IListComponentProps } from '../models';
 import { SettingsMigrationContext } from '@/interfaces';
 import { IShowModalActionArgumentsV0 } from '@/providers/dynamicModal/migrations/ver0';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 const makeAction = (props: Pick<IConfigurableActionConfiguration, 'actionName' | 'actionOwner' | 'actionArguments' | 'onSuccess'>): IConfigurableActionConfiguration => {
   return {
@@ -77,7 +77,7 @@ const getActionConfiguration = (buttonProps: IButtonGroupButtonV0, context: Sett
       };
       actionConfig.actionArguments = modalArguments;
 
-      if (propsWithModal.onSuccessRedirectUrl) {
+      if (isNotNullOrWhiteSpace(propsWithModal.onSuccessRedirectUrl)) {
         actionConfig.handleSuccess = true;
         actionConfig.onSuccess = makeAction({
           actionOwner: 'Common',
@@ -87,7 +87,7 @@ const getActionConfiguration = (buttonProps: IButtonGroupButtonV0, context: Sett
           },
         });
       }
-      if (propsWithModal.refreshTableOnSuccess) {
+      if (propsWithModal.refreshTableOnSuccess === true) {
         actionConfig.handleSuccess = true;
         actionConfig.onSuccess = makeAction({
           actionOwner: getClosestTableId(context) ?? "",

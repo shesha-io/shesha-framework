@@ -10,7 +10,7 @@ import { GapPlacement, GapPosition, ProgressType, SuccessProps } from 'antd/lib/
 import { getStyle } from '@/providers/form/utils';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface IProgressProps
   extends Omit<ProgressProps, 'style' | 'type' | 'size' | 'format' | 'success' | 'strokeColor'>,
@@ -75,10 +75,10 @@ const ProgressComponent: IToolboxComponent<IProgressProps> = {
       allStyles,
     } = model;
 
-    if (hidden) return null;
+    if (hidden === true) return null;
 
     const styles = getStyle(style);
-    const finalStyle = allStyles?.fullStyle || styles;
+    const finalStyle = allStyles?.fullStyle ?? (styles);
 
 
     const getEvaluatedSuccessColor = (): SuccessProps => {
@@ -114,20 +114,20 @@ const ProgressComponent: IToolboxComponent<IProgressProps> = {
           const finalPercent = percent ?? value;
           return (
             <Progress
-              {...(progressType && { type: progressType })}
-              {...(finalStrokeColor && { strokeColor: finalStrokeColor })}
+              {...(isNotEmpty(progressType) ? ({ type: progressType }) : {})}
+              {...(isNotEmpty(finalStrokeColor) ? ({ strokeColor: finalStrokeColor }) : {})}
               {...(!isNullOrWhiteSpace(format) && { format: getEvaluatedFormat })}
-              {...(finalPercent ? { percent: finalPercent } : {})}
+              {...(isNotEmpty(finalPercent) ? { percent: finalPercent } : {})}
               {...(isCircular && { size: width })}
-              {...(strokeWidth && { strokeWidth })}
-              {...(isCircular && gapPlacement && { gapPlacement })}
-              {...(isLine && steps && { steps })}
-              {...(trailColor && { railColor: trailColor })}
-              {...(status && { status })}
+              {...(isNotEmpty(strokeWidth) ? ({ strokeWidth }) : {})}
+              {...((isCircular && isNotEmpty(gapPlacement) ? ({ gapPlacement }) : {}))}
+              {...((isLine && isDefined(steps) ? ({ steps }) : {}))}
+              {...(isNotEmpty(trailColor) ? ({ railColor: trailColor }) : {})}
+              {...(isNotEmpty(status) ? ({ status }) : {})}
               showInfo={showInfo ?? true}
-              {...(strokeLinecap && { strokeLinecap })}
+              {...(isNotEmpty(strokeLinecap) ? ({ strokeLinecap }) : {})}
               success={getEvaluatedSuccessColor()}
-              {...(isCircular && gapDegree && { gapDegree })}
+              {...((isCircular && isNotEmpty(gapDegree) ? ({ gapDegree }) : {}))}
               style={finalStyle}
             />
           );

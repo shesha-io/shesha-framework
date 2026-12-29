@@ -3,22 +3,24 @@ import { Button } from 'antd';
 import { CopyOutlined, DeleteFilled } from '@ant-design/icons';
 import { useFormDesigner, useFormDesignerReadOnly, useFormDesignerSelectedComponent } from '@/providers/formDesigner';
 
+import { isDefined } from '@/utils/nullables';
+
 export const ComponentTitleButtons: FC = ({}) => {
   const component = useFormDesignerSelectedComponent();
   const readOnly = useFormDesignerReadOnly();
   const { deleteComponent, duplicateComponent } = useFormDesigner();
 
   const onDeleteClick = (): void => {
-    if (!readOnly && component)
+    if (!readOnly && isDefined(component))
       deleteComponent({ componentId: component.id });
   };
 
   const onDuplicateClick = (): void => {
-    if (!readOnly && component)
+    if (!readOnly && isDefined(component))
       duplicateComponent({ componentId: component.id });
   };
 
-  return component && !readOnly
+  return isDefined(component) && !readOnly
     ? (
       <>
         <Button

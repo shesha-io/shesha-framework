@@ -15,7 +15,7 @@ import { EntityData, IAbpWrappedGetEntityListResponse } from '@/interfaces/gql';
 import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 import { useMetadataDispatcher } from '@/providers/metadataDispatcher/provider';
 import { DataTypes } from '@/interfaces/dataTypes';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { useForm } from '@/providers';
 import { useIsComponentPreview } from '@/providers/componentPreview';
 
@@ -86,7 +86,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   const missingPropertiesInfo = useMemo(() => {
     const missingProperties: string[] = [];
     if (isEntityTypeIdEmpty(entityType)) missingProperties.push("'entityType'");
-    if (!chartType) missingProperties.push("'chartType'");
+    if (!isNotNullOrWhiteSpace(chartType)) missingProperties.push("'chartType'");
     if (isNullOrWhiteSpace(valueProperty)) missingProperties.push("'valueProperty'");
     if (!axisProperty) missingProperties.push("'axisProperty'");
 
@@ -138,7 +138,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
 
     // Set up timeout (configurable, default 5 seconds)
     const timeoutId = setTimeout(() => {
-      if (currentControllerRef.current) {
+      if (isDefined(currentControllerRef.current)) {
         isFetchingRef.current = false;
         setError(`Request timed out after ${requestTimeout / 1000} seconds`);
         setIsLoaded(true);
@@ -200,7 +200,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
 
           const valueMap = new Map<number, string>();
           refListItem.items.forEach((x) => {
-            valueMap.set(x.itemValue, x.item?.trim() || `${x.itemValue}`);
+            valueMap.set(x.itemValue, undefinedIfEmpty(x.item?.trim()) ?? (`${x.itemValue}`));
           });
 
           refListMap.set(fieldName, valueMap);
@@ -234,7 +234,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
     // Execute the validation and fetch process
     validateAndFetchData()
       .then((response) => {
-        if (!isDefined(response) || !response.result) {
+        if (!isDefined(response) || !isDefined(response.result)) {
           throw new Error(response?.error?.message ?? 'Invalid response structure, please check the properties (axisProperty, valueProperty, ..., filters) used in the chart to make sure they are valid for the chosen entity type and try again.');
         }
         const items = response.result.items;
@@ -341,7 +341,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
     }
 
     getMetadata({ modelType: entityType, dataType: DataTypes.entityReference }).then((metaData) => {
-      if (metaData) {
+      if (isDefined(metaData)) {
         const metaProperties = asPropertiesArray(metaData.properties, []);
         if (isNullOrWhiteSpace(axisPropertyLabel)) {
           setAxisPropertyLabel(metaProperties.find((property) => property.path.toLowerCase() === axisProperty.toLowerCase())?.label ?? axisProperty);
@@ -359,7 +359,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   // Cleanup effect to abort requests on unmount
   useEffect(() => {
     return () => {
-      if (currentControllerRef.current && isFetchingRef.current) {
+      if (isDefined(currentControllerRef.current) && isFetchingRef.current) {
         try {
           currentControllerRef.current.abort('Unmounting chart');
         } catch {
@@ -387,7 +387,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   }, [faultyProperties]);
 
   const missingPropertiesAlert = useMemo(() => {
-    if (!isEntityTypeIdEmpty(entityType) && chartType && valueProperty && axisProperty) return null;
+    if (!isEntityTypeIdEmpty(entityType) && isNotNullOrWhiteSpace(chartType) && isNotNullOrWhiteSpace(valueProperty) && axisProperty) return null;
 
     return (
       <Alert
@@ -407,7 +407,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
     setFaultyProperties([]);
 
     // Only abort if there's an existing request
-    if (currentControllerRef.current && isFetchingRef.current) {
+    if (isDefined(currentControllerRef.current) && isFetchingRef.current) {
       try {
         currentControllerRef.current.abort('Retry fetch initiated');
       } catch {
@@ -421,7 +421,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   }, [setIsLoaded, fetchData]);
 
   const errorAlert = useMemo(() => {
-    if (!error) return null;
+    if (!isNotNullOrWhiteSpace(error)) return null;
 
     const isUserCancelled = error.includes('cancelled by user') || error.includes('Cancelled by user');
     const isTimeoutError = error.includes('timed out');
@@ -446,11 +446,11 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   const loaderComponent = useMemo(() => {
     return (
       <div className={cx(styles.loadingContainer)}>
-        {chartType && (
+        {isNotEmpty(chartType) ? ((
           <ChartLoader
             chartType={chartType}
             handleCancelClick={() => {
-              if (isFetchingRef.current && currentControllerRef.current) {
+              if (isFetchingRef.current && isDefined(currentControllerRef.current)) {
                 isFetchingRef.current = false;
                 setError('Request cancelled by user');
                 setIsLoaded(true);
@@ -463,7 +463,7 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
               }
             }}
           />
-        )}
+        )) : chartType}
         <div className={cx(styles.loadingText)}>Fetching data...</div>
       </div>
     );
@@ -481,16 +481,16 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   }
 
   // Early returns with memoized components
-  if (error) {
-    return errorAlert;
+  if (isNotNullOrWhiteSpace(error)) {
+    return isDefined(errorAlert);
   }
 
-  if (isEntityTypeIdEmpty(entityType) || !chartType || !valueProperty || !axisProperty) {
-    return missingPropertiesAlert;
+  if (isEntityTypeIdEmpty(entityType) || !isNotNullOrWhiteSpace(chartType) || !isNotNullOrWhiteSpace(valueProperty) || !axisProperty) {
+    return isDefined(missingPropertiesAlert);
   }
 
   // Show loader only if we don't have any data yet
-  if (!state.isLoaded || !metadataProcessed) {
+  if (!(state.isLoaded === true) || !metadataProcessed) {
     return loaderComponent;
   }
 
@@ -508,11 +508,11 @@ const ChartControl: React.FC<IChartsProps & { evaluatedFilters?: string }> = Rea
   return (
     <div style={chartContainerStyle}>
       {/* Show warning about invalid properties but don't block the chart */}
-      {faultyPropertiesAlert && (
+      {isDefined(faultyPropertiesAlert) ? ((
         <div style={{ marginBottom: '16px' }}>
           {faultyPropertiesAlert}
         </div>
-      )}
+      )) : faultyPropertiesAlert}
       <div style={chartInnerStyle}>
         {renderChart(chartType, data)}
       </div>

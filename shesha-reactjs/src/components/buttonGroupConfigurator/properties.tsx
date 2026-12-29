@@ -31,7 +31,7 @@ export const ButtonGroupProperties: FC<IButtonGroupPropertiesProps> = ({ item, o
 
   const editor = useMemo(() => {
     const emptyEditor = null;
-    if (!item) return emptyEditor;
+    if (!isDefined(item)) return emptyEditor;
 
     const markup = item.itemType === 'item'
       ? getItemSettings({ fbf })

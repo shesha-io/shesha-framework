@@ -24,6 +24,8 @@ import { throwError } from '@/utils/errors';
 import { PayloadAction } from '@reduxjs/toolkit';
 import { useDeepCompareMemo } from '@/hooks';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IPropertiesEditorProviderProps {
   id?: string;
   items: IModelItem[];
@@ -42,7 +44,7 @@ const PropertiesEditorProvider: FC<PropsWithChildren<IPropertiesEditorProviderPr
   const dispatchAndFire = useCallback(<P = void, T extends string = string>(action: PayloadAction<P, T>): void => {
     dispatch((dispatchThunk, getState) => {
       dispatchThunk(action);
-      if (onChange) {
+      if (isDefined(onChange)) {
         const updatedItems = getState().items;
         onChange(updatedItems);
       }

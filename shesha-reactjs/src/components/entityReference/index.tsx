@@ -28,7 +28,7 @@ import { ShaIcon } from '../shaIcon';
 import ShaLink from '../shaLink';
 import { ValidationErrors } from '../validationErrors';
 import { getFirstNonEmptyStringPropertyOrUndefined } from '@/utils/object';
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { extractErrorInfo } from '@/utils/errors';
 import { isNonEmptyArray } from '@/utils/array';
 
@@ -138,7 +138,7 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
 
   // Extract entity ID - handles both string (GUID) and object ({id, _className, _displayName}) formats
   const entityId = useMemo<string | undefined>(() => {
-    if (!props.value) return undefined;
+    if (!isDefined(props.value)) return undefined;
     if (typeof props.value === 'string') return props.value;
     if (typeof props.value === 'number') return props.value;
     // For objects, only return the id (or undefined if missing)
@@ -147,15 +147,15 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
 
   // Extract entity type - handles both string (GUID) and object formats
   const entityType = useMemo(() => {
-    if (props.entityType) return props.entityType;
-    if (props.value && typeof props.value === 'object') {
+    if (isDefined(props.entityType)) return props.entityType;
+    if (isDefined(props.value) && typeof props.value === 'object') {
       return props.value._className as string | undefined;
     }
     return undefined;
   }, [props.entityType, props.value]);
 
   const [displayText, setDisplayText] = useState<string>(() => {
-    if (!props.value)
+    if (!isDefined(props.value))
       return props.placeholder ?? '';
     if (typeof props.value === 'string') return ''; // String GUID - will be fetched
     if (typeof props.value === 'object') {
@@ -175,7 +175,7 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
       if (
         props.formSelectionMode === 'dynamic' &&
         !isEntityTypeIdEmpty(entityType) &&
-        Boolean(formType)
+        isNotNullOrWhiteSpace(formType)
       ) {
         try {
           const formid = await getEntityFormIdAsync(entityType, formType);
@@ -224,19 +224,19 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
        null". A custom Get Entity URL addresses the entity itself, so it needs no type. */
     const canResolveEntity = isNotNullOrWhiteSpace(props.getEntityUrl) || !isEntityTypeIdEmpty(entityType);
 
-    const needsFetch = entityId && canResolveEntity && (
-      !props.value || // No value at all
+    const needsFetch = isNotEmpty(entityId) ? (canResolveEntity && ((
+      !isDefined(props.value) || // No value at all
       typeof props.value === 'string' || // Value is a GUID string (needs fetch for display name)
-      (typeof props.value === 'object' && !props.value._displayName && !isNullOrWhiteSpace(props.displayProperty) && !isDefined(props.value[props.displayProperty])) // Object exists but missing display properties
-    );
+      (typeof props.value === 'object' && !isNotNullOrWhiteSpace(props.value._displayName) && !isNullOrWhiteSpace(props.displayProperty) && !isDefined(props.value[props.displayProperty])) // Object exists but missing display properties
+    ))) : entityId;
 
-    if (!fetched && needsFetch) {
+    if (!fetched && needsFetch === true) {
       const queryParams = {
         id: entityId,
-        properties: `id ${props.displayProperty ? props.displayProperty : ''} _displayName`,
+        properties: `id ${isNotNullOrWhiteSpace(props.displayProperty) ? props.displayProperty : ''} _displayName`,
       };
 
-      const url = props.getEntityUrl
+      const url = isNotNullOrWhiteSpace(props.getEntityUrl)
         ? buildUrl(props.getEntityUrl, queryParams)
         : buildUrl(`/api/services/app/Entities/Get`, { ...queryParams, ...getEntityTypeIdentifierQueryParams(entityType) });
 
@@ -261,19 +261,19 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
     setFetched(false);
     // Try to get display text from existing value - handles both string (GUID) and object formats
     let displayValue = '';
-    if (!props.value) {
+    if (!isDefined(props.value)) {
       displayValue = props.placeholder ?? '';
     } else if (typeof props.value === 'string') {
       displayValue = ''; // String GUID - will be fetched
     } else if (typeof props.value === 'object') {
       const propValue = !isNullOrWhiteSpace(props.displayProperty) ? props.value[props.displayProperty] : undefined;
-      displayValue = (typeof propValue === 'string' ? propValue : '') || props.value._displayName || '';
+      displayValue = (undefinedIfEmpty(typeof propValue === 'string' ? propValue : '') ?? undefinedIfEmpty(props.value._displayName) ?? (''));
     }
     setDisplayText(displayValue);
   }, [entityId, entityType, props.placeholder, props.value, props.displayProperty]);
 
   useEffect(() => {
-    if (props.formIdentifier) {
+    if (isDefined(props.formIdentifier)) {
       setFormIdentifier(props.formIdentifier);
     }
   }, [props.formIdentifier]);
@@ -344,7 +344,7 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
       ? (
         <ShaIcon iconName={props.iconName} style={props.style} />
       )
-      : displayIfNotIcon;
+      : isNotNullOrWhiteSpace(displayIfNotIcon);
   }, [props.displayType, props.iconName, props.style, props.textTitle, displayText]);
 
   const content = useMemo(() => {
@@ -428,7 +428,7 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
     );
   }, [fetched, styles, cx, props, displayText, formIdentifier, entityId, displayTextByType, dialogExecute, properties, entityType, formType, executionContext]);
 
-  if (props.formSelectionMode === 'name' && !props.formIdentifier)
+  if (props.formSelectionMode === 'name' && !isDefined(props.formIdentifier))
     return (
       <Button type="link" disabled className={cx(styles.innerEntityReferenceButtonBoxStyle, props.className)} style={emptyStateStyle}>
         <span className={styles.innerEntityReferenceSpanBoxStyle} title="Form identifier is not configured">Form identifier is not configured</span>
@@ -436,7 +436,7 @@ export const EntityReference: FC<IEntityReferenceProps> = (props) => {
     );
 
   // Handle empty/null/undefined values - works for both string and object formats
-  if (!props.value || !entityId)
+  if (!isDefined(props.value) || !isNotNullOrWhiteSpace(entityId))
     return (
       <Button type="link" disabled className={cx(styles.innerEntityReferenceButtonBoxStyle, props.className)} style={emptyStateStyle}>
         <span className={styles.innerEntityReferenceSpanBoxStyle} title={typeof displayText === 'string' ? displayText : undefined}>{displayText as string}</span>

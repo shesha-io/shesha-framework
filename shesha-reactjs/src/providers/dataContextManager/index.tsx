@@ -5,6 +5,8 @@ import { DataContextManagerInstance } from "./instance";
 import { useDataContextManager, useDataContextManagerOrUndefined, useDataManagerRegister } from "./hooks";
 import { useEffectOnce } from "@/hooks/useEffectOnce";
 
+;
+
 export const DataContextTopLevels = {
   /** Only aplication root contexts */
   Root: 'root',
@@ -30,7 +32,7 @@ export interface IDataContextManagerProps {
 const DataManagerAccessor: FC<PropsWithChildren<Omit<IDataContextManagerProps, 'id'>>> = ({ children }) => {
   const manager = useDataContextManager();
   useDataManagerRegister(manager);
-  return children;
+  return Boolean(children);
 };
 
 export const DataContextManager: FC<PropsWithChildren<IDataContextManagerProps>> = ({ id, children }) => {

@@ -5,6 +5,8 @@ import { addPx, hasNumber } from "@/utils/style";
 import { IDropdownOption } from "@/designer-components/settingsInput/interfaces";
 import { dimensionRelativeToCanvas } from "@/providers/canvas/utils";
 
+import { isNotEmpty } from '@/utils/nullables';
+
 const isAbsoluteCanvasSize = (canvasSize?: string): canvasSize is string =>
   typeof canvasSize === 'string' && /px\s*$/i.test(canvasSize.trim());
 
@@ -118,25 +120,25 @@ export const getDimensionsStyle = (
   canvasHeight?: string,
   context?: object,
 ): CSSProperties => {
-  const { width, minWidth, maxWidth, height, minHeight, maxHeight } = dimensions || {};
+  const { width, minWidth, maxWidth, height, minHeight, maxHeight } = dimensions ?? ({});
 
   return {
-    width: width
+    width: isNotEmpty(width)
       ? getWidthDimension(width, canvasWidth, context)
       : undefined,
-    height: height
+    height: isNotEmpty(height)
       ? getHeightDimension(height, canvasHeight, context)
       : undefined,
-    minWidth: minWidth
+    minWidth: isNotEmpty(minWidth)
       ? getWidthDimension(minWidth, canvasWidth, context)
       : undefined,
-    minHeight: minHeight
+    minHeight: isNotEmpty(minHeight)
       ? getHeightDimension(minHeight, canvasHeight, context)
       : undefined,
-    maxWidth: maxWidth
+    maxWidth: isNotEmpty(maxWidth)
       ? getWidthDimension(maxWidth, canvasWidth, context)
       : undefined,
-    maxHeight: maxHeight
+    maxHeight: isNotEmpty(maxHeight)
       ? getHeightDimension(maxHeight, canvasHeight, context) : undefined,
   };
 };

@@ -1,5 +1,7 @@
 import { useMemo, FC, Fragment, PropsWithChildren, ReactNode } from 'react';
 
+;
+
 export interface IShowProps {
   when: boolean;
   loadingComponent?: ReactNode;
@@ -11,7 +13,7 @@ export interface IShowProps {
 export const Show: FC<PropsWithChildren<IShowProps>> = ({ children, when = false, loadingComponent }) => {
   const memoizedWhen = useMemo(() => when, [when]);
 
-  if (!when && loadingComponent) {
+  if (!when && Boolean(loadingComponent)) {
     return <Fragment>{loadingComponent}</Fragment>;
   }
 

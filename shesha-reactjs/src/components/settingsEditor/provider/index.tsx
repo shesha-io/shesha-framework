@@ -8,7 +8,7 @@ import { useSettingsOrUndefined } from '@/providers/settings';
 import { GENERIC_ENTITIES_ENDPOINT } from '@/shesha-constants';
 import { buildUrl } from '@/utils';
 import { makeErrorWithMessage, throwError } from '@/utils/errors';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { FC, PropsWithChildren, useCallback, useContext, useEffect } from 'react';
 import {
   fetchApplicationsErrorAction,
@@ -96,7 +96,7 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
             description: item.description,
             category: item.category,
             module: item.module?.name,
-            editorForm: item.editorFormName && !isNullOrWhiteSpace(item.editorFormName) && !isNullOrWhiteSpace(item.editorFormModule)
+            editorForm: isNotNullOrWhiteSpace(item.editorFormName) && !isNullOrWhiteSpace(item.editorFormName) && !isNullOrWhiteSpace(item.editorFormModule)
               ? { name: item.editorFormName, module: item.editorFormModule }
               : undefined,
             isClientSpecific: item.isClientSpecific,
@@ -143,7 +143,7 @@ const SettingsEditorProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [dispatch]);
 
   const saveSetting = useCallback((): Promise<void> => {
-    if (!state.editorBridge) return Promise.reject('Setting editor not available');
+    if (!isDefined(state.editorBridge)) return Promise.reject('Setting editor not available');
 
     dispatch(setSaveStatusAction('saving'));
     return state.editorBridge.save().then(() => {

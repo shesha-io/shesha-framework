@@ -2,6 +2,8 @@ import classNames from 'classnames';
 import { ConfigProvider } from 'antd';
 import * as React from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 const { ConfigContext } = ConfigProvider;
 
 interface CommentProps {
@@ -45,14 +47,14 @@ const Comment: React.FC<CommentProps> = ({
   const prefixCls = getPrefixCls('comment', customizePrefixCls);
   // const [wrapSSR, hashId] = useStyle(prefixCls);
 
-  const avatarDom = avatar ? (
+  const avatarDom = Boolean(avatar) ? (
     <div className={`${prefixCls}-avatar`}>
       {typeof avatar === 'string' ? <img src={avatar} alt="comment-avatar" /> : avatar}
     </div>
   ) : null;
 
   const actionDom =
-    actions && actions.length ? (
+    isDefined(actions) && actions.length ? (
       <ul className={`${prefixCls}-actions`}>
         {actions.map((action, index) => (
           <li key={`action-${index}`}>{action}</li>
@@ -60,12 +62,12 @@ const Comment: React.FC<CommentProps> = ({
       </ul>
     ) : null;
 
-  const authorContent = (author || datetime) && (
+  const authorContent = (Boolean(author) || Boolean(datetime)) ? ((
     <div className={`${prefixCls}-content-author`}>
-      {author && <span className={`${prefixCls}-content-author-name`}>{author}</span>}
-      {datetime && <span className={`${prefixCls}-content-author-time`}>{datetime}</span>}
+      {Boolean(author) && <span className={`${prefixCls}-content-author-name`}>{author}</span>}
+      {Boolean(datetime) && <span className={`${prefixCls}-content-author-time`}>{datetime}</span>}
     </div>
-  );
+  )) : (Boolean(author) ? author : datetime);
 
   const contentDom = (
     <div className={`${prefixCls}-content`}>
@@ -89,7 +91,7 @@ const Comment: React.FC<CommentProps> = ({
         {avatarDom}
         {contentDom}
       </div>
-      {children ? renderNested(prefixCls, children) : null}
+      {Boolean(children) ? renderNested(prefixCls, children) : null}
     </div>
   );
 };

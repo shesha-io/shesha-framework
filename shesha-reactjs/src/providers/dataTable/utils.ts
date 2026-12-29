@@ -122,7 +122,7 @@ export const advancedFilter2JsonLogic = (advancedFilter: ITableFilter[], columns
       const property = { var: f.columnId };
       const column = columns.find((c) => c.id === f.columnId);
       // skip incorrect columns
-      if (!column || !isDataColumn(column)) return null;
+      if (!isDefined(column) || !isDataColumn(column)) return null;
 
       // skip filters with no value
       if (f.filter === null || f.filter === undefined || f.filter === '' || (Array.isArray(f.filter) && f.filter.length === 0))
@@ -225,7 +225,7 @@ export const prepareColumn = (
   };
 
   if (isDataColumnProps(column)) {
-    const colVisibility = userColumn && isDefined(userColumn.show) ? userColumn.show : column.isVisible;
+    const colVisibility = isDefined(userColumn) && Boolean(userColumn.show) ? userColumn.show : column.isVisible;
 
     const srvColumn = !isNullOrWhiteSpace(resolvedPropertyName)
       ? columns.find((c) => !isNullOrWhiteSpace(c.propertyName) && camelcaseDotNotation(c.propertyName) === camelcaseDotNotation(resolvedPropertyName))
@@ -358,21 +358,21 @@ const getEffectiveUserSorting = (state: IDataTableStateContext): IColumnSorting[
 export const getCurrentSorting = (state: IDataTableStateContext, groupingSupported: boolean): IColumnSorting[] => {
   switch (state.sortMode) {
     case 'standard': {
-      if (groupingSupported && state.grouping && state.grouping.length > 0) {
+      if (groupingSupported && isDefined(state.grouping) && state.grouping.length > 0) {
         const groupSorting = state.grouping.map<IColumnSorting>((item) => ({
           id: item.propertyName,
           desc: item.sorting === 'desc',
         }));
         if (isNonEmptyArray(state.standardSorting)) {
           state.standardSorting.forEach((item) => {
-            if (!groupSorting.find((c) => c.id === item.id)) groupSorting.push(item);
+            if (!isDefined(groupSorting.find((c) => c.id === item.id))) groupSorting.push(item);
           });
         }
         return groupSorting;
       }
 
       const userSorting = getEffectiveUserSorting(state);
-      return userSorting && userSorting.length > 0
+      return isDefined(userSorting) && userSorting.length > 0
         ? userSorting
         : state.standardSorting;
     }
@@ -386,7 +386,7 @@ export const getCurrentSorting = (state: IDataTableStateContext, groupingSupport
 };
 
 export const sortingItems2ColumnSorting = (items: ISortingItem[] | undefined): IColumnSorting[] => {
-  return items
+  return isDefined(items)
     ? items.map<IColumnSorting>((item) => ({ id: item.propertyName, desc: item.sorting === 'desc' }))
     : [];
 };
@@ -420,7 +420,7 @@ export const prepareTableColumn = (column: IConfigurableColumnsProps, repoColOve
   };
 
   if (isDataColumnProps(column)) {
-    const colVisibility = userColumn && isDefined(userColumn.show) ? userColumn.show : column.isVisible;
+    const colVisibility = isDefined(userColumn) && Boolean(userColumn.show) ? userColumn.show : column.isVisible;
 
     const srvColumn = !isNullOrWhiteSpace(resolvedPropertyName)
       ? repoColOverrides.find((c) => !isNullOrWhiteSpace(c.propertyName) && camelcaseDotNotation(c.propertyName) === camelcaseDotNotation(resolvedPropertyName))

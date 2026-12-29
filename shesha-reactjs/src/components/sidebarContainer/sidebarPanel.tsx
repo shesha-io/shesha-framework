@@ -7,6 +7,7 @@ import { ISidebarProps, SidebarPanelPosition } from './models';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
 import { isDefined } from '@/utils';
 
+
 interface SidebarPanelProps extends ISidebarProps {
   side: SidebarPanelPosition;
   allowFullCollapse: boolean;
@@ -25,7 +26,7 @@ export const SidebarPanel: FC<SidebarPanelProps> = (props) => {
 
 
   useEffectOnce(() => {
-    if (setIsOpenGlobal) setIsOpenGlobal(initialState);
+    if (isDefined(setIsOpenGlobal)) setIsOpenGlobal(initialState);
   });
 
 
@@ -36,10 +37,10 @@ export const SidebarPanel: FC<SidebarPanelProps> = (props) => {
 
   const handleClick = (): void => {
     const handler = realOpen ? onClose : onOpen;
-    if (handler) handler();
+    if (isDefined(handler)) handler();
     if (!isControllable) {
       setIsOpen(!isOpen);
-      if (setIsOpenGlobal) setIsOpenGlobal(!isOpen);
+      if (isDefined(setIsOpenGlobal)) setIsOpenGlobal(!isOpen);
     };
   };
 

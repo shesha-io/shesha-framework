@@ -6,7 +6,7 @@ import { GqlSubmitterSettings } from "@/providers/form/submitters/interfaces";
 import { IFormMigrationContext } from "./models";
 import { setValueByPropertyName } from "@/utils/object";
 import { convertFormMarkupToFlatStructure } from "@/providers/form/utils";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const getPrepareSubmitData = (preparedValues: string | undefined): string | null => {
   const normalizedPreparedValues = (preparedValues ?? "").trim();
@@ -28,7 +28,7 @@ const getBeforeDataLoad = (onInitialized: string | undefined): string => {
 };
 
 const getAfterDataLoad = (onDataLoaded: string | undefined, initialValues?: IKeyValue[] | undefined): string | null => {
-  if (!initialValues || initialValues.length === 0)
+  if (!isDefined(initialValues) || initialValues.length === 0)
     return onDataLoaded ?? null;
 
   // Convert to JSON
@@ -71,7 +71,7 @@ const getAfterDataLoad = (onDataLoaded: string | undefined, initialValues?: IKey
 };
 
 export const migrateDefaults = (settings: IFormSettings, context: IFormMigrationContext): IFormSettings => {
-  if (!context.form.markup)
+  if (!isDefined(context.form.markup))
     return settings;
 
   const initialData: IKeyValue[] = [];

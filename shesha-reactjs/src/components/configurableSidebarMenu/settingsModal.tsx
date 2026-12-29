@@ -7,6 +7,8 @@ import { useMedia } from 'react-use';
 import { deepCopyViaJson } from '@/utils/object';
 import { ISidebarMenuItem } from '@/interfaces/sidebar';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IProps extends ISettingsEditorProps<ISideBarMenuProps> {
   title?: string;
 }
@@ -14,7 +16,7 @@ export interface IProps extends ISettingsEditorProps<ISideBarMenuProps> {
 export const ComponentSettingsModal: FC<IProps> = ({ onSave, onCancel, title, settings }) => {
   const isSmall = useMedia('(max-width: 480px)');
 
-  const [localValue, setLocalValue] = useState<ISidebarMenuItem[]>(settings ? deepCopyViaJson(settings.items) : []);
+  const [localValue, setLocalValue] = useState<ISidebarMenuItem[]>(isDefined(settings) ? deepCopyViaJson(settings.items) : []);
 
   const onOk = (): void => {
     onSave({ items: localValue });

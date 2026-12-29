@@ -4,6 +4,8 @@ import { Statistic, StatisticProps } from 'antd';
 import { useStyles } from './styles/styles';
 import classNames from 'classnames';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IShaStatisticProps extends StatisticProps {
   onClick?: (event: React.MouseEvent<HTMLElement, MouseEvent>) => void;
 }
@@ -16,7 +18,7 @@ const ShaStatistic: FC<IShaStatisticProps> = ({ className, ...rest }) => {
     },
   });
 
-  const marginStyles = rest.style
+  const marginStyles = isDefined(rest.style)
     ? {
       margin: rest.style.margin,
       marginRight: rest.style.marginRight,
@@ -26,7 +28,7 @@ const ShaStatistic: FC<IShaStatisticProps> = ({ className, ...rest }) => {
     }
     : {};
 
-  const restStyle = rest.style ? { ...rest.style } : {};
+  const restStyle = isDefined(rest.style) ? { ...rest.style } : {};
 
   delete restStyle.margin;
   delete restStyle.marginRight;
@@ -38,7 +40,7 @@ const ShaStatistic: FC<IShaStatisticProps> = ({ className, ...rest }) => {
   return (
     <div
       className={classNames(styles.containerDivZeroPaddingMargin, styles.contentBox)}
-      {...(onClick ? { onClick } : {})}
+      {...(isDefined(onClick) ? { onClick } : {})}
       style={{
         ...marginStyles,
       }}

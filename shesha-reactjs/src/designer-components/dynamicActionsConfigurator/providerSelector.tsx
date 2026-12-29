@@ -1,7 +1,7 @@
 import { TreeSelect } from 'antd';
 import { useDynamicActionsDispatcher } from '@/providers/index';
 import { FC, ReactNode, useMemo } from 'react';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 export interface IProviderSelectorProps {
   value?: string;
@@ -60,11 +60,11 @@ export const ProviderSelector: FC<IProviderSelectorProps> = ({ readOnly, value, 
       style={{
         width: '100%',
       }}
-      {...(value ? { value } : {})}
+      {...(isNotNullOrWhiteSpace(value) ? { value } : {})}
       styles={treeStyles}
       placeholder="Please select"
       allowClear
-      {...(onChange ? { onChange } : {})}
+      {...(isDefined(onChange) ? { onChange } : {})}
       treeNodeLabelProp="displayText"
       treeData={treeData}
     >

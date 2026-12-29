@@ -5,7 +5,7 @@ import { SettingConfigurationDto } from "./models";
 import { SettingsManager } from "./manager";
 import { HttpClientApi } from "@/publicJsApis/apis/httpClient";
 import { StringBuilder } from "@/utils/metadata/stringBuilder";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 type SettingItemType = 'module' | 'category' | 'setting';
 
@@ -23,7 +23,7 @@ const settingsConfigurationToProperties = (settings: SettingConfigurationDto[]):
   const result: ISettingPropertyMetadata[] = [];
   settings.forEach((setting) => {
     let moduleProp = result.find((m) => m.path === setting.module.accessor);
-    if (!moduleProp) {
+    if (!isDefined(moduleProp)) {
       moduleProp = {
         path: setting.module.accessor,
         label: setting.module.name,
@@ -37,7 +37,7 @@ const settingsConfigurationToProperties = (settings: SettingConfigurationDto[]):
       throw new Error("Something went wrong. Expected array of properties");
 
     let categoryProp = moduleProp.properties.find((p): p is ISettingPropertyMetadata => isSettingPropertyMetadata(p) && p.path === setting.category.accessor);
-    if (!categoryProp) {
+    if (!isDefined(categoryProp)) {
       categoryProp = {
         path: setting.category.accessor,
         label: setting.category.name,

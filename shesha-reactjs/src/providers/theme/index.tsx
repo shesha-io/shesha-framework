@@ -11,6 +11,8 @@ import { useSettings, useSheshaApplication } from '..';
 import { getThemeFontStack, THEME_FONT_VAR } from '@/designer-components/_settings/utils/font/utils';
 import { ensureWebFontLoaded } from '@/designer-components/_settings/utils/font/webFonts';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface ThemeProviderProps {
   prefixCls?: string;
   iconPrefixCls?: string;
@@ -53,7 +55,7 @@ const ThemeProvider: FC<PropsWithChildren<ThemeProviderProps>> = ({
 
   const getComponentStyle = useCallback((componentName: string) => state.theme.components?.[componentName] ?? {}, [state.theme.components]);
   const getComponentGroupStyle = useCallback(
-    (group: ThemeComponentGroup | undefined) => (group ? getThemeGroupStyle(state.theme, group) ?? {} : {}),
+    (group: ThemeComponentGroup | undefined) => (isNotNullOrWhiteSpace(group) ? getThemeGroupStyle(state.theme, group) ?? {} : {}),
     [state.theme],
   );
 
@@ -134,12 +136,12 @@ const ThemeProvider: FC<PropsWithChildren<ThemeProviderProps>> = ({
           }}
           getPopupContainer={(triggerNode) => {
             // Check if trigger is inside the canvas designer
-            if (triggerNode) {
+            if (isDefined(triggerNode)) {
               const isInCanvas = triggerNode.closest('.designer-canvas');
-              if (isInCanvas) {
+              if (isDefined(isInCanvas)) {
                 // Use dedicated canvas popup container (inherits zoom)
                 const canvasPopupContainer = document.getElementById('canvas-popup-container');
-                if (canvasPopupContainer) {
+                if (isDefined(canvasPopupContainer)) {
                   return canvasPopupContainer;
                 }
               }

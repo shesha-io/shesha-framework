@@ -2,7 +2,7 @@ import { IPropertyMetadata } from "@/interfaces/metadata";
 import moment, { MomentInput } from "moment";
 import { useReferenceList, useReferenceListItem } from "@/providers/referenceListDispatcher/index";
 import { useMemo, FC, useState, useEffect, ReactNode } from "react";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { asNumber } from "../dataTable/cell/utils";
 import { getFirstNonEmptyStringPropertyOrUndefined } from "@/utils/object";
 import { IErrorInfo } from "@/interfaces";
@@ -42,7 +42,7 @@ const MultivalueReferenceListDisplayInternal: FC<ValueWithMetadata & RefListRend
   const refListItems = list.data?.items;
 
   const mapped = useMemo(() => {
-    if (!refListItems || !Array.isArray(refListItems) ||
+    if (!isDefined(refListItems) || !Array.isArray(refListItems) ||
       !isDefined(value) || !Array.isArray(value))
       return null;
 
@@ -56,7 +56,7 @@ const MultivalueReferenceListDisplayInternal: FC<ValueWithMetadata & RefListRend
 const MultivalueReferenceListDisplay: FC<ValueWithMetadata> = (props) => {
   const { value, meta } = props;
   // module is legitimately empty for legacy reference lists - only the name is required
-  return isDefined(value) && meta && !isNullOrWhiteSpace(meta.referenceListName)
+  return isDefined(value) && isDefined(meta) && !isNullOrWhiteSpace(meta.referenceListName)
     ? (<MultivalueReferenceListDisplayInternal {...props} referenceListName={meta.referenceListName} referenceListModule={meta.referenceListModule ?? null} />)
     : null;
 };
@@ -138,6 +138,6 @@ export const ValueRenderer: FC<ValueRendererProps> = ({ meta, value }) => {
   }, [meta]);
 
   if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
-  return renderValue({ value, meta: metadata });
+  if (isDefined(error)) return <div>Error: {error.message}</div>;
+  return Boolean(renderValue({ value, meta: metadata }));
 };

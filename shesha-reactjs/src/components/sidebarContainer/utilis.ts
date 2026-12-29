@@ -1,6 +1,8 @@
 import { ISidebarProps } from './models';
 import _ from 'lodash';
 
+import { isDefined } from '@/utils/nullables';
+
 interface PanelSizes {
   sizes: number[];
   maxSizes: number[] | undefined;
@@ -14,7 +16,7 @@ function getPanelSizes(
   rightSidebarProps?: ISidebarProps,
   allowFullCollapse?: boolean,
 ): PanelSizes {
-  if (allowFullCollapse) {
+  if (allowFullCollapse === true) {
     return {
       sizes: [100],
       maxSizes: undefined,
@@ -22,7 +24,7 @@ function getPanelSizes(
     };
   }
 
-  if (!_.isObject(leftSidebarProps) && rightSidebarProps) {
+  if (!_.isObject(leftSidebarProps) && isDefined(rightSidebarProps)) {
     if (!rightOpen) {
       return {
         sizes: [99, 1],

@@ -4,7 +4,7 @@ import { IExpressionExecuterArguments, executeScriptSync } from '@/providers/for
 import { IModelMetadata, IPropertyMetadata, isEntityMetadata, isPropertiesArray, isPropertiesLoader } from '@/interfaces/metadata';
 import { ArrayFormats, DataTypes } from '@/interfaces/dataTypes';
 import { camelcaseDotNotation, toCamelCase, humanizeString } from '@/utils/string';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { IConfigurableFormComponent } from '@/interfaces/formDesigner';
 import { IStyleValue } from '@/providers/form/models';
 import { isNonEmptyArray } from '@/utils/array';
@@ -51,7 +51,7 @@ export const flattenConfiguredColumns = (items?: ColumnsItemProps[]): IConfigura
 export const getDataColumnAccessor = (column: IConfigurableColumnsProps): string => {
   const candidate = isDataColumn(column)
     ? column.propertyName
-    : column.accessor || column.id || '';
+    : undefinedIfEmpty(column.accessor) ?? (column.id || (''));
   return camelcaseDotNotation(candidate);
 };
 
@@ -59,7 +59,7 @@ export const collectMetadataPropertyPaths = (properties: IPropertyMetadata[]): s
   const names = new Set<string>();
 
   const normalize = (value?: string | null): string => {
-    return value ? camelcaseDotNotation(value) : '';
+    return isNotNullOrWhiteSpace(value) ? camelcaseDotNotation(value) : '';
   };
 
   const walk = (property: IPropertyMetadata, prefix: string = ''): void => {
@@ -96,7 +96,7 @@ export const collectMetadataPropertyPaths = (properties: IPropertyMetadata[]): s
 export const filterVisibility =
   (context: IExpressionExecuterArguments) =>
     ({ customVisibility }: IConfigurableColumnsProps): boolean => {
-      return customVisibility
+      return isNotNullOrWhiteSpace(customVisibility)
         ? executeScriptSync<boolean>(customVisibility, context) ?? false
         : true;
     };
@@ -228,7 +228,7 @@ export const MAX_NUMBER_OF_FETCH_COLS = 100;
  */
 const filterPropertiesForTable = (properties: IPropertyMetadata[]): IPropertyMetadata[] => {
   return properties.filter((prop: IPropertyMetadata) => {
-    const columnName = prop.path || prop.columnName || '';
+    const columnName = (undefinedIfEmpty(prop.path) ?? undefinedIfEmpty(prop.columnName) ?? (''));
     const isAuditing = AUDITING_COLUMNS.includes(columnName.toLowerCase());
     const isFramework = prop.isFrameworkRelated === true;
     const isId = columnName.toLowerCase() === 'id';
@@ -298,7 +298,7 @@ export const calculateDefaultColumns = async (
   metadata: IModelMetadata | undefined,
   options?: ICalculateDefaultColumnsOptions,
 ): Promise<IDataColumnsProps[]> => {
-  if (!metadata || !metadata.properties) {
+  if (!isDefined(metadata) || !isDefined(metadata.properties)) {
     console.warn('❌ No metadata available for column registration');
     return [];
   }
@@ -349,7 +349,7 @@ export const calculateDefaultColumns = async (
 };
 
 const addPxUnit = (value?: string | number): string => {
-  if (!value && value !== 0) return '0px';
+  if (!isNotEmpty(value)) return '0px';
   const strValue = String(value);
   if (/^-?\d+\.?\d*$/.test(strValue)) {
     return `${strValue}px`;
@@ -383,7 +383,7 @@ export const convertRowPaddingFieldsToPadding = (
   left?: string,
 ): string | undefined => {
   // If none of the fields are provided, return undefined
-  if (!top && !right && !bottom && !left) return undefined;
+  if (!isNotNullOrWhiteSpace(top) && !isNotNullOrWhiteSpace(right) && !isNotNullOrWhiteSpace(bottom) && !isNotNullOrWhiteSpace(left)) return undefined;
 
   const topPx = addPxUnit(top);
   const rightPx = addPxUnit(right);
@@ -403,7 +403,7 @@ export const convertRowPaddingFieldsToPadding = (
 
 /** @deprecated Use convertRowPaddingFieldsToPadding instead */
 export const convertRowStylingBoxToPadding = (rowStylingBox?: string | RowStylingBoxType): string | undefined => {
-  if (!rowStylingBox) return undefined;
+  if (!isDefined(rowStylingBox)) return undefined;
 
   let stylingBox: RowStylingBoxType;
   if (typeof rowStylingBox === 'string') {
@@ -422,13 +422,13 @@ export const convertRowStylingBoxToPadding = (rowStylingBox?: string | RowStylin
   let bottom: string | number | undefined;
   let left: string | number | undefined;
 
-  if (stylingBox.padding) {
+  if (isDefined(stylingBox.padding)) {
     top = stylingBox.padding.top;
     right = stylingBox.padding.right;
     bottom = stylingBox.padding.bottom;
     left = stylingBox.padding.left;
-  } else if (stylingBox.paddingTop || stylingBox.paddingRight ||
-    stylingBox.paddingBottom || stylingBox.paddingLeft) {
+  } else if (isNotEmpty(stylingBox.paddingTop) || isNotEmpty(stylingBox.paddingRight) ||
+    isNotEmpty(stylingBox.paddingBottom) || isNotEmpty(stylingBox.paddingLeft)) {
     top = stylingBox.paddingTop;
     right = stylingBox.paddingRight;
     bottom = stylingBox.paddingBottom;
@@ -454,20 +454,20 @@ export const convertRowStylingBoxToPadding = (rowStylingBox?: string | RowStylin
 };
 
 export const convertRowBorderStyleToBorder = (rowBorderStyle?: IBorderValue): string | undefined => {
-  if (!rowBorderStyle?.border) return undefined;
+  if (!isDefined(rowBorderStyle?.border)) return undefined;
 
   const { borderType, border } = rowBorderStyle;
 
-  if (borderType === 'all' && border.all) {
+  if (borderType === 'all' && isDefined(border.all)) {
     const { width, style, color } = border.all;
-    if (!width || !style || !color) return undefined;
+    if (!isNotEmpty(width) || !isNotNullOrWhiteSpace(style) || !isNotNullOrWhiteSpace(color)) return undefined;
     return `${addPxUnit(width)} ${style} ${color}`;
   }
 
-  const firstBorder = border.top || border.right || border.bottom || border.left;
-  if (firstBorder) {
+  const firstBorder = border.top ?? border.right ?? border.bottom ?? (border.left);
+  if (isDefined(firstBorder)) {
     const { width, style, color } = firstBorder;
-    if (!width || !style || !color) return undefined;
+    if (!isNotEmpty(width) || !isNotNullOrWhiteSpace(style) || !isNotNullOrWhiteSpace(color)) return undefined;
     return `${addPxUnit(width)} ${style} ${color}`;
   }
 

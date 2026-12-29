@@ -11,7 +11,7 @@ import {
   isPropertiesLoader,
 } from '@/interfaces/metadata';
 import { arrayHasAtLeastNDefined, isNonEmptyArray } from '@/utils/array';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export type ExpressionContextValue = string | number | boolean | null | undefined | ExpressionContext;
 
@@ -58,7 +58,7 @@ const PRIMITIVE_TYPE_NAMES = new Set([
 
 const ensureBranch = (node: ExpressionContextTree, segment: string): ExpressionContextTree => {
   const existing = node[segment];
-  if (existing && typeof existing === 'object') {
+  if (isDefined(existing) && typeof existing === 'object') {
     return existing;
   }
 
@@ -68,10 +68,10 @@ const ensureBranch = (node: ExpressionContextTree, segment: string): ExpressionC
 };
 
 export const mergeExpressionContexts = (target: ExpressionContextTree, source?: ExpressionContextTree | undefined): ExpressionContextTree => {
-  if (!source) return target;
+  if (!isDefined(source)) return target;
 
   Object.entries(source).forEach(([key, value]) => {
-    if (value && typeof value === 'object') {
+    if (isDefined(value) && typeof value === 'object') {
       mergeExpressionContexts(ensureBranch(target, key), value);
       return;
     }
@@ -99,7 +99,7 @@ const setPropertyPath = (target: ExpressionContextTree, propertyPath: string, va
   });
 
   const lastSegment = segments[segments.length - 1]!;
-  if (value && typeof value === 'object') {
+  if (isDefined(value) && typeof value === 'object') {
     mergeExpressionContexts(ensureBranch(cursor, lastSegment), value);
     return;
   }
@@ -110,7 +110,7 @@ const setPropertyPath = (target: ExpressionContextTree, propertyPath: string, va
 };
 
 const loadProperties = (properties: NestedProperties | undefined): Promise<IPropertyMetadata[]> => {
-  if (!properties) return Promise.resolve([]);
+  if (!isDefined(properties)) return Promise.resolve([]);
   if (isPropertiesArray(properties)) return Promise.resolve(properties);
   if (isPropertiesLoader(properties)) return properties();
   return Promise.resolve([]);
@@ -345,12 +345,12 @@ const parseMember = (member: string): { name: string; typeExpression?: string } 
   }
 
   const methodMatch = cleaned.match(/^([A-Za-z_$][\w$]*)\??\s*\([^)]*\)\s*:\s*([\s\S]+)$/);
-  if (methodMatch && !isNullOrWhiteSpace(methodMatch[1])) {
+  if (isDefined(methodMatch) && !isNullOrWhiteSpace(methodMatch[1])) {
     return { name: methodMatch[1] };
   }
 
   const propertyMatch = cleaned.match(/^([A-Za-z_$][\w$]*)\??\s*:\s*([\s\S]+)$/);
-  if (!propertyMatch || !arrayHasAtLeastNDefined(propertyMatch, 3))
+  if (!isDefined(propertyMatch) || !arrayHasAtLeastNDefined(propertyMatch, 3))
     return null;
 
   return {
@@ -408,13 +408,13 @@ function buildContextFromMembers(
 
   splitTopLevel(body, ';').forEach((member) => {
     const parsedMember = parseMember(member);
-    if (!parsedMember) return;
+    if (!isDefined(parsedMember)) return;
 
-    const childContext = parsedMember.typeExpression
+    const childContext = isNotNullOrWhiteSpace(parsedMember.typeExpression)
       ? buildContextFromTypeExpression(parsedMember.typeExpression, definitions, visited)
       : null;
 
-    context[parsedMember.name] = childContext && Object.keys(childContext).length > 0
+    context[parsedMember.name] = isDefined(childContext) && Object.keys(childContext).length > 0
       ? childContext
       : null;
   });
@@ -432,7 +432,7 @@ function buildContextFromDefinition(
   }
 
   const definition = definitions.get(typeName);
-  if (!definition) {
+  if (!isDefined(definition)) {
     return undefined;
   }
 
@@ -488,7 +488,7 @@ const loadTypeDefinition = async (typeDefinitionLoader: TypeDefinitionLoader): P
 
 const buildContextFromTypeDefinitionLoader = async (typeDefinitionLoader: TypeDefinitionLoader): Promise<ExpressionContextTree | undefined> => {
   const definition = await loadTypeDefinition(typeDefinitionLoader);
-  if (!definition) {
+  if (!isDefined(definition)) {
     return undefined;
   }
 
@@ -535,12 +535,12 @@ export async function buildExpressionContextFromProperties(properties: NestedPro
 }
 
 export const buildExpressionContextFromMetadata = async (metadata?: IObjectMetadata): Promise<ExpressionContextTree> => {
-  if (!metadata) {
+  if (!isDefined(metadata)) {
     return {};
   }
 
   const context = await buildExpressionContextFromProperties(metadata.properties);
-  if (metadata.typeDefinitionLoader) {
+  if (isDefined(metadata.typeDefinitionLoader)) {
     mergeExpressionContexts(context, await buildContextFromTypeDefinitionLoader(metadata.typeDefinitionLoader));
   }
   return context;

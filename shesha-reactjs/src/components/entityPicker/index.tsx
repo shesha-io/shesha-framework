@@ -178,7 +178,7 @@ const EntityPickerEditable = (props: IEntityPickerProps): React.JSX.Element => {
   const selectedMode = mode === 'single' ? undefined : mode;
 
   const handleMultiChange: OnSelectChange<string | string[]> = (selectedValues): void => {
-    if (onChange) onChange(selectedValues, null);
+    if (isDefined(onChange)) onChange(selectedValues, null);
     // TODO V1: review and fix. selectedValues was declared as array by mistake earlier
     /*
     const newValues = Array.isArray(value)
@@ -188,7 +188,7 @@ const EntityPickerEditable = (props: IEntityPickerProps): React.JSX.Element => {
   };
 
   const onClear = (): void => {
-    if (onChange) onChange(null, null);
+    if (isDefined(onChange)) onChange(null, null);
   };
 
 
@@ -251,7 +251,7 @@ const EntityPickerEditable = (props: IEntityPickerProps): React.JSX.Element => {
           disabled={disabled || selection.loading}
           ref={selectRef}
           allowClear={!disabled}
-          {...(selectedMode ? { mode: selectedMode } : {})}
+          {...(isNotNullOrWhiteSpace(selectedMode) ? { mode: selectedMode } : {})}
           options={options}
           open={false}
           variant="borderless"

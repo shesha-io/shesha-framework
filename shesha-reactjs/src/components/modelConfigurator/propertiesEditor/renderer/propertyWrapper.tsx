@@ -11,6 +11,8 @@ import { ArrayFormats, DataTypes } from '@/interfaces/dataTypes';
 import { EntityInitFlags } from '@/apis/modelConfigurations';
 import { useModelConfigurator } from '@/providers/modelConfigurator';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IProps extends IModelItem {
   index: number[];
   parent?: IModelItem | undefined;
@@ -34,25 +36,25 @@ const PropertyWrapper: FC<PropsWithChildren<IProps>> = (props) => {
   const needRestart =
     props.source !== 1 &&
     Boolean((props.initStatus ?? 0) & (EntityInitFlags.DbActionRequired | EntityInitFlags.InitializationRequired)) && // eslint-disable-line no-bitwise
-    !props.inheritedFromId &&
-    !props.parent;
+    !isNotNullOrWhiteSpace(props.inheritedFromId) &&
+    !isDefined(props.parent);
 
   const hasError =
     props.source !== 1 &&
     Boolean((props.initStatus ?? 0) & (EntityInitFlags.DbActionFailed | EntityInitFlags.InitializationFailed)) && // eslint-disable-line no-bitwise
-    !props.inheritedFromId &&
-    !props.parent &&
+    !isNotNullOrWhiteSpace(props.inheritedFromId) &&
+    !isDefined(props.parent) &&
     !(props.dataType === DataTypes.array && props.dataFormat === ArrayFormats.entityReference);
 
   return (
     <div
       className={classNames(styles.shaToolbarItem, { selected: selectedItemId === props.id })}
       ref={selectedItemId === props.id ? selectedItemRef : undefined}
-      style={{ color: props.suppress ? 'silver' : props.inheritedFromId ? 'green' : undefined }}
+      style={{ color: props.suppress === true ? 'silver' : isNotNullOrWhiteSpace(props.inheritedFromId) ? 'green' : undefined }}
     >
       <div className={styles.shaToolbarItemHeader}>
         <DragHandle id={props.id} />
-        {props.suppress && !props.isItemsType && <span><EyeInvisibleOutlined /> </span>}
+        {props.suppress === true ? (!(props.isItemsType === true) && (<span><EyeInvisibleOutlined /> </span>)) : props.suppress}
         {needRestart && !hasError && (
           <Tooltip title="This property has changes which require an application restart before they can take effect">
             <span style={{ color: 'red' }}><InfoCircleOutlined /> </span>
@@ -71,7 +73,7 @@ const PropertyWrapper: FC<PropsWithChildren<IProps>> = (props) => {
         {props.children}
         <div className={styles.shaToolbarItemControls}>
           {
-            Boolean(props.inheritedFromId)
+            isNotNullOrWhiteSpace(props.inheritedFromId)
               ? <Tag>Inherited</Tag>
               : props.source === MetadataSourceType.ApplicationCode
                 ? <Tag>APP</Tag>

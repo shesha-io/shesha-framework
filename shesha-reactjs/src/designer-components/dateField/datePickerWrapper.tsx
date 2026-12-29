@@ -92,7 +92,7 @@ export const DatePickerWrapper = forwardRef<HTMLDivElement, IDateFieldProps>((pr
 
     return serializeValue(val, props);
   };
-  const convertValueOrNull = (localValue: Moment | null): string | null => localValue ? convertValue(localValue) : null;
+  const convertValueOrNull = (localValue: Moment | null): string | null => isDefined(localValue) ? convertValue(localValue) : null;
 
   const handleDatePickerChange = (localValue: Moment | null | undefined, dateString: string | null): void => {
     if (!isDefined(localValue)) {
@@ -105,7 +105,7 @@ export const DatePickerWrapper = forwardRef<HTMLDivElement, IDateFieldProps>((pr
   };
 
   const handleRangePicker = (values: NoUndefinedRangeValueType<Moment> | null, formatString: [string, string]): void => {
-    if (!values) {
+    if (!isDefined(values)) {
       (onChange as RangePickerChangeEvent)(null, ["", ""]);
       return;
     }
@@ -167,7 +167,7 @@ export const DatePickerWrapper = forwardRef<HTMLDivElement, IDateFieldProps>((pr
     /* start and end date parts are used to determine if the user has changed the date part of the date
     if the date part has changed, we override the time with the current system time
     if the date part has not changed, we keep the time as it is */
-    if (start) {
+    if (isDefined(start)) {
       const prevStartDatePart = prevStartDatePartRef.current;
       if (startDatePart !== prevStartDatePart) {
         const nowForStart = moment();
@@ -180,7 +180,7 @@ export const DatePickerWrapper = forwardRef<HTMLDivElement, IDateFieldProps>((pr
       prevStartDatePartRef.current = startDatePart;
     }
 
-    if (end) {
+    if (isDefined(end)) {
       const prevEndDatePart = prevEndDatePartRef.current;
       if (endDatePart !== prevEndDatePart) {
         const nowForEnd = moment();
@@ -198,8 +198,8 @@ export const DatePickerWrapper = forwardRef<HTMLDivElement, IDateFieldProps>((pr
     handleRangePicker(
       newDates,
       [
-        newStart ? newStart.format(pickerFormat) : "",
-        newEnd ? newEnd.format(pickerFormat) : "",
+        isDefined(newStart) ? newStart.format(pickerFormat) : "",
+        isDefined(newEnd) ? newEnd.format(pickerFormat) : "",
       ],
     );
   };

@@ -31,7 +31,7 @@ import { useForm } from '@/providers/form';
 import { useGlobalState } from '@/providers/globalState';
 import { useSheshaApplication } from '@/providers/sheshaApplication';
 import { ConfigurableForm } from '@/components/configurableForm';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty } from '@/utils/nullables';
 import { withFontFallback } from '@/designer-components/_settings/utils/font/utils';
 
 interface IProfileDropdown extends IConfigurableFormComponent {
@@ -110,10 +110,10 @@ const ProfileDropdown: IToolboxComponent<IProfileDropdown> = {
 
     const isVisibleBase = (item: ButtonGroupItemProps): boolean => {
       const { permissions, hidden } = item;
-      if (hidden)
+      if (hidden === true)
         return false;
 
-      const granted = anyOfPermissionsGranted(permissions || []);
+      const granted = anyOfPermissionsGranted(permissions ?? ([]));
       return granted;
     };
 
@@ -123,13 +123,13 @@ const ProfileDropdown: IToolboxComponent<IProfileDropdown> = {
       if (!isVisibleBase(group))
         return false;
 
-      if (group.hideWhenEmpty) {
+      if (group.hideWhenEmpty === true) {
         const firstVisibleItem = group.childItems?.find((item) => {
           // analyze buttons and groups only
           const isButton = isItem(item) && (item.itemSubType === 'button');
           return (isButton || isGroup(item)) && itemVisibilityFunc(item);
         });
-        if (!firstVisibleItem)
+        if (!isDefined(firstVisibleItem))
           return false;
       }
 
@@ -164,9 +164,9 @@ const ProfileDropdown: IToolboxComponent<IProfileDropdown> = {
       setNumResolved((prev) => prev + 1);
     };
 
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
-    const popoverContent = popOverFormId ? (
+    const popoverContent = isDefined(popOverFormId) ? (
       <div style={getStyle(popOverContentStyle, formData, globalState)}>
         <ConfigurableForm formId={popOverFormId} mode="readonly" />
       </div>
@@ -176,7 +176,7 @@ const ProfileDropdown: IToolboxComponent<IProfileDropdown> = {
 
     return (
       <div className={styles.shaProfileDropdownWrapper}>
-        {subText && <div style={subTextStyling}>{subText}</div>}
+        {isNotEmpty(subText) ? (<div style={subTextStyling}>{subText}</div>) : subText}
 
         {evaluation.dynamicItems.map((item) => (
           <SingleDynamicItemEvaluator item={item} onEvaluated={onDynamicItemEvaluated} key={item.id} />

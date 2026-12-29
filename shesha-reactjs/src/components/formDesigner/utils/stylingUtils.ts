@@ -188,29 +188,29 @@ export const stylingUtils = {
     // getCalculatedDimension produces calc(value - left - right) for percentage/pixel values.
     const width = dimensions.width === 'auto'
       ? 'auto'
-      : dimensions.width
+      : isDefined(dimensions.width)
         ? getCalculatedDimension(dimensions.width, margins.marginLeft, margins.marginRight)
         : undefined;
 
     const height = dimensions.height === 'auto'
       ? 'auto'
-      : dimensions.height
+      : isDefined(dimensions.height)
         ? getCalculatedDimension(dimensions.height, margins.marginTop, margins.marginBottom)
         : undefined;
 
-    const minWidth = !dimensions.minWidth || dimensions.minWidth === 'auto'
+    const minWidth = !isDefined(dimensions.minWidth) || dimensions.minWidth === 'auto'
       ? dimensions.minWidth
       : getCalculatedDimension(dimensions.minWidth, margins.marginLeft, margins.marginRight);
 
-    const maxWidth = !dimensions.maxWidth || dimensions.maxWidth === 'auto'
+    const maxWidth = !isDefined(dimensions.maxWidth) || dimensions.maxWidth === 'auto'
       ? dimensions.maxWidth
       : getCalculatedDimension(dimensions.maxWidth, margins.marginLeft, margins.marginRight);
 
-    const minHeight = !dimensions.minHeight || dimensions.minHeight === 'auto'
+    const minHeight = !isDefined(dimensions.minHeight) || dimensions.minHeight === 'auto'
       ? dimensions.minHeight
       : getCalculatedDimension(dimensions.minHeight, margins.marginTop, margins.marginBottom);
 
-    const maxHeight = !dimensions.maxHeight || dimensions.maxHeight === 'auto'
+    const maxHeight = !isDefined(dimensions.maxHeight) || dimensions.maxHeight === 'auto'
       ? dimensions.maxHeight
       : getCalculatedDimension(dimensions.maxHeight, margins.marginTop, margins.marginBottom);
 
@@ -323,7 +323,7 @@ export const stylingUtils = {
    * Returns a new object without marginTop, marginBottom, marginLeft, marginRight, and margin.
    */
   stripMargins<T extends CSSProperties>(style: T | undefined): Omit<T, 'margin' | 'marginTop' | 'marginBottom' | 'marginLeft' | 'marginRight'> {
-    if (!style) return {} as Omit<T, 'margin' | 'marginTop' | 'marginBottom' | 'marginLeft' | 'marginRight'>;
+    if (!isDefined(style)) return {} as Omit<T, 'margin' | 'marginTop' | 'marginBottom' | 'marginLeft' | 'marginRight'>;
 
     const { margin, marginTop, marginBottom, marginLeft, marginRight, ...rest } = style;
     return rest as Omit<T, 'margin' | 'marginTop' | 'marginBottom' | 'marginLeft' | 'marginRight'>;

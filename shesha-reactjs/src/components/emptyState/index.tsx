@@ -3,6 +3,8 @@ import { Typography } from 'antd';
 import { useStyles } from './styles/styles';
 import { ShaIcon, IconType } from '../shaIcon';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 const { Title, Paragraph } = Typography;
 
 export interface IEmptyStateProps {
@@ -16,7 +18,7 @@ const EmptyState: React.FC<IEmptyStateProps> = ({ noDataIcon, noDataText, noData
 
   return (
     <div className={styles.shaGlobalEmptyState}>
-      {noDataIcon && <ShaIcon className="sha-icon" iconName={noDataIcon as IconType} />}
+      {isNotEmpty(noDataIcon) ? (<ShaIcon className="sha-icon" iconName={noDataIcon as IconType} />) : noDataIcon}
       <Title level={4} className="no-data-title">{noDataText}</Title>
       <Paragraph className="no-data-paragraph">{noDataSecondaryText}</Paragraph>
     </div>

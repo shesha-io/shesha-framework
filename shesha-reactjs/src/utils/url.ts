@@ -1,4 +1,4 @@
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import qs, { ParsedQs } from 'qs';
 
 const getCurrentQueryString = (): string => {
@@ -44,10 +44,10 @@ export type QueryStringParams = ParsedQs;
 type QueryStringParam = QueryStringParams[string];
 
 export const getQueryParams = (url?: string): QueryStringParams => {
-  const effectiveUrl = url ? decodeURIComponent(url) : getCurrentQueryString();
+  const effectiveUrl = isNotNullOrWhiteSpace(url) ? decodeURIComponent(url) : getCurrentQueryString();
   const queryString = getQueryString(effectiveUrl);
 
-  return queryString
+  return isNotNullOrWhiteSpace(queryString)
     ? qs.parse(queryString, { allowDots: true, ignoreQueryPrefix: true })
     : {};
 };

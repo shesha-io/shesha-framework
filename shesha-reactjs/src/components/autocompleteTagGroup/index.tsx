@@ -26,7 +26,7 @@ const AutocompleteTagGroup: FC<IAutocompleteTagGroupProps> =
     const handleClose = (removedTag: string): void => {
       const tags = value.filter((tag) => tag !== removedTag);
 
-      if (onChange) {
+      if (isDefined(onChange)) {
         onChange(tags);
       }
     };
@@ -44,7 +44,7 @@ const AutocompleteTagGroup: FC<IAutocompleteTagGroupProps> =
       if (isDefined(selected) && localValue.indexOf(selected) === -1) {
         localValue = [...localValue, selected];
 
-        if (onChange) {
+        if (isDefined(onChange)) {
           onChange(localValue);
         }
       }

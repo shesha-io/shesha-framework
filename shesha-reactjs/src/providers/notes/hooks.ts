@@ -4,6 +4,8 @@ import { NotesEditorInstance } from "./instance";
 import { INotesEditorInstance } from "./contexts";
 import { useFormOrUndefined } from "../form";
 
+import { isDefined } from '@/utils/nullables';
+
 export const useNotesEditorInstance = (): INotesEditorInstance => {
   const httpClient = useHttpClient();
   const form = useFormOrUndefined();
@@ -21,7 +23,7 @@ export const useNotesEditorInstance = (): INotesEditorInstance => {
 
   // Update designer mode on the existing instance without recreation
   useEffect(() => {
-    if (instanceRef.current) {
+    if (isDefined(instanceRef.current)) {
       instanceRef.current.setDesignerMode(isDesignerMode);
     }
   }, [isDesignerMode]);

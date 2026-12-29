@@ -5,6 +5,8 @@ import moment from 'moment';
 import { tolocalIsoDate } from '@/utils/date';
 import { TooltipPlacement } from 'antd/lib/tooltip';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IDateDisplayProps {
   format?: string;
   children?: string;
@@ -20,12 +22,12 @@ export const DateDisplay: FC<IDateDisplayProps> = ({
   format = 'lll',
   tooltipPlacement = 'top',
 }) => {
-  const dateString = children ? tolocalIsoDate(children) : "";
+  const dateString = isNotNullOrWhiteSpace(children) ? tolocalIsoDate(children) : "";
 
   const getDate = (): React.JSX.Element =>
-    dateAgo ? <span>{moment(dateString).fromNow()}</span> : <span>{moment(dateString).format(format)}</span>;
+    dateAgo === true ? <span>{moment(dateString).fromNow()}</span> : <span>{moment(dateString).format(format)}</span>;
 
-  if (showTooltip) {
+  if (showTooltip === true) {
     return (
       <Tooltip placement={tooltipPlacement} title={moment(dateString).format(format)}>
         {getDate()}

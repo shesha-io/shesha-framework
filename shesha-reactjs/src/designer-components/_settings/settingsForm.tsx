@@ -8,6 +8,8 @@ import { ConfigurableFormActionsProvider } from '@/providers/form/actions';
 import { deepMergeValues } from '@/utils/object';
 import { FormAction, IConfigurableFormComponent, useShaFormInstance } from '@/providers';
 
+import { isDefined } from '@/utils/nullables';
+
 interface SettingsFormState<TModel extends object = object> {
   model: TModel;
   values?: TModel;
@@ -44,7 +46,7 @@ const SettingsForm = <TModel extends IConfigurableFormComponent = IConfigurableF
   const shaForm = useShaFormInstance<TModel>();
   const [state, setState] = useState<SettingsFormState<TModel>>({ model, values: getValuesFromSettings(model) });
 
-  if (formRef)
+  if (isDefined(formRef))
     formRef.current = {
       submit: () => form.submit(),
       reset: () => form.resetFields(),
@@ -75,16 +77,16 @@ const SettingsForm = <TModel extends IConfigurableFormComponent = IConfigurableF
   };
 
   const linkToModelMetadata = (metadata: IPropertyMetadata): void => {
-    if (!toolboxComponent) {
+    if (!isDefined(toolboxComponent)) {
       console.warn(`toolboxComponent is undefined, cannot link to model metadata`);
       return;
     }
     const currentModel = shaForm.formData;
-    if (!currentModel)
+    if (!isDefined(currentModel))
       return;
     const newModel = linkComponentToModelMetadata(toolboxComponent, currentModel, metadata) as TModel;
 
-    if (toolboxComponent.initModelFromMetadata) {
+    if (isDefined(toolboxComponent.initModelFromMetadata)) {
       toolboxComponent.initModelFromMetadata(currentModel, newModel, metadata)
         .then((r) => valuesChange(r as TModel))
         .catch((error) => {

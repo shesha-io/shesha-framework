@@ -259,7 +259,7 @@ export const useApiCallAction = (): void => {
       const evaluated = await genericActionArgumentsEvaluator<IApiCallArguments>(args, context);
       const srcBody = args.requestConfig?.body;
       const dstBody = evaluated?.requestConfig?.body;
-      if (dstBody && srcBody && (srcBody.type === 'json' || srcBody.type === 'raw') && typeof srcBody.content === 'string') {
+      if (isDefined(dstBody) && isDefined(srcBody) && (srcBody.type === 'json' || srcBody.type === 'raw') && typeof srcBody.content === 'string') {
         dstBody.content = srcBody.content;
       }
       return evaluated;
@@ -277,9 +277,9 @@ export const useApiCallAction = (): void => {
       let finalHeaders: Record<string, string> = {};
       let requestBody: unknown;
 
-      if (requestConfig) {
+      if (isDefined(requestConfig)) {
         // New structure: use requestConfig
-        const enabledParams = requestConfig.params?.filter((p) => p.enabled) || [];
+        const enabledParams = requestConfig.params?.filter((p) => p.enabled) ?? ([]);
         finalParams = enabledParams.reduce((acc, param) => {
           if (param.key) {
             let value = resolveRequestValue(param.value);
@@ -299,14 +299,14 @@ export const useApiCallAction = (): void => {
           return acc;
         }, {} as Record<string, string>);
 
-        const enabledHeaders = requestConfig.headers?.filter((h) => h.enabled) || [];
+        const enabledHeaders = requestConfig.headers?.filter((h) => h.enabled) ?? ([]);
         finalHeaders = enabledHeaders.reduce((acc, header) => {
           if (header.key) acc[header.key] = resolveRequestValue(header.value);
           return acc;
         }, {} as Record<string, string>);
 
         // Handle request body based on type
-        if (requestConfig.body && requestConfig.body.type !== 'none') {
+        if (isDefined(requestConfig.body) && requestConfig.body.type !== 'none') {
           switch (requestConfig.body.type) {
             case 'json':
               try {

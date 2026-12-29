@@ -25,6 +25,8 @@ import apiCode from "../../componentsApi/componentApi.ts?raw";
 import { ButtonApi } from '@/componentsApi/componentApi';
 import { getComponentEvents } from '../_common/events';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 const ButtonComponent: IToolboxComponent<IButtonComponentProps> = {
   styleGroup: 'common',
   themeGroup: 'inline',
@@ -94,9 +96,9 @@ const ButtonComponent: IToolboxComponent<IButtonComponentProps> = {
       .add<IButtonComponentProps>(7, (prev) => ({ ...migrateFormApi.eventsAndProperties(prev) }))
       .add<IButtonComponentProps>(8, (prev, ctx) => ctx.isNew === true ? prev : {
         ...prev,
-        desktop: { ...prev.desktop, buttonType: prev.buttonType || 'default' },
-        mobile: { ...prev.mobile, buttonType: prev.buttonType || 'default' },
-        tablet: { ...prev.tablet, buttonType: prev.buttonType || 'default' },
+        desktop: { ...prev.desktop, buttonType: undefinedIfEmpty(prev.buttonType) ?? ('default') },
+        mobile: { ...prev.mobile, buttonType: undefinedIfEmpty(prev.buttonType) ?? ('default') },
+        tablet: { ...prev.tablet, buttonType: undefinedIfEmpty(prev.buttonType) ?? ('default') },
       })
       .add<IButtonComponentProps>(9, (prev, ctx) => ctx.isNew === true ? prev : { ...migratePrevStyles(prev, defaultStyles(prev)) })
       .add<IButtonComponentProps>(10, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(migrateStylingBoxToJson(prev)))),

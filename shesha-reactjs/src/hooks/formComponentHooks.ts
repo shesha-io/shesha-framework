@@ -36,7 +36,7 @@ import { getBackgroundStyle } from "@/designer-components/_settings/utils/backgr
 import { jsonSafeParse, removeUndefinedProps } from "@/utils/object";
 import { getDimensionsStyle } from "@/designer-components/_settings/utils/dimensions/utils";
 import { getOverflowStyle } from "@/designer-components/_settings/utils/overflow/util";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { useIsFirstRender } from "./useIsFirstRender";
 import { ISheshaApplicationInstance } from "@/providers/sheshaApplication/application";
 import { getDisabledAndReadOnly, IDisabledAndReadOnly } from "@/components/formDesigner/formComponent/formComponentApi";
@@ -49,14 +49,14 @@ type MayHaveEditMode<T> = T & {
 export const useTouchableProxy = <T>(accessors: ProxyPropertiesAccessors<T>, additionalData?: object): TouchableProxy<T> => {
   const [proxy] = useState<TouchableProxy<T>>(() => {
     const result = makeTouchableProxy<T>(accessors);
-    if (additionalData)
+    if (isDefined(additionalData))
       result.setAdditionalData(additionalData);
     return result;
   });
   const isFirstRender = useIsFirstRender();
   if (!isFirstRender) {
     proxy.refreshAccessors(accessors);
-    if (additionalData)
+    if (isDefined(additionalData))
       proxy.setAdditionalData(additionalData);
 
     proxy.checkChanged();
@@ -82,7 +82,7 @@ export const unwrapModel = <T extends object = object>(
       editMode: hasEditMode ? (model as MayHaveEditMode<T>).editMode : undefined, // add editMode property if not exists (with undefined value)
     };
 
-  const actualModel: UnwrapCodeEvaluators<T> = executor
+  const actualModel: UnwrapCodeEvaluators<T> = isDefined(executor)
     ? executor(preparedData, contextProxy)
     : getActualModel<T>('', preparedData, contextProxy, parentDisabledAndReadOnly, propertyFilter, undefined, (m) => {
       const newModel = m as object;
@@ -173,7 +173,7 @@ export function useCalculatedModel<T extends IConfigurableFormComponent = IConfi
   const modelChanged = !isEqual(prevModel.current, model);
   const useCalculatedModelChanged = !isEqual(useCalculatedModelRef.current, useCalculatedModel);
   if (contextProxyRef.changed || modelChanged || useCalculatedModelChanged) {
-    calculatedModelRef.current = calculateModel
+    calculatedModelRef.current = isDefined(calculateModel)
       ? calculateModel(model, allData, useCalculatedModel)
       : useCalculatedModel;
   }
@@ -269,7 +269,7 @@ export const useBackgroundStoredFile = (model: IBackgroundValue | undefined, app
 
   useDeepCompareEffect(() => {
     if (storedFileType === 'storedFile') {
-      if (storedFileId) {
+      if (isNotNullOrWhiteSpace(storedFileId)) {
         fetch(`${app.backendUrl}/api/StoredFile/Download?id=${storedFileId}`,
           { headers: { ...app.httpHeaders, "Content-Type": "application/octet-stream" } })
           .then((response) => {
@@ -277,7 +277,7 @@ export const useBackgroundStoredFile = (model: IBackgroundValue | undefined, app
           })
           .then((blob) => {
             // Revoke previous object URL to prevent memory leak
-            if (objectUrlRef.current) {
+            if (isNotNullOrWhiteSpace(objectUrlRef.current)) {
               URL.revokeObjectURL(objectUrlRef.current);
               objectUrlRef.current = null;
             }
@@ -291,7 +291,7 @@ export const useBackgroundStoredFile = (model: IBackgroundValue | undefined, app
     }
     // Cleanup on unmount
     return () => {
-      if (objectUrlRef.current) {
+      if (isNotNullOrWhiteSpace(objectUrlRef.current)) {
         URL.revokeObjectURL(objectUrlRef.current);
         objectUrlRef.current = null;
       }
@@ -307,7 +307,7 @@ export const useFormComponentStyles = <TModel extends IStyleValue & Pick<IConfig
   model: TModel/* & IStyleValue & Omit<IConfigurableFormComponent, 'id' | 'type'>*/,
   options?: IUseFormComponentStylesOptions,
 ): IFormComponentStyles => {
-  const { useWrapperStyle = false } = options || {};
+  const { useWrapperStyle = false } = options ?? ({});
   // For container components, use wrapperStyle instead of style
   const styleSource = useWrapperStyle && !isNullOrWhiteSpace(model.wrapperStyle)
     ? model.wrapperStyle

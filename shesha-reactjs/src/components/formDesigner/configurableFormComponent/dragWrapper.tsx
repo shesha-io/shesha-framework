@@ -6,6 +6,7 @@ import { Tooltip } from 'antd';
 import { useFormDesigner, useFormDesignerSelectedComponentId, useFormDesignerIsDebug, useFormDesignerIsDragging } from '@/providers/formDesigner';
 import { FunctionOutlined } from '@ant-design/icons';
 import { isDefined } from '@/utils';
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ContainerFrame } from '../containers/containerFrame';
 import { getComponentDisplayName } from '../containers/containerName';
 
@@ -43,14 +44,14 @@ const DragWrapper: FC<PropsWithChildren<IDragWrapperProps>> = (props) => {
       <div>
         <strong>Type:</strong> {componentModel.type}
       </div>
-      {Boolean(componentModel.propertyName) && (
+      {isNotNullOrWhiteSpace(componentModel.propertyName) && (
         <div>
           <strong>Property name: </strong>
           {typeof (componentModel.propertyName) === 'string' ? componentModel.propertyName : ''}
           {typeof (componentModel.propertyName) === 'object' && <FunctionOutlined />}
         </div>
       )}
-      {Boolean(componentModel.componentName) && (
+      {isNotNullOrWhiteSpace(componentModel.componentName) && (
         <div><strong>Component name: </strong>{componentModel.componentName}</div>
       )}
     </div>

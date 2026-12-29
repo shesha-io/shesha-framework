@@ -7,7 +7,7 @@ import { useStyles } from './styles/index.style';
 import { CreateNoteArgs, DeleteNoteArgs, NoteModel, UpdateNoteArgs } from '@/providers/notes/models';
 import { NoteRenderer } from './noteRenderer';
 import { CharCounter } from './charCounter';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getNoteValidationError } from './utils';
 
 export interface INotesRendererBaseProps {
@@ -84,7 +84,7 @@ const NotesRendererBase: FC<INotesRendererBaseProps> = ({
   maxLength,
 }) => {
   // the backend returns notes oldest-first, and newly created ones are appended - render them newest-first
-  const orderedNotes = useMemo(() => notes ? [...notes].reverse() : EMPTY_NOTES, [notes]);
+  const orderedNotes = useMemo(() => isDefined(notes) ? [...notes].reverse() : EMPTY_NOTES, [notes]);
 
   const [newComment, setNewComment] = useState('');
   const [charCount, setCharCount] = useState(0);
@@ -93,12 +93,12 @@ const NotesRendererBase: FC<INotesRendererBaseProps> = ({
   const { styles } = useStyles();
 
   useEffect(() => {
-    if (!isPostingNotes && newComment) {
+    if (!(isPostingNotes === true) && newComment) {
       setNewComment('');
       setCharCount(0);
       setValidationError('');
 
-      if (textRef.current) {
+      if (isDefined(textRef.current)) {
         textRef.current.focus();
       }
     }
@@ -146,7 +146,7 @@ const NotesRendererBase: FC<INotesRendererBaseProps> = ({
               onChange={({ target: { value } }) => handleTextChange(value)}
               disabled={inputDisabled || (isPostingNotes ?? false)}
               onPressEnter={handleSaveNotes}
-              autoSize={autoSize ? { minRows: 2 } : false}
+              autoSize={autoSize === true ? { minRows: 2 } : false}
               maxLength={maxLength}
               showCount={false} // We'll implement our own counter
             />

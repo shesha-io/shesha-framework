@@ -28,7 +28,7 @@ import { StandaloneTable } from './standaloneTable';
 import { isPropertiesArray } from '@/interfaces/metadata';
 import { ColumnsItemProps } from '@/providers/datatableColumnsConfigurator/models';
 import { BackendRepositoryType } from '@/providers/dataTable/repository/backendRepository';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 
 type TableWrapperProps = ITableComponentProps & { columnsMismatch?: boolean };
@@ -71,7 +71,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     () => (isDesignMode
       ? normalizedConfiguredColumns
       : normalizedConfiguredColumns
-        .filter(({ permissions }) => anyOfPermissionsGranted(permissions || []))
+        .filter(({ permissions }) => anyOfPermissionsGranted(permissions ?? ([])))
         .filter(visibilityFilter)),
     [normalizedConfiguredColumns, isDesignMode, anyOfPermissionsGranted, visibilityFilter],
   );
@@ -83,7 +83,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     () => permissibleColumns.filter((permissibleColumn) => {
       if (permissibleColumn.columnType !== 'data') return false;
       const candidate = getDataColumnAccessor(permissibleColumn);
-      return candidate && metadataPropertyNameSet.has(candidate);
+      return isNotNullOrWhiteSpace(candidate) && metadataPropertyNameSet.has(candidate);
     }),
     [permissibleColumns, metadataPropertyNameSet],
   );
@@ -98,12 +98,12 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
   const shadowStyles = useMemo(() => getShadowStyle(props.shadow), [props.shadow]);
 
   const finalBoxShadow = useMemo(() => {
-    return props.shadow ? shadowStyles.boxShadow : props.boxShadow;
+    return isDefined(props.shadow) ? shadowStyles.boxShadow : props.boxShadow;
   }, [props.shadow, shadowStyles.boxShadow, props.boxShadow]);
 
   const effectiveRowHeight = useMemo(() => {
     const converted = convertRowDimensionsToHeight(props.rowDimensions?.height);
-    return converted || props.rowHeight;
+    return undefinedIfEmpty(converted) ?? (props.rowHeight);
   }, [props.rowDimensions, props.rowHeight]);
 
   const effectiveRowPadding = useMemo(() => {
@@ -118,12 +118,12 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     // Fall back to deprecated rowStylingBox for backward compatibility
     const convertedFromBox = convertRowStylingBoxToPadding(props.rowStylingBox);
 
-    return convertedFromFields || convertedFromBox || props.rowPadding;
+    return undefinedIfEmpty(convertedFromFields) ?? undefinedIfEmpty(convertedFromBox) ?? (props.rowPadding);
   }, [props.rowPaddingTop, props.rowPaddingRight, props.rowPaddingBottom, props.rowPaddingLeft, props.rowStylingBox, props.rowPadding]);
 
   const effectiveRowBorder = useMemo(() => {
     const converted = convertRowBorderStyleToBorder(props.rowBorderStyle);
-    return converted || props.rowBorder;
+    return undefinedIfEmpty(converted) ?? (props.rowBorder);
   }, [props.rowBorderStyle, props.rowBorder]);
 
   // Compute effective header font values with backward compatibility
@@ -132,7 +132,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
   }, [props.headerFont?.type, props.headerFontFamily]);
 
   const effectiveHeaderFontSize = useMemo(() => {
-    return props.headerFont?.size ? `${props.headerFont.size}px` : props.headerFontSize;
+    return isNotEmpty(props.headerFont?.size) ? `${props.headerFont.size}px` : props.headerFontSize;
   }, [props.headerFont?.size, props.headerFontSize]);
 
   const effectiveHeaderFontWeight = useMemo(() => {
@@ -159,7 +159,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     let isCancelled = false;
 
     const fetchStoredFileUrl = async (): Promise<void> => {
-      if (isDefined(props.background) && props.background.type === 'storedFile' && props.background.storedFile?.id) {
+      if (isDefined(props.background) && props.background.type === 'storedFile' && isNotNullOrWhiteSpace(props.background.storedFile?.id)) {
         try {
           const url = await getBackgroundImageUrl(props.background, backendUrl, httpHeaders);
           if (!isCancelled) {
@@ -195,21 +195,21 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     const parts: string[] = [];
 
     // Add image or color
-    if (bgStyles.backgroundImage) {
+    if (isDefined(bgStyles.backgroundImage)) {
       parts.push(bgStyles.backgroundImage);
-    } else if (bgStyles.backgroundColor) {
+    } else if (isDefined(bgStyles.backgroundColor)) {
       return bgStyles.backgroundColor; // Color doesn't need size/position
     }
 
     // Add position if present
-    if (bgStyles.backgroundPosition) {
+    if (isDefined(bgStyles.backgroundPosition)) {
       parts.push(String(bgStyles.backgroundPosition));
     }
 
     // Add size if present (must come after position with / separator)
-    if (bgStyles.backgroundSize) {
+    if (isDefined(bgStyles.backgroundSize)) {
       // If position exists, add size with / separator, otherwise add it separately
-      if (bgStyles.backgroundPosition) {
+      if (isDefined(bgStyles.backgroundPosition)) {
         parts[parts.length - 1] = `${parts[parts.length - 1]} / ${String(bgStyles.backgroundSize)}`;
       } else {
         parts.push(`/ ${String(bgStyles.backgroundSize)}`);
@@ -217,7 +217,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     }
 
     // Add repeat if present
-    if (bgStyles.backgroundRepeat) {
+    if (isDefined(bgStyles.backgroundRepeat)) {
       parts.push(String(bgStyles.backgroundRepeat));
     }
 
@@ -230,7 +230,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     fontWeight: allStyles.fontStyles.fontWeight ?? props.font?.weight,
     textAlign: allStyles.fontStyles.textAlign ?? props.font?.align,
     color: allStyles.fontStyles.color ?? props.font?.color,
-    fontSize: allStyles.fontStyles.fontSize
+    fontSize: isDefined(allStyles.fontStyles.fontSize)
       ? parseInt(allStyles.fontStyles.fontSize as string, 10)
       : props.font?.size,
     striped: props.striped ?? false,
@@ -243,7 +243,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
 
   const finalStyle = useMemo(() => {
     let baseStyle;
-    if (!props.enableStyleOnReadonly && props.readOnly) {
+    if (!(props.enableStyleOnReadonly === true) && props.readOnly === true) {
       baseStyle = {
         ...allStyles.fontStyles,
         ...allStyles.dimensionsStyles,
@@ -294,7 +294,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     } = baseStyle;
 
     // Only remove border properties if props.border is set
-    if (props.border) {
+    if (isDefined(props.border)) {
       return styleWithoutBorderAndBackground;
     }
 
@@ -374,7 +374,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     let cancelled = false;
 
     // Only attempt auto-config if we have empty configuredColumns and haven't tried yet
-    if (hasAutoConfiguredRef.current || !isDesignMode || !formDesigner || !isEntitySource) {
+    if (hasAutoConfiguredRef.current || !isDesignMode || !isDefined(formDesigner) || !isEntitySource) {
       return () => {
         cancelled = true;
       };
@@ -552,9 +552,9 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
             rowShadow={props.rowShadow}
             rowDividers={props.rowDividers}
             bodyFontFamily={allStyles.fontStyles.fontFamily ?? withFontFallback(props.font?.type)}
-            bodyFontSize={allStyles.fontStyles.fontSize
+            bodyFontSize={isDefined(allStyles.fontStyles.fontSize)
               ? (allStyles.fontStyles.fontSize as string)
-              : (props.font?.size ? `${props.font.size}px` : undefined)}
+              : (isNotEmpty(props.font?.size) ? `${props.font.size}px` : undefined)}
             bodyFontWeight={allStyles.fontStyles.fontWeight ?? props.font?.weight as string}
             bodyFontColor={allStyles.fontStyles.color ?? props.font?.color as string}
             actionIconSize={props.actionIconSize}

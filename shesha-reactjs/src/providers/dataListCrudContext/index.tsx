@@ -185,10 +185,10 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
       ) as TValue;
       // send data of stored files
       const delayedUpdate = typeof getDelayedUpdate === 'function' ? getDelayedUpdate() : undefined;
-      if (delayedUpdate)
+      if (isDefined(delayedUpdate))
         addDelayedUpdateProperty(postData, delayedUpdate);
 
-      const finalData = onSave
+      const finalData = isDefined(onSave)
         ? await onSave(postData)
         : postData;
       await processor(finalData);
@@ -201,7 +201,7 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
   };
 
   const performUpdate = (): Promise<void> => {
-    if (!updater) return Promise.reject('CrudProvider: `updater` property is not specified');
+    if (!isDefined(updater)) return Promise.reject('CrudProvider: `updater` property is not specified');
 
     return performSave(updater, 'Update');
   };
@@ -217,13 +217,13 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
   );
 
   const performCreate = (): Promise<void> => {
-    if (!creater) return Promise.reject('CrudProvider: `creater` property is not specified');
+    if (!isDefined(creater)) return Promise.reject('CrudProvider: `creater` property is not specified');
 
     return performSave(creater, 'Create');
   };
 
   const performDelete = async (): Promise<void> => {
-    if (!deleter) throw 'CrudProvider: `deleter` property is not specified';
+    if (!isDefined(deleter)) throw 'CrudProvider: `deleter` property is not specified';
 
     dispatch(deleteStartedAction());
 
@@ -237,13 +237,13 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
   };
 
   const reset = async (): Promise<void> => {
-    if (!form) throw new Error('reset must be used within a ShaFormProvider');
+    if (!isDefined(form)) throw new Error('reset must be used within a ShaFormProvider');
     await form.resetFields();
     resetErrors();
   };
 
   const getFormData = (): object => {
-    if (!form) throw new Error('reset must be used within a ShaFormProvider');
+    if (!isDefined(form)) throw new Error('reset must be used within a ShaFormProvider');
     return form.getFieldsValue();
   };
   const getInitialData = (): object | undefined => {
@@ -266,7 +266,7 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
 
     if (!state.autoSave || state.mode !== 'update') return;
 
-    if (!form) throw new Error("form is not defined");
+    if (!isDefined(form)) throw new Error("form is not defined");
     if (!form.isFieldsTouched()) return;
 
     autoSaveEnqueued.current = true;
@@ -303,7 +303,7 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
       <Form<TValue>
         key={state.mode}
         component={false}
-        {... (form ? { form } : {})}
+        {... (isDefined(form) ? { form } : {})}
         onValuesChange={onValuesChangeInternal}
         {...antdFormSettings}
         layout={formLayout.layout}
@@ -312,7 +312,7 @@ const CrudProvider = <TValue extends object = object>(props: PropsWithChildren<I
         {...(formLayout.labelAlign !== undefined ? { labelAlign: formLayout.labelAlign } : {})}
         {...(formLayout.colon !== undefined ? { colon: formLayout.colon } : {})}
         labelWrap
-        initialValues={state.initialValues ? state.initialValues as Record<string, unknown> : {}}
+        initialValues={isDefined(state.initialValues) ? state.initialValues as Record<string, unknown> : {}}
       >
         <ParentProvider
           name={`CrudProvider-${id}`}

@@ -54,7 +54,7 @@ import { isPropertiesArray } from '@/interfaces/metadata';
 import { IBeforeRowReorderArguments, IAfterRowReorderArguments } from '@/designer-components/dataTable/tableContext/models';
 import { isNonEmptyArray, removeUndefinedProperties } from '@/utils/array';
 import { IDimensionsValue } from '@/designer-components/_settings/utils/index';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { getNestedPropertyValue } from '@/utils/dotnotation';
 
 interface IIndexTableOptions {
@@ -214,7 +214,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
 
   // Compute effective header font values with backward compatibility
   const effectiveHeaderFontFamily = withFontFallback(headerFont?.type ?? headerFontFamily);
-  const effectiveHeaderFontSize = headerFont?.size ? `${headerFont.size}px` : headerFontSize;
+  const effectiveHeaderFontSize = isNotEmpty(headerFont?.size) ? `${headerFont.size}px` : headerFontSize;
   const effectiveHeaderFontWeight = headerFont?.weight ?? headerFontWeight;
   const effectiveHeaderTextColor = headerFont?.color ?? headerTextColor;
   const effectiveHeaderTextAlign = headerFont?.align ?? headerTextAlign ?? textAlign;
@@ -246,7 +246,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   const { executeAction } = useConfigurableActionDispatcher();
 
   const handleRowSelect = useMemo(() => {
-    if (!onRowSelect?.actionName) return undefined;
+    if (!isNotNullOrWhiteSpace(onRowSelect?.actionName)) return undefined;
 
     return (row: ITableRowData, rowIndex: number) => {
       const currentSelectedRow = { index: rowIndex, row: row, id: row.id };
@@ -268,7 +268,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   useEffect(() => {
     // Only clear if mode actually changed
     if (previousMode !== undefined && previousMode !== mode) {
-      if (selectedRow && isDefined(clearSelectedRow)) {
+      if (isDefined(selectedRow) && isDefined(clearSelectedRow)) {
         clearSelectedRow();
       }
       if (isNonEmptyArray(selectedIds) && isDefined(changeSelectedIds)) {
@@ -278,7 +278,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   }, [mode, previousMode, selectedRow, selectedIds, setSelectedRow, changeSelectedIds, clearSelectedRow]);
 
   const onSelectRowLocal = (index: number, row: ITableRowData): void => {
-    if (onSelectRow) {
+    if (isDefined(onSelectRow)) {
       onSelectRow(index, row);
     }
 
@@ -287,7 +287,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     if (rowId !== currentId) {
       setSelectedRow(index, row);
       // in multiple mode the selectedIds effect owns row-select dispatch
-      if (handleRowSelect && mode !== 'multiple') {
+      if (isDefined(handleRowSelect) && mode !== 'multiple') {
         handleRowSelect(row, index);
       }
     } else {
@@ -308,7 +308,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   }, [mode, onSelectedIdsChanged, previousIds?.length, selectedIds]);
 
   useEffect(() => {
-    if (!isFetchingTableData && tableData.length && onFetchDataSuccess) {
+    if (!isFetchingTableData && tableData.length && isDefined(onFetchDataSuccess)) {
       onFetchDataSuccess();
     }
   }, [isFetchingTableData, onFetchDataSuccess, tableData.length]);
@@ -319,7 +319,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   const metadata = entityMetadata?.metadata;
 
   const handleRowDoubleClick = useMemo(() => {
-    if (!onRowDoubleClick?.actionName) return undefined;
+    if (!isNotNullOrWhiteSpace(onRowDoubleClick?.actionName)) return undefined;
 
     return (row: ITableRowData, rowIndex?: number) => {
       const currentSelectedRow = { index: rowIndex, row: row, id: row.id };
@@ -337,7 +337,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   }, [onRowDoubleClick, appContext, executeAction]);
 
   const handleSelectionChange = useMemo(() => {
-    if (!onSelectionChange?.actionName) return undefined;
+    if (!isNotNullOrWhiteSpace(onSelectionChange?.actionName)) return undefined;
 
     return (selectedIds: string[]) => {
       const evaluationContext = { ...appContext, selectedIds };
@@ -354,12 +354,12 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   }, [onSelectionChange, appContext, executeAction]);
 
   const combinedDblClickHandler = useCallback((rowData: ITableRowData, rowIndex?: number) => {
-    if (dblClickHandler) {
+    if (isDefined(dblClickHandler)) {
       if (typeof dblClickHandler === 'function') {
         dblClickHandler(rowData, rowIndex);
       }
     }
-    if (handleRowDoubleClick) {
+    if (isDefined(handleRowDoubleClick)) {
       handleRowDoubleClick(rowData, rowIndex);
     }
   }, [dblClickHandler, handleRowDoubleClick]);
@@ -377,14 +377,14 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     if (!hasChanged) return;
 
     // row select fires only for rows that transitioned to selected, never on deselect
-    if (handleRowSelect) {
+    if (isDefined(handleRowSelect)) {
       const addedIds = currentIds.filter((id) => !previousIds.includes(id));
       tableData.forEach((row, rowIndex) => {
         if (typeof row.id === 'string' && addedIds.includes(row.id)) handleRowSelect(row, rowIndex);
       });
     }
 
-    if (handleSelectionChange) {
+    if (isDefined(handleSelectionChange)) {
       handleSelectionChange(currentIds);
     }
   }, [selectedIds, handleSelectionChange, handleRowSelect, previousIds, tableData]);
@@ -451,7 +451,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
 
   // Check if there's a crud operations column - if so, disable row selection
   const hasCrudOperationsColumn = useMemo(() => {
-    return columns.filter((c) => !!c.show).some((c) => c.columnType === 'crud-operations');
+    return columns.filter((c) => !!(c.show === true)).some((c) => c.columnType === 'crud-operations');
   }, [columns]);
 
   const preparedColumns = useMemo<Column<ITableRowData>[]>(() => {
@@ -471,11 +471,11 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
         return column;
       })
       .filter((column) => {
-        return column.show && !(column.columnType === 'crud-operations' && !crudOptions.enabled);
+        return column.show === true && !(column.columnType === 'crud-operations' && !crudOptions.enabled);
       })
       .map<Column<ITableRowData>>((columnItem) => {
         const strictWidth =
-          columnItem.minWidth && columnItem.maxWidth && columnItem.minWidth === columnItem.maxWidth
+          isNotEmpty(columnItem.minWidth) && isNotEmpty(columnItem.maxWidth) && columnItem.minWidth === columnItem.maxWidth
             ? columnItem.minWidth
             : undefined;
         // fall back to the configured minWidth so it acts as the initial width instead of losing to the 150px default
@@ -496,7 +496,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
           disableResizing: Boolean(strictWidth),
           Cell: cellRenderer,
           // custom props
-          resizable: !strictWidth,
+          resizable: !isNotEmpty(strictWidth),
           originalConfig: columnItem,
           cellStyleAccessor: cellStyleAccessor,
         };
@@ -511,7 +511,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     sortMode === 'standard' ? userSorting?.map<SortingRule<string>>((c) => ({ id: c.id, desc: c.desc })) : undefined;
 
   const performOnRowSaveSuccess = useCallback<OnSaveSuccessHandler>((data) => {
-    if (!onRowSaveSuccess)
+    if (!isDefined(onRowSaveSuccess))
       return;
 
     const evaluationContext = { ...appContext, data };
@@ -567,7 +567,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
   }, [store, performOnRowSave, customCreateUrl, performOnRowSaveSuccess]);
 
   const performOnRowDeleteSuccessAction = useCallback<OnSaveSuccessHandler>((data) => {
-    if (!onRowDeleteSuccessAction)
+    if (!isDefined(onRowDeleteSuccessAction))
       return;
     const evaluationContext = { ...appContext, data };
     try {
@@ -609,13 +609,13 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
       if (isDataColumn(col) && !isNullOrWhiteSpace(col.columnId)) {
         const customComponent = componentAccessor(col);
         if (
-          customComponent &&
+          isDefined(customComponent) &&
           customComponent.type !== standardCellComponentTypes.notEditable &&
           customComponent.type !== standardCellComponentTypes.defaultDisplay
         ) {
           // component found
           const component = toolboxComponents[customComponent.type];
-          if (!component) {
+          if (!isDefined(component)) {
             console.error(`Datatable: component '${customComponent.type}' not found - skipped`);
             return;
           }
@@ -631,7 +631,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
             hideLabel: true,
           };
 
-          if (component.linkToModelMetadata && propertyMeta) {
+          if (isDefined(component.linkToModelMetadata) && isDefined(propertyMeta)) {
             model = component.linkToModelMetadata(model, propertyMeta);
           }
 
@@ -688,7 +688,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
       groupLevels.forEach((g, index) => {
         const groupValue = getNestedPropertyValue(row["original"], g.propertyName);
 
-        if (!g.currentGroup || !isEqual(g.currentGroup.value, groupValue) || differenceFound) {
+        if (!isDefined(g.currentGroup) || !isEqual(g.currentGroup.value, groupValue) || differenceFound) {
           g.currentGroup = {
             index: index,
             value: groupValue,
@@ -755,7 +755,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
 
     if (isNullOrWhiteSpace(strictSortBy))
       throw new Error('Strict sort by is not defined. Please check if strict sorting is configured correctly.');
-    const supported = repository.supportsReordering && repository.supportsReordering({ sortMode, strictSortBy });
+    const supported = isDefined(repository.supportsReordering) ? (repository.supportsReordering({ sortMode, strictSortBy })) : repository.supportsReordering;
     if (supported !== true)
       throw new Error(typeof supported === 'string' ? supported : 'Reordering is not supported');
 
@@ -779,7 +779,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     const movedRow = oldData[oldIdx];
 
     // Execute onBeforeRowReorder event (if configured)
-    if (onBeforeRowReorder) {
+    if (isDefined(onBeforeRowReorder)) {
       await new Promise<void>((resolve, reject) => {
         const beforeArgs: IBeforeRowReorderArguments = {
           oldIndex: oldIdx,
@@ -820,7 +820,7 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
       const apiResponse = await repository.reorder(reorderPayload);
 
       // Execute onAfterRowReorder event (if configured)
-      if (onAfterRowReorder) {
+      if (isDefined(onAfterRowReorder)) {
         try {
           const afterArgs: IAfterRowReorderArguments = {
             oldIndex: oldIdx,
@@ -906,17 +906,17 @@ export const DataTable: FC<Partial<IIndexTableProps>> = ({
     noDataText: noDataText,
     noDataSecondaryText: noDataSecondaryText,
     noDataIcon,
-    allowReordering: allowReordering && reorderingAvailable,
+    allowReordering: allowReordering === true ? (reorderingAvailable) : allowReordering,
     onRowsReordered: handleRowsReordered,
 
-    onRowsRendering: grouping && grouping.length > 0 && groupingAvailable ? onRowsRenderingWithGrouping : undefined,
+    onRowsRendering: isDefined(grouping) && grouping.length > 0 && groupingAvailable ? onRowsRenderingWithGrouping : undefined,
     onResizedChange: onResizedChange,
 
     showExpandedView,
 
     rowBackgroundColor,
     rowAlternateBackgroundColor,
-    rowHoverBackgroundColor: hoverHighlight ? (rowHoverBackgroundColor || '') : undefined,
+    rowHoverBackgroundColor: hoverHighlight === true ? (undefinedIfEmpty(rowHoverBackgroundColor) ?? ('')) : undefined,
     rowSelectedBackgroundColor,
     border,
     striped,

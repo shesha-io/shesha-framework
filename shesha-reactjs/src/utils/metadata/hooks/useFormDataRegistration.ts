@@ -5,7 +5,7 @@ import { isEntityMetadata } from "@/interfaces/metadata";
 import { useFormPersisterIfAvailable } from "@/providers/formPersisterProvider";
 import { TypesImporter } from "../typesImporter";
 import { MetadataBuilderAction } from "../metadataBuilder";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export const useFormDataRegistration = (): MetadataBuilderAction => {
   const meta = useMetadataOrUndefined();
@@ -20,10 +20,10 @@ export const useFormDataRegistration = (): MetadataBuilderAction => {
   }, [formProps]);
 
   const action = useCallback<MetadataBuilderAction>((metaBuilder, name = "data") => {
-    if (formId) {
+    if (isDefined(formId)) {
       // add form model definition
       metaBuilder.addCustom(name, "Form values", ({ typeDefinitionBuilder }) => {
-        const baseTypeGetter = formMetadata && isEntityMetadata(formMetadata) && !isNullOrWhiteSpace(formMetadata.entityModule)
+        const baseTypeGetter = isDefined(formMetadata) && isEntityMetadata(formMetadata) && !isNullOrWhiteSpace(formMetadata.entityModule)
           ? getMetadata({ dataType: DataTypes.entityReference, modelType: { name: formMetadata.entityType, module: formMetadata.entityModule } })
             .then((meta) => {
               return isDefined(meta) && isEntityMetadata(meta) && !isNullOrWhiteSpace(meta.entityModule)
@@ -36,7 +36,7 @@ export const useFormDataRegistration = (): MetadataBuilderAction => {
           const commentBlock = `/**
   * Model of the ${formId.module}/${formId.name} form
   */`;
-          const modelDefinition = response && !isNullOrWhiteSpace(response.filePath)
+          const modelDefinition = isDefined(response) && !isNullOrWhiteSpace(response.filePath)
             ? `
   import { ${response.typeName} } from '${TypesImporter.cleanupFileNameForImport(response.filePath)}';
   import { IDelayedUpdateGroup } from '../../../apis/form.ts';

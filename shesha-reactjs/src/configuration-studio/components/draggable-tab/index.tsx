@@ -2,6 +2,8 @@ import React, { useRef, useEffect, FC } from 'react';
 import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
 
+import { isDefined } from '@/utils/nullables';
+
 export type TabsDragState = {
   isDragging: boolean;
   sourceIndex: number | null;
@@ -45,7 +47,7 @@ export const DraggableTabWithGapPlaceholder: FC<DraggableTabWithGapPlaceholderPr
 
   useEffect(() => {
     const element = tabRef.current;
-    if (!element) return undefined;
+    if (!isDefined(element)) return undefined;
 
     return combine(
       draggable({

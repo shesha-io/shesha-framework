@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { IChartData } from '../model';
 import { aggregateValues, getPredictableColor, getPredictableColorPolarArea, getPropertyValue, stringifyValues } from '../utils';
 import { isEntityTypeIdentifier } from '@/providers/metadataDispatcher/entities/utils';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { IDataSet } from '@/providers/chartData/context';
 import { isNonEmptyArray } from '@/utils/array';
 
@@ -62,7 +62,7 @@ export const useGeneratedTitle = (): string => {
   return !isNullOrWhiteSpace(title)
     ? title
     : dataMode === 'entityType'
-      ? `${entityClassName}: ${xProperty} vs ${yProperty} (${aggregationMethod})${groupingProperty && simpleOrPivot === 'pivot' ? `, grouped by ${groupingProperty}` : ''}`
+      ? `${entityClassName}: ${xProperty} vs ${yProperty} (${aggregationMethod})${isNotNullOrWhiteSpace(groupingProperty) && simpleOrPivot === 'pivot' ? `, grouped by ${groupingProperty}` : ''}`
       : '';
 };
 
@@ -96,7 +96,7 @@ export const useProcessedChartData = (): IChartData => {
     : [];
   let datasets: IDataSet[] = [];
 
-  if (simpleOrPivot === 'simple' || !groupingProperty) {
+  if (simpleOrPivot === 'simple' || !isNotNullOrWhiteSpace(groupingProperty)) {
     // Generate different colors for each data point based on the label
     const colors = labels.map((label) => {
       const labelStr = typeof label === 'string' ? label : label + '';
@@ -118,7 +118,7 @@ export const useProcessedChartData = (): IChartData => {
             : 0;
         }),
         fill: false,
-        borderColor: strokeColor || '#fff',
+        borderColor: undefinedIfEmpty(strokeColor) ?? ('#fff'),
         backgroundColor: isNonEmptyArray(colors) ? colors : undefined,
         pointRadius: 5,
         borderWidth: typeof strokeWidth === 'number' ? strokeWidth : 0,
@@ -139,7 +139,7 @@ export const useProcessedChartData = (): IChartData => {
       let colors: string[] = [];
       const legendDisplayValue = legend;
       return {
-        label: legendDisplayValue ? String(legendDisplayValue) : "null",
+        label: isDefined(legendDisplayValue) ? String(legendDisplayValue) : "null",
         data: labels.map((label) => {
           const matchingItems = memoData.filter((item) => {
             return !isNullOrWhiteSpace(axisProperty) && getPropertyValue(item, axisProperty) === label && getPropertyValue(item, groupingProperty) === legend;
@@ -196,9 +196,9 @@ export const useChartURLData = (): IChartData => {
     datasets: (urlTypeData?.datasets ?? []).map((dataset) => ({
       ...dataset,
       backgroundColor: isNonEmptyArray(generatedColors) ? generatedColors : dataset.backgroundColor,
-      borderColor: strokeColor || 'black',
+      borderColor: undefinedIfEmpty(strokeColor) ?? ('black'),
       borderWidth: typeof strokeWidth === 'number' && strokeWidth > 1 ? strokeWidth : 1,
-      strokeColor: strokeColor || 'black',
+      strokeColor: undefinedIfEmpty(strokeColor) ?? ('black'),
       tension: typeof tension === 'number' ? tension : 0.0,
     })),
   };

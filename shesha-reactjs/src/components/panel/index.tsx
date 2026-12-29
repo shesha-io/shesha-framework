@@ -7,6 +7,7 @@ import { IStyleValue } from "@/providers/form/models";
 import { useStyles } from './styles/styles';
 import { isDefined } from '@/utils';
 
+
 export interface ICollapseRef { collapsed: boolean; setCollapsed: (collapsed: boolean) => void }
 
 export interface ICollapsiblePanelProps extends Omit<CollapseProps, 'onChange'>, Omit<IStyleValue, 'style'> {
@@ -69,7 +70,7 @@ export const CollapsiblePanel: FC<PropsWithChildren<Omit<ICollapsiblePanelProps,
   }, [onChange]);
 
   useEffect(() => {
-    if (!ref)
+    if (!isDefined(ref))
       return undefined;
     ref.current = { collapsed: keys.length === 0, setCollapsed: (val: boolean) => internalOnChange(val ? [] : ['1']) };
     return () => ref.current = undefined;

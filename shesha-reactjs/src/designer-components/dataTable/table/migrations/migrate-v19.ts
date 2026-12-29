@@ -3,6 +3,8 @@ import { arrayHasExactNDefined } from "@/utils/array";
 import { ITableComponentProps } from "../models";
 import { SettingsMigrationContext } from "@/interfaces";
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 /**
  * Migration v18 to v19: Consolidate padding configuration
  *
@@ -13,7 +15,7 @@ import { SettingsMigrationContext } from "@/interfaces";
  */
 export const migrateV18toV19 = (props: ITableComponentProps, _context: SettingsMigrationContext): ITableComponentProps => {
   // If cellPadding doesn't exist or rowStylingBox already exists, no migration needed
-  if (!props.cellPadding || props.rowStylingBox) {
+  if (!isNotNullOrWhiteSpace(props.cellPadding) || isDefined(props.rowStylingBox)) {
     return props;
   }
 

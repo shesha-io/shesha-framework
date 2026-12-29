@@ -6,7 +6,7 @@ import qs from "qs";
 import { useCallback } from "react";
 import useSWR, { SWRResponse } from "swr";
 import { flatNode2TreeNode } from "./tree-utils";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { extractAjaxResponse } from "@/interfaces/ajaxResponse";
 import { getFileNameFromResponse } from "@/utils/fetchers";
 import FileSaver from "file-saver";
@@ -127,7 +127,7 @@ const convertFlatTreeToExportTree = async (csEnvironment: IConfigurationStudioEn
 
       if (isDefined(node.parentId)) {
         const parent = treeNodeMap.get(node.parentId);
-        if (parent) {
+        if (isDefined(parent)) {
           parent.children ??= [];
           parent.children.push(currentNode);
         }

@@ -1,4 +1,4 @@
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import cleanDeep from "clean-deep";
 import { isPlainObject, mergeWith } from "lodash";
 import moment from "moment";
@@ -120,7 +120,7 @@ export const deepMergeValues = <TObject extends object = object, TSource extends
 ): TObject & TSource => {
   if (!isDefined(source)) return target as TObject & TSource;
   return mergeWith({ ...target }, source, (objValue: unknown, srcValue: unknown, key: string, obj: TObject | null) => {
-    if (action) {
+    if (isDefined(action)) {
       const result = action(objValue, srcValue, key, obj as Record<string, unknown>, source as Record<string, unknown>);
       if (result !== undefined) return result;
     }

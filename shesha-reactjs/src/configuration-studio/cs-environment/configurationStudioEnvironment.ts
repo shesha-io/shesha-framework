@@ -3,6 +3,8 @@ import { fetchFrontEndAppsMapAsync } from "../apis";
 import { getUnknownDocumentDefinition } from "../document-definitions/configurable-editor/genericDefinition";
 import { DocumentDefinition, DocumentDefinitions, FrontEndAppDto } from "../models";
 import { IConfigurationStudioEnvironment } from "./interfaces";
+import { isDefined } from '@/utils/nullables';
+
 interface ConfigurationStudioEnvironmentArguments {
   httpClient: HttpClientApi;
 }
@@ -20,7 +22,7 @@ export class ConfigurationStudioEnvironment implements IConfigurationStudioEnvir
   private _frontEndAppsPromise: Promise<Map<string, FrontEndAppDto>> | undefined = undefined;
 
   getFrontEndAppsMapAsync = (): Promise<Map<string, FrontEndAppDto>> => {
-    if (this._frontEndAppsPromise)
+    if (isDefined(this._frontEndAppsPromise))
       return this._frontEndAppsPromise;
 
     const promise = fetchFrontEndAppsMapAsync(this.httpClient);

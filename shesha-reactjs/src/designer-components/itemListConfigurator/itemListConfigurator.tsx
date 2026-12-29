@@ -6,6 +6,8 @@ import { DefaultListItem } from './defaultListItem';
 import { DefaultItemRenderer, ItemSettingsMarkupFactory, isDefaultItemRenderingProps } from './interfaces';
 import { ListEditorChildrenFn } from '@/components/listEditor';
 
+;
+
 export interface IItemListConfiguratorProps<TItem extends ListItemWithId> {
   readOnly: boolean;
   value: TItem[];
@@ -47,7 +49,7 @@ export const ItemListConfigurator = <TItem extends ListItemWithId>(props: IItemL
         const rendered = itemRenderer(itemProps);
         return isDefaultItemRenderingProps(rendered)
           ? <DefaultListItem item={rendered} />
-          : rendered;
+          : Boolean(rendered);
       }}
     </ListEditorWithPropertiesPanel>
   );

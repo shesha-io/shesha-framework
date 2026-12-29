@@ -77,7 +77,7 @@ const DynamicModalProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const closeModal = useCallback((id: string): void => {
     const instance = state.instances[id];
-    if (!instance) {
+    if (!isDefined(instance)) {
       console.warn(`Modal with id ${id} not found`);
       return;
     }
@@ -85,9 +85,9 @@ const DynamicModalProvider: FC<PropsWithChildren> = ({ children }) => {
     removeModal(instance.id);
 
     const { props, onClose } = instance;
-    if (props.onCancel) props.onCancel();
+    if (isDefined(props.onCancel)) props.onCancel();
     else
-      if (onClose) onClose(false);
+      if (isDefined(onClose)) onClose(false);
   }, [removeModal, state.instances]);
 
   const removeAllModals = useCallback((): void => {
@@ -186,7 +186,7 @@ const DynamicModalProvider: FC<PropsWithChildren> = ({ children }) => {
         return new Promise((resolve, reject) => {
           const latestInstance = getLatestInstance(state.instances, (inst) => inst.isVisible);
 
-          if (latestInstance) {
+          if (isDefined(latestInstance)) {
             removeModal(latestInstance.id);
             latestInstance.onClose?.(actionArgs.showDialogResult === 'true');
             resolve({});
@@ -243,7 +243,7 @@ function useDynamicModalsOrUndefined(): (IDynamicModalStateContext & IDynamicMod
   const state = useDynamicModalStateOrUndefined();
   const actions = useDynamicModalActionsOrUndefined();
 
-  if (!state || !actions) return undefined;
+  if (!isDefined(state) || !isDefined(actions)) return undefined;
 
   return { ...state, ...actions };
 }
@@ -321,7 +321,7 @@ function useModalApiWithFallback(): IModalApi {
 
   // Memoize the modal API to prevent unnecessary re-creations
   const modalApi = useMemo(() => {
-    if (!modals) {
+    if (!isDefined(modals)) {
       // Return fallback API with only static methods when provider is not available
       return createFallbackModalApi(antModalApi);
     }

@@ -15,6 +15,8 @@ import { getEntityTypeName, isEntityTypeIdEmpty } from '@/providers/metadataDisp
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 import { isNullOrWhiteSpace } from '@/utils';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface ITableContextInnerProps extends Omit<ITableContextComponentProps, 'disableRefresh'> {
   formMode: FormMode;
   disableRefresh: boolean;
@@ -32,7 +34,7 @@ const getInternalValidationStatus = (
   endpoint: ITableContextComponentProps['endpoint'],
   propertyName: ITableContextComponentProps['propertyName'],
 ): IModelValidation | undefined => {
-  const hasConfigError = !sourceType ||
+  const hasConfigError = !isNotNullOrWhiteSpace(sourceType) ||
     (sourceType === 'Entity' && isEntityTypeIdEmpty(entityType)) ||
     (sourceType === 'Url' && isNullOrWhiteSpace(endpoint)) ||
     (sourceType === 'Form' && isNullOrWhiteSpace(propertyName));
@@ -59,7 +61,7 @@ const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
 
   const hasChildComponents = isDesignerMode
     ? childComponentIds.length > 0
-    : (components && components.length > 0) || childComponentIds.length > 0;
+    : ((isDefined(components) ? (components.length > 0) : components) ?? false) || (childComponentIds.length > 0);
 
   // Get internal validation status for DataTableProvider (used for internal logic only)
   // Error display is handled by FormComponent wrapper via validateModel
@@ -102,7 +104,7 @@ const TableContextInner: FCUnwrapped<ITableContextInnerProps> = (props) => {
             strictSortBy={props.strictSortBy}
             strictSortOrder={props.strictSortOrder}
             standardSorting={props.standardSorting}
-            allowReordering={allowReordering ? evaluateYesNo(allowReordering, props.formMode) : false}
+            allowReordering={isNotNullOrWhiteSpace(allowReordering) ? evaluateYesNo(allowReordering, props.formMode) : false}
             permanentFilter={props.permanentFilter}
             permanentFilterReady={props.permanentFilterReady}
             disableRefresh={props.disableRefresh}

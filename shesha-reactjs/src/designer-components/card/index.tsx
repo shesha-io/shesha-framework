@@ -24,6 +24,7 @@ import { useEvents } from '@/components/formDesigner/components/eventsAndApiValu
 import { getComponentEvents } from '../_common/events';
 import { useMemo } from 'react';
 
+
 const CardComponent: IToolboxComponent<ICardComponentProps> = {
   themeGroup: 'layout',
   allowInherit: true,
@@ -63,13 +64,13 @@ const CardComponent: IToolboxComponent<ICardComponentProps> = {
           style={model.styleCss ?? EMPTY_STYLE}
           {...events}
         >
-          {model.content && (
+          {isDefined(model.content) ? ((
             <ComponentsContainer
               containerId={model.content.id}
               name={getContainerName(model, 'Body')}
               dynamicComponents={model.isDynamic === true ? model.content.components : []}
             />
-          )}
+          )) : model.content}
         </Card>
       </ParentProvider>
     );

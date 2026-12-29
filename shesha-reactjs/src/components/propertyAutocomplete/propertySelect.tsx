@@ -18,6 +18,8 @@ import { useQueryBuilder } from '@/providers';
 import { isNonEmptyArray } from '@/utils/array';
 import { DefaultOptionType } from 'antd/es/select';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type PropertyPredicate = (property: IPropertyItem) => boolean;
 
 export interface IPropertySelectProps {
@@ -45,7 +47,7 @@ interface IAutocompleteState {
 }
 
 const getFullPath = (path: string, prefix: string | null): string => {
-  return prefix ? `${prefix}.${camelcase(path)}` : camelcase(path);
+  return isNotNullOrWhiteSpace(prefix) ? `${prefix}.${camelcase(path)}` : camelcase(path);
 };
 
 export interface IHasPropertyType {
@@ -77,7 +79,7 @@ const propertyItem2option = (item: IPropertyItem, prefix: string, isSelectable: 
     const value = item.name;
     const label = (
       <div>
-        {item.description ? <Tooltip title={item.description}><BulbTwoTone twoToneColor="orange" style={{ cursor: 'help' }} /></Tooltip> : <BulbOutlined />}
+        {isNotNullOrWhiteSpace(item.description) ? <Tooltip title={item.description}><BulbTwoTone twoToneColor="orange" style={{ cursor: 'help' }} /></Tooltip> : <BulbOutlined />}
         {item.friendlyName}
       </div>
     );
@@ -97,7 +99,7 @@ const propertyItem2option = (item: IPropertyItem, prefix: string, isSelectable: 
     return {
       value: value,
       label: label,
-      disabled: isSelectable ? !isSelectable(item) : false,
+      disabled: isDefined(isSelectable) ? !isSelectable(item) : false,
     };
   }
 
@@ -109,7 +111,7 @@ const propertyItems2options = (properties: IPropertyItem[], prefix: string, isSe
 };
 
 const modelMetadata2Properties = (modelMetadata: IModelMetadata | undefined): IPropertyItem[] => {
-  if (!modelMetadata)
+  if (!isDefined(modelMetadata))
     return [];
 
   const properties = metadataHasNestedProperties(modelMetadata)
@@ -131,7 +133,7 @@ export const PropertySelect: FC<IPropertySelectProps> = ({ readOnly = false, isP
   const [state, setState] = useState<IAutocompleteState>({ options: propertyItems2options(initialProperties, "", isPropertySelectable), propertyItems: initialProperties, prefix: "" });
 
   const setProperties = (properties: IPropertyItem[], prefix: string): void => {
-    const filteredProperties = isPropertyVisible
+    const filteredProperties = isDefined(isPropertyVisible)
       ? properties.filter((p) => isPropertyVisible(p))
       : properties;
 
@@ -151,7 +153,7 @@ export const PropertySelect: FC<IPropertySelectProps> = ({ readOnly = false, isP
     if (isNonEmptyArray(state.propertyItems) && lastIdx > -1) {
       // Check specifications, specification name may contain namespace and it shouldn't be recognized as a container
       const spec = state.propertyItems.find((s) => isSpecification(s) && s.name === value);
-      if (spec)
+      if (isDefined(spec))
         return "";
     }
 
@@ -161,7 +163,7 @@ export const PropertySelect: FC<IPropertySelectProps> = ({ readOnly = false, isP
   }, [state.propertyItems]);
 
   const containerPath = useMemo(() => {
-    if (!props.value || Array.isArray(props.value))
+    if (!isNotNullOrWhiteSpace(props.value) || Array.isArray(props.value))
       return "";
 
     return getPrefixFromString(props.value);
@@ -193,8 +195,8 @@ export const PropertySelect: FC<IPropertySelectProps> = ({ readOnly = false, isP
   };
 
   const onSelect = (data: string): void => {
-    if (props.onChange) props.onChange(data);
-    if (props.onSelect) {
+    if (isDefined(props.onChange)) props.onChange(data);
+    if (isDefined(props.onSelect)) {
       const property = getPropertyItem(data);
       props.onSelect(data, property);
     }
@@ -215,7 +217,7 @@ export const PropertySelect: FC<IPropertySelectProps> = ({ readOnly = false, isP
 
     setState((s) => ({ propertyItems: state.propertyItems, options: filteredOptions, prefix: s.prefix }));
 
-    if (props.onChange)
+    if (isDefined(props.onChange))
       props.onChange(data);
   };
 
@@ -234,7 +236,7 @@ export const PropertySelect: FC<IPropertySelectProps> = ({ readOnly = false, isP
       disabled={readOnly}
       options={state.options}
       style={{ minWidth: "150px" }}
-      {...(props.dropdownStyle ? { styles: { popup: { root: props.dropdownStyle } } } : {})}
+      {...(isDefined(props.dropdownStyle) ? { styles: { popup: { root: props.dropdownStyle } } } : {})}
       popupMatchSelectWidth={false}
       allowClear
       onClear={onClear}

@@ -3,6 +3,8 @@ import { SettingsMigrationContext } from "@/interfaces";
 import { defaultStyles } from "../utils";
 import { DEFAULT_FONT_TYPE } from '@/designer-components/_settings/utils/font/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 export const migrateV24toV25 = (props: ITableComponentProps, _context: SettingsMigrationContext): ITableComponentProps => {
   const defaults = defaultStyles();
   const result = { ...props };
@@ -10,12 +12,12 @@ export const migrateV24toV25 = (props: ITableComponentProps, _context: SettingsM
   const devices = ['desktop', 'mobile', 'tablet'] as const;
 
   devices.forEach((device) => {
-    if (!result[device]) {
+    if (!isDefined(result[device])) {
       result[device] = {};
     }
 
     // Font defaults
-    if (result[device].font) {
+    if (isDefined(result[device].font)) {
       result[device].font = {
         type: result[device].font.type ?? defaults.font?.type,
         size: result[device].font.size ?? defaults.font?.size,
@@ -28,7 +30,7 @@ export const migrateV24toV25 = (props: ITableComponentProps, _context: SettingsM
     }
 
     // Dimensions defaults
-    if (result[device].dimensions) {
+    if (isDefined(result[device].dimensions)) {
       result[device].dimensions = {
         width: result[device].dimensions.width ?? defaults.dimensions?.width,
         height: result[device].dimensions.height ?? defaults.dimensions?.height,
@@ -42,7 +44,7 @@ export const migrateV24toV25 = (props: ITableComponentProps, _context: SettingsM
     }
 
     // Background defaults
-    if (result[device].background) {
+    if (isDefined(result[device].background)) {
       result[device].background = {
         type: result[device].background.type ?? defaults.background?.type,
         color: result[device].background.color ?? defaults.background?.color,
@@ -52,7 +54,7 @@ export const migrateV24toV25 = (props: ITableComponentProps, _context: SettingsM
     }
 
     // Shadow defaults
-    if (result[device].shadow) {
+    if (isDefined(result[device].shadow)) {
       result[device].shadow = {
         offsetX: result[device].shadow.offsetX ?? defaults.shadow?.offsetX,
         offsetY: result[device].shadow.offsetY ?? defaults.shadow?.offsetY,
@@ -66,7 +68,7 @@ export const migrateV24toV25 = (props: ITableComponentProps, _context: SettingsM
   });
 
   // Top-level header font defaults
-  if (!result.headerFont) {
+  if (!isDefined(result.headerFont)) {
     result.headerFont = {};
   }
   result.headerFont = {

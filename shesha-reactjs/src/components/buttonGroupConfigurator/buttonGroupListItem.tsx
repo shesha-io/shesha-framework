@@ -7,6 +7,8 @@ import { ButtonGroupItemsGroup } from './buttonGroupItemsGroup';
 import { ItemChangeDetails, NestedItemsRenderingArgs } from '@/components/listEditor';
 import { IToolboxComponent } from '@/interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IButtonGroupListItemProps {
   item: ButtonGroupItemProps;
   onChange: (newValue: ButtonGroupItemProps, changeDetails?: ItemChangeDetails) => void;
@@ -29,11 +31,11 @@ export const ButtonGroupListItem: FC<IButtonGroupListItemProps> = ({ item, onCha
         key={item.id}
         item={item}
         containerRendering={(args) => {
-          return nestedRenderer
-            ? nestedRenderer({
+          return isDefined(nestedRenderer)
+            ? Boolean(nestedRenderer({
               ...args,
               initNewItem: initNewItem,
-            })
+            }))
             : undefined;
         }}
       />

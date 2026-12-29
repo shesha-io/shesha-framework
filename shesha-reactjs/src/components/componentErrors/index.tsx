@@ -2,6 +2,8 @@ import { IModelValidation, ISheshaErrorTypes } from '@/utils/errors';
 import { FC } from 'react';
 import { ErrorIconPopover } from './errorIconPopover';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IComponentErrorProps {
   errors?: IModelValidation | undefined;
   type?: ISheshaErrorTypes | undefined;
@@ -14,7 +16,7 @@ const ComponentError: FC<IComponentErrorProps> = ({
   message,
 }) => {
   // Show error icon if there are validation errors
-  if (errors) {
+  if (isDefined(errors)) {
     return (
       <ErrorIconPopover
         mode="validation"
@@ -26,7 +28,7 @@ const ComponentError: FC<IComponentErrorProps> = ({
   }
 
   // Show error icon if there's an error message
-  if (message) {
+  if (isNotNullOrWhiteSpace(message)) {
     return (
       <ErrorIconPopover
         mode="message"

@@ -5,6 +5,8 @@ import { useStyles } from '../styles/styles';
 import classNames from 'classnames';
 import { useDeepCompareMemo } from '@/hooks';
 
+;
+
 export const ComponentsContainerDynamic: FC<IComponentsContainerProps> = (props) => {
   const {
     dynamicComponents = [],
@@ -24,7 +26,7 @@ export const ComponentsContainerDynamic: FC<IComponentsContainerProps> = (props)
       <ConfigurableFormComponent id={c.id} model={c} key={c.id} />
     ));
 
-    return typeof render === 'function' ? render(renderedComponents) : renderedComponents;
+    return typeof render === 'function' ? Boolean(render(renderedComponents)) : renderedComponents;
   }, [dynamicComponents]);
 
   return noDefaultStyling === true ? (

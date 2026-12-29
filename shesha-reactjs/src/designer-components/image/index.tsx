@@ -10,7 +10,7 @@ import { FileUploadProvider, IInputStyles } from '@/providers';
 import { evaluateString } from '@/providers/form/utils';
 import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { getFirstNonEmptyStringPropertyOrUndefined, removeUndefinedProps } from '@/utils/object';
 import { FileImageOutlined } from '@ant-design/icons';
 import { useTheme } from 'antd-style';
@@ -48,8 +48,8 @@ const ImageComponent: IToolboxComponent<IImageProps, ImageComponentCalculatedMod
   preserveDimensionsInDesigner: true,
   getWrapperStyle: () => ({ style: { dimensions: { width: 'auto' } } }),
   calculateModel: (model, allData) => ({
-    ownerId: model.ownerId ? evaluateString(model.ownerId, allData) : undefined,
-    dataId: allData.data ? (allData.data as { Id: string }).Id : undefined, // TODO: review and remove
+    ownerId: isNotNullOrWhiteSpace(model.ownerId) ? evaluateString(model.ownerId, allData) : undefined,
+    dataId: isDefined(allData.data) ? (allData.data as { Id: string }).Id : undefined, // TODO: review and remove
     formModelType: allData.form?.modelType,
   }),
   Factory: ({ model, calculatedModel }) => {
@@ -59,11 +59,11 @@ const ImageComponent: IToolboxComponent<IImageProps, ImageComponentCalculatedMod
       ...model.allStyles?.jsStyle,
       objectFit: model.objectFit,
       objectPosition: model.objectPosition,
-      filter: `${model.filter ? `${model.filter}(${model.filterIntensity || 0}${model.filter === 'blur' ? 'px' : model.filter === 'hue-rotate' ? 'deg' : '%'})` : 'none'}`,
-      borderWidth: model.borderSize || 0,
+      filter: `${isNotNullOrWhiteSpace(model.filter) ? `${model.filter}(${undefinedIfEmpty(model.filterIntensity) ?? (0)}${model.filter === 'blur' ? 'px' : model.filter === 'hue-rotate' ? 'deg' : '%'})` : 'none'}`,
+      borderWidth: undefinedIfEmpty(model.borderSize) ?? (0),
       borderRadius: model.borderRadius,
-      borderStyle: model.borderType || 'solid',
-      borderColor: model.borderColor || theme.colorBorder,
+      borderStyle: undefinedIfEmpty(model.borderType) ?? ('solid'),
+      borderColor: undefinedIfEmpty(model.borderColor) ?? (theme.colorBorder),
       opacity: model.opacity,
       ...model.allStyles?.dimensionsStyles,
       ...model.allStyles?.borderStyles,
@@ -80,7 +80,7 @@ const ImageComponent: IToolboxComponent<IImageProps, ImageComponentCalculatedMod
               ? value
               : undefined;
 
-          const readonly = model.readOnly || (model.dataSource === 'base64' && Boolean(model.base64));
+          const readonly = (model.readOnly ?? false) || ((model.dataSource === 'base64' && isNotNullOrWhiteSpace(model.base64)));
 
           const val = model.dataSource === 'storedFile'
             ? model.storedFileId ?? getFileIdFromValue(value)
@@ -104,7 +104,7 @@ const ImageComponent: IToolboxComponent<IImageProps, ImageComponentCalculatedMod
                 }}
                 ownerId={ownerId}
                 ownerType={ownerType}
-                propertyName={!model.context ? model.propertyName : undefined}
+                propertyName={!isNotNullOrWhiteSpace(model.context) ? model.propertyName : undefined}
               >
                 {child}
               </FileUploadProvider>

@@ -5,7 +5,7 @@ import NodeOrFuncRenderer from '@/components/nodeOrFuncRenderer';
 type IStringCellProps<D extends object, V = unknown> = IDataCellProps<D, V>;
 
 const StringCell = <D extends object, V = unknown>(props: IStringCellProps<D, V>): React.JSX.Element => {
-  return <NodeOrFuncRenderer>{props.value ? String(props.value) : undefined}</NodeOrFuncRenderer>;
+  return <NodeOrFuncRenderer>{Boolean(props.value) ? String(props.value) : undefined}</NodeOrFuncRenderer>;
 };
 
 export default StringCell;

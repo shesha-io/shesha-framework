@@ -12,7 +12,7 @@ import { IConfigurableActionDescriptor } from "@/interfaces/configurableAction";
 import { IGetConfigurableActionPayload } from "@/providers/configurableActionsDispatcher/contexts";
 import { IApplicationContext } from "../..";
 import { IConfigurationLoader } from "@/providers/configurationItemsLoader/configurationLoader";
-import { isNullOrWhiteSpace } from "@/utils/nullables";
+import { isNullOrWhiteSpace } from '@/utils/nullables';
 
 const URLS = {
   GET_ENTITIES: "/api/services/app/Entities/GetAll",
@@ -141,7 +141,7 @@ export class BatchFormsValidator {
         name: form.name,
         module: form.module.name,
       };
-      forms.push(transformItem ? transformItem(item) : item as FormProcessingItem);
+      forms.push(isDefined(transformItem) ? transformItem(item) : item as FormProcessingItem);
     });
     return forms;
   };

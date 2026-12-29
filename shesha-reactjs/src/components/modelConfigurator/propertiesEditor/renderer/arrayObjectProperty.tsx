@@ -11,6 +11,8 @@ import { ContainerRenderer } from './itemsContainer';
 import { MetadataSourceType } from '@/interfaces/metadata';
 import { isNonEmptyArray } from '@/utils/array';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IProps {
   index: number[];
   data: IModelItem;
@@ -31,29 +33,29 @@ const ArrayObjectProperty: FC<IProps> = (props) => {
       });
   };
 
-  const itemsType = props.data.properties?.find((p) => p.isItemsType);
+  const itemsType = props.data.properties?.find((p) => p.isItemsType === true);
 
   return (
     <PropertyWrapper {...props.data} index={props.index}>
       <DatabaseOutlined /><span> </span><JsonOutlined />
-      <span className={styles.shaToolbarItemName}>{props.data.name} {props.data.label && <>({props.data.label})</>}: <i>{'List of <object>'}</i></span>
-      {props.data.description && (
+      <span className={styles.shaToolbarItemName}>{props.data.name} {isNotEmpty(props.data.label) ? (<>({props.data.label})</>) : props.data.label}: <i>{'List of <object>'}</i></span>
+      {isNotEmpty(props.data.description) ? ((
         <Tooltip title={props.data.description}>
           <QuestionCircleOutlined className={styles.shaHelpIcon} />
         </Tooltip>
-      )}
+      )) : props.data.description}
       {
-        props.data.source === MetadataSourceType.UserDefined && !props.data.inheritedFromId &&
+        props.data.source === MetadataSourceType.UserDefined && !isNotNullOrWhiteSpace(props.data.inheritedFromId) &&
         <Button icon={<PlusOutlined color="red" />} onClick={onAddChildClick} size="small">Add child</Button>
       }
       <div className={styles.shaToolbarGroupContainer}>
         {props.containerRendering({
           index: props.index,
-          items: itemsType?.properties || [],
+          items: itemsType?.properties ?? ([]),
           parent: props.data,
           disableDrag: true,
           onChange: (newItems, changeDetails) => {
-            if (props.onChange)
+            if (isDefined(props.onChange))
               props.onChange({ ...props.data, properties: [...newItems] }, changeDetails);
           },
         })}

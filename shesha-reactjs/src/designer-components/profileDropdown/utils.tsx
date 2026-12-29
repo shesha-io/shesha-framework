@@ -7,7 +7,7 @@ import {
   isButtonItem,
 } from '@/providers/buttonGroupConfigurator/models';
 import { IFullAuditedEntity } from '@/publicJsApis/apis/entities';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty } from '@/utils/nullables';
 import { ItemType } from 'antd/es/menu/interface';
 import { Fragment } from 'react';
 
@@ -23,7 +23,7 @@ const filterVisibleItems = (
     }
 
     if (isGroup(item)) {
-      const filteredChildren = item.childItems
+      const filteredChildren = isDefined(item.childItems)
         ? filterVisibleItems(item.childItems, visibilityChecker)
         : undefined;
 
@@ -42,7 +42,7 @@ export const getMenuItem = (
   visibilityChecker?: ItemVisibilityFunc,
 ): ItemType[] => {
   // Filter items based on visibility if checker is provided
-  const visibleItems = visibilityChecker ? filterVisibleItems(items, visibilityChecker) : items;
+  const visibleItems = isDefined(visibilityChecker) ? filterVisibleItems(items, visibilityChecker) : items;
 
   return visibleItems.map((item) => {
     const { id, icon, label } = item;
@@ -53,10 +53,10 @@ export const getMenuItem = (
       key: id,
       label: (
         <Fragment>
-          {icon && <ShaIcon iconName={icon as IconType} />} {label}
+          {isNotEmpty(icon) ? (<ShaIcon iconName={icon as IconType} />) : icon} {label}
         </Fragment>
       ),
-      children: childItems ? getMenuItem(childItems, execute, visibilityChecker) : undefined,
+      children: isDefined(childItems) ? getMenuItem(childItems, execute, visibilityChecker) : undefined,
       onClick: () => isButtonItem(item) && isDefined(item.actionConfiguration) ? execute(item.actionConfiguration, dynamicItem) : undefined,
     };
   });

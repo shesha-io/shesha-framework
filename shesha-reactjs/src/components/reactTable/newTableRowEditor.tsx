@@ -39,7 +39,7 @@ const NewTableRowEditor = <TData extends ITableRowData = ITableRowData>(props: I
       >
         <div className="tr tr-body sha-new-row" {...headerGroupProps}>
           {columns
-            .filter((c) => c.isVisible)
+            .filter((c) => c.isVisible === true)
             .map((column, index) => {
               return <NewRowCell<TData> key={index} column={column} rowIndex={index} row={columns} parentFormId={parentFormId} />;
             })}

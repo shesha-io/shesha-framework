@@ -47,7 +47,7 @@ const SubForm: FC<ISubFormProps> = ({ readOnly, formSelectionMode }) => {
   const form = useForm();
 
   const validator = useValidator(false);
-  if (validator && !isNullOrWhiteSpace(id) && isDefined(allComponents))
+  if (isDefined(validator) && !isNullOrWhiteSpace(id) && isDefined(allComponents))
     validator.registerValidator({
       id,
       validate: () => {
@@ -60,7 +60,7 @@ const SubForm: FC<ISubFormProps> = ({ readOnly, formSelectionMode }) => {
                 properties.push([...propertyName.split('.'), ...component.propertyName.split('.')]);
             }
 
-          if (properties.length > 0 && form.form)
+          if (properties.length > 0 && isDefined(form.form))
             return form.form.validateFields(properties, { recursive: false })
               .then(() => {})
               .catch((e: ValidateErrorEntity) => {
@@ -89,7 +89,7 @@ const SubForm: FC<ISubFormProps> = ({ readOnly, formSelectionMode }) => {
 
   const persistedFormProps: IPersistedFormProps = { id, module, description, name };
 
-  if (isDefined(formSettings) && formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions || [])) {
+  if (isDefined(formSettings) && formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions ?? ([]))) {
     return (
       <Result
         status="403"

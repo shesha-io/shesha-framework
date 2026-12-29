@@ -3,6 +3,8 @@ import { createStyles } from '@/styles';
 import { CSSProperties } from 'react';
 import { withFontFallback } from '@/designer-components/_settings/utils/font/utils';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 type StylesArgs = {
   isCollapsed?: boolean;
   dimensionsStyles?: CSSProperties;
@@ -19,32 +21,31 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, { isCollapsed, di
       display: flex;
       flex-direction: column;
       transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      height: ${addPx(dimensionsStyles?.height) || '500px'};
-      min-height: ${addPx(dimensionsStyles?.minHeight) || '300px'};
-      max-height: ${addPx(dimensionsStyles?.maxHeight) || '500px'};
+      height: ${undefinedIfEmpty(addPx(dimensionsStyles?.height)) ?? ('500px')};
+      min-height: ${undefinedIfEmpty(addPx(dimensionsStyles?.minHeight)) ?? ('300px')};
+      max-height: ${undefinedIfEmpty(addPx(dimensionsStyles?.maxHeight)) ?? ('500px')};
 
-      min-width: ${isCollapsed ? '45px' : addPx(dimensionsStyles?.minWidth) || '300px'};
-      width: ${isCollapsed ? '45px' : addPx(dimensionsStyles?.width) || '300px'};
-      max-width: ${isCollapsed ? '45px' : addPx(dimensionsStyles?.maxWidth) || '500px'};
-     ${isCollapsed &&
-     `
+      min-width: ${isCollapsed === true ? '45px' : undefinedIfEmpty(addPx(dimensionsStyles?.minWidth)) ?? ('300px')};
+      width: ${isCollapsed === true ? '45px' : undefinedIfEmpty(addPx(dimensionsStyles?.width)) ?? ('300px')};
+      max-width: ${isCollapsed === true ? '45px' : undefinedIfEmpty(addPx(dimensionsStyles?.maxWidth)) ?? ('500px')};
+     ${isCollapsed === true ? (`
         border: none !important;
-        `}
+        `) : isCollapsed}
     `,
   );
 
   const combinedHeaderStyle = cx(
     `${prefixCls}-header-style`,
     css`
-      color: ${fontStyles?.color || '#000000'};
-      font-size: ${fontStyles?.fontSize || '15px'};
-      font-weight: ${fontStyles?.fontWeight || '400'};
-      font-family: ${fontStyles?.fontFamily || withFontFallback('Arial')};
+      color: ${fontStyles?.color ?? ('#000000')};
+      font-size: ${fontStyles?.fontSize ?? ('15px')};
+      font-weight: ${fontStyles?.fontWeight ?? ('400')};
+      font-family: ${fontStyles?.fontFamily ?? (withFontFallback('Arial'))};
       padding: 15px 15px;
       transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
       text-align: center;
 
-      ${isCollapsed
+      ${isCollapsed === true
         ? `
                writing-mode: vertical-rl;
                transform: rotate(180deg); 

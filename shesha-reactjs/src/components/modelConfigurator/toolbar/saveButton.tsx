@@ -9,6 +9,8 @@ import {
 } from 'antd';
 import { useModelConfigurator } from '@/providers/modelConfigurator';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface ISaveButtonProps extends Pick<ButtonProps, 'size' | 'type'> {
   onSaved?: () => void;
 }
@@ -23,7 +25,7 @@ export const SaveButton: FC<ISaveButtonProps> = (props) => {
       .then(() => {
         message.destroy();
 
-        if (props.onSaved)
+        if (isDefined(props.onSaved))
           props.onSaved();
         else {
           message.success('Model saved successfully');

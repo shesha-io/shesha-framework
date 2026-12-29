@@ -9,7 +9,7 @@ import { SearchBox } from './toolboxSearchBox';
 import { useFormDesigner } from '@/providers/formDesigner';
 import { useStyles } from './styles/styles';
 import { useFormDesignerComponentGroups } from '@/providers/form/hooks';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { SortableEvent } from 'sortablejs';
 import { hideDragImage } from './containers/dragChip';
 
@@ -33,7 +33,7 @@ export const ToolboxComponents: FC = () => {
   const { startDraggingNewItem, endDraggingNewItem } = useFormDesigner();
 
   const filteredGroups = useMemo<IToolboxComponentGroup[]>(() => {
-    if (!Boolean(searchText)) return [...toolboxComponentGroups];
+    if (isNullOrWhiteSpace(searchText)) return [...toolboxComponentGroups];
 
     const result: IToolboxComponentGroup[] = [];
 
@@ -60,7 +60,7 @@ export const ToolboxComponents: FC = () => {
 
   let idx = 0;
   const componentGroups = filteredGroups
-    .filter(({ visible }) => visible)
+    .filter(({ visible }) => visible === true)
     .map<PanelType | undefined>((group, groupIndex) => {
       const visibleComponents = group.components.filter((c) => c.isHidden !== true);
 

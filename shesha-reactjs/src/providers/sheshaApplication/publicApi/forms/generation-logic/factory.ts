@@ -7,6 +7,8 @@ import { TableViewGenerationLogic } from "./table-view/tableViewGenerationLogic"
 import { BaseGenerationLogic } from "./baseGenerationLogic";
 import { FormBuilderFactory } from "@/form-factory/interfaces";
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Factory for creating appropriate GenerationLogic implementations
  */
@@ -56,7 +58,7 @@ export class GenerationLogicFactory {
     const logic = this._implementations.find((impl) => impl.supportsTemplate(template));
 
     // If no specific implementation is found, return a default implementation
-    if (!logic) {
+    if (!isDefined(logic)) {
       return new DefaultGenerationLogic(this.fbf);
     }
 

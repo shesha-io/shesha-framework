@@ -11,6 +11,7 @@ import { isDefined, isNullOrWhiteSpace } from '@/utils';
 import { IToolboxComponent } from '@/interfaces';
 import { DEFAULT_FONT_TYPE } from '@/designer-components/_settings/utils/font/utils';
 
+
 export const createMenuItem = (
   props: MenuButton,
   getIsVisible: ItemBooleanEvaluator,
@@ -20,7 +21,7 @@ export const createMenuItem = (
 ): MenuItem => {
   const isDivider = isItem(props) && (props.itemSubType === 'line' || props.itemSubType === 'separator');
 
-  const childItems = props.childItems && props.childItems.length > 0
+  const childItems = isDefined(props.childItems) && props.childItems.length > 0
     ? props.childItems.filter(getIsVisible).map((props) => createMenuItem(props, getIsVisible, getIsDisabled, appContext, buttonComponent))
     : undefined;
 

@@ -28,7 +28,7 @@ const ColumnFiltersBase: FC<IColumnFiltersBaseProps> = ({
   removeColumnFilter,
   currentFilter,
 }) => {
-  const filterableColumns = currentFilter
+  const filterableColumns = isDefined(currentFilter)
     ? getTableDataColumns(columns).filter((c) =>
       Boolean(currentFilter.find((f) => f.columnId === c.id)),
     )

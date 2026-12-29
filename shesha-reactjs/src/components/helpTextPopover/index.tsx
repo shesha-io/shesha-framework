@@ -4,6 +4,8 @@ import { css, cx } from 'antd-style';
 import { PropsWithChildren, FC } from 'react';
 
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IHelpTextPopoverProps {
   content?: string | undefined;
 }
@@ -15,7 +17,7 @@ export const HelpTextPopover: FC<PropsWithChildren<IHelpTextPopoverProps>> = ({ 
         color: #aaa;
         margin-left: 5px;
     `);
-  return content
+  return isNotNullOrWhiteSpace(content)
     ? (
       <>
         {children}

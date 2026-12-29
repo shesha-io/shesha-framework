@@ -5,7 +5,7 @@ import { extractErrorMessage } from "@/utils/errors";
 import { MessageInstance } from 'antd/es/message/interface';
 import { DelayedUpdateClient } from "../delayedUpdateProvider/context";
 import { STORED_FILES_DELAYED_UPDATE } from "../delayedUpdateProvider/models";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { nanoid } from "@/utils/uuid";
 import { SubscribeFunc, SubscriptionManager } from "@/utils/subscriptions/subscriptionManager";
 import { AttachmentsEditorEvents, IAttachmentsEditorInstance } from "./contexts";
@@ -221,7 +221,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
       if (!isFile(file))
         throw new Error('File is not a file');
 
-      if (isNullOrWhiteSpace(ownerId) && !this.#delayedUpdateClientRef.current)
+      if (isNullOrWhiteSpace(ownerId) && !isDefined(this.#delayedUpdateClientRef.current))
         throw new Error("Delayed update client is mandatory if owner id is not defined");
 
       const newFile: StoredFileModel = {
@@ -242,7 +242,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
 
       this.updateFileByUid(fileUid, () => storedFileDtoToModel(responseFile));
 
-      if (responseFile.temporary && this.#delayedUpdateClientRef.current)
+      if (responseFile.temporary && isDefined(this.#delayedUpdateClientRef.current))
         this.#delayedUpdateClientRef.current.addItem(STORED_FILES_DELAYED_UPDATE, responseFile.id, {
           ownerName: uploadArgs.ownerName,
         });
@@ -264,7 +264,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
     try {
       // Find the file to get its persisted id if available
       const file = this.findFileById(fileId);
-      if (!file) {
+      if (!isDefined(file)) {
         throw new Error(`File with id ${fileId} not found`);
       }
 
@@ -299,7 +299,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
     try {
       // Find the file to get its persisted id if available
       const file = this.findFileById(fileId);
-      if (!file) {
+      if (!isDefined(file)) {
         throw new Error(`File with id ${fileId} not found`);
       }
 
@@ -314,7 +314,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
       // Remove using the original fileId to handle both id and uid lookups
       this.updateFileList((files) => files.filter((f) => f.id !== fileId && f.uid !== fileId));
 
-      if (this.#delayedUpdateClientRef.current)
+      if (isDefined(this.#delayedUpdateClientRef.current))
         this.#delayedUpdateClientRef.current.removeItem(STORED_FILES_DELAYED_UPDATE, persistedId);
 
       this.#onChange?.(this.#fileList, true);
@@ -329,7 +329,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
   };
 
   downloadZipFile = async (): Promise<void> => {
-    if (this.#fileListReference) {
+    if (isDefined(this.#fileListReference)) {
       const { ownerId, ownerType, filesCategory, ownerName } = this.#fileListReference;
       await this.#fileHelper.downloadZipByOwnerAsync({ ownerId, ownerType, filesCategory, ownerName });
     } else {
@@ -345,7 +345,7 @@ export class AttachmentsEditorInstance implements IAttachmentsEditorInstance {
   downloadFile = async (args: DownloadFileArgs): Promise<void> => {
     // Find the file to get its persisted id if available
     const file = this.findFileById(args.fileId);
-    if (!file) {
+    if (!isDefined(file)) {
       throw new Error(`File with id ${args.fileId} not found`);
     }
 

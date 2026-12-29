@@ -48,7 +48,7 @@ class StatefulPromise<T> implements PromisedValue<T> {
         const resolveWrapper = (value: T | PromiseLike<T>): void => {
           if (this._state.isPending) {
             // Handle thenable objects
-            if (value && typeof (value as PromiseLike<T>).then === 'function') {
+            if (Boolean(value) && typeof (value as PromiseLike<T>).then === 'function') {
               (value as PromiseLike<T>).then(
                 (innerValue: T) => {
                   this._updateState({

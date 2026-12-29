@@ -3,6 +3,8 @@ import { IConfigurableFormComponent, IStyleValue } from '@/providers/form/models
 import { getEffectiveStyle } from '@/utils/style';
 import { headerGroupStyle } from './utils';
 
+import { isDefined } from '@/utils/nullables';
+
 type PanelStyle = IStyleValue & { headerStyles?: IStyleValue };
 
 const layoutGroup: IStyleValue = {
@@ -25,7 +27,7 @@ describe('headerGroupStyle', () => {
 
 describe('panel header theme inheritance', () => {
   const panel = getComponentDefinitions().get('collapsiblePanel');
-  if (!panel) throw new Error('collapsiblePanel is not registered');
+  if (!isDefined(panel)) throw new Error('collapsiblePanel is not registered');
   const model = { id: 'p', type: 'collapsiblePanel', propertyName: 'p' } as IConfigurableFormComponent;
 
   it('applies the Layout Components theme to the header as well as the body', () => {

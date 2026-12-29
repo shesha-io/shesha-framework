@@ -6,6 +6,8 @@ import { ValueInEditableRanges, constrainedMonaco, isConstrainedTextModel } from
 import { IHasCodeTemplate, IMonacoEditorProps } from '../models';
 import { CodeRestriction, ConstrainedInstance } from 'constrained-editor-plugin';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IConstrainedCodeEditorProps extends IMonacoEditorProps, IHasCodeTemplate {
 
 }
@@ -52,12 +54,12 @@ export const ConstrainedCodeEditor: FC<IConstrainedCodeEditorProps> = (props) =>
 
   const initWrapper = useCallback((value: string | undefined): void => {
     const editor = editorRef.current;
-    if (!editor || !constrainedInstanceRef.current || !template)
+    if (!isDefined(editor) || !isDefined(constrainedInstanceRef.current) || !isDefined(template))
       return;
 
     const templateResponse = template(value ?? "");
     const model = editor.getModel();
-    if (!model)
+    if (!isDefined(model))
       return;
     model.setValue(templateResponse.content);
 
@@ -84,7 +86,7 @@ export const ConstrainedCodeEditor: FC<IConstrainedCodeEditorProps> = (props) =>
 
     initWrapper(value);
 
-    if (baseOnMount)
+    if (isDefined(baseOnMount))
       baseOnMount(editor, monaco);
   };
 

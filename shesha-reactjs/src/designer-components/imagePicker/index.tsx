@@ -10,7 +10,7 @@ import { toBase64 } from '@/providers/form/utils';
 import { isFileTypeAllowed } from '@/utils/fileValidation';
 import { IFileUploadProps } from '../fileUpload/interfaces';
 import { getSettings } from './settings';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface IImageUploaderProps {
   onChange: ((value: string | null) => void) | undefined;
@@ -29,7 +29,7 @@ export const ImagePicker = ({ onChange, value, readOnly, allowedFileTypes = [] }
     if (fileList.length > 1) fileList.shift();
     const file = fileList[0];
 
-    if (file?.originFileObj) {
+    if (isDefined(file?.originFileObj)) {
       const base64Image = await toBase64(file.originFileObj as File);
       onChange?.(base64Image);
     } else {

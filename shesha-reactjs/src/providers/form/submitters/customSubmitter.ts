@@ -3,6 +3,8 @@ import { CustomSubmitterSettings, FormDataSubmitPayload, IFormDataSubmitter, isC
 import { IFormSettings } from "../models";
 import { executeScript } from "../utils";
 
+import { isDefined } from '@/utils/nullables';
+
 interface SubmitCallerArgs {
   data: object;
 };
@@ -20,7 +22,7 @@ export class CustomSubmitter implements IFormDataSubmitter {
 
     const { onBeforeSubmit, onSubmitSuccess, onSubmitFailed, formSettings } = payload;
 
-    if (onBeforeSubmit)
+    if (isDefined(onBeforeSubmit))
       await onBeforeSubmit({ data: submitData });
 
     const settings = this.#getSubmitterSettings(formSettings);
@@ -36,12 +38,12 @@ export class CustomSubmitter implements IFormDataSubmitter {
 
       const response = await submitCaller({ data: submitData });
 
-      if (onSubmitSuccess)
+      if (isDefined(onSubmitSuccess))
         await onSubmitSuccess();
 
       return response;
     } catch (error) {
-      if (onSubmitFailed)
+      if (isDefined(onSubmitFailed))
         await onSubmitFailed();
       throw error;
     }

@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
 
+
 type MenuItem = Required<MenuProps>['items'][number];
 
 interface IGetItemArgs {
@@ -38,7 +39,7 @@ function getItem({ label, key, icon, children, isParent, itemType, onClick, navi
     icon,
     children,
     label: (() => {
-      const baseContent = onClick
+      const baseContent = isDefined(onClick)
         ? ((navigationType === 'url' || navigationType === 'form')
           ? (
             <Link
@@ -117,10 +118,10 @@ export const sidebarMenuItemToMenuItem = ({ item, onButtonClick, onItemEvaluatio
     itemType,
     url,
     navigationType,
-    onClick: actionConfiguration && onButtonClick ? () => onButtonClick(id, actionConfiguration) : undefined,
+    onClick: isDefined(actionConfiguration) && isDefined(onButtonClick) ? () => onButtonClick(id, actionConfiguration) : undefined,
     tooltip: item.tooltip,
   };
-  if (onItemEvaluation)
+  if (isDefined(onItemEvaluation))
     onItemEvaluation(item);
 
   return getItem(itemEvaluationArguments);

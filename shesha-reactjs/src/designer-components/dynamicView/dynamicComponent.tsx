@@ -10,7 +10,7 @@ import { useShaFormDataUpdate, useShaFormInstance } from '@/providers/form/provi
 import { useSheshaApplication } from '@/providers/sheshaApplication';
 import { useCanvas } from '@/providers/canvas';
 import { useActualContextData, useActualContextExecution, useCalculatedModel } from '@/hooks/formComponentHooks';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isSubFormComponent } from '../subForm';
 import { getDeviceModel } from '@/utils/form';
 
@@ -42,7 +42,7 @@ const DynamicComponent: FC<IConfigurableFormComponentProps> = ({ model: componen
   const { Factory } = toolboxComponent;
 
   const activeDeviceModel = getDeviceModel(componentModel, activeDevice);
-  const deviceModel = activeDeviceModel && typeof (activeDeviceModel) === 'object'
+  const deviceModel = isDefined(activeDeviceModel) && typeof (activeDeviceModel) === 'object'
     ? { ...componentModel, ...activeDeviceModel }
     : componentModel;
 
@@ -57,11 +57,10 @@ const DynamicComponent: FC<IConfigurableFormComponentProps> = ({ model: componen
   // TODO: AS review hidden and enabled for SubForm
   actualModel.hidden = shaForm.formMode !== 'designer' &&
     (
-      actualModel.hidden ||
-      !anyOfPermissionsGranted(actualModel.permissions || []));
+      (actualModel.hidden ?? false) || (!anyOfPermissionsGranted(actualModel.permissions ?? ([]))));
 
   // binding only input and output components
-  if (!toolboxComponent.isInput && !toolboxComponent.isOutput)
+  if (!toolboxComponent.isInput && !(toolboxComponent.isOutput === true))
     actualModel.propertyName = undefined;
 
   actualModel.jsStyle = useActualContextExecution(actualModel.style, undefined, {}); // use default style if empty or error
@@ -108,7 +107,7 @@ const DynamicComponent: FC<IConfigurableFormComponentProps> = ({ model: componen
   }
 
   // Wrap component with error icon if there are validation errors
-  const wrappedControl = validationResult ? (
+  const wrappedControl = isDefined(validationResult) ? (
     <ErrorIconPopover mode="validation" validationResult={validationResult} type="warning" isDesignerMode={shaForm.formMode === 'designer'}>
       {control}
     </ErrorIconPopover>

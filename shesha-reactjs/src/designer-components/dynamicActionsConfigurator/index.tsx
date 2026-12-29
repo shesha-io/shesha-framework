@@ -14,7 +14,7 @@ export const DynamicActionsConfiguratorComponent: IToolboxComponent<IDynamicActi
   isInput: true,
   isOutput: true,
   Factory: ({ model }) => {
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     return (
       <ConfigurableFormItem<IDynamicActionsConfiguration> model={model}>

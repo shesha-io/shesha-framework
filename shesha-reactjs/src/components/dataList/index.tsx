@@ -53,14 +53,9 @@ const isInteractiveTarget = (target: EventTarget | null): boolean => {
   if (!(target instanceof Element)) return false;
 
   const isInPortal =
-    target.closest('.ant-select-dropdown') ||
-    target.closest('.ant-picker-dropdown') ||
-    target.closest('.ant-dropdown') ||
-    target.closest('.ant-drawer') ||
-    target.closest('.ant-tooltip') ||
-    target.closest('.ant-modal');
+    target.closest('.ant-select-dropdown') ?? target.closest('.ant-picker-dropdown') ?? target.closest('.ant-dropdown') ?? target.closest('.ant-drawer') ?? target.closest('.ant-tooltip') ?? (target.closest('.ant-modal'));
 
-  if (isInPortal) return true;
+  if (isDefined(isInPortal)) return true;
 
   const tag = target.tagName;
   return (
@@ -68,17 +63,17 @@ const isInteractiveTarget = (target: EventTarget | null): boolean => {
     tag === 'TEXTAREA' ||
     tag === 'SELECT' ||
     tag === 'BUTTON' ||
-    !!target.closest('.ant-select') ||
-    !!target.closest('.ant-picker') ||
-    !!target.closest('.ant-input-number') ||
-    !!target.closest('.ant-checkbox') ||
-    !!target.closest('.ant-radio') ||
-    !!target.closest('.ant-switch') ||
-    !!target.closest('.ant-slider') ||
-    !!target.closest('.ant-rate') ||
-    !!target.closest('.ant-upload') ||
-    !!target.closest('.sha-form-cell') ||
-    !!target.closest('[contenteditable="true"]')
+    !!isDefined(target.closest('.ant-select')) ||
+    !!isDefined(target.closest('.ant-picker')) ||
+    !!isDefined(target.closest('.ant-input-number')) ||
+    !!isDefined(target.closest('.ant-checkbox')) ||
+    !!isDefined(target.closest('.ant-radio')) ||
+    !!isDefined(target.closest('.ant-switch')) ||
+    !!isDefined(target.closest('.ant-slider')) ||
+    !!isDefined(target.closest('.ant-rate')) ||
+    !!isDefined(target.closest('.ant-upload')) ||
+    !!isDefined(target.closest('.sha-form-cell')) ||
+    !!isDefined(target.closest('[contenteditable="true"]'))
   );
 };
 
@@ -208,12 +203,12 @@ export const DataList: FC<IDataListProps> = ({
       let selected = [...selectedIds];
       const wasSelected = selectedIds.find((x) => x === row.id);
 
-      if (wasSelected) {
+      if (isNotNullOrWhiteSpace(wasSelected)) {
         // Deselecting - don't trigger onListItemSelect
         selected = selected.filter((x) => x !== row.id);
       } else {
         // Selecting - trigger onListItemSelect event
-        if (onListItemSelect) {
+        if (isDefined(onListItemSelect)) {
           onListItemSelect(index, row);
         }
         selected = [...selected, row.id];
@@ -222,13 +217,13 @@ export const DataList: FC<IDataListProps> = ({
       changeSelectedIds(selected);
 
       const updatedSelection = records.map<RowSelection<ITableRowData>>((item, index) => {
-        return { isSelected: Boolean(selected.find((x) => x === item.id)), index, id: item.id, original: item };
+        return { isSelected: isNotNullOrWhiteSpace(selected.find((x) => x === item.id)), index, id: item.id, original: item };
       });
 
       onMultiSelectRows(updatedSelection);
 
       // Trigger onSelectionChange event
-      if (onSelectionChange) {
+      if (isDefined(onSelectionChange)) {
         const selectedItems = records.filter((item) => selected.includes(item.id));
         const selectedIndices = records.map((item, idx) => selected.includes(item.id) ? idx : -1).filter((idx) => idx !== -1);
         onSelectionChange(selectedItems, selectedIndices);
@@ -245,19 +240,19 @@ export const DataList: FC<IDataListProps> = ({
         onClearSelectedRow();
 
         // Trigger onSelectionChange event for deselection
-        if (onSelectionChange) {
+        if (isDefined(onSelectionChange)) {
           onSelectionChange([], []);
         }
       } else {
         // Selecting - trigger onListItemSelect event
-        if (onListItemSelect) {
+        if (isDefined(onListItemSelect)) {
           onListItemSelect(index, row);
         }
 
-        if (onSelectRow ?? typeof onSelectRow === 'function') onSelectRow(index, row);
+        if (isDefined(onSelectRow)) onSelectRow(index, row);
 
         // Trigger onSelectionChange event for single selection
-        if (onSelectionChange) {
+        if (isDefined(onSelectionChange)) {
           onSelectionChange([row], [index]);
         }
       }
@@ -280,7 +275,7 @@ export const DataList: FC<IDataListProps> = ({
     onMultiSelectRows(updatedSelection);
 
     // Trigger onSelectionChange event
-    if (onSelectionChange) {
+    if (isDefined(onSelectionChange)) {
       const selectedItems = val ? records : [];
       const selectedIndices = val ? records.map((_, index) => index) : [];
       onSelectionChange(selectedItems, selectedIndices);
@@ -298,7 +293,7 @@ export const DataList: FC<IDataListProps> = ({
   }, [selectedIds]);
 
   useEffect(() => {
-    if (!isFetchingTableData && records.length && props.onFetchDataSuccess) props.onFetchDataSuccess();
+    if (!(isFetchingTableData === true) && records.length && isDefined(props.onFetchDataSuccess)) props.onFetchDataSuccess();
     // TODO V1: move to events
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFetchingTableData]);
@@ -306,7 +301,7 @@ export const DataList: FC<IDataListProps> = ({
   const { getEntityFormIdAsync, getFormAsync } = useConfigurationItemsLoader();
 
   const getFormIdFromExpression = (item: ITableRowData): FormFullName | undefined => {
-    if (!formIdExpression) return undefined;
+    if (!isNotNullOrWhiteSpace(formIdExpression)) return undefined;
 
     // `data` on the application context is the host form's data, which is empty when the DataList
     // is the page content - expose the row under `data` so per-row expressions work, matching the
@@ -336,7 +331,7 @@ export const DataList: FC<IDataListProps> = ({
   };
 
   const isValidFormId = (formId: FormIdentifier): boolean => {
-    if (!formId) return false;
+    if (!Boolean(formId)) return false;
 
     // If it's a string, it should not be empty
     if (typeof formId === 'string') {
@@ -370,7 +365,7 @@ export const DataList: FC<IDataListProps> = ({
 
   const getEntityForm = (entityType: string | IEntityTypeIdentifier, fId: FormIdentifier | undefined, fType: string | undefined, entityFormInfo: RefObject<EntityForm | undefined>): boolean => {
     let entityForm = entityForms.current.find((x) => x.formType === fType && isEntityTypeIdEqual(x.entityType, entityType));
-    if (!entityForm) {
+    if (!isDefined(entityForm)) {
       entityForm = {
         entityType: typeof entityType === 'string' ? entityType : { ...entityType },
         formId: fId,
@@ -378,7 +373,7 @@ export const DataList: FC<IDataListProps> = ({
         formType: fType,
       };
       entityForms.current.push(entityForm);
-      if (!entityFormInfo.current)
+      if (!isDefined(entityFormInfo.current))
         entityFormInfo.current = entityForm;
     } else
       return entityForm.formConfiguration !== undefined; // Return true if already processed (either loaded or failed)
@@ -451,7 +446,7 @@ export const DataList: FC<IDataListProps> = ({
     if (formSelectionMode === 'view') {
       fId = undefined;
       formEntityType = entityType ?? '$createFormName$';
-      fType = !!createFormType ? createFormType : undefined;
+      fType = !!isNotNullOrWhiteSpace(createFormType) ? createFormType : undefined;
     }
     if (isDefined(fId) || isDefined(fType))
       isReady = getEntityForm(formEntityType, fId, fType, createFormInfo) && isReady;
@@ -465,13 +460,13 @@ export const DataList: FC<IDataListProps> = ({
         fId = formId;
       }
       if (formSelectionMode === 'view') {
-        fType = !!formType ? formType : undefined;
+        fType = !!isNotNullOrWhiteSpace(formType) ? formType : undefined;
         formEntityType = entityType ?? getClassNameOrUndefined(item);
       }
       if (formSelectionMode === 'expression') {
         fId = getFormIdFromExpression(item);
         // Use the form ID itself as the entity type to ensure unique caching per form
-        formEntityType = fId ? configurableItemIdentifierToString(fId) : '$expressionForm$';
+        formEntityType = isDefined(fId) ? configurableItemIdentifierToString(fId) : '$expressionForm$';
       }
       if (isDefined(formEntityType) && (isDefined(fId) || isDefined(fType)))
         isReady = getEntityForm(formEntityType, fId, fType, entityFormInfo) && isReady;
@@ -498,7 +493,7 @@ export const DataList: FC<IDataListProps> = ({
     }
     if (formSelectionMode === 'expression') {
       const expressionFormId = getFormIdFromExpression(item);
-      formEntityType = expressionFormId ? configurableItemIdentifierToString(expressionFormId) : '$expressionForm$';
+      formEntityType = isDefined(expressionFormId) ? configurableItemIdentifierToString(expressionFormId) : '$expressionForm$';
     }
 
     const entityForm = entityForms.current.find((x) => isDefined(formEntityType) && isEntityTypeIdEqual(x.entityType, formEntityType) && x.formType === fType);
@@ -570,7 +565,7 @@ export const DataList: FC<IDataListProps> = ({
 
     const dblClick = (e: React.MouseEvent<HTMLDivElement>): boolean => {
       if (isInteractiveTarget(e.target)) return false;
-      if (props.dblClickActionConfiguration) {
+      if (isDefined(props.dblClickActionConfiguration)) {
         // TODO: implement generic context collector
         const evaluationContext = {
           ...allData,
@@ -614,8 +609,8 @@ export const DataList: FC<IDataListProps> = ({
             itemId={item['id']}
             allowEdit={showEditIcons && canEditInline}
             allowDelete={canDeleteInline}
-            updater={updateAction ? (rowData) => updateAction(index, rowData) : undefined}
-            deleter={deleteAction ? () => deleteAction(index, item) : undefined}
+            updater={isDefined(updateAction) ? (rowData) => updateAction(index, rowData) : undefined}
+            deleter={isDefined(deleteAction) ? () => deleteAction(index, item) : undefined}
             allowChangeEditMode={inlineEditMode === 'one-by-one'}
             editMode={canEditInline && inlineEditMode === 'all-at-once' ? 'update' : 'read'}
             autoSave={inlineSaveMode === 'auto'}
@@ -645,7 +640,7 @@ export const DataList: FC<IDataListProps> = ({
         groupLevels.forEach((g, index) => {
           const groupValue = getNestedPropertyValueByPath(row, g.propertyPath);
 
-          if (!g.currentGroup || !isEqual(g.currentGroup.value, groupValue) || differenceFound) {
+          if (!isDefined(g.currentGroup) || !isEqual(g.currentGroup.value, groupValue) || differenceFound) {
             g.currentGroup = {
               index: index,
               value: groupValue,
@@ -686,10 +681,10 @@ export const DataList: FC<IDataListProps> = ({
     return (
       <Collapse
         key={key}
-        defaultActiveKey={collapseByDefault ? [] : ['1']}
+        defaultActiveKey={collapseByDefault === true ? [] : ['1']}
         expandIconPlacement="start"
         className={`sha-group-level-${group.index}`}
-        {...(collapsible ? {} : { collapsible: 'disabled' })}
+        {...(collapsible === true ? {} : { collapsible: 'disabled' })}
         style={computedGroupStyle}
       >
         <Collapse.Panel header={<span style={computedGroupStyle}>{title}</span>} key="1" style={computedGroupStyle}>
@@ -711,7 +706,7 @@ export const DataList: FC<IDataListProps> = ({
       const borderProps: (keyof CSSProperties)[] = ['border', 'borderWidth', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight'];
       return borderProps.some((prop) => {
         const value = stylesAsCSS[prop];
-        return value && value !== 'none' && value !== '0' && value !== '0px';
+        return Boolean(value) && value !== 'none' && value !== '0' && value !== '0px';
       });
     };
 
@@ -729,10 +724,10 @@ export const DataList: FC<IDataListProps> = ({
     const itemStyles: CSSProperties = {
       ...(stylesAsCSS),
       ...(orientation === 'horizontal' && { flexShrink: 0 }),
-      ...(orientation === 'wrap' && showBorder && !hasBorder() && {
+      ...((orientation === 'wrap' && showBorder === true && !hasBorder()) ? ({
         border: '1px solid #d3d3d3',
         borderRadius: '8px',
-      }),
+      }) : {}),
     };
 
     // the gap margin sits on the wrapper, outside the selection highlight - on the inner
@@ -794,7 +789,7 @@ export const DataList: FC<IDataListProps> = ({
               if (isSelectable) {
                 onSelectRowLocal(index, item);
               }
-              if (onListItemClick) {
+              if (isDefined(onListItemClick)) {
                 onListItemClick(index, item);
               }
             }}
@@ -805,7 +800,7 @@ export const DataList: FC<IDataListProps> = ({
             }}
             onMouseEnter={() => {
               // Trigger onListItemHover event
-              if (onListItemHover) {
+              if (isDefined(onListItemHover)) {
                 onListItemHover(index, item);
               }
             }}
@@ -823,7 +818,7 @@ export const DataList: FC<IDataListProps> = ({
       setCreateModalOpen(true);
   };
 
-  if (actionRef)
+  if (isDefined(actionRef))
     actionRef.current = { ...actionRef.current, addNewItem: onCreateClick };
 
   type MomentType = typeof moment;
@@ -836,18 +831,18 @@ export const DataList: FC<IDataListProps> = ({
 
   const onNewListItemInitialize = useMemo<NewItemInitializer<ITableRowData>>(() => {
     return () => Promise.resolve(
-      onNewListItemInitializeExecuter
+      isDefined(onNewListItemInitializeExecuter)
         ? onNewListItemInitializeExecuter(allData.form, allData.contexts ?? {}, allData.globalState, allData.http, moment)
         : {} as ITableRowData,
     );
   }, [onNewListItemInitializeExecuter, allData.form, allData.contexts, allData.globalState, allData.http]);
 
   const updateRows = (): void => {
-    rows.current = records.map((item, index) => renderSubForm(item, index));
+    rows.current = records.map((item, index) => Boolean(renderSubForm(item, index)));
   };
 
   const updateContent = (): void => {
-    setContent(groups
+    setContent(isDefined(groups)
       ? groups.map((item, index) => renderGroup(item, index))
       : records.map((item, index) => renderRow(item, index)),
     );
@@ -942,12 +937,12 @@ export const DataList: FC<IDataListProps> = ({
         </Show>
       </div>
       <FormInfo visible={formInfoBlockVisible} formProps={{ ...(persistedFormProps as IPersistedFormProps) }}>
-        <ShaSpin spinning={isFetchingTableData} tip={isFetchingTableData ? 'Loading...' : 'Submitting...'}>
+        <ShaSpin spinning={isFetchingTableData} tip={isFetchingTableData === true ? 'Loading...' : 'Submitting...'}>
           <div
             key="spin_key"
             style={getContainerStyles()}
             className={classNames(styles.shaDatalistComponentBody, {
-              loading: isFetchingTableData && records.length === 0,
+              loading: isFetchingTableData === true ? (records.length === 0) : isFetchingTableData,
               horizontal: orientation === 'horizontal',
               wrap: orientation === 'wrap',
               vertical: orientation === 'vertical',

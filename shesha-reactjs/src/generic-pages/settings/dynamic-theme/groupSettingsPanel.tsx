@@ -8,6 +8,8 @@ import { useFormBuilderFactory } from '@/form-factory/hooks';
 import { useStyles } from './styles/styles';
 import { CardTitle } from './cardTitle';
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * The standard appearance panels shared by every component in a theme tab. 'dimensions' (width/
  * height) is deliberately left out - it is instance-specific sizing, not something that makes sense
@@ -46,7 +48,7 @@ export const GroupSettingsPanel: FC<IGroupSettingsPanelProps> = ({ group, value:
   const initialModel = useMemo(() => theme?.componentGroups?.[group] ?? {}, [theme?.componentGroups, group]);
 
   const handleChange = (changedValues: Record<string, unknown>): void => {
-    if (!onChange) return;
+    if (!isDefined(onChange)) return;
     onChange({
       ...theme,
       componentGroups: {

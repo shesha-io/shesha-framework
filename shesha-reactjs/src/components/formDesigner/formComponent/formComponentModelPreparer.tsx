@@ -18,6 +18,8 @@ import { useEffectOnce } from "@/hooks/useEffectOnce";
 import { FormComponentAllStylesPreparer } from "./formComponentAllStylesPreparer";
 import { getEffectiveStyle } from "@/utils/style";
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 interface FormComponentPrepareModelProps {
   componentModel: IConfigurableFormComponent;
   children: (componentModel: UnwrapCodeEvaluators<IConfigurableFormComponent>, toolboxComponent: IToolboxComponent, apiContext: IApiContext<IConfigurableFormComponent>) => React.JSX.Element;
@@ -46,7 +48,7 @@ export const FormComponentModelPreparer: FC<FormComponentPrepareModelProps> = ({
   const [apiStyles, setApiStyles] = useState<Partial<IStyleValue>>({});
 
   // Default to 'desktop' when there's no canvas context (e.g., in datatables)
-  const effectiveDevice = activeDevice || 'desktop';
+  const effectiveDevice = undefinedIfEmpty(activeDevice) ?? ('desktop');
 
   const effectiveStyle = useMemo((): IStyleValue => {
     return getEffectiveStyle(sourceComponentModel, effectiveDevice, theme, toolboxComponent, shaForm.form?.settings.isSettingsForm);
@@ -75,17 +77,17 @@ export const FormComponentModelPreparer: FC<FormComponentPrepareModelProps> = ({
   const readOnly = useMemo(() =>
     (allowInherit !== true && unwrappedModel.disabled === true) || // ToDo: AS - remove allowInherit after migrate all components
     unwrappedModel.readOnly === true ||
-    !anyOfPermissionsGranted(unwrappedModel.editModePermissions || []),
+    !anyOfPermissionsGranted(unwrappedModel.editModePermissions ?? ([])),
   [allowInherit, unwrappedModel.disabled, unwrappedModel.readOnly, unwrappedModel.editModePermissions, anyOfPermissionsGranted]);
 
-  const disabled = useMemo(() => unwrappedModel.disabled === true || !anyOfPermissionsGranted(unwrappedModel.editModePermissions || []), [unwrappedModel, anyOfPermissionsGranted]);
+  const disabled = useMemo(() => unwrappedModel.disabled === true || !anyOfPermissionsGranted(unwrappedModel.editModePermissions ?? ([])), [unwrappedModel, anyOfPermissionsGranted]);
   const hidden = useMemo(() => shaForm.formMode !== 'designer' &&
     (
       // ToDo: AS - remove hidden from this check after migration
       Boolean(unwrappedModel.hidden) ||
       unwrappedModel.visible === false ||
-      !anyOfPermissionsGranted(unwrappedModel.permissions || []) || // ToDo: AS - remove afte migrate all components to use visiblePermissions
-      !anyOfPermissionsGranted(unwrappedModel.visiblePermissions || []) ||
+      !anyOfPermissionsGranted(unwrappedModel.permissions ?? ([])) || // ToDo: AS - remove afte migrate all components to use visiblePermissions
+      !anyOfPermissionsGranted(unwrappedModel.visiblePermissions ?? ([])) ||
       !isComponentFiltered(unwrappedModel)),
   [anyOfPermissionsGranted, isComponentFiltered, shaForm.formMode, unwrappedModel]);
 
@@ -107,7 +109,7 @@ export const FormComponentModelPreparer: FC<FormComponentPrepareModelProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    if (modelMetadata?.properties && Boolean(actualApiModel.propertyName)) {
+    if (isDefined(modelMetadata?.properties) && !isNullOrWhiteSpace(actualApiModel.propertyName)) {
       const pName = toCamelCase(actualApiModel.propertyName ?? '');
       if (Array.isArray(modelMetadata.properties)) {
         setPropMetadata(modelMetadata.properties.find((p) => toCamelCase(p.path) === pName));
@@ -130,13 +132,13 @@ export const FormComponentModelPreparer: FC<FormComponentPrepareModelProps> = ({
   }, [modelMetadata, actualApiModel.propertyName]);
 
   const componentModel = useMemo((): UnwrapCodeEvaluators<IConfigurableFormComponent> => {
-    return toolboxComponent && propMetadata
+    return isDefined(toolboxComponent) && isDefined(propMetadata)
       ? updateComponentModelFromMetadata(toolboxComponent, actualApiModel, propMetadata) as UnwrapCodeEvaluators<IConfigurableFormComponent>
       : actualApiModel;
   }, [actualApiModel, toolboxComponent, propMetadata]);
 
   // Check for validation errors (in both designer and runtime modes) when the toolbox component does not exist
-  if (!toolboxComponent) {
+  if (!isDefined(toolboxComponent)) {
     const componentNotFoundError: IModelValidation = {
       hasErrors: true,
       componentId: componentModel.id,

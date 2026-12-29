@@ -2,6 +2,8 @@ import { DeviceTypes } from "./contexts";
 import { DesktopOutlined, MobileOutlined, TabletOutlined } from '@ant-design/icons';
 import { RefObject, useCallback, useEffect, useRef } from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 export const getDeviceTypeByWidth = (width: number): DeviceTypes => {
   return width > 724
     ? 'desktop'
@@ -39,7 +41,7 @@ export const dimensionRelativeToCanvas = (
   const unitRegex = new RegExp(`^([\\d.]+)\\s*${unit}$`, 'i');
   const unitMatch = unitRegex.exec(trimmed);
 
-  if (unitMatch && unitMatch[1] !== undefined) {
+  if (isDefined(unitMatch) && unitMatch[1] !== undefined) {
     const percentageOfCanvas = parseFloat(unitMatch[1]);
     if (!Number.isNaN(percentageOfCanvas)) {
       return `calc((${percentageOfCanvas} * ${canvasDimension}) / 100)`;
@@ -123,7 +125,7 @@ export const usePinchZoom = (
   const getDistance = useCallback((touches: TouchList) => {
     const touch1 = touches[0];
     const touch2 = touches[1];
-    if (!touch1 || !touch2) return 0;
+    if (!isDefined(touch1) || !isDefined(touch2)) return 0;
     return Math.sqrt(
       Math.pow(touch2.clientX - touch1.clientX, 2) +
       Math.pow(touch2.clientY - touch1.clientY, 2),
@@ -169,7 +171,7 @@ export const usePinchZoom = (
 
   useEffect(() => {
     const element = elementRef.current;
-    if (!element) return undefined;
+    if (!isDefined(element)) return undefined;
 
     // Wheel zoom (ctrl + wheel)
     element.addEventListener('wheel', handleWheel, { passive: false });

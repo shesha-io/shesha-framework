@@ -18,7 +18,7 @@ import { useGeneratedTitle, useIsSmallScreen } from '../../hooks/hooks';
 import { IChartData, IChartDataProps } from '../../model';
 import { splitTitleIntoLines, createFontConfig } from '../../utils';
 import { getNumberOrUndefined } from '@/utils/string';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 interface BarChartProps extends IChartDataProps {
   data: IChartData;
@@ -57,7 +57,7 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
     data.datasets = data.datasets.map((dataset) => ({
       ...dataset,
       data: dataset.data?.map((item) => item ?? 'undefined'),
-      borderColor: strokeColor || 'black',
+      borderColor: undefinedIfEmpty(strokeColor) ?? ('black'),
       borderWidth: typeof strokeWidth === 'number' ? strokeWidth : 0,
     }));
   }
@@ -90,20 +90,20 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
     },
     plugins: {
       legend: {
-        display: !!showLegend && simpleOrPivot === 'pivot',
+        display: !!(showLegend === true) && simpleOrPivot === 'pivot',
         position: isSmallScreen ? 'bottom' : (legendPosition ?? 'top'), // Move legend to bottom on mobile
         labels: {
           boxWidth: isSmallScreen ? 12 : 40,
           padding: isSmallScreen ? 8 : 10,
           font: createFontConfig(legendFont, isSmallScreen ? 10 : 12, 400),
-          color: legendFont?.color || '#000000',
+          color: undefinedIfEmpty(legendFont?.color) ?? ('#000000'),
         },
       },
       title: {
-        display: !!(showTitle && chartTitle.length > 0),
+        display: !!(showTitle === true && chartTitle.length > 0),
         text: splitTitleIntoLines(chartTitle),
         font: createFontConfig(titleFont, isSmallScreen ? 12 : 16, 'bold'),
-        color: titleFont?.color || '#000000',
+        color: undefinedIfEmpty(titleFont?.color) ?? ('#000000'),
         padding: {
           top: isSmallScreen ? 8 : 16,
           bottom: isSmallScreen ? 8 : 16,
@@ -113,20 +113,20 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
     scales: {
       x: {
         title: {
-          display: showXAxisTitle && !isNullOrWhiteSpace(xProperty),
+          display: showXAxisTitle === true ? (!isNullOrWhiteSpace(xProperty)) : showXAxisTitle,
           text: dataMode === 'url'
             ? !isNullOrWhiteSpace(axisPropertyLabel)
               ? splitTitleIntoLines(axisPropertyLabel, 12, 1)
               : ""
             : splitTitleIntoLines(!isNullOrWhiteSpace(axisPropertyLabel) ? axisPropertyLabel : xProperty ?? "", 12, 1),
           font: createFontConfig(axisLabelFont, isSmallScreen ? 10 : 12, getNumberOrUndefined(axisLabelFont?.weight) ?? 400),
-          color: axisLabelFont?.color || '#000000',
+          color: undefinedIfEmpty(axisLabelFont?.color) ?? ('#000000'),
           padding: {
             top: isSmallScreen ? 4 : 8,
             bottom: isSmallScreen ? 4 : 8,
           },
         },
-        display: !!showXAxisScale,
+        display: !!(showXAxisScale === true),
         stacked: stacked,
         offset: true,
         beginAtZero: false,
@@ -137,7 +137,7 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
           maxRotation: 45, // Allow rotation up to 45 degrees
           minRotation: 0,
           font: createFontConfig(tickFont, isSmallScreen ? 9 : 12, 400),
-          color: tickFont?.color || '#000000',
+          color: undefinedIfEmpty(tickFont?.color) ?? ('#000000'),
           padding: isSmallScreen ? 4 : 8,
           autoSkip: false, // Show all labels
           maxTicksLimit: undefined, // Remove tick limit
@@ -148,20 +148,20 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
       },
       y: {
         title: {
-          display: showYAxisTitle && !isNullOrWhiteSpace(yProperty),
+          display: showYAxisTitle === true ? (!isNullOrWhiteSpace(yProperty)) : showYAxisTitle,
           text: dataMode === 'url' ? splitTitleIntoLines(valuePropertyLabel ?? "", 10, 1) : splitTitleIntoLines(yTitle, 10, 1),
           font: createFontConfig(axisLabelFont, isSmallScreen ? 10 : 12, getNumberOrUndefined(axisLabelFont?.weight) ?? 400),
-          color: axisLabelFont?.color || '#000000',
+          color: undefinedIfEmpty(axisLabelFont?.color) ?? ('#000000'),
           padding: {
             top: isSmallScreen ? 4 : 8,
             bottom: isSmallScreen ? 4 : 8,
           },
         },
-        display: !!showYAxisScale,
+        display: !!(showYAxisScale === true),
         stacked: stacked,
         ticks: {
           font: createFontConfig(tickFont, isSmallScreen ? 9 : 12, 400),
-          color: tickFont?.color || '#000000',
+          color: undefinedIfEmpty(tickFont?.color) ?? ('#000000'),
           padding: isSmallScreen ? 4 : 8,
           callback: function (value) {
             // Format large numbers on mobile

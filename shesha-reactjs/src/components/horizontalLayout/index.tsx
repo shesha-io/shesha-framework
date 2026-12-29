@@ -10,6 +10,8 @@ import { useStyles } from './styles';
 import { ConfigurableForm } from '../configurableForm';
 import { FOOTER_CONFIGURATION, HEADER_CONFIGURATION } from '../mainLayout/constant';
 
+import { isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables'; ;
+
 const { Content, Footer } = Layout;
 
 export interface IHorizontalLayoutProps extends IHtmlHeadProps {
@@ -50,7 +52,7 @@ const DefaultHorizontalLayout: FC<PropsWithChildren<IHorizontalLayoutProps>> = (
   const { styles } = useStyles();
 
   useEffect(() => {
-    if (!!title) document.title = title;
+    if (!!isNotNullOrWhiteSpace(title)) document.title = title;
   }, [title]);
 
   const hasHeading = useMemo(() => {
@@ -58,7 +60,7 @@ const DefaultHorizontalLayout: FC<PropsWithChildren<IHorizontalLayoutProps>> = (
   }, [heading]);
 
   const isFixedHeading = useMemo(() => {
-    return fixHeading && ((Boolean(title) && showHeading) || Boolean(heading));
+    return fixHeading && ((isNotNullOrWhiteSpace(title) && showHeading) || Boolean(heading));
   }, [heading, title, showHeading, fixHeading]);
 
 
@@ -91,10 +93,10 @@ const DefaultHorizontalLayout: FC<PropsWithChildren<IHorizontalLayoutProps>> = (
         >
           {(hasHeading || isFixedHeading) && (
             <div className={isFixedHeading ? 'fixed-heading-wrapper' : 'heading-wrapper'}>
-              {heading ? (
+              {Boolean(heading) ? (
                 <NodeOrFuncRenderer>{heading}</NodeOrFuncRenderer>
               ) : (
-                title && showHeading && <h2>{title}</h2>
+                isNotEmpty(title) ? (showHeading && (<h2>{title}</h2>)) : title
               )}
             </div>
           )}
@@ -103,7 +105,7 @@ const DefaultHorizontalLayout: FC<PropsWithChildren<IHorizontalLayoutProps>> = (
       </Content>
 
       <Footer className={styles.footer} style={footerStyle}>
-        {footer ? (
+        {Boolean(footer) ? (
           <NodeOrFuncRenderer>{footer}</NodeOrFuncRenderer>
         ) : (
           <ConfigurableForm

@@ -11,6 +11,8 @@ import { DeleteNoteArgs, NoteModel, UpdateNoteArgs } from '@/providers/notes/mod
 import { CharCounter } from './charCounter';
 import { getNoteValidationError } from './utils';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 const { Paragraph } = Typography;
 
 export type NoteRendererProps = {
@@ -120,7 +122,7 @@ export const NoteRenderer: FC<NoteRendererProps> = ({ note, allowEdit, allowDele
       ) : (
         <Comment
           className={styles.commentItem}
-          author={note.author?._displayName || 'Anonymous'}
+          author={undefinedIfEmpty(note.author?._displayName) ?? ('Anonymous')}
           content={(
             <div>
               <Paragraph ellipsis={{ rows: 2, expandable: true, symbol: 'more' }}>{note.noteText}</Paragraph>

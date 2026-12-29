@@ -196,7 +196,7 @@ export const designerConstants = {
    * ```
    */
   extractPaddingFromStyleBox(styleBoxCss: CSSProperties | undefined): CSSProperties {
-    if (!styleBoxCss) return {};
+    if (!isDefined(styleBoxCss)) return {};
 
     return {
       paddingTop: styleBoxCss.paddingTop,
@@ -224,7 +224,7 @@ export const designerConstants = {
   extractMarginsFromStyleBox(
     styleBoxCss: CSSProperties | undefined,
   ): { marginTop?: number | string | undefined; marginRight?: number | string | undefined; marginBottom?: number | string | undefined; marginLeft?: number | string | undefined } {
-    if (!styleBoxCss) return {};
+    if (!isDefined(styleBoxCss)) return {};
 
     return {
       marginTop: styleBoxCss.marginTop,

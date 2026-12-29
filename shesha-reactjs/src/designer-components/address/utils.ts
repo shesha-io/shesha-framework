@@ -63,7 +63,7 @@ export const getSearchOptions = (model: IAddressCompomentBaseProps): PropTypes['
 
 export const loadGooglePlaces = (googleMapsApiKey: string, callback: ((args: boolean) => void) | undefined): void => {
   const existingScript = document.getElementById("googlePlacesScript");
-  if (!existingScript) {
+  if (!isDefined(existingScript)) {
     const script = document.createElement("script");
     script.src =
       `https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&libraries=places`;
@@ -71,10 +71,10 @@ export const loadGooglePlaces = (googleMapsApiKey: string, callback: ((args: boo
     script.id = "googleMaps";
     document.body.appendChild(script);
     script.onload = () => {
-      if (callback) callback(true);
+      if (isDefined(callback)) callback(true);
     };
   }
-  if (existingScript && callback) callback(true);
+  if (isDefined(existingScript) && isDefined(callback)) callback(true);
 };
 
 

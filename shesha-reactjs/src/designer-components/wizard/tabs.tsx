@@ -23,6 +23,8 @@ import { getStyle } from '@/providers/form/utils';
 import { useDataContextManager } from '@/providers/dataContextManager/hooks';
 import { useShaFormInstance } from '@/providers/form/providers/shaFormProvider';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
   const contextMetadata = useMemo<Promise<IObjectMetadata>>(() => Promise.resolve({
     typeDefinitionLoader: () => Promise.resolve({ typeName: 'IWizardApi', files: [{ content: wizardApiCode, fileName: 'apis/wizard.ts' }] }),
@@ -56,15 +58,15 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
 
   // Get or create footer container id for current step
   const currentStepFooterId = useMemo(() => {
-    if (!currentStep) return undefined;
+    if (!isDefined(currentStep)) return undefined;
 
     // Use existing footer id if available
-    if (currentStep.stepFooter?.id) {
+    if (isNotNullOrWhiteSpace(currentStep.stepFooter?.id)) {
       return currentStep.stepFooter.id;
     }
 
     // Fallback: generate footer id from step id if hasCustomFooter is true but stepFooter is missing
-    if (currentStep.hasCustomFooter) {
+    if (currentStep.hasCustomFooter === true) {
       return `${currentStep.id}_footer`;
     }
 
@@ -85,7 +87,7 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
 
   const steps = visibleSteps.map<IStepProps>(({ id, title, subTitle, description, icon, customEnabled, status, style }, index) => {
     const isDisabledByCondition = !executeBooleanExpression(customEnabled, true) && formMode !== 'designer';
-    const iconProps = icon ? { icon: <ShaIcon iconName={icon} /> } : {};
+    const iconProps = isNotNullOrWhiteSpace(icon) ? { icon: <ShaIcon iconName={icon} /> } : {};
 
     const stepStyle = getStyle(style, visibleSteps[index]);
 
@@ -104,7 +106,7 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
           name="WizardStep"
           model={{ ...model, readOnly: isDisabledByCondition }}
         >
-          <ComponentsContainer wrapperStyle={{ height: '100%', display: 'grid', ...getOverflowStyle(model.overflow ?? true, model.hideScrollBar ?? false) }} containerId={id} name={getContainerName(model, title)} dynamicComponents={isDynamic ? components : []} />
+          <ComponentsContainer wrapperStyle={{ height: '100%', display: 'grid', ...getOverflowStyle(model.overflow ?? true, model.hideScrollBar ?? false) }} containerId={id} name={getContainerName(model, title)} dynamicComponents={isDynamic === true ? components : []} />
         </ParentProvider>
       );
     return result;
@@ -112,10 +114,10 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
 
   const splitButtons = buttonsLayout === 'spaceBetween';
 
-  if (model.background?.type === 'storedFile' && model.background.storedFile?.id && !isValidGuid(model.background.storedFile.id))
+  if (model.background?.type === 'storedFile' && isNotNullOrWhiteSpace(model.background.storedFile?.id) && !isValidGuid(model.background.storedFile.id))
     return <ValidationErrors error="The provided StoredFileId is invalid" />;
 
-  if (model.hidden) return null;
+  if (model.hidden === true) return null;
   const btnStyle = getWizardButtonStyle(buttonsLayout);
 
   return (
@@ -138,13 +140,13 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
               type={wizardType}
               current={current}
               items={steps.map(({ bodyContent: _, ...step }) => ({ ...step, style: {} }))}
-              {...(direction ? { orientation: direction } : {})}
-              {...(labelPlacement ? { titlePlacement: labelPlacement } : {})}
+              {...(isNotNullOrWhiteSpace(direction) ? { orientation: direction } : {})}
+              {...(isNotNullOrWhiteSpace(labelPlacement) ? { titlePlacement: labelPlacement } : {})}
               // {...(model.size && model.size !== 'large' ? { size: model.size } : {})}
             />
             <div className={styles.shaStepsContent}>{steps[current]?.bodyContent}</div>
           </div>
-          {currentStep?.hasCustomFooter && currentStepFooterId ? (
+          {currentStep?.hasCustomFooter === true && isNotNullOrWhiteSpace(currentStepFooterId) ? (
             <div className={styles.shaStepsContent}>
               <ComponentsContainer
                 wrapperStyle={{ height: '100%' }}
@@ -165,23 +167,23 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
                   condition={splitButtons}
                   wrap={(children) => <Space><div className={styles.shaStepsButtons}>{children}</div></Space>}
                 >
-                  {currentStep && current > 0 && (currentStep.showBackButton ?? true) && (
+                  {isDefined(currentStep) && current > 0 && (currentStep.showBackButton ?? true) && (
                     <Button
                       style={btnStyle('back')}
                       onClick={back}
                       type="default"
                       disabled={!executeBooleanExpression(currentStep.backButtonCustomEnabled, true)}
                     >
-                      {currentStep.backButtonText ? currentStep.backButtonText : 'Back'}
+                      {isNotNullOrWhiteSpace(currentStep.backButtonText) ? currentStep.backButtonText : 'Back'}
                     </Button>
                   )}
-                  {currentStep && currentStep.allowCancel === true && (
+                  {isDefined(currentStep) && currentStep.allowCancel === true && (
                     <Button
                       style={btnStyle('cancel')}
                       onClick={cancel}
                       disabled={!executeBooleanExpression(currentStep.cancelButtonCustomEnabled, true)}
                     >
-                      {currentStep.cancelButtonText ? currentStep.cancelButtonText : 'Cancel'}
+                      {isNotNullOrWhiteSpace(currentStep.cancelButtonText) ? currentStep.cancelButtonText : 'Cancel'}
                     </Button>
                   )}
                 </ConditionalWrap>
@@ -189,24 +191,24 @@ export const Tabs: FC<IWizardComponentProps> = ({ form, ...model }) => {
                   condition={splitButtons}
                   wrap={(children) => <Space><div className={styles.shaStepsButtons}>{children}</div></Space>}
                 >
-                  {currentStep && current < visibleSteps.length - 1 && (
+                  {isDefined(currentStep) && current < visibleSteps.length - 1 && (
                     <Button
                       type="primary"
                       style={btnStyle('next')}
                       onClick={next}
                       disabled={!executeBooleanExpression(currentStep.nextButtonCustomEnabled, true)}
                     >
-                      {currentStep.nextButtonText ? currentStep.nextButtonText : 'Next'}
+                      {isNotNullOrWhiteSpace(currentStep.nextButtonText) ? currentStep.nextButtonText : 'Next'}
                     </Button>
                   )}
-                  {currentStep && current === visibleSteps.length - 1 && (currentStep.showDoneButton ?? true) && (
+                  {isDefined(currentStep) && current === visibleSteps.length - 1 && (currentStep.showDoneButton ?? true) && (
                     <Button
                       type="primary"
                       style={btnStyle('next')}
                       onClick={done}
                       disabled={!executeBooleanExpression(currentStep.doneButtonCustomEnabled, true)}
                     >
-                      {currentStep.doneButtonText ? currentStep.doneButtonText : 'Done'}
+                      {isNotNullOrWhiteSpace(currentStep.doneButtonText) ? currentStep.doneButtonText : 'Done'}
                     </Button>
                   )}
                 </ConditionalWrap>

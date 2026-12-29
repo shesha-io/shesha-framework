@@ -14,6 +14,8 @@ import { isNullOrWhiteSpace } from '@/utils';
 import { getComponentEvents } from '../_common/events';
 import { useEvents } from '@/components/formDesigner/components/eventsAndApiValueProcessor';
 
+import { isDefined } from '@/utils/nullables';
+
 const TextComponent: TextComponentDefinition = {
   themeGroup: 'inline',
   allowInherit: true,
@@ -63,7 +65,7 @@ const TextComponent: TextComponentDefinition = {
       .add<ITextComponentPropsV0>(5, (prev, ctx) => {
         if (ctx.isNew === true) return prev;
         const fontSizeEntry = FONT_SIZES[prev.fontSize as keyof typeof FONT_SIZES];
-        const rem = fontSizeEntry ? fontSizeEntry.fontSize : prev.fontSize;
+        const rem = isDefined(fontSizeEntry) ? fontSizeEntry.fontSize : prev.fontSize;
         const px = remToPx(rem);
         return {
           ...prev,

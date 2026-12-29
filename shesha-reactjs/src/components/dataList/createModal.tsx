@@ -10,7 +10,7 @@ import { ItemContainerForm } from './itemContainerForm';
 import { Modal, Skeleton } from 'antd';
 import ComponentsContainer from '../formDesigner/containers/componentsContainer';
 import { ValidationErrors } from '../validationErrors';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 interface ICreateModalProps {
   formInfo?: IPersistedFormProps | undefined;
@@ -32,7 +32,7 @@ const CreateModal: FC<ICreateModalProps> = ({
 
   const { buttonLoading, buttonDisabled } = {
     buttonLoading: isloading,
-    buttonDisabled: readOnly || isloading,
+    buttonDisabled: (readOnly ?? false) || (isloading),
   };
 
 
@@ -58,7 +58,7 @@ const CreateModal: FC<ICreateModalProps> = ({
       onOk={onOk}
       onCancel={onCancel}
       title="Add new item"
-      {...(width ? { width } : {})}
+      {...(isNotNullOrWhiteSpace(width) ? { width } : {})}
       okButtonProps={{ disabled: buttonDisabled, loading: buttonLoading }}
     >
       <FormInfo formProps={formInfo ?? {}} visible={isDefined(formInfo)}>

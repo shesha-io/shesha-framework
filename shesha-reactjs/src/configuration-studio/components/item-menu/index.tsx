@@ -9,6 +9,8 @@ import { DownOutlined } from '@ant-design/icons';
 import { Button, Dropdown, MenuProps, Space } from 'antd';
 import { FC, useMemo } from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 type MenuItems = Required<MenuProps>["items"];
 
 export const ConfigurationItemMenu: FC = () => {
@@ -19,7 +21,7 @@ export const ConfigurationItemMenu: FC = () => {
 
   // TODO: add current tree selection to the dependencies list
   const menuItems = useMemo<MenuItems>(() => {
-    return activeDoc && activeDoc.type === 'ci'
+    return isDefined(activeDoc) && activeDoc.type === 'ci'
       ? buildConfiguraitonItemMenu({
         configurationStudio: cs,
         node: {
@@ -41,7 +43,7 @@ export const ConfigurationItemMenu: FC = () => {
       : [];
   }, [cs, activeDoc, getDocumentDefinition]);
 
-  if (!activeDoc || menuItems.length === 0)
+  if (!isDefined(activeDoc) || menuItems.length === 0)
     return undefined;
   const icon = getIcon(csEnv, TreeNodeType.ConfigurationItem, activeDoc.itemType);
 

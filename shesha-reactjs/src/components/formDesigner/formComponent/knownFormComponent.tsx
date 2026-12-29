@@ -5,7 +5,7 @@ import { UnwrapCodeEvaluators, useShaFormInstance, useSheshaApplication, useSubF
 import { isFormFullName } from '@/providers/form/utils';
 import { useValidationErrorsStateOrDefault } from '@/providers/validationErrors';
 import { IModelValidation, ISheshaErrorTypes } from '@/utils/errors';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { memo, FC, useMemo } from 'react';
 import AttributeDecorator from '../../attributeDecorator';
 import { ErrorIconPopover } from '../../componentErrors/errorIconPopover';
@@ -75,8 +75,8 @@ const KnownFormComponent: FC<KnownFormComponentProps> = ({ componentModel, toolb
     if (isDefined(childValidation) && childValidation.hasErrors && isNonEmptyArray(childValidation.errors)) {
       errors.push(...childValidation.errors);
       // Use the child's validationType if present (prioritize 'error' > 'warning' > 'info')
-      if (childValidation.validationType) {
-        if (!validationType ||
+      if (isNotNullOrWhiteSpace(childValidation.validationType)) {
+        if (!isNotNullOrWhiteSpace(validationType) ||
           (childValidation.validationType === 'error') ||
           (childValidation.validationType === 'warning' && validationType === 'info')) {
           validationType = childValidation.validationType;
@@ -116,7 +116,7 @@ const KnownFormComponent: FC<KnownFormComponentProps> = ({ componentModel, toolb
     </ErrorIconPopover>
   ) : wrappedControl;
 
-  if (shaForm.form && (shaForm.form.settings.isSettingsForm ?? false))
+  if (isDefined(shaForm.form) && (shaForm.form.settings.isSettingsForm ?? false))
     return wrappedErrorControl;
 
   const attributes: CustomHtmlAttributes = {

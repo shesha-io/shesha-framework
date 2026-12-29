@@ -5,6 +5,8 @@ import { SidebarListGroup } from './sidebarListGroup';
 import { SidebarListItem } from './sidebarListItem';
 import { ItemChangeDetails, NestedItemsRenderingArgs } from '@/components/listEditor';
 
+;
+
 export interface ISidebarItemCommonProps {
   item: ISidebarMenuItem;
   onChange: (newValue: ISidebarMenuItem, changeDetails?: ItemChangeDetails | undefined) => void;
@@ -20,10 +22,10 @@ export const SidebarListItemCommon: FC<ISidebarItemCommonProps> = ({ item, onCha
         key={item.id}
         item={item}
         containerRendering={(args) => {
-          return nestedRenderer?.({
+          return Boolean(nestedRenderer?.({
             ...args,
             initNewItem: initNewItem,
-          });
+          }));
         }}
       />
     );

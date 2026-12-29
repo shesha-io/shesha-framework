@@ -80,9 +80,9 @@ const ReactIconGridCell = ({
 }: CellComponentProps<IReactIconCellProps>): React.JSX.Element => {
   const index = rowIndex * columnCount + columnIndex;
   const name = names[index];
-  if (!name) return <div style={style} />;
+  if (!isNotNullOrWhiteSpace(name)) return <div style={style} />;
   const Icon = getFamilyIconComponent(iconModule, name);
-  if (!Icon) return <div style={style} />;
+  if (!isDefined(Icon)) return <div style={style} />;
   return (
     <span
       style={style}
@@ -205,7 +205,7 @@ const IconPicker: FC<IIconPickerProps> = ({
     if (readOnly || selectedOption.kind !== 'reactIcons') return;
     toggleModalVisibility();
 
-    if (onIconChange) {
+    if (isDefined(onIconChange)) {
       const newValue = buildReactIconValue(selectedOption.family, exportName);
       onIconChange(<ShaIcon iconName={newValue} style={{ fontSize: 30 }} {...props} />, newValue);
     }
@@ -215,7 +215,7 @@ const IconPicker: FC<IIconPickerProps> = ({
     if (readOnly) return;
     toggleModalVisibility();
 
-    if (onIconChange) {
+    if (isDefined(onIconChange)) {
       onIconChange(<ShaIcon iconName={selected} style={{ fontSize: 30 }} {...props} />, selected);
     }
   };
@@ -224,7 +224,7 @@ const IconPicker: FC<IIconPickerProps> = ({
     if (readOnly) return;
     toggleModalVisibility();
 
-    if (onIconChange) {
+    if (isDefined(onIconChange)) {
       onIconChange(null, null);
     }
   };
@@ -232,7 +232,7 @@ const IconPicker: FC<IIconPickerProps> = ({
   const commonPrefix = useMemo(() => computeCommonPrefix(familyNames), [familyNames]);
 
   const variantFilteredNames = useMemo(() => {
-    if (selectedOption.kind !== 'reactIcons' || !selectedOption.variant) return familyNames;
+    if (selectedOption.kind !== 'reactIcons' || !isDefined(selectedOption.variant)) return familyNames;
     const variant = selectedOption.variant;
     return familyNames.filter((name) => variant.matches(name.slice(commonPrefix.length)));
   }, [familyNames, selectedOption, commonPrefix]);

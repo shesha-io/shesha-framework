@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import * as React from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 interface AttributeDecoratorProps {
   /** Object of attributes to be injected into the element */
   attributes?: Record<string, string>;
@@ -28,16 +30,16 @@ const AttributeDecorator: React.FC<AttributeDecoratorProps> = (props) => {
   const divRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!divRef.current) return;
+    if (!isDefined(divRef.current)) return;
 
     const parent = divRef.current.parentElement;
-    if (!parent) return;
+    if (!isDefined(parent)) return;
 
     // The target sibling is the element after the hidden div
     const targetIndex = Array.from(parent.children).indexOf(divRef.current) + 1;
     const targetElement = parent.children[targetIndex];
 
-    if (props.attributes && targetElement) {
+    if (isDefined(props.attributes) && isDefined(targetElement)) {
       Object.entries(props.attributes).forEach(([key, value]) => {
         targetElement.setAttribute(key, value);
       });

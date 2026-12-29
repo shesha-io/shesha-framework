@@ -2,6 +2,8 @@ import { createStyles } from '@/styles';
 import { CSSObject } from 'antd-style';
 import { CSSProperties } from 'react';
 
+import { isNotEmpty, undefinedIfEmpty } from '@/utils/nullables';
+
 interface IWizardStylesProps {
   styles: CSSProperties;
   colors: {
@@ -45,39 +47,39 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, { styles, colors,
     }
       
     .ant-steps-item-active {
-            --ant-color-text-description: ${activeStepStyle.color || color}75;
-            --ant-color-text: ${activeStepStyle.color || color};
-            --ant-font-size: calc(${activeStepStyle.fontSize || styles.fontSize}/1.3);
-            --ant-font-size-lg: ${activeStepStyle.fontSize || styles.fontSize || 16};
+            --ant-color-text-description: ${activeStepStyle.color ?? (color)}75;
+            --ant-color-text: ${activeStepStyle.color ?? (color)};
+            --ant-font-size: calc(${activeStepStyle.fontSize ?? (styles.fontSize)}/1.3);
+            --ant-font-size-lg: ${undefinedIfEmpty(activeStepStyle.fontSize ?? (styles.fontSize)) ?? 16};
 
             * {
-              font-family: ${activeStepStyle.fontFamily || styles.fontFamily};
+              font-family: ${activeStepStyle.fontFamily ?? (styles.fontFamily)};
             }
       }
 
     .sha-steps-buttons-container {
       .ant-btn-default {
-        ${secondaryBgColor && `--ant-button-default-bg: ${secondaryBgColor} !important`};
-        ${secondaryTextColor && `--ant-button-default-color: ${secondaryTextColor} !important`};
-        ${secondaryBgColor && `--ant-button-default-active-bg: ${secondaryBgColor}90 !important`};
-        ${secondaryTextColor && `--ant-button-default-active-color: ${secondaryTextColor} !important`};
-        ${secondaryBgColor && `--ant-button-default-active-border-color: ${secondaryBgColor} !important`};
-        ${secondaryBgColor && `--ant-button-default-hover-bg: ${secondaryBgColor}90 !important`};
-        ${secondaryBgColor && `--ant-button-default-hover-border-color: ${secondaryBgColor}90 !important`};
-        ${secondaryTextColor && `--ant-button-default-hover-color: ${secondaryTextColor}90 !important`};
-        ${secondaryTextColor && `--ant-button-default-color: ${secondaryTextColor} !important`};
+        ${isNotEmpty(secondaryBgColor) ? (`--ant-button-default-bg: ${secondaryBgColor} !important`) : secondaryBgColor};
+        ${isNotEmpty(secondaryTextColor) ? (`--ant-button-default-color: ${secondaryTextColor} !important`) : secondaryTextColor};
+        ${isNotEmpty(secondaryBgColor) ? (`--ant-button-default-active-bg: ${secondaryBgColor}90 !important`) : secondaryBgColor};
+        ${isNotEmpty(secondaryTextColor) ? (`--ant-button-default-active-color: ${secondaryTextColor} !important`) : secondaryTextColor};
+        ${isNotEmpty(secondaryBgColor) ? (`--ant-button-default-active-border-color: ${secondaryBgColor} !important`) : secondaryBgColor};
+        ${isNotEmpty(secondaryBgColor) ? (`--ant-button-default-hover-bg: ${secondaryBgColor}90 !important`) : secondaryBgColor};
+        ${isNotEmpty(secondaryBgColor) ? (`--ant-button-default-hover-border-color: ${secondaryBgColor}90 !important`) : secondaryBgColor};
+        ${isNotEmpty(secondaryTextColor) ? (`--ant-button-default-hover-color: ${secondaryTextColor}90 !important`) : secondaryTextColor};
+        ${isNotEmpty(secondaryTextColor) ? (`--ant-button-default-color: ${secondaryTextColor} !important`) : secondaryTextColor};
         font-family: ${styles.fontFamily};
     }
 
     .ant-btn-primary {
-        ${primaryBgColor && `--ant-color-primary: ${primaryBgColor};`}
-        ${primaryBgColor && `--ant-button-primary-active-bg: ${primaryBgColor} !important`};
-        ${primaryBgColor && `--ant-color-primary-active: ${primaryBgColor}90 !important`};
-        ${primaryBgColor && `--ant-color-primary-hover: ${primaryBgColor}90 !important`};
-        ${primaryTextColor && `--ant-button-primary-hover-color: ${primaryTextColor} !important`};
-        ${primaryTextColor && `--ant-color-text-light-solid: ${primaryTextColor} !important`};
-        ${secondaryBgColor && `--ant-button-primary-hover-border-color: ${secondaryBgColor} !important`};
-        ${primaryTextColor && `--ant-button-primary-color: ${primaryTextColor} !important`};
+        ${isNotEmpty(primaryBgColor) ? (`--ant-color-primary: ${primaryBgColor};`) : primaryBgColor}
+        ${isNotEmpty(primaryBgColor) ? (`--ant-button-primary-active-bg: ${primaryBgColor} !important`) : primaryBgColor};
+        ${isNotEmpty(primaryBgColor) ? (`--ant-color-primary-active: ${primaryBgColor}90 !important`) : primaryBgColor};
+        ${isNotEmpty(primaryBgColor) ? (`--ant-color-primary-hover: ${primaryBgColor}90 !important`) : primaryBgColor};
+        ${isNotEmpty(primaryTextColor) ? (`--ant-button-primary-hover-color: ${primaryTextColor} !important`) : primaryTextColor};
+        ${isNotEmpty(primaryTextColor) ? (`--ant-color-text-light-solid: ${primaryTextColor} !important`) : primaryTextColor};
+        ${isNotEmpty(secondaryBgColor) ? (`--ant-button-primary-hover-border-color: ${secondaryBgColor} !important`) : secondaryBgColor};
+        ${isNotEmpty(primaryTextColor) ? (`--ant-button-primary-color: ${primaryTextColor} !important`) : primaryTextColor};
         font-family: ${styles.fontFamily};
       }
   }

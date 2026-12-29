@@ -4,7 +4,7 @@ import { SheshaActionOwners } from '@/providers/configurableActionsDispatcher/mo
 import { getDispatchEventReplacement } from '@/components/formDesigner/components/_common-migrations/migrate-events';
 import { upgradeActionConfig } from '@/components/formDesigner/components/_common-migrations/upgrade-action-owners';
 import { IWizardSequence, IWizardStepProps } from '../models';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 type StepStatus = 'wait' | 'process' | 'finish' | 'error';
 
@@ -16,7 +16,7 @@ const getActionConfig = (
   uniqueStateId: string | undefined,
   context: SettingsMigrationContext,
 ): IConfigurableActionConfiguration | undefined => {
-  if (!action) return undefined;
+  if (!isNotNullOrWhiteSpace(action)) return undefined;
 
   switch (action) {
     case 'executeScript': {

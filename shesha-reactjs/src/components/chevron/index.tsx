@@ -2,7 +2,7 @@ import { FC, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import * as React from "react";
 import ConfigurableButton from "@/designer-components/button/configurableButton";
 import { useTheme } from "@/providers/theme";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import classNames from "classnames";
 import { IChevronButton, IChevronControlProps, isChevronItem } from "./models";
 import { useRefListItemGroupConfigurator } from "@/components/refListSelectorDisplay/provider";
@@ -64,7 +64,7 @@ export const ChevronControl: FC<IChevronControlProps> = (props) => {
     );
   }, [colorSource, getColor, props.font, selectItem, showIcons, styles.chevronButton, styles.chevronButtonActive, value]);
 
-  const buttons = useMemo(() => visibleItems.map((item) => renderButton(item, item.id)), [visibleItems, renderButton]);
+  const buttons = useMemo(() => visibleItems.map((item) => Boolean(renderButton(item, item.id))), [visibleItems, renderButton]);
 
   const updateArrows = React.useCallback((stages: HTMLDivElement): void => {
     setShowLeftArrow(stages.scrollLeft > 0);
@@ -73,7 +73,7 @@ export const ChevronControl: FC<IChevronControlProps> = (props) => {
 
   useEffect(() => {
     const stages = stagesRef.current;
-    if (!stages)
+    if (!isDefined(stages))
       return undefined;
 
     const handleScroll = (): void => updateArrows(stages);
@@ -97,7 +97,7 @@ export const ChevronControl: FC<IChevronControlProps> = (props) => {
 
   const scroll = (e: React.MouseEvent, scrollOffset: number): void => {
     e.preventDefault();
-    if (stagesRef.current)
+    if (isDefined(stagesRef.current))
       stagesRef.current.scrollLeft += scrollOffset;
   };
 

@@ -8,7 +8,7 @@ import { MetadataDtoAjaxResponse, MetadataGetQueryParams, PropertyMetadataDto } 
 import { HttpClientApi } from "@/publicJsApis/apis/httpClient";
 import qs from "qs";
 import { isAjaxErrorResponse } from "@/interfaces/ajaxResponse";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getEntityTypeIdentifierQueryParams, isEntityTypeIdEmpty, isEntityTypeIdentifier, isValidEntityType } from "./entities/utils";
 import { IEntityTypeIdentifier } from "../sheshaApplication/publicApi/entities/models";
 
@@ -45,9 +45,9 @@ export class MetadataDispatcher implements IMetadataDispatcher {
   #extractNestedProperty = (mainProperty: IPropertyMetadata, name: string): Promise<IPropertyMetadata | undefined> => {
     const id = this.#getEntityTypeId(mainProperty);
     return isEntityReferencePropertyMetadata(mainProperty)
-      ? id
+      ? isDefined(id)
         ? this.getMetadata({ dataType: mainProperty.dataType, modelType: id }).then((entityMeta) => {
-          return entityMeta && isPropertiesArray(entityMeta.properties)
+          return isDefined(entityMeta) && isPropertiesArray(entityMeta.properties)
             ? this.#getPropertyByName(entityMeta.properties, name)
             : undefined;
         })
@@ -61,17 +61,17 @@ export class MetadataDispatcher implements IMetadataDispatcher {
   #getNested = (meta: IModelMetadata, propName: string): Promise<IModelMetadata | null> => {
     const propMeta = asPropertiesArray(meta.properties, []).find((p) => camelcase(p.path) === propName);
 
-    if (!propMeta) return Promise.reject(`property '${propName}' not found`);
+    if (!isDefined(propMeta)) return Promise.reject(`property '${propName}' not found`);
 
     const id = this.#getEntityTypeId(propMeta);
 
-    if (id && isEntityReferencePropertyMetadata(propMeta))
+    if (isDefined(id) && isEntityReferencePropertyMetadata(propMeta))
       return this.getMetadata({ dataType: DataTypes.entityReference, modelType: id });
 
-    if (id && isEntityReferenceArrayPropertyMetadata(propMeta))
+    if (isDefined(id) && isEntityReferenceArrayPropertyMetadata(propMeta))
       return this.getMetadata({ dataType: DataTypes.entityReference, modelType: id });
 
-    if (id && isObjectReferencePropertyMetadata(propMeta)) {
+    if (isDefined(id) && isObjectReferencePropertyMetadata(propMeta)) {
       return this.getMetadata({ dataType: DataTypes.object, modelType: id });
     }
 
@@ -94,7 +94,7 @@ export class MetadataDispatcher implements IMetadataDispatcher {
     const { modelType, dataType } = payload;
     const container = isEntityTypeIdentifier(modelType) ? `${modelType.module}:${modelType.name}` : modelType;
     const loadedModel = this.#models[container]; // TODO: split list by types
-    if (loadedModel) return loadedModel;
+    if (isDefined(loadedModel)) return loadedModel;
 
     if (dataType === DataTypes.entityReference || dataType === DataTypes.object || dataType === null) {
       const promise = this.#entityMetaFetcher.isEntity(modelType).then(async (isEntity) => {
@@ -104,7 +104,7 @@ export class MetadataDispatcher implements IMetadataDispatcher {
             : await this.#entityMetaFetcher.getByClassName(modelType);
 
           // If entity meta fetcher returns null, fall back to API
-          if (entityMetadata) {
+          if (isDefined(entityMetadata)) {
             return entityMetadata;
           }
         }
@@ -116,12 +116,12 @@ export class MetadataDispatcher implements IMetadataDispatcher {
             path: property.path,
             prefix,
             containerType: containerType ?? '',
-            itemsType: itemsType ? mapProperty(itemsType) : undefined,
+            itemsType: isDefined(itemsType) ? mapProperty(itemsType) : undefined,
             entityModule: property.entityModule ?? undefined,
             entityType: property.entityType ?? '',
             referenceListModule: property.referenceListModule ?? undefined,
             referenceListName: property.referenceListName ?? undefined,
-            properties: properties
+            properties: isDefined(properties)
               ? properties.map((child) => mapProperty(child, property.path))
               : undefined,
           };
@@ -214,7 +214,7 @@ export class MetadataDispatcher implements IMetadataDispatcher {
 
     // get container metadata
     const metadata = await this.getMetadata({ dataType, modelType });
-    return metadata
+    return isDefined(metadata)
       ? await this.getPropertyFromMetadata({ metadata, propertyPath })
       : null;
   };
@@ -223,7 +223,7 @@ export class MetadataDispatcher implements IMetadataDispatcher {
     const { dataType, properties, modelType } = payload;
 
     const promises = properties.map((p) => this.getPropertyMetadata({ dataType, modelType: modelType, propertyPath: p })
-      .then<IPropertyPathWithMetadata | null>((propMeta) => propMeta ? { path: p, metadata: propMeta } : null),
+      .then<IPropertyPathWithMetadata | null>((propMeta) => isDefined(propMeta) ? { path: p, metadata: propMeta } : null),
     );
 
     return Promise.allSettled(promises).then((results) => {
@@ -232,7 +232,7 @@ export class MetadataDispatcher implements IMetadataDispatcher {
         .filter((r) => r.status === 'fulfilled')
         .forEach((r) => {
           const pathWithMeta = r.value;
-          if (pathWithMeta) dictionary[pathWithMeta.path] = pathWithMeta.metadata;
+          if (isDefined(pathWithMeta)) dictionary[pathWithMeta.path] = pathWithMeta.metadata;
         });
 
       return dictionary;
@@ -253,13 +253,13 @@ export class MetadataDispatcher implements IMetadataDispatcher {
 
   getContainerMetadata = (payload: IGetNestedPropertiesPayload): Promise<IModelMetadata | null> => {
     const { metadata, containerPath } = payload;
-    if (!metadata.properties) return Promise.reject();
+    if (!isDefined(metadata.properties)) return Promise.reject();
 
     if (containerPath) {
       const parts = containerPath.split('.');
 
       const promise = parts.reduce((left, right) => {
-        return left.then((pp) => pp ? this.#getNested(pp, right) : Promise.resolve(null));
+        return left.then((pp) => isDefined(pp) ? this.#getNested(pp, right) : Promise.resolve(null));
       }, Promise.resolve(metadata) as Promise<IModelMetadata | null>);
 
       return promise;
@@ -269,7 +269,7 @@ export class MetadataDispatcher implements IMetadataDispatcher {
   };
 
   registerModel = (modelType: string, model: Promise<IModelMetadata>): void => {
-    if (!this.#models[modelType])
+    if (!isDefined(this.#models[modelType]))
       this.#models[modelType] = model;
   };
 

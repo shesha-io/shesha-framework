@@ -9,6 +9,8 @@ import ArraySimpleProperty from './arraySimpleProperty';
 import ArrayObjectProperty from './arrayObjectProperty';
 import { ContainerRenderer } from './itemsContainer';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IItemProps {
   itemProps: IModelItem;
   parent?: IModelItem | undefined;
@@ -19,7 +21,7 @@ export interface IItemProps {
 }
 
 export const Item: FC<IItemProps> = ({ itemProps, index, key, parent, containerRendering, onChange }) => {
-  const itemsType = itemProps.properties?.find((p) => p.isItemsType);
+  const itemsType = itemProps.properties?.find((p) => p.isItemsType === true);
 
   if (itemProps.dataType === DataTypes.array && itemProps.dataFormat === ArrayFormats.childObjects && itemsType?.dataFormat === ObjectFormats.object) {
     return (
@@ -45,7 +47,7 @@ export const Item: FC<IItemProps> = ({ itemProps, index, key, parent, containerR
         key={key}
       />
     );
-  } else if (itemProps.dataType === DataTypes.array && itemProps.dataFormat) {
+  } else if (itemProps.dataType === DataTypes.array && isNotNullOrWhiteSpace(itemProps.dataFormat)) {
     return (
       <ArraySimpleProperty
         index={index}

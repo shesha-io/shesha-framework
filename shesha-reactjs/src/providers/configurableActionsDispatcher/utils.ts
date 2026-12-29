@@ -6,7 +6,7 @@ import { collectValidationErrors, ComponentValidationError } from "@/utils/valid
 import { IActionDescriptor } from "@/interfaces/configurableAction";
 import { FormActions } from "../form/configurableActions/descriptors";
 import { appendValidationPath } from "../form/utils/validation";
-import { isNullOrWhiteSpace } from "@/utils/nullables";
+import { isNullOrWhiteSpace } from '@/utils/nullables';
 
 const copyActionsTo = (src: IConfigurableActionGroupDictionary, dst: IConfigurableActionGroupDictionary): void => {
   for (const key in src) {
@@ -17,7 +17,7 @@ const copyActionsTo = (src: IConfigurableActionGroupDictionary, dst: IConfigurab
       } else {
         const dstActions = [...dst[key].actions];
         srcGroup.actions.forEach((action) => {
-          if (!dstActions.find((a) => a.name === action.name)) {
+          if (!isDefined(dstActions.find((a) => a.name === action.name))) {
             dstActions.push(action);
           }
         });
@@ -94,7 +94,7 @@ export const validateActionConfiguration = async <TValues = unknown>(value: ICon
   const { handleFail, onFail, handleSuccess, onSuccess } = value;
 
   if (handleFail) {
-    if (!onFail)
+    if (!isDefined(onFail))
       errors.push(new ComponentValidationError(`'${CA_LABELS.ON_FAIL_HANDLER}' is mandatory when '${CA_LABELS.HANDLE_FAIL}' is enabled.`, context.path, 'onFail'));
     else {
       const onFailContext = appendValidationPath(context, { kind: 'setting', label: "On Fail", name: "onFail" });
@@ -103,7 +103,7 @@ export const validateActionConfiguration = async <TValues = unknown>(value: ICon
   }
 
   if (handleSuccess) {
-    if (!onSuccess)
+    if (!isDefined(onSuccess))
       errors.push(new ComponentValidationError(`'${CA_LABELS.ON_SUCCESS_HANDLER}' is mandatory when '${CA_LABELS.HANDLE_SUCCESS}' is enabled.`, context.path, 'onSuccess'));
     else {
       const onSuccessContext = appendValidationPath(context, { kind: 'setting', label: "On Success", name: "onSuccess" });

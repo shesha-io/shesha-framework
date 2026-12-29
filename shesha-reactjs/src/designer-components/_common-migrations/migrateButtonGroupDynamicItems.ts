@@ -1,5 +1,5 @@
 import { IButtonGroupItemBase, isDynamicItem, isGroup } from "@/providers/buttonGroupConfigurator/models";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { getStringPropertyOrUndefined } from "@/utils/object";
 
 /** Migrate entityTypeShortAlias to entityType */
@@ -16,12 +16,12 @@ export const migrateButtonGroupDynamicItems = (items: IButtonGroupItemBase[] | u
       : isDynamicItem(item)
         ? {
           ...item,
-          dynamicItemsConfiguration: item.dynamicItemsConfiguration
+          dynamicItemsConfiguration: isDefined(item.dynamicItemsConfiguration)
             ? {
               ...item.dynamicItemsConfiguration,
               settings: {
                 ...item.dynamicItemsConfiguration.settings,
-                entityType: item.dynamicItemsConfiguration.settings ? getStringPropertyOrUndefined(item.dynamicItemsConfiguration.settings, "entityTypeShortAlias") : undefined,
+                entityType: isDefined(item.dynamicItemsConfiguration.settings) ? getStringPropertyOrUndefined(item.dynamicItemsConfiguration.settings, "entityTypeShortAlias") : undefined,
                 entityTypeShortAlias: undefined,
               },
             }

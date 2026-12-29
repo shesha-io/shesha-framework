@@ -6,6 +6,8 @@ import { useDynamicActionsDispatcher, useForm } from '@/providers';
 import { ProviderSettingsEditor } from './providerSettingsEditor';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IDynamicActionsConfiguratorProps {
   value?: IDynamicActionsConfiguration | undefined;
   onChange?: ((newValue: IDynamicActionsConfiguration) => void) | undefined;
@@ -22,14 +24,14 @@ export const DynamicActionsConfigurator: FC<IDynamicActionsConfiguratorProps> = 
   const { getProvider } = useDynamicActionsDispatcher();
 
   const onValuesChange = (_changedValues: Partial<IDynamicActionsConfiguration>, values: IDynamicActionsConfiguration): void => {
-    if (onChange) {
+    if (isDefined(onChange)) {
       onChange(values);
     }
   };
 
   const providerUid = Form.useWatch('providerUid', form);
   const selectedProvider = useMemo(() => {
-    return providerUid
+    return isNotNullOrWhiteSpace(providerUid)
       ? getProvider(providerUid)
       : null;
   }, [providerUid, getProvider]);
@@ -48,7 +50,7 @@ export const DynamicActionsConfigurator: FC<IDynamicActionsConfiguratorProps> = 
       <Form.Item name="providerUid" label="">
         <ProviderSelector readOnly={readOnly} />
       </Form.Item>
-      {selectedProvider && selectedProvider.hasArguments && (
+      {isDefined(selectedProvider) && Boolean(selectedProvider.hasArguments) && (
         <Form.Item name="settings" label={null}>
           <ProviderSettingsEditor
             provider={selectedProvider}

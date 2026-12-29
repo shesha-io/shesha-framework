@@ -60,9 +60,9 @@ export const ComponentPropertiesEditor = <TModel extends IConfigurableFormCompon
   const fbf = useFormBuilderFactory();
 
   const SettingsForm = getCachedComponentEditor<TModel>(componentModel.type, () => {
-    return toolboxComponent.settingsFormFactory
+    return isDefined(toolboxComponent.settingsFormFactory)
       ? toolboxComponent.settingsFormFactory
-      : toolboxComponent.settingsFormMarkup
+      : isDefined(toolboxComponent.settingsFormMarkup)
         ? getDefaultFactory(fbf, toolboxComponent.settingsFormMarkup, isInModal)
         : undefined;
   });

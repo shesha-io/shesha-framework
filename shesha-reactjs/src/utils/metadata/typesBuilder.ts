@@ -34,6 +34,7 @@ import { EOL } from "./models";
 import { DataTypeInfo } from "@/providers/sheshaApplication/publicApi/entities/models";
 import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from "../nullables";
 
+
 export interface BuildResult {
   content: string;
 }
@@ -87,7 +88,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
    * @return {Promise<void>} a promise that resolves once all properties have been handled
    */
   async #iterateProperties(properties: NestedProperties, propertyHandler: AsyncPropertyHandler): Promise<void> {
-    if (!properties)
+    if (!isDefined(properties))
       return;
 
     const loadedProperties = isPropertiesArray(properties)
@@ -112,7 +113,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
   };
 
   #appendCommentBlock = (sb: StringBuilder, lines: (string | null | undefined)[]): void => {
-    const filteredLines = lines.filter((l) => Boolean(l));
+    const filteredLines = lines.filter((l) => isNotNullOrWhiteSpace(l));
     if (filteredLines.length > 0) {
       filteredLines.forEach((line, index) => {
         const prefix = index === 0 ? '/**' : ' *';
@@ -158,7 +159,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
           },
         });
 
-        if (dataType) {
+        if (isDefined(dataType)) {
           if (dataType.filePath !== fileName)
             typesImporter.import(dataType);
 
@@ -191,7 +192,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
   };
 
   #buildMethodReturnTypeAsync = async (method: IMethodMetadata, typesImporter: TypesImporter): Promise<string> => {
-    const returnType = method.returnType
+    const returnType = isDefined(method.returnType)
       ? await this.#getTypescriptType(method.returnType)
       : undefined;
 
@@ -204,7 +205,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
 
   #buildMethodArgumentsAsync = (method: IMethodMetadata, _typesImporter: TypesImporter): Promise<string> => {
     // TODO: implement arguments support
-    const result = method.arguments && method.arguments.length > 0
+    const result = isDefined(method.arguments) && method.arguments.length > 0
       ? 'args: any'
       : '';
     return Promise.resolve(result);
@@ -251,7 +252,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
 
   getEntityType = async (typeId: ModelTypeIdentifier, context?: BuildTypeContext): Promise<TypeAndLocation | undefined> => {
     const entityMetadata = await this.metadataFetcher(typeId);
-    if (!entityMetadata || !isEntityMetadata(entityMetadata))
+    if (!isDefined(entityMetadata) || !isEntityMetadata(entityMetadata))
       throw new Error(`Specified type is not an entity: '${typeId.module}:${typeId.name}'`);
 
     const { typeAccessor, moduleAccessor } = entityMetadata;
@@ -336,7 +337,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
           const itemType = await this.#getTypescriptType(itemTypeFixed);
 
           if (!isNullOrWhiteSpace(itemType?.typeName)) {
-            if (!isNullOrWhiteSpace(itemType.filePath) && context?.onUseComplexType)
+            if (!isNullOrWhiteSpace(itemType.filePath) && isDefined(context?.onUseComplexType))
               context.onUseComplexType({ typeName: itemType.typeName, filePath: itemType.filePath });
             return { typeName: `${itemType.typeName}[]` };
           } else {
@@ -359,8 +360,8 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
       const itemTypeFixed: IMemberMetadata = { ...property.itemsType, path };
       const itemType = await this.#getTypescriptType(itemTypeFixed);
 
-      if (itemType) {
-        if (!isNullOrWhiteSpace(itemType.filePath) && context?.onUseComplexType)
+      if (isDefined(itemType)) {
+        if (!isNullOrWhiteSpace(itemType.filePath) && isDefined(context?.onUseComplexType))
           context.onUseComplexType({ typeName: itemType.typeName, filePath: itemType.filePath });
         return { typeName: `${itemType.typeName}[]` };
       }
@@ -371,7 +372,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
 
   #getEntityPropertyType = async (property: DataTypeInfo, context?: BuildTypeContext): Promise<TypeAndLocation | undefined> => {
     const typeId = this.#getTypeIdentifier(property);
-    return typeId
+    return isDefined(typeId)
       ? await this.getEntityType(typeId, context)
       : undefined;
   };
@@ -381,7 +382,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
   };
 
   #getObjectType = async (propertyName: string, properties: NestedProperties): Promise<TypeAndLocation> => {
-    if (!properties || properties.length === 0) {
+    if (!isDefined(properties) || properties.length === 0) {
       return { typeName: "{ [key: string]: any }" };
     }
     const typeName = camelcase(propertyName, { pascalCase: true });
@@ -395,7 +396,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
       sb.incIndent();
       await this.#iterateProperties(properties, async (prop) => {
         const dataType = await this.#getTypescriptType(prop);
-        if (dataType) {
+        if (isDefined(dataType)) {
           typesImporter.import(dataType);
           if (!isNullOrWhiteSpace(prop.label) || !isNullOrWhiteSpace(prop.description)) {
             this.#appendCommentBlock(sb, [prop.label, prop.description]);
@@ -477,7 +478,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
 
     await this.#iterateProperties(properties, async (prop) => {
       const dataType = await this.#getTypescriptType(prop, context);
-      if (dataType) {
+      if (isDefined(dataType)) {
         typesImporter.import(dataType);
 
         this.#appendCommentBlock(sb, [prop.label, prop.description]);
@@ -503,7 +504,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
 
   getBaseType = async (metadata: IObjectMetadata): Promise<TypeAndLocation | undefined> => {
     const { typeDefinitionLoader } = metadata;
-    if (!typeDefinitionLoader)
+    if (!isDefined(typeDefinitionLoader))
       return undefined;
 
     const definition = await typeDefinitionLoader({ typeDefinitionBuilder: this });
@@ -528,7 +529,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
     const extendsClause = !isNullOrWhiteSpace(baseTypeDef?.typeName)
       ? `extends ${baseTypeDef.typeName} `
       : "";
-    if (baseTypeDef)
+    if (isDefined(baseTypeDef))
       typesImporter.import(baseTypeDef);
 
     const sb = new StringBuilder();
@@ -536,7 +537,7 @@ export class TypesBuilder implements ITypeDefinitionBuilder {
     sb.incIndent();
     await this.#iterateProperties(properties, async (prop) => {
       const dataType = await this.#getTypescriptType(prop);
-      if (dataType) {
+      if (isDefined(dataType)) {
         typesImporter.import(dataType);
         this.#appendCommentBlock(sb, [prop.label, prop.description]);
         sb.append(`${prop.path}${prop.isNullable === true ? '?' : ''}: ${dataType.typeName}${prop.isNullable === true ? ' | undefined' : ''};`);
