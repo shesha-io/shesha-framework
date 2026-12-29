@@ -74,6 +74,13 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
 
     const onChange = useCallback((newValue: boolean) => handleEvent(undefined, { isExpanded: newValue }, model.onChangeCustom), [handleEvent, model.onChangeCustom]);
 
+    const additionalDomPropertiesHeader = useMemo(() =>
+      getComponentEvents<void>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }, undefined, undefined, 'headerEvents'),
+    [model, handleEvent]);
+    const additionalDomPropertiesBody = useMemo(() =>
+      getComponentEvents<void, ICollapsiblePanelComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }),
+    [model, handleEvent]);
+
     return hidden === true ? null : (
       <ParentProvider model={model} name={`CollapsiblePanel-${model.id}`}>
         <CollapsiblePanel
@@ -86,7 +93,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
               containerId={model.header.id}
               dynamicComponents={isDynamic === true ? model.header.components : []}
               className={shaHeaderComponentsContainer}
-              additionalDomProperties={getComponentEvents<void>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }, undefined, undefined, 'headerEvents')}
+              additionalDomProperties={additionalDomPropertiesHeader}
             />
           ) : model.label}
           {...(!isIconHidden && expandIconPosition ? { expandIconPlacement: expandIconPosition } : {})}
@@ -108,7 +115,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
               name={getContainerName(model, 'Body')}
               containerId={content.id}
               dynamicComponents={isDynamic === true ? content.components : []}
-              additionalDomProperties={getComponentEvents<void, ICollapsiblePanelComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent })}
+              additionalDomProperties={additionalDomPropertiesBody}
             />
           )}
         </CollapsiblePanel>

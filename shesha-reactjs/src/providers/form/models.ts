@@ -435,6 +435,9 @@ export interface IConfigurableFormComponent<TDeviceStyles extends IInputStyles =
 
   // TODO: V1: review usages and remove if not used
   jsStyle?: CSSProperties | undefined;
+
+  /** perto of model */
+  initilaizeModel?: object | undefined;
 }
 
 export const isHasEditMode = (value: object): value is { editMode: EditMode | undefined; readOnly: boolean | undefined; disabled: boolean | undefined } => 'editMode' in value;
@@ -463,7 +466,7 @@ export const isObjectWithStringId = (obj: unknown): obj is IObjectWithStringId =
 export type IRawComponentsContainer = IFormComponentContainer & {
   components: IConfigurableFormComponent[];
 };
-export const isRawComponentsContainer = (obj: unknown): obj is IRawComponentsContainer => isComponentsContainer(obj);
+export const isRawComponentsContainer = (obj: unknown): obj is IRawComponentsContainer => isComponentsContainer(obj) && !isConfigurableFormComponent(obj);
 
 export interface IComponentsDictionary {
   [index: string]: IConfigurableFormComponent | IRawComponentsContainer;

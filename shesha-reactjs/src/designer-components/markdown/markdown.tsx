@@ -89,5 +89,4 @@ const Markdown: FC<IMarkdownComponentProps> = (model) => {
 
 Markdown.displayName = 'Markdown';
 
-;
 export default Markdown;

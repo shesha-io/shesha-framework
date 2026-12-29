@@ -3,7 +3,7 @@ import { createStyles } from '@/styles';
 export const useStyles = createStyles(({ css, cx, token }, { isDesignerMode = false }: { isDesignerMode?: boolean }) => {
   const errorIconContainer = cx("sha-error-icon-container", css`
     position: relative;
-    ${isDesignerMode ? 'display: block; width: 100%;' : 'display: contents;'}
+    display: contents;
   `);
 
   const iconWrapper = cx("sha-error-icon-wrapper", css`

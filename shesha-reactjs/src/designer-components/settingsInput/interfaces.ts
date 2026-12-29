@@ -483,9 +483,15 @@ export interface IRequestConfigButtonSettingsInputProps extends ISettingsInputBa
   type: 'requestConfigButton';
 }
 
+// Request Config Button
+export interface IDatasetSelectorSettingsInputProps extends ISettingsInputBase<string> {
+  type: 'datasetSelector';
+}
+
 
 // Union type of all settings input props
 export type BaseInputProps =
+  IDatasetSelectorSettingsInputProps |
   IDimensionFieldSettingsInputProps |
   IColorPickerSettingsInputProps |
   IDropdownSettingsInputProps |

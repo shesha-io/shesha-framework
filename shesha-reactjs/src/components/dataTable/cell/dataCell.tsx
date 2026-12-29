@@ -11,7 +11,7 @@ import { CustomErrorBoundary } from '@/components/customErrorBoundary';
 import { DEFAULT_FORM_SETTINGS, FormItemProvider, IConfigurableFormComponent, useForm } from '@/providers';
 import { upgradeComponent } from '@/providers/form/utils';
 import { IColumnEditorProps, standardCellComponentTypes } from '@/providers/datatableColumnsConfigurator/models';
-import { IComponentWrapperProps, IConfigurableCellProps, IDataCellProps } from './interfaces';
+import { IComponentWrapperProps, ICommonCellProps, IConfigurableCellProps, IDataCellProps } from './interfaces';
 import { ITableDataColumn } from '@/providers/dataTable/interfaces';
 import { MultivalueReferenceListCell } from './default/multivalueReferenceListCell';
 import { ReferenceListCell } from './default/referenceListCell';
@@ -27,12 +27,13 @@ import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getNumberOrUndefined } from '@/utils/string';
 import { IPropertyMetadata, IToolboxComponent } from '@/interfaces';
 
-const DefaultDataDisplayCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V>): ReactNode => {
+export const DefaultDataDisplayCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V> & { useFormValueFallback?: boolean }): ReactNode => {
   const { columnConfig } = props;
   const { form } = useForm();
-  const value = !isNullOrWhiteSpace(columnConfig.propertyName) && isDefined(form)
-    ? form.getFieldValue(columnConfig.propertyName.split('.')) as unknown
-    : undefined;
+  const value = props.value ??
+    (props.useFormValueFallback !== false && !isNullOrWhiteSpace(columnConfig.propertyName) && isDefined(form)
+      ? form.getFieldValue(columnConfig.propertyName.split('.')) as unknown
+      : undefined);
 
   switch (columnConfig.dataType) {
     case 'number':
@@ -72,7 +73,8 @@ type ComponentWrapperInnerProps = {
   component: IToolboxComponent;
   model: IConfigurableFormComponent;
   columnId: string;
-  propertyName: string;
+  context?: string | undefined;
+  propertyName: string | undefined;
   readOnly?: boolean | undefined;
   disabled?: boolean | undefined;
   propertyMeta?: IPropertyMetadata | undefined;
@@ -80,7 +82,7 @@ type ComponentWrapperInnerProps = {
 };
 
 const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
-  const { component, model, columnId, propertyName, readOnly, disabled, propertyMeta, tableRow } = props;
+  const { component, model, columnId, context, propertyName, readOnly, disabled, propertyMeta, tableRow } = props;
   const { styles, cx } = useStyles();
 
   const actualModel = useActualContextData(
@@ -96,6 +98,7 @@ const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
       ...actualModel,
       id: columnId,
       type: model.type,
+      context: context,
       propertyName: propertyName,
       label: null,
       hideLabel: true,
@@ -126,8 +129,8 @@ const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
   );
 };
 
-const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
-  const { columnConfig, propertyMeta, customComponent, defaultRow } = props;
+export const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
+  const { columnConfig, propertyMeta, customComponent, defaultRow, readOnly, context } = props;
 
   const toolboxComponents = useFormDesignerComponents();
 
@@ -136,21 +139,22 @@ const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
   const model = useMemo<IConfigurableFormComponent | undefined>(() => {
     return customComponent.settings && component
       ? upgradeComponent(
-        customComponent.settings,
+        { ...customComponent.settings, editMode: (readOnly ?? false) ? 'readOnly' : customComponent.settings.editMode ?? 'inherited' },
         component,
         DEFAULT_FORM_SETTINGS,
         { allComponents: { component: customComponent.settings }, componentRelations: {}, parents: {} },
       )
       : undefined;
-  }, [customComponent.settings, component]);
+  }, [customComponent.settings, component, readOnly]);
 
-  return component && model && !isNullOrWhiteSpace(columnConfig.columnId) && !isNullOrWhiteSpace(columnConfig.propertyName)
+  return component && model && !isNullOrWhiteSpace(columnConfig.columnId) && (!isNullOrWhiteSpace(columnConfig.propertyName) || columnConfig.columnType === 'calculated')
     ? (
       <ComponentWrapperInner
         component={component}
         model={model}
         columnId={columnConfig.columnId}
-        propertyName={columnConfig.propertyName}
+        context={context}
+        propertyName={columnConfig.propertyName ?? (columnConfig.columnType === 'calculated' ? 'data' : undefined)}
         propertyMeta={propertyMeta}
         tableRow={defaultRow}
       />
@@ -172,7 +176,7 @@ export const CreateDataCell = (props: IConfigurableCellProps<ITableDataColumn>):
     : undefined;
 };
 
-const ReadDataCell = <D extends object = object, V = number>(props: IDataCellProps<D, V>): ReactNode => {
+const ReadDataCell = <D extends object = object, V = number>(props: ICommonCellProps<ITableDataColumn, D, V>): ReactNode => {
   const { columnConfig, propertyMeta, row } = props;
   const customComponent = columnConfig.displayComponent;
 
@@ -205,7 +209,7 @@ const UpdateDataCell = <D extends object = object, V = number>(props: IDataCellP
     : <DefaultDataDisplayCell {...props} />;
 };
 
-const DataCell = <D extends object = object, V = unknown>(props: IDataCellProps<D, V>): ReactNode => {
+const DataCell = <D extends object = object, V = unknown>(props: ICommonCellProps<ITableDataColumn, D, V>): ReactNode => {
   const { mode } = useCrud();
 
   switch (mode) {

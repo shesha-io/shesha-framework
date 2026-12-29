@@ -16,7 +16,7 @@ export const validationError = (componentName: string): IModelValidation => ({
   validationType: 'error' as const,
   errors: [{
     propertyName: 'Missing Required Parent Component',
-    error: `CONFIGURATION ERROR: ${componentName} MUST be placed inside a Data Context component.\nThis component cannot function without a data source.`,
+    error: `CONFIGURATION ERROR: 'Data Table/List' property MUST be configured for ${componentName}.\nThis component cannot function without a data source.`,
   }],
 });
 

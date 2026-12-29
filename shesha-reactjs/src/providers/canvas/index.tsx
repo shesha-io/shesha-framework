@@ -117,6 +117,7 @@ const CanvasProvider: FC<PropsWithChildren> = ({
       api={actions}
       onChangeData={contextOnChangeData}
       metadata={contextMetadata}
+      hidden={true}
     >
       <CanvasStateContext.Provider value={state}>
         <CanvasActionsContext.Provider value={actions}>

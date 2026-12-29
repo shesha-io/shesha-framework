@@ -3,6 +3,7 @@ import { ProperyDataType } from '@/interfaces/metadata';
 import {
   IConfigurableColumnsProps,
   isActionColumnProps,
+  isCalculatedColumnProps,
   isCrudOperationsColumnProps,
   isDataColumnProps,
   isFormColumnProps,
@@ -19,6 +20,7 @@ import {
   ISortingItem,
   IStoredFilter,
   ITableActionColumn,
+  ITableCalculatedColumn,
   ITableColumn,
   ITableDataColumn,
   ITableFilter,
@@ -344,7 +346,7 @@ export const getTableDataColumn = (columns: ITableColumn[], id: string): ITableD
  * @param state Data table state
  * @returns Array of sorting column or null
  */
-const getEffectiveUserSorting = (state: IDataTableStateContext): IColumnSorting[] | undefined => {
+const getEffectiveUserSorting = <TData extends object = object>(state: IDataTableStateContext<TData>): IColumnSorting[] | undefined => {
   if (!isNonEmptyArray(state.userSorting)) return undefined;
 
   return state.userSorting.filter((s) => {
@@ -355,7 +357,7 @@ const getEffectiveUserSorting = (state: IDataTableStateContext): IColumnSorting[
   });
 };
 
-export const getCurrentSorting = (state: IDataTableStateContext, groupingSupported: boolean): IColumnSorting[] => {
+export const getCurrentSorting = <TData extends object = object>(state: IDataTableStateContext<TData>, groupingSupported: boolean): IColumnSorting[] => {
   switch (state.sortMode) {
     case 'standard': {
       if (groupingSupported && state.grouping && state.grouping.length > 0) {
@@ -393,7 +395,7 @@ export const sortingItems2ColumnSorting = (items: ISortingItem[] | undefined): I
 
 
 export const prepareTableColumn = (column: IConfigurableColumnsProps, repoColOverrides: DataTableColumnDto[], userConfig: IDataTableUserConfig | undefined): ITableColumn | undefined => {
-  const resolvedPropertyName = isDataColumnProps(column)
+  const resolvedPropertyName = isDataColumnProps(column) || isCalculatedColumnProps(column)
     ? firstNonEmptyStringOrUndefined(column.propertyName, column.accessor, column.id)
     : undefined;
   const userColumnId = isDataColumnProps(column) ? resolvedPropertyName : column.id;
@@ -419,7 +421,7 @@ export const prepareTableColumn = (column: IConfigurableColumnsProps, repoColOve
     description: column.description,
   };
 
-  if (isDataColumnProps(column)) {
+  if (isDataColumnProps(column) || isCalculatedColumnProps(column)) {
     const colVisibility = userColumn && isDefined(userColumn.show) ? userColumn.show : column.isVisible;
 
     const srvColumn = !isNullOrWhiteSpace(resolvedPropertyName)
@@ -453,6 +455,11 @@ export const prepareTableColumn = (column: IConfigurableColumnsProps, repoColOve
       show: colVisibility,
       metadata: srvColumn?.metadata ?? undefined,
     };
+
+    if (isCalculatedColumnProps(column)) {
+      return { ...dataCol, calcExpression: column.calcExpression } as ITableCalculatedColumn;
+    }
+
     return dataCol;
   }
 

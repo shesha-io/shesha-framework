@@ -19,10 +19,11 @@ import { ExportToExcelAction, RefreshTableAction, ToggleAdvancedFilterAction, To
 const TempDataSetBridge: FC<PropsWithChildren> = ({ children }) => {
   // fire api refresh on any Dataset change
   const componentApiProvider = useComponentApiProvider();
-  const dummy = useDatasetSubscription('data');
+  const dataVersion = useDatasetSubscription('data');
+  const editableRowVersion = useDatasetSubscription('editableRow');
   useEffect(() => {
     componentApiProvider?.refreshApi();
-  }, [componentApiProvider, dummy]);
+  }, [componentApiProvider, dataVersion, editableRowVersion]);
 
 
   const state = useDatasetState();

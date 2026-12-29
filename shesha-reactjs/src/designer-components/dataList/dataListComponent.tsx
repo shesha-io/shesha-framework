@@ -1,11 +1,9 @@
 import { UnorderedListOutlined } from "@ant-design/icons";
 import { IToolboxComponent } from "@/interfaces";
-import { useDataSources } from '@/providers/dataSourcesProvider';
 import { migrateCustomFunctions, migrateHiddenToVisible, migratePropertyName } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateVisibility } from '@/designer-components/_common-migrations/migrateVisibility';
 import { IDataListComponentProps } from './model';
 import DataListControl from './dataListControl';
-import { useDataTableStoreOrUndefined } from '@/providers';
 import { migrateNavigateAction } from '@/designer-components/_common-migrations/migrate-navigate-action';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { getSettings } from './settingsForm';
@@ -13,87 +11,41 @@ import { defaultStyles } from './utils';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { isConfigurableActionConfiguration } from '@/interfaces/configurableAction';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
-import { useComponentApi } from "@/providers/componentApi/hooks";
-import { DataListApi } from "@/componentsApi/dataListApi";
-
-import apiCode from "../../componentsApi/dataListApi.ts?raw";
 import { migratePermissionsToVisiblePermissions } from "../_common-migrations/migratePermissionsToVisiblePermissions";
 import { AddNewItem } from "./configurableActions";
-import { dataContextRequired } from "../dataTable/requiredParent";
+import { TableContext } from "../dataTable/tableContext/tableContext";
+import { getClosestComponent } from "@/providers/form/utils";
+import { migrateDataContextToControl } from "../_common-migrations/migrateDataContextToDatatable";
+import { ITableContextBaseProps } from "../dataTable/tableContext/models";
 
 const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
   type: 'datalist',
   isInput: true,
+  allowInherit: true,
+  showInThemeEditor: true,
   themeGroup: 'standard',
   name: 'DataList',
   icon: <UnorderedListOutlined />,
-  requiredParent: dataContextRequired('DataList'),
-  initModel: (model) => ({ ...model, visible: model.visible ?? true }),
-  Factory: ({ model }) => {
-    const ds = useDataSources();
-    const dts = useDataTableStoreOrUndefined();
-
-    const store = isNullOrWhiteSpace(model.dataSource) ? dts : ds.getDataSource(model.dataSource)?.dataSource;
-
-    // TODO: review validation
-    // Check if there's a real data source available
-    // In designer mode, if no data source is configured and none is available from context, show error
-    if (!isDefined(store))
-      throw new Error('No data source is available for this list');
-
-    const {
-      refreshTable: refreshList,
-      exportToExcel,
-      changeQuickSearch,
-      performQuickSearch,
-      toggleAdvancedFilter,
-      setRowData: setItemData,
-      onGroup: group,
-      onSort: sort,
-      changeSelectedIds,
-      clearSelectedRow: clearSelectedItem,
-      setCurrentPage,
-      changePageSize,
-    } = store;
-
-    useComponentApi<DataListApi>({ model, typeName: 'DataListApi',
-      typeDefinition: { typeName: 'DataListApi', files: [{ content: apiCode, fileName: 'apis/dataListApi.ts' }] },
-      api: { refreshList, exportToExcel, changeQuickSearch, performQuickSearch, toggleAdvancedFilter, setItemData, group, sort, changeSelectedIds, clearSelectedItem, setCurrentPage, changePageSize },
-      properties: [
-        { name: 'listData', getter: () => store.tableData },
-        { name: 'selectedPageSize', getter: () => store.selectedPageSize },
-        { name: 'currentPage', getter: () => store.currentPage },
-        { name: 'totalPages', getter: () => store.totalPages },
-        { name: 'totalItems', getter: () => store.totalRows },
-        { name: 'totalItemsBeforeFilter', getter: () => store.totalRowsBeforeFilter },
-        { name: 'quickSearch', getter: () => store.quickSearch },
-        { name: 'userSorting', getter: () => store.userSorting },
-        { name: 'grouping', getter: () => store.grouping },
-        { name: 'listFilter', getter: () => store.tableFilter },
-        { name: 'selectedStoredFilterIds', getter: () => store.selectedStoredFilterIds },
-        { name: 'selectedItem', getter: () =>
-          isDefined(store.selectedRow)
-            ? { id: store.selectedRow.id, index: store.selectedRow.index, item: store.selectedRow.row }
-            : undefined,
-        },
-        { name: 'selectedIds', getter: () => store.selectedIds },
-        { name: 'isFetchingListData', getter: () => store.isFetchingTableData },
-        { name: 'selectedItems', getter: () => store.selectedRows },
-      ],
-    }, [store]);
-
+  initModel: (model) => ({
+    ...model,
+    visible: model.visible ?? true,
+    sourceType: 'Entity' as const,
+    dataFetchingMode: 'paging' as const,
+    defaultPageSize: 10,
+    sortMode: 'standard' as const,
+    strictSortOrder: 'asc' as const,
+    allowReordering: 'no' as const,
+    items: [],
+  }),
+  Factory: ({ model, form }) => {
     if (model.hidden === true) return null;
-
-    return <DataListControl {...model} dataSourceInstance={store} />;
+    return <TableContext formMode={form.formMode} {...model}><DataListControl {...model} /></TableContext>;
   },
   migrator: (m) => m
     .add<IDataListComponentProps>(0, (prev) => ({
       ...prev,
       formSelectionMode: 'name',
       selectionMode: 'single',
-      items: [],
-      // Set default form to the starter template
-      formId: { name: 'dummy-datalist-item', module: 'Shesha' },
     }))
     .add<IDataListComponentProps>(1, (prev) => ({ ...prev, orientation: 'vertical', listItemWidth: 1 }))
     .add<IDataListComponentProps>(2, (prev) => migratePropertyName(migrateCustomFunctions(prev)))
@@ -117,23 +69,24 @@ const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
       onNewListItemInitialize: migrateFormApi.full(prev.onNewListItemInitialize),
       onListItemSave: migrateFormApi.full(prev.onListItemSave),
     }))
-    .add<IDataListComponentProps>(8, (prev) => ({ ...migratePrevStyles(prev, defaultStyles()) }))
-    .add<IDataListComponentProps>(9, (prev) => {
-      return {
-        ...prev,
-        desktop: {
-          ...prev.desktop,
-          gap: prev.cardSpacing,
-          dimensions: {
-            ...prev.desktop?.dimensions,
-            minWidth: prev.cardMinWidth,
-            maxWidth: prev.cardMaxWidth,
-            width: prev.customWidth,
-            height: prev.cardHeight,
-          },
+    .add<IDataListComponentProps>(8, (prev, ctx) => ctx.isNew === true ? prev : ({ ...migratePrevStyles(prev, defaultStyles()) }))
+    .add<IDataListComponentProps>(9, (prev, ctx) => ctx.isNew === true ? prev : ({
+      ...prev,
+      desktop: {
+        ...prev.desktop,
+        gap: prev.cardSpacing,
+        dimensions: {
+          ...prev.desktop?.dimensions,
+          minWidth: prev.cardMinWidth,
+          maxWidth: prev.cardMaxWidth,
+          width: prev.customWidth,
+          height: prev.cardHeight,
         },
-      };
-    }).add<IDataListComponentProps>(10, (prev) => {
+      },
+    }))
+    .add<IDataListComponentProps>(10, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
+
       const cardSpacing = isNullOrWhiteSpace(prev.cardSpacing) ? '0px' : prev.cardSpacing;
       const parsedGap = parseInt(cardSpacing.replace('px', ''), 10);
       const gap = isNaN(parsedGap) ? 0 : parsedGap;
@@ -157,7 +110,12 @@ const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
       };
     })
     .add<IDataListComponentProps>(11, (prev) => ({ ...prev, showEditIcons: true }))
-    .add<IDataListComponentProps>(12, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(prev))),
+    .add<IDataListComponentProps>(12, (prev) => migratePermissionsToVisiblePermissions(migrateHiddenToVisible(prev)))
+    .add<IDataListComponentProps>(13, (prev, context) => {
+      const dataContext = getClosestComponent(prev.id, context, 'dataContext');
+      if (!isDefined(dataContext)) return prev;
+      return migrateDataContextToControl(prev, dataContext as ITableContextBaseProps);
+    }),
   settingsFormMarkup: getSettings,
   validateModel: (model, addModelError) => {
     if (model.formSelectionMode === "name") {

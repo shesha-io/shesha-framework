@@ -10,6 +10,36 @@ import { useActualContextExecutionExecutor } from '@/hooks';
 import { isDefined } from '@/utils/nullables';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 
+const findOverflowElement = (root: HTMLElement | null): HTMLElement | null => {
+  if (!root) return null;
+  if (
+    root.childNodes.length === 1 &&
+    root.childNodes[0]?.nodeType === Node.TEXT_NODE
+  ) {
+    return root;
+  }
+
+  const richText = root.querySelector<HTMLElement>('.acss-o0dn82');
+  if (richText) return richText;
+
+  let node: HTMLElement = root;
+  while (
+    node.children.length === 1 &&
+    node.children[0] instanceof HTMLElement
+  ) {
+    node = node.children[0] as HTMLElement;
+  }
+  return node;
+};
+
+const checkOverflow = (element: HTMLDivElement | null): boolean => {
+  if (!element) return false;
+  const overflowEl = findOverflowElement(element);
+  if (!overflowEl) return false;
+  return overflowEl.scrollWidth > overflowEl.clientWidth;
+};
+
+
 export interface IRowCellProps<TData extends ITableRowData = ITableRowData, TValue = unknown> {
   cell: Cell<TData, TValue>;
   row: Cell<TData, TValue>[];
@@ -54,36 +84,6 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
     cellStyle = { ...cellStyle, background: anchoredCellStyle?.backgroundColor };
   }
 
-  const findOverflowElement = (root: HTMLElement | null): HTMLElement | null => {
-    if (!root) return null;
-    if (
-      root.childNodes.length === 1 &&
-      root.childNodes[0]?.nodeType === Node.TEXT_NODE
-    ) {
-      return root;
-    }
-
-    const richText = root.querySelector<HTMLElement>('.acss-o0dn82');
-    if (richText) return richText;
-
-    let node: HTMLElement = root;
-    while (
-      node.children.length === 1 &&
-      node.children[0] instanceof HTMLElement
-    ) {
-      node = node.children[0] as HTMLElement;
-    }
-    return node;
-  };
-
-
-  const checkOverflow = useCallback((): boolean => {
-    if (!cellRef.current) return false;
-    const overflowEl = findOverflowElement(cellRef.current);
-    if (!overflowEl) return false;
-    return overflowEl.scrollWidth > overflowEl.clientWidth;
-  }, []);
-
   // antd's css-in-js classes force a css flex property, which prevents ellipsis from working.
   // this overrides the flex and puts it back when we no longer need inline-block
   useEffect(() => {
@@ -98,7 +98,7 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
     }
 
     if (cell.column.columnType === 'data') {
-      if (checkOverflow()) {
+      if (checkOverflow(cellRef.current)) {
         const width = cellRef.current.getBoundingClientRect().width;
         overflowEl.style.maxWidth = width + 'px';
         overflowEl.style.setProperty('overflow', 'hidden', 'important');
@@ -111,7 +111,16 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
         overflowEl.classList.remove("ellipsis");
       }
     }
-  }, [cell.column, checkOverflow, showExpandedView]);
+  }, [cell.column, showExpandedView]);
+
+  const onMouseOver = useCallback(() => {
+    if (isDefined(getCellRef)) {
+      if (showExpandedView)
+        getCellRef(cellRef, checkOverflow(cellRef.current));
+      else
+        getCellRef(undefined, false);
+    }
+  }, [getCellRef, showExpandedView]);
 
   const hasStyles = (style && Object.keys(style).length > 0) || (cellStyle && Object.keys(cellStyle).length > 0);
   const mergedStyle = hasStyles
@@ -144,14 +153,7 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
       <div
         ref={cellRef}
         className={showExpandedView && (cell.column as unknown as { columnType: string }).columnType === 'data' && (typeof cell.value === 'string' || typeof cell.value === 'object') ? styles.shaCellParent : styles.shaCellParentFW}
-        onMouseOver={() => {
-          if (isDefined(getCellRef)) {
-            if (showExpandedView)
-              getCellRef(cellRef, checkOverflow());
-            else
-              getCellRef(undefined, false);
-          }
-        }}
+        onMouseOver={onMouseOver}
       >
         {cell.render('Cell')}
       </div>

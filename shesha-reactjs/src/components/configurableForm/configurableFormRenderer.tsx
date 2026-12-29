@@ -8,7 +8,7 @@ import { useShaFormInstance } from '@/providers/form/providers/shaFormProvider';
 import { Button, ConfigProvider, Form, Result, theme as antdTheme } from 'antd';
 import classNames from 'classnames';
 import Link from 'next/link';
-import { PropsWithChildren, ReactNode } from 'react';
+import { PropsWithChildren, ReactNode, useCallback } from 'react';
 import { ShaSpin } from '..';
 import ComponentsContainer from '../formDesigner/containers/componentsContainer';
 import { ComponentsContainerForm } from '../formDesigner/containers/componentsContainerForm';
@@ -42,11 +42,11 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
   const { theme } = useThemeState();
   const isInDesigner = useIsInFormDesigner();
 
-  const onValuesChangeInternal = (_changedValues: Partial<Values>, values: Values): void => {
+  const onValuesChangeInternal = useCallback((_changedValues: Partial<Values>, values: Values): void => {
     shaForm.setFormData({ values: values, mergeValues: true });
-  };
+  }, [shaForm]);
 
-  const onFinishInternal = async (): Promise<void> => {
+  const onFinishInternal = useCallback(async (): Promise<void> => {
     setValidationErrors(undefined);
 
     try {
@@ -56,12 +56,12 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
       setValidationErrors(extractErrorInfo(error));
       console.error('Submit failed: ', error);
     }
-  };
+  }, [shaForm, onSubmittedFailed, setValidationErrors]);
 
-  const onFinishFailedInternal = (errorInfo: ValidateErrorEntity<Values>): void => {
+  const onFinishFailedInternal = useCallback((errorInfo: ValidateErrorEntity<Values>): void => {
     setValidationErrors(undefined);
     onFinishFailed?.(errorInfo);
-  };
+  }, [setValidationErrors, onFinishFailed]);
 
   // Layout, colon and spans the form did not set (or inherits) come from the theme's Form Span settings.
   const formLayout = resolveFormLayout({ ...formSettings, isSettingsForm: shaForm.isSettingsForm }, theme);

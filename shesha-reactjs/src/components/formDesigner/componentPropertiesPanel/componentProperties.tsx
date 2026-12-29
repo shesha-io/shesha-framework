@@ -30,7 +30,7 @@ export const ComponentProperties: FC<IComponentPropertiesEditrorProps> = (props)
 
   const onSave = useCallback((values: IConfigurableFormComponent) => {
     if (!readOnly)
-      updateComponent({ componentId: id, updater: () => ({ ...values, id }) });
+      return updateComponent({ componentId: id, updater: () => ({ ...values, id }) });
     return Promise.resolve();
   }, [id, readOnly, updateComponent]);
 

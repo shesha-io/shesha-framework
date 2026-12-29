@@ -16,16 +16,16 @@ type RowEditMode = 'read' | 'edit';
 export interface ISortableRowProps<TData extends ITableRowData = ITableRowData> {
   prepareRow: (row: Row<TData>) => void;
   onClick: (row: Row<TData>) => void;
-  onDoubleClick: (row: Row<TData>, index: number) => void;
-  onRowClick?: (() => void) | undefined;
-  onRowHover?: (() => void) | undefined;
+  onDoubleClick: (row: Row<TData>) => void;
+  onRowClick?: ((row: Row<TData>) => void) | undefined;
+  onRowHover?: ((row: Row<TData>) => void) | undefined;
   row: Row<TData>;
   index: number;
   selectedRowIndex?: number | undefined;
   allowEdit: boolean;
-  updater?: ((data: TData) => Promise<TData>) | undefined;
+  updater?: ((rowIndex: number, data: TData) => Promise<TData>) | undefined;
   allowDelete: boolean;
-  deleter?: (() => Promise<void>) | undefined;
+  deleter?: ((rowIndex: number, data: TData) => Promise<void>) | undefined;
   editMode?: RowEditMode | undefined;
   allowChangeEditMode: boolean;
   inlineSaveMode?: InlineSaveMode | undefined;
@@ -52,29 +52,8 @@ export const RowDragHandle: FC = () => {
   );
 };
 
-export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISortableRowProps<TData>): ReactNode => {
-  const {
-    row,
-    prepareRow,
-    onClick,
-    onDoubleClick,
-    onRowClick,
-    onRowHover,
-    index,
-    selectedRowIndex,
-    updater,
-    deleter,
-    allowEdit,
-    allowDelete,
-    editMode,
-    allowChangeEditMode,
-    inlineSaveMode,
-    inlineEditorComponents,
-    inlineDisplayComponents,
-    onMouseOver,
-    showExpandedView = false,
-    striped,
-  } = props;
+const TableRowInternal = <TData extends ITableRowData = ITableRowData>(props: ISortableRowProps<TData>): ReactNode => {
+  const { row, onClick, onDoubleClick, onRowClick, onRowHover, index, selectedRowIndex, editMode, onMouseOver, showExpandedView = false, striped } = props;
 
   const { styles } = useStyles();
   const { dragState, setDragState } = useDataTableStore();
@@ -82,16 +61,21 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
   const clickTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDoubleClickRef = useRef(false);
 
+  // Cleanup timeout on unmount
+  React.useEffect(() => () => {
+    if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
+  }, []);
+
   const handleRowClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement;
 
-    const isInPortal = target.closest('.ant-select-dropdown') ||
+    const isInPortal = Boolean(target.closest('.ant-select-dropdown') ||
       target.closest('.ant-picker-dropdown') ||
       target.closest('.ant-dropdown') ||
       target.closest('.ant-drawer') ||
-      target.closest('.ant-tooltip');
+      target.closest('.ant-tooltip'));
 
-    const isEditableElement = target.tagName === 'INPUT' ||
+    const isEditableElement = Boolean(target.tagName === 'INPUT' ||
       target.tagName === 'TEXTAREA' ||
       target.tagName === 'SELECT' ||
       target.tagName === 'BUTTON' ||
@@ -105,7 +89,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
       target.closest('.ant-rate') ||
       target.closest('.ant-upload') ||
       target.closest('.sha-form-cell') ||
-      target.closest('[contenteditable="true"]');
+      target.closest('[contenteditable="true"]'));
 
 
     if (isEditableElement || isInPortal || editMode === 'edit') {
@@ -127,7 +111,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
       if (!isDoubleClickRef.current) {
         onClick(row);
         if (onRowClick) {
-          onRowClick();
+          onRowClick(row);
         }
       }
       isDoubleClickRef.current = false;
@@ -146,77 +130,111 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
     }
 
     // Execute double-click logic
-    onDoubleClick(row, index);
+    onDoubleClick(row);
   };
-
-  // Cleanup timeout on unmount
-  React.useEffect(() => {
-    return () => {
-      if (clickTimeoutRef.current) {
-        clearTimeout(clickTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const handleRowMouseEnter = (): void => {
     if (dragState === 'finished')
       setDragState(null);
     if (onRowHover) {
-      onRowHover();
+      onRowHover(row);
     }
   };
 
-  prepareRow(row);
-
   const rowId = row.original.id;
+
+  const getCellRef = React.useCallback((cellRef: React.RefObject<HTMLDivElement | null> | undefined, isContentOverflowing: boolean | undefined) => {
+    onMouseOver?.(cellRef, isContentOverflowing);
+  }, [onMouseOver]);
+
+  return (
+    <div
+      onMouseEnter={handleRowMouseEnter}
+      ref={tableRef}
+      onClick={handleRowClick}
+      onDoubleClick={handleRowDoubleClick}
+      {...row.getRowProps()}
+      className={classNames(
+        styles.tr,
+        styles.trBody,
+        { [styles.trOdd]: striped === true && index % 2 === 0 },
+        { [styles.trSelected]: selectedRowIndex === index || row.isSelected },
+      )}
+      key={rowId}
+    >
+      {row.cells.map((cell, cellIndex) => {
+        return (
+          <RowCell
+            showExpandedView={showExpandedView}
+            cell={cell}
+            getCellRef={getCellRef}
+            key={cellIndex}
+            row={row.cells}
+            rowIndex={index}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+export const SimpleTableRow = <TData extends ITableRowData = ITableRowData>(props: ISortableRowProps<TData>): ReactNode => {
+  const {
+    row,
+    prepareRow,
+    index,
+    updater,
+    deleter,
+    allowEdit,
+    allowDelete,
+    editMode,
+    allowChangeEditMode,
+    inlineSaveMode,
+    inlineEditorComponents,
+    inlineDisplayComponents,
+  } = props;
+
+  React.useMemo(() => {
+    prepareRow(row);
+  }, [prepareRow, row]);
+
+  const localUpdater = React.useMemo(() => updater ? (data: TData) => updater(index, data) : undefined, [updater, index]);
+  const localDeleter = React.useMemo(() => deleter ? () => deleter(index, row.original) : undefined, [deleter, index, row]);
 
   return (
     <CrudProvider<TData>
+      index={index}
       isNewObject={false}
       data={row.original}
       allowEdit={allowEdit}
-      updater={updater}
+      updater={localUpdater}
       allowDelete={allowDelete}
-      deleter={deleter}
+      deleter={localDeleter}
       mode={editMode === 'edit' ? 'update' : 'read'}
       allowChangeMode={allowChangeEditMode}
       autoSave={inlineSaveMode === 'auto'}
       editorComponents={inlineEditorComponents}
       displayComponents={inlineDisplayComponents}
     >
-      <div
-        onMouseEnter={handleRowMouseEnter}
-        ref={tableRef}
-        onClick={handleRowClick}
-        onDoubleClick={handleRowDoubleClick}
-        {...row.getRowProps()}
-        className={classNames(
-          styles.tr,
-          styles.trBody,
-          { [styles.trOdd]: striped && index % 2 === 0 },
-          { [styles.trSelected]: selectedRowIndex === index || row.isSelected },
-        )}
-        key={rowId}
-      >
-        {row.cells.map((cell, cellIndex) => {
-          return (
-            <RowCell
-              showExpandedView={showExpandedView}
-              cell={cell}
-              getCellRef={(cellRef, isContentOverflowing) => {
-                onMouseOver?.(cellRef, isContentOverflowing);
-              }}
-              key={cellIndex}
-              row={row.cells}
-              rowIndex={index}
-            />
-          );
-        })}
-      </div>
+      <TableRowInternal {...props} />
     </CrudProvider>
   );
 };
 
 export const SortableRow = <TData extends ITableRowData = ITableRowData>(props: ISortableRowProps<TData>): ReactNode => {
-  return <TableRow<TData> {...props} />;
+  return <SimpleTableRow<TData> {...props} />;
 };
+
+interface ITableRowProps<TData extends ITableRowData = ITableRowData> extends ISortableRowProps<TData> {
+  allowReordering: boolean;
+}
+
+export const TableRowInner = <TData extends ITableRowData = ITableRowData>(props: ITableRowProps<TData>): ReactNode => {
+  const { allowReordering, ...rest } = props;
+  const Row = React.useMemo(() => (allowReordering ? SortableRow : SimpleTableRow), [allowReordering]);
+
+  return <Row<TData> {...rest} />;
+};
+
+export const TableRow = React.memo(TableRowInner) as typeof TableRowInner;
+

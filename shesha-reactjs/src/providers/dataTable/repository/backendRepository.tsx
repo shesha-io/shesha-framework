@@ -380,9 +380,9 @@ export const useBackendRepository = (args: IWithBackendRepositoryArgs): IBackend
 };
 
 export const BackendDataSourceTable: FC<IHasEntityDataSourceConfig & PropsWithChildren<Omit<IDataTableProviderWithRepositoryProps, 'repository'>>> = (props) => {
-  const { entityType, getDataPath, ...restProps } = props;
+  const { userConfigId, entityType, getDataPath, ...restProps } = props;
 
   const repository = useBackendRepository({ entityType, getListUrl: getDataPath ?? "" });
 
-  return <DataTableProviderWithRepository {...restProps} repository={repository} />;
+  return <DataTableProviderWithRepository key={userConfigId} userConfigId={userConfigId} {...restProps} repository={repository} />;
 };

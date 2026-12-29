@@ -13,6 +13,7 @@ import { migratePermissionsToVisiblePermissions } from '../_common-migrations/mi
 import { isNullOrWhiteSpace } from '@/utils';
 import { getComponentEvents } from '../_common/events';
 import { useEvents } from '@/components/formDesigner/components/eventsAndApiValueProcessor';
+import { useMemo } from 'react';
 
 const TextComponent: TextComponentDefinition = {
   themeGroup: 'inline',
@@ -26,15 +27,12 @@ const TextComponent: TextComponentDefinition = {
   getWrapperStyle: (model) => getFullSizeWrapperDesignerStyle(model),
   Factory: ({ model }) => {
     const handleEvent = useEvents<void>(model.componentName);
+    const additionalDomPropertiesBody = useMemo(() =>
+      getComponentEvents<void, ITextComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }),
+    [model, handleEvent]);
+
     if (model.hidden === true) return null;
-    return (
-      <GenericText
-        {...model}
-        additionalDomProperties={getComponentEvents<void, ITextComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent })}
-      >
-        {model.content}
-      </GenericText>
-    );
+    return <GenericText {...model} additionalDomProperties={additionalDomPropertiesBody}>{model.content}</GenericText>;
   },
   getDefaultStyles: () => defaultStyles(),
   settingsFormMarkup: getSettings,

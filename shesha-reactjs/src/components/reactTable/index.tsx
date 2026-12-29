@@ -27,10 +27,10 @@ import {
 import { LoadingOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { App, Spin, Tooltip } from 'antd';
 import _ from 'lodash';
-import { IReactTableProps, OnRowsReorderedArgs } from './interfaces';
+import { IReactTableProps, OnRowsReorderedArgs, RowRenderer } from './interfaces';
 import { nanoid } from '@/utils/uuid';
 import { useDeepCompareEffect, usePrevious } from 'react-use';
-import { RowDragHandle, SortableRow, TableRow } from './tableRow';
+import { RowDragHandle, TableRow } from './tableRow';
 import ConditionalWrap from '@/components/conditionalWrapper';
 import { IndeterminateCheckbox } from './indeterminateCheckbox';
 import { getPlainValue } from '@/utils';
@@ -500,7 +500,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
   const onResizeClick = (event: React.MouseEvent<HTMLDivElement, MouseEvent>): void => event.stopPropagation();
 
-  const handleSelectRow = (rowIndex: number) => (row: Row<TData>): void => {
+  const handleSelectRow = useCallback((row: Row<TData>): void => {
     if (mode === 'none') return;
     if (!omitClick) {
       // In multiple selection mode, toggle the checkbox selection
@@ -522,10 +522,10 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
       // Call the onSelectRow callback
       if (onSelectRow) {
-        onSelectRow(rowIndex, row.original);
+        onSelectRow(row.index, row.original);
       }
     }
-  };
+  }, [mode, omitClick, onMultiRowSelect, onSelectRow, toggleRowSelected]);
 
   useEffect(() => {
     if (onResizedChange) {
@@ -554,16 +554,15 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
     };
   }, [onRowDoubleClick, allData, executeAction]);
 
-  const handleDoubleClickRow = (row: Row<TData>, index: number): void => {
+  const handleDoubleClickRow = useCallback((row: Row<TData>): void => {
+    const index = row.index;
     if (typeof onRowDoubleClick === 'object') {
       const currentSelectedRow: ISelectionProps = { index, row: row.original, id: row.original.id };
       performOnRowDoubleClick(row.original, index, currentSelectedRow);
     } else if (typeof onRowDoubleClick === 'function') {
       onRowDoubleClick(row.original, index);
     }
-  };
-
-  const Row = useMemo(() => (allowReordering ? SortableRow : TableRow), [allowReordering]);
+  }, [onRowDoubleClick, performOnRowDoubleClick]);
 
   const renderNewRowEditor = (): ReactNode => isDefined(createAction) && isDefined(newRowInitData)
     ? (
@@ -696,53 +695,86 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
     );
   };
 
-  const renderRow = (row: Row<TData>, rowIndex: number): React.JSX.Element => {
-    const id = row.original.id;
-    return (
-      <Row<TData>
-        key={!isNullOrWhiteSpace(id) ? id : rowIndex}
-        prepareRow={prepareRow}
-        onClick={handleSelectRow(rowIndex)}
-        onDoubleClick={() => handleDoubleClickRow(row, rowIndex)}
-        onRowClick={() => {
-          if (onRowClick) onRowClick(rowIndex, row.original);
-          const currentSelectedRow = { index: rowIndex, row: row.original, id: row.original.id };
-          dispatchRowEvent(onRowClickAction, row.original, rowIndex, currentSelectedRow);
-        }}
-        onRowHover={() => {
-          if (onRowHover) onRowHover(rowIndex, row.original);
-          const currentSelectedRow = { index: rowIndex, row: row.original, id: row.original.id };
-          dispatchRowEvent(onRowHoverAction, row.original, rowIndex, currentSelectedRow);
-        }}
-        row={row}
-        showExpandedView={showExpandedView}
-        index={rowIndex}
-        selectedRowIndex={selectedRowIndex}
-        allowEdit={canEditInline}
-        updater={updateAction ? (rowData) => updateAction(rowIndex, rowData) : undefined}
-        allowDelete={canDeleteInline}
-        deleter={deleteAction ? () => deleteAction(rowIndex, row.original).then() : undefined}
-        allowChangeEditMode={inlineEditMode === 'one-by-one'}
-        editMode={canEditInline && inlineEditMode === 'all-at-once' ? 'edit' : undefined}
-        inlineSaveMode={inlineSaveMode}
-        inlineEditorComponents={inlineEditorComponents}
-        inlineDisplayComponents={inlineDisplayComponents}
-        striped={striped}
-        onMouseOver={(activeCell, isContentOverflowing) => {
-          setIsCellContentOverflowing(isContentOverflowing === true && !isNullOrWhiteSpace(activeCell?.current?.innerText));
-          setActiveCell(activeCell);
-          if (activeCell && isContentOverflowing) {
-            setAllowExpandedView(true);
-          }
-        }}
-        onMouseLeave={() => {
-          setActiveCell(undefined);
-          setAllowExpandedView(false);
-          setIsCellContentOverflowing(false);
-        }}
-      />
-    );
-  };
+  const handleMouseOver = useCallback((activeCell: RefObject<HTMLDivElement | null> | undefined, isContentOverflowing: boolean | undefined) => {
+    setIsCellContentOverflowing(isContentOverflowing === true && !isNullOrWhiteSpace(activeCell?.current?.innerText));
+    setActiveCell(activeCell);
+    if (activeCell && isContentOverflowing) {
+      setAllowExpandedView(true);
+    }
+  }, []);
+  const handleMouseLeave = useCallback(() => {
+    setActiveCell(undefined);
+    setAllowExpandedView(false);
+    setIsCellContentOverflowing(false);
+  }, []);
+
+  const handleRowClick = useCallback((row: Row<TData>) => {
+    const index = row.index;
+    if (onRowClick) onRowClick(index, row.original);
+    const currentSelectedRow = { index: index, row: row.original, id: row.original.id };
+    dispatchRowEvent(onRowClickAction, row.original, index, currentSelectedRow);
+  }, [dispatchRowEvent, onRowClick, onRowClickAction]);
+
+  const handleRowHover = useCallback((row: Row<TData>) => {
+    const index = row.index;
+    if (onRowHover) onRowHover(index, row.original);
+    const currentSelectedRow = { index: index, row: row.original, id: row.original.id };
+    dispatchRowEvent(onRowHoverAction, row.original, index, currentSelectedRow);
+  }, [dispatchRowEvent, onRowHover, onRowHoverAction]);
+
+  const renderRow = useMemo(() => {
+    const fc: RowRenderer<TData> = (row, rowIndex) => {
+      const id = row.original.id;
+      return (
+        <TableRow<TData>
+          key={!isNullOrWhiteSpace(id) ? id : rowIndex}
+          allowReordering={allowReordering}
+          prepareRow={prepareRow}
+          onClick={handleSelectRow}
+          onDoubleClick={handleDoubleClickRow}
+          onRowClick={handleRowClick}
+          onRowHover={handleRowHover}
+          onMouseOver={handleMouseOver}
+          onMouseLeave={handleMouseLeave}
+          row={row}
+          showExpandedView={showExpandedView}
+          index={rowIndex}
+          selectedRowIndex={selectedRowIndex}
+          allowEdit={canEditInline}
+          updater={updateAction}
+          allowDelete={canDeleteInline}
+          deleter={deleteAction}
+          allowChangeEditMode={inlineEditMode === 'one-by-one'}
+          editMode={canEditInline && inlineEditMode === 'all-at-once' ? 'edit' : undefined}
+          inlineSaveMode={inlineSaveMode}
+          inlineEditorComponents={inlineEditorComponents}
+          inlineDisplayComponents={inlineDisplayComponents}
+          striped={striped}
+        />
+      );
+    };
+    return fc;
+  }, [
+    allowReordering,
+    prepareRow,
+    handleSelectRow,
+    handleDoubleClickRow,
+    handleRowClick,
+    handleRowHover,
+    handleMouseOver,
+    handleMouseLeave,
+    showExpandedView,
+    selectedRowIndex,
+    canEditInline,
+    updateAction,
+    canDeleteInline,
+    deleteAction,
+    inlineEditMode,
+    inlineSaveMode,
+    inlineEditorComponents,
+    inlineDisplayComponents,
+    striped,
+  ]);
 
   const renderRows = (): ReactElement | ReactElement[] => {
     return onRowsRendering

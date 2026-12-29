@@ -64,6 +64,7 @@ export const WebStorageContextProvider: FC<PropsWithChildren> = ({ children }) =
       name={SheshaCommonContexts.WebStorageContext}
       description="Web local storage access context"
       type="storage"
+      hidden={true}
       data={data}
       metadata={contextMetadata}
       setFieldValue={setFieldValue}

@@ -36,9 +36,6 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
 
   onChangeContextData = (data?: unknown): void => {
     this.forceUpdate?.(data);
-
-    // ToDo: AS - check if we need to update parent DataContextManager
-    // parent?.onChangeContextData();
     this.managers.forEach((x) => x.onChangeContextData(data));
   };
 
@@ -142,11 +139,20 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
     return this.parent;
   };
 
+  concatContexts = (list: IDataContextDescriptor[], newList: IDataContextDescriptor[]): IDataContextDescriptor[] => {
+    newList.forEach((x) => {
+      if (!list.find((y) => y.id === x.id)) {
+        list.push(x);
+      }
+    });
+    return list;
+  };
+
   getDataContexts = (topId?: string): IDataContextDescriptor[] => {
     const ctxs = this.getLocalDataContexts(topId);
     if (this.isRoot())
       return ctxs;
-    return ctxs.concat(this.parent?.getDataContexts(DataContextTopLevels.All) ?? []);
+    return this.concatContexts(ctxs, this.parent?.getDataContexts(DataContextTopLevels.All) ?? []);
   };
 
   getNearestDataContext = (topId: string, type: DataContextType): IDataContextDescriptor | undefined => {
@@ -203,6 +209,8 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
       const changed = !isEqual(existingContext, newCtx);
       if (changed) {
         this.contexts[payload.id] = newCtx;
+        if (existingContext.hidden !== newCtx.hidden)
+          this.getRoot()?.onChangeContextData();
       }
     }
   };

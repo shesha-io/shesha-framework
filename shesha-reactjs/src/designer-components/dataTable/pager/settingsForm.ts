@@ -14,6 +14,7 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter 
             components: fbf(commonTabId)
               .addSettingsInput({ inputType: 'textField', propertyName: 'componentName', label: 'Component Name', validate: { required: true }, jsSetting: false })
               .addSettingsInput({ inputType: 'switch', propertyName: 'visible', label: 'Visible', jsSetting: true, layout: 'horizontal', permissionSettings: true })
+              .addSettingsInput({ inputType: 'datasetSelector', propertyName: 'datasetId', label: 'Data Table/List', validate: { required: true } })
               .addSettingsInputRow({ inputs: [
                 { type: 'switch', propertyName: 'showSizeChanger', label: 'Show Size Changer', size: 'small', jsSetting: true },
                 { type: 'switch', propertyName: 'showTotalItems', label: 'Show Total Items', size: 'small', jsSetting: true },

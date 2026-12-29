@@ -7,6 +7,7 @@ import { DataContextProvider } from '@/providers/dataContextProvider';
 import { PageMarkupLoadingError } from './pageMarkupLoadError';
 import { SheshaCommonContexts } from '@/providers/dataContextManager/models';
 import { useShaFormRef } from '@/providers/form/providers/shaFormProvider';
+import { DataContextManager } from '@/providers';
 
 const DynamicPageInternal: FC<IDynamicPageProps> = (props) => {
   const { message } = App.useApp();
@@ -46,13 +47,10 @@ const DynamicPageInternal: FC<IDynamicPageProps> = (props) => {
 
 export const DynamicPage: FC<IDynamicPageProps> = (props) => {
   return (
-    <DataContextProvider
-      id={SheshaCommonContexts.PageContext}
-      name={SheshaCommonContexts.PageContext}
-      type="page"
-      webStorageType="sessionStorage"
-    >
-      <DynamicPageInternal {...props} />
-    </DataContextProvider>
+    <DataContextManager id="DynamicPageContextManager">
+      <DataContextProvider id={SheshaCommonContexts.PageContext} name={SheshaCommonContexts.PageContext} type="page" webStorageType="sessionStorage">
+        <DynamicPageInternal {...props} />
+      </DataContextProvider>
+    </DataContextManager>
   );
 };

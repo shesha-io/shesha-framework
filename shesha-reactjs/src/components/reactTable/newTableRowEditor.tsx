@@ -25,7 +25,7 @@ const NewTableRowEditor = <TData extends ITableRowData = ITableRowData>(props: I
 
   return (
     <div className="tbody" style={{ overflowX: 'unset' }}>
-      <CrudProvider
+      <CrudProvider<TData>
         isNewObject={true}
         mode="create"
         data={onInitData}

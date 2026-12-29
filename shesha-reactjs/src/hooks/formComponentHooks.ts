@@ -187,7 +187,7 @@ export function useCalculatedModel<T extends IConfigurableFormComponent = IConfi
   return calculatedModelRef.current as TCalculatedModel;
 }
 
-export function useActualContextExecution<T = unknown>(code: string | undefined, additionalData: object | undefined, defaultValue: T): T {
+export function useActualContextExecution<T = unknown>(code: string | undefined, additionalData: object | undefined, defaultValue: T, acceptUndefinedResult = false): T {
   const fullContext = useAvailableConstantsContexts();
   const accessors = wrapConstantsData({ fullContext });
 
@@ -198,11 +198,11 @@ export function useActualContextExecution<T = unknown>(code: string | undefined,
 
   if (contextProxyRef.changed || !isEqual(prevCode.current, code)) {
     const result = !isNullOrWhiteSpace(code)
-      ? executeScriptSync(code, contextProxyRef) as T
+      ? executeScriptSync(code, contextProxyRef, acceptUndefinedResult ? () => actualDataRef.current : undefined) as T
       : defaultValue;
 
-    // Only update if result is not undefined, otherwise keep previous value or use default
-    actualDataRef.current = result !== undefined ? result : (actualDataRef.current ?? defaultValue);
+    // Keep the previous result by default; calculated cells can explicitly clear it.
+    actualDataRef.current = acceptUndefinedResult || result !== undefined ? result : (actualDataRef.current ?? defaultValue);
   }
 
   prevCode.current = code;

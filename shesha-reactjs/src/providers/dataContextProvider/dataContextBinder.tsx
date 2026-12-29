@@ -32,6 +32,7 @@ interface IDataContextBinderProps<TData extends object = object> {
   name: string;
   description?: string | undefined;
   type: DataContextType;
+  hidden?: boolean | undefined;
   data?: TData | undefined;
   api?: unknown | undefined;
   metadata?: Promise<IModelMetadata> | undefined;
@@ -51,6 +52,7 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
     name,
     description,
     type,
+    hidden,
     data,
     onChangeData,
     getFieldValue: propsGetFieldValue,
@@ -147,50 +149,39 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
     ...props.actionsOverride,
   };
 
-  useDataContextRegister({
+  const descriptor = {
     id,
     uid,
     name,
     description,
     type,
+    hidden,
     parentUid: parentContext?.uid,
     ...actionContext,
-  });
+  };
+  useDataContextRegister(descriptor);
+  const latestDescriptor = useRef(descriptor);
+  latestDescriptor.current = descriptor;
 
   useEffect(() => {
+    let active = true;
     setState({ ...state, metadata });
     metadata.then((res) => {
-      onChangeContext({
-        id,
-        uid,
-        name,
-        description,
-        type,
-        metadata: res as IContextMetadata,
-        parentUid: parentContext?.uid,
-        ...actionContext,
-      });
+      if (active)
+        onChangeContext({ ...latestDescriptor.current, metadata: res as IContextMetadata });
     }).catch((error) => {
       console.error('Failed to fetch metadata', error);
     });
     metadataDispatcher.updateModel(id, metadata);
-    // TODO: Alex, please review. List of dependencise shouls be full or there should be a function that updates metadata only
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metadata]);
 
   useEffect(() => {
-    onChangeContext({
-      id,
-      uid,
-      name,
-      description,
-      type,
-      parentUid: parentContext?.uid,
-      ...actionContext,
-    });
-    // TODO: Alex, please review. List of dependencise shouls be full or there should be a function that updates name and description only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, description]);
+    onChangeContext(latestDescriptor.current);
+  }, [name, description, hidden, onChangeContext]);
 
   metadataDispatcher.registerModel(id, metadata);
 

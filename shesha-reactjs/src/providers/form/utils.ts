@@ -19,7 +19,6 @@ import {
   isComponentsContainer,
   isConfigurableFormComponent,
   isObjectWithStringId,
-  isRawComponentsContainer,
   RootContexts,
   STYLE_BOX_CSS_POPERTIES,
   StyleBoxValue,
@@ -113,6 +112,7 @@ import { FormDesignerComponentGetter } from './hooks';
 import { IConfigurableActionDescriptor } from '@/interfaces/configurableAction';
 import { RuleObject } from 'antd/es/form';
 import { IBlockingLoader, ILoaderInstance } from '../blockingLoader/instance';
+import { formCleanups } from './migration/formCleanups';
 
 export {
   executeExpression, executeScript,
@@ -697,7 +697,7 @@ export const upgradeComponents = (
   formSettings: IFormSettings | undefined,
   flatStructure: IFlatComponentsStructure,
   isNew?: boolean,
-): void => {
+): IFlatComponentsStructure => {
   const { allComponents } = flatStructure;
   for (const key in allComponents) {
     if (allComponents.hasOwnProperty(key)) {
@@ -709,21 +709,77 @@ export const upgradeComponents = (
       }
     }
   }
+  return formCleanups(flatStructure);
 };
 
 //#region Migration utils
 
-export const getClosestComponent = (componentId: string, context: SettingsMigrationContext, componentType: string): IConfigurableFormComponent | null => {
-  let component = context.flatStructure.allComponents[componentId];
-  do {
-    component = !isNullOrWhiteSpace(component?.parentId)
-      ? context.flatStructure.allComponents[component.parentId]
-      : undefined;
-  } while (component && (isRawComponentsContainer(component) || component.type !== componentType));
+export const getChildComponents = (componentId: string, context: SettingsMigrationContext, componentType: string, deep: boolean = false): IConfigurableFormComponent[] => {
+  const result: IConfigurableFormComponent[] = [];
+  const { allComponents, componentRelations, parents } = context.flatStructure;
 
-  return isConfigurableFormComponent(component) && component.type === componentType
-    ? component
-    : null;
+  // Raw containers (e.g. tab panes) are linked to their parent only via `parents`
+  // and are missing from the parent's `componentRelations` - index those edges
+  // so deep search can descend through them (dataContext → tabs → pane → datatable).
+  const rawChildren = new Map<string, string[]>();
+  Object.entries(parents).forEach(([childId, parentId]) => {
+    if (isNullOrWhiteSpace(parentId) || componentRelations[parentId]?.includes(childId) === true)
+      return;
+    const list = rawChildren.get(parentId);
+    if (list)
+      list.push(childId);
+    else
+      rawChildren.set(parentId, [childId]);
+  });
+
+  const childrenOf = (id: string): string[] => [
+    ...(componentRelations[id] ?? []),
+    ...(rawChildren.get(id) ?? []),
+  ];
+
+  const visited = new Set<string>();
+  const visit = (ownerId: string): void => {
+    if (visited.has(ownerId))
+      return;
+    visited.add(ownerId);
+
+    childrenOf(ownerId).forEach((childId) => {
+      const component = allComponents[childId];
+      if (isConfigurableFormComponent(component) && component.type === componentType)
+        result.push(component);
+      // recurse even for raw containers - they have no `allComponents` entry
+      // but their children are listed under their own id
+      if (deep)
+        visit(childId);
+    });
+  };
+
+  visit(componentId);
+  return result;
+};
+
+export const getClosestComponent = (componentId: string, context: SettingsMigrationContext, componentType: string): IConfigurableFormComponent | null => {
+  const { allComponents, parents } = context.flatStructure;
+
+  const parentIdOf = (id: string): string | undefined => {
+    const entry = allComponents[id];
+    return isDefined(entry) ? entry.parentId : parents[id];
+  };
+
+  let parentId = parentIdOf(componentId);
+  while (!isNullOrWhiteSpace(parentId)) {
+    const component = allComponents[parentId];
+    if (isDefined(component)) {
+      if (isConfigurableFormComponent(component) && component.type === componentType)
+        return component;
+      parentId = component.parentId ?? parents[parentId];
+    } else {
+      // raw container (e.g. tab pane) recorded only in `parents` - keep walking up
+      parentId = parents[parentId];
+    }
+  }
+
+  return null;
 };
 
 export const getClosestTableId = (context: SettingsMigrationContext): string | null => {
@@ -860,8 +916,8 @@ export const upgradeComponentsTree = (
   components: IConfigurableFormComponent[],
 ): IConfigurableFormComponent[] => {
   const flatStructure = componentsTreeToFlatStructure(toolboxComponents, components);
-  upgradeComponents(toolboxComponents, formSettings, flatStructure);
-  return componentsFlatStructureToTree(toolboxComponents, flatStructure);
+  const upgradedFlatStructure = upgradeComponents(toolboxComponents, formSettings, flatStructure);
+  return componentsFlatStructureToTree(toolboxComponents, upgradedFlatStructure);
 };
 
 class StaticMustacheTag {
@@ -1467,20 +1523,20 @@ export const getFormValidationSettings = <TData extends object = object>(markup:
 
   // migrate components to last version
   const formSettings = getFromSettingsFromMarkup(markup);
-  upgradeComponents(designerComponents, formSettings, flatStructure);
+  const upgradedFlatStructure = upgradeComponents(designerComponents, formSettings, flatStructure);
 
   const rules: Rules = {};
   const friendlyNames: Record<string, string | ReactNode> = {};
-  for (const key in flatStructure.allComponents) {
-    if (flatStructure.allComponents.hasOwnProperty(key)) {
-      const item = flatStructure.allComponents[key];
+  for (const key in upgradedFlatStructure.allComponents) {
+    if (upgradedFlatStructure.allComponents.hasOwnProperty(key)) {
+      const item = upgradedFlatStructure.allComponents[key];
 
       if (isConfigurableFormComponent(item)) {
         if (!isNullOrWhiteSpace(item.propertyName) && isDefined(item.label))
           friendlyNames[item.propertyName] = item.label;
 
         // TODO: pass all contexts
-        const hidden = isComponentHidden(flatStructure, item.id, { ...options.appContext, data: values });
+        const hidden = isComponentHidden(upgradedFlatStructure, item.id, { ...options.appContext, data: values });
         if (!hidden) {
           if (!isNullOrWhiteSpace(item.propertyName)) {
             const itemRules = getComponentValidationRules(item, { ...options, getFormData: () => values }) as RuleItem[];
@@ -1965,9 +2021,7 @@ export const convertFormMarkupToFlatStructure = (markup: FormRawMarkup, formSett
   const newFlatComponents = componentsTreeToFlatStructure(designerComponents, components);
 
   // migrate components to last version
-  upgradeComponents(designerComponents, formSettings ?? undefined, newFlatComponents);
-
-  return newFlatComponents;
+  return upgradeComponents(designerComponents, formSettings ?? undefined, newFlatComponents);
 };
 
 /**

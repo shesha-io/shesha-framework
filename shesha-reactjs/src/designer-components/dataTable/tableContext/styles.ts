@@ -179,7 +179,6 @@ export const useStyles = createStyles(({ css, cx, token }) => {
   const quickSearchContainer = cx("sha-quick-search-container", css`
         display: flex;
         align-items: center;
-        min-height: 48px;
         margin: 0;
         padding-top: 0 !important;
         padding-bottom: 0 !important;

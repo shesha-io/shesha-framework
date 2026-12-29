@@ -66,7 +66,7 @@ const DataTableProvider: FC<PropsWithChildren<IDataTableProviderProps>> = (props
   return (
     <DataTableWithMetadataProvider {...props}>
       {isFormDataTable(props) && <FormDataSourceTable {...props} />}
-      {isBackendDataTable(props) && <BackendDataSourceTable {...props} />}
+      {isBackendDataTable(props) && <BackendDataSourceTable key={props.userConfigId} {...props} />}
       {isUrlDataTable(props) && <UrlDataSourceTable {...props} />}
     </DataTableWithMetadataProvider>
   );

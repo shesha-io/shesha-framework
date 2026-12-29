@@ -1,3 +1,5 @@
+import { FormApi } from "./form";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // ToDo: AS - import base interfaces from componentApi.ts
@@ -103,10 +105,14 @@ interface SelectionActions {
 interface SortingActions {
   /** Sort table */
   sort: (sorting: SortingRule[]) => void;
+  /** @deprecated Use sort. */
+  onSort: SortingActions['sort'];
 };
 interface GroupingActions {
   /** Group table */
   group: (grouping: ISortingItem[]) => void;
+  /** @deprecated Use group. */
+  onGroup: GroupingActions['group'];
 };
 
 interface DataActions {
@@ -123,6 +129,7 @@ interface _FilterActions {
   toggleAdvancedFilter: (isVisible?: boolean | undefined) => void;
 };
 
+export type IEditableRow = FormApi;
 
 export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionActions, SortingActions, GroupingActions, DataActions, _FilterActions {
   /** Refresh table */
@@ -130,12 +137,14 @@ export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionA
   /** Export table data to Excel */
   exportToExcel?: () => Promise<void>;
 
+  readonly editableRow: IEditableRow | undefined;
+
   /** Datatable data (fetched from the back-end) */
   readonly tableData?: object[];
   /** Selected page size */
   readonly selectedPageSize?: number;
   /** Current page number */
-  readonly currentPage?: number;
+  currentPage?: number;
   /** Total number of pages */
   readonly totalPages?: number;
   /** Total number of rows */
@@ -144,12 +153,12 @@ export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionA
   readonly totalRowsBeforeFilter?: number;
 
   /** Quick search string */
-  readonly quickSearch?: string;
+  quickSearch?: string;
   /** User sorting */
   readonly userSorting?: SortingRule[];
 
   /** Rows grouping */
-  readonly grouping?: GroupingItem[];
+  grouping?: GroupingItem[];
 
   /** Advanced filter: applied values */
   readonly tableFilter?: ITableFilter[];

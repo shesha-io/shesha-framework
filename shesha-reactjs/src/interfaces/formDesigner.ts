@@ -21,6 +21,7 @@ import { AxiosResponse } from 'axios';
 import { UnwrapFunc } from '@/providers/form/utils/js-settings';
 import { IActionDescriptorBase } from './configurableAction';
 import { ISheshaErrorTypes } from '@/utils/errors';
+import { IFormDesignerInstance } from '@/providers/formDesigner/contexts';
 
 export interface ISettingsFormInstance {
   submit: () => void;
@@ -251,11 +252,31 @@ export type IMayHaveConfigurableActions = {
   actions?: IActionDescriptorBase[];
 };
 
+export interface IInitializeComponentProps<TModel extends IConfigurableFormComponent = IConfigurableFormComponent> {
+  designer: IFormDesignerInstance;
+  model: TModel;
+}
+
 export type IToolboxComponent<TModel extends IConfigurableFormComponent = IConfigurableFormComponent, TCalculatedModel extends object = never> = IToolboxComponentBase &
   IMayHaveConfigurableActions & {
-  /**
-   * Component factory. Renders the component according to the passed model (props)
-   */
+    /**
+     * Initialize properties when the component is changed in the form designer. Allow to initialize some properties depending of the changes
+     * @param prevModel - previous model
+     * @param newModel - new model
+     * @returns - updated model
+     */
+    initializePropertiesOnChange?: ((prevModel: TModel, newModel: TModel) => Promise<Partial<TModel> | undefined>) | undefined;
+    InitializeComponent?: FC<IInitializeComponentProps<TModel>> | undefined;
+
+    /**
+     * Wrapper for settings panel (allow to add some additional controls - MetadataProviders, etc.)
+     * @param props - model and children
+     * @returns - wrapped children
+     */
+    useSettingsWrapper?: (props: { model: TModel; children?: ReactNode }) => ReactNode;
+    /**
+     * Component factory. Renders the component according to the passed model (props)
+     */
     Factory: FormFactory<TModel, TCalculatedModel>;
     /**
      * A Hook for calculating component-specific values (executed before calculateModel)

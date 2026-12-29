@@ -93,7 +93,7 @@ type FormDesignerActions = {
   setMarkupAndSettings: (flatMarkup: IFlatComponentsStructure, settings: IFormSettings) => void;
 
   addComponent: (payload: IComponentAddPayload) => void;
-  updateComponent: (payload: IComponentUpdatePayload) => void;
+  updateComponent: (payload: IComponentUpdatePayload) => Promise<void>;
   deleteComponent: (payload: IComponentDeletePayload) => void;
   duplicateComponent: (payload: IComponentDuplicatePayload) => void;
   updateChildComponents: (payload: IUpdateChildComponentsPayload) => void;

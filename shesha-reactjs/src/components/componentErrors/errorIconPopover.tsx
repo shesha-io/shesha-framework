@@ -30,7 +30,7 @@ interface IErrorIconPopoverWithMessage extends IErrorIconPopoverBaseProps {
 export type IErrorIconPopoverProps = IErrorIconPopoverWithValidation | IErrorIconPopoverWithMessage;
 
 export const ErrorIconPopover: FC<IErrorIconPopoverProps> = (props) => {
-  const { children, mode, type, position = 'top-right', title, isDesignerMode = false } = props;
+  const { validationResult, children, mode, type, position = 'top-right', title, isDesignerMode = false } = props;
   const { styles } = useStyles({ isDesignerMode });
 
   const getIcon = (): React.ReactElement => {
@@ -53,7 +53,7 @@ export const ErrorIconPopover: FC<IErrorIconPopoverProps> = (props) => {
     }
   };
 
-  const renderPopover = (content: React.ReactElement, popoverTitle: string | null, effectiveType: ISheshaErrorTypes): React.ReactElement => {
+  const renderPopover = (content: React.ReactElement, popoverTitle: string | null, effectiveType: ISheshaErrorTypes | 'noerror'): React.ReactElement => {
     const iconWrapperClass = [
       styles.iconWrapper,
       getPositionClass(),
@@ -63,29 +63,33 @@ export const ErrorIconPopover: FC<IErrorIconPopoverProps> = (props) => {
     return (
       <div className={styles.errorIconContainer}>
         {children}
-        <Popover
-          content={<div className={styles.popoverWrapper}>{content}</div>}
-          title={popoverTitle}
-          trigger={["hover", "click"]}
-          placement="leftTop"
-          color="rgb(214, 214, 214)"
-        >
-          <div
-            className={iconWrapperClass}
-            role="img"
-            aria-label={`${effectiveType} indicator`}
+        {effectiveType === 'noerror' ? null : (
+          <Popover
+            content={<div className={styles.popoverWrapper}>{content}</div>}
+            title={popoverTitle}
+            trigger={["hover", "click"]}
+            placement="leftTop"
+            color="rgb(214, 214, 214)"
           >
-            {getIcon()}
-          </div>
-        </Popover>
+            <div
+              className={iconWrapperClass}
+              role="img"
+              aria-label={`${effectiveType} indicator`}
+            >
+              {getIcon()}
+            </div>
+          </Popover>
+        )}
       </div>
     );
   };
 
+  // If no errors, render empty popover to avoid re-rendering the component
+  if (validationResult?.hasErrors !== true)
+    return renderPopover(<></>, '', 'noerror');
+
   // Use discriminator to narrow the type and access the correct properties
   if (mode === 'validation') {
-    const { validationResult } = props;
-
     // Use validationType from validationResult if available, otherwise fall back to type prop or 'warning'
     const effectiveType = validationResult.validationType ?? type ?? 'warning';
 
@@ -138,13 +142,6 @@ export const ErrorIconPopover: FC<IErrorIconPopoverProps> = (props) => {
         </>
       );
     };
-
-    const hasError = validationResult.hasErrors;
-
-    // If no error, just render children without wrapper
-    if (!hasError) {
-      return <>{children}</>;
-    }
 
     // Determine the popover title
     const popoverTitle = title !== undefined ? title : (effectiveType === 'info' ? 'Hint:' : `'${validationResult.componentType}' has configuration issue(s)`);

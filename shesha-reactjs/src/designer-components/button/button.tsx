@@ -1,5 +1,5 @@
 import ConfigurableButton from './configurableButton';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { BorderOutlined } from '@ant-design/icons';
 import { getSettings } from './settingsForm';
 
@@ -51,13 +51,9 @@ const ButtonComponent: IToolboxComponent<IButtonComponentProps> = {
     useEffectOnce(() => () => componentApi?.removeApi(model.id));
     const handleEvent = useEvents<void>(model.componentName);
 
-    return model.hidden === true ? null : (
-      <ConfigurableButton
-        {...restProps}
-        ref={inputRef}
-        additionalDomProperties={getComponentEvents<void, IButtonComponentProps>(model, ['onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent })}
-      />
-    );
+    const additionalDomProperties = useMemo(() => getComponentEvents<void, IButtonComponentProps>(model, ['onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }), [model, handleEvent]);
+
+    return model.hidden === true ? null : <ConfigurableButton {...restProps} ref={inputRef} additionalDomProperties={additionalDomProperties} />;
   },
   getDefaultStyles: () => defaultStyles({} as IButtonComponentProps),
   settingsFormMarkup: getSettings,

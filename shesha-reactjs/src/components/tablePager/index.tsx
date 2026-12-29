@@ -6,10 +6,12 @@ import TablePaging from './tablePaging';
 import TableNoPaging from './tableNoPaging';
 import { validationError } from '@/designer-components/dataTable/utils';
 import { isDefined } from '@/utils/nullables';
+import { useDataset } from '../../providers/datasetManager/hooks';
 
 const outsideContextValidationError = validationError('Table Pager');
 
 export interface ITablePagerProps extends Pick<IStyleValue, 'font' | 'stylingBoxJson'> {
+  datasetId?: string | undefined;
   showSizeChanger?: boolean | undefined;
   showTotalItems?: boolean | undefined;
   style?: CSSProperties | undefined;
@@ -37,16 +39,18 @@ const EmptyPager: FC<ITablePagerProps> = (props) => {
 };
 
 export const TablePager: FC<ITablePagerProps> = (props) => {
-  const dataTableContext = useDataTableStoreOrUndefined();
+  const datatableContext = useDataTableStoreOrUndefined();
+  const dataset = useDataset(props.datasetId);
+  const store = dataset ?? datatableContext;
 
-  useComponentValidation(() => !dataTableContext ? outsideContextValidationError : undefined, [dataTableContext]);
+  useComponentValidation(() => !isDefined(store) ? outsideContextValidationError : undefined, [store]);
 
   const hideTotalItems = useMediaQuery({ query: PHONE_SIZE_QUERY });
 
   const { showSizeChanger, showTotalItems, font, stylingBoxJson, style } = props;
 
   // Fallback UI when not in a Data Context
-  if (!dataTableContext) return (<EmptyPager {...props} />);
+  if (!isDefined(store)) return (<EmptyPager {...props} />);
 
   const {
     pageSizeOptions,
@@ -56,7 +60,7 @@ export const TablePager: FC<ITablePagerProps> = (props) => {
     setCurrentPage,
     changePageSize,
     dataFetchingMode,
-  } = dataTableContext;
+  } = store;
 
   // Fallback UI when in Data Context but no configured DataTable/DataList
   if (!isDefined(totalRows)) return (<EmptyPager {...props} />);

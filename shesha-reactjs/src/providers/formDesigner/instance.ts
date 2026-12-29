@@ -133,6 +133,14 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   /** Whether a container has been asked to take the item on the current dragover. */
   private isDropAsked = false;
 
+  /**
+   * Per-component serialization of `updateComponent`. The updater reads a component snapshot and
+   * then awaits `initializePropertiesOnChange`, so two overlapping calls for the same component
+   * would otherwise both apply against the same stale snapshot and the later commit would drop
+   * the earlier edit.
+   */
+  private componentUpdateQueues = new Map<string, Promise<void>>();
+
   isDebug: boolean;
 
   readOnly: boolean;
@@ -561,23 +569,32 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     }, `Duplicated component ${payload.componentId}`);
   };
 
-  updateComponent = <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): void => {
+  updateComponent = <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): Promise<void> => {
+    const previous = this.componentUpdateQueues.get(payload.componentId) ?? Promise.resolve();
+    const next = previous.then(() => this.applyComponentUpdate(payload));
+    // store a non-rejecting continuation so a failed update doesn't break the queue for later ones
+    this.componentUpdateQueues.set(payload.componentId, next.then(() => undefined, () => undefined));
+    return next;
+  };
+
+  private applyComponentUpdate = async <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): Promise<void> => {
+    const component = this.getComponent(payload.componentId) as TModel;
+    const toolboxComponent = this.getToolboxComponent(component.type);
+
+    const componentJsonBefore = JSON.stringify(component);
+    this.log(`FD: updateComponent ${payload.componentId} (${component.type})`, payload);
+
+    const newModel = payload.updater(component);
+    const initializeOnChange = await toolboxComponent.initializePropertiesOnChange?.(component, newModel);
+    const newComponent = { ...component, ...newModel, initilaizeModel: initializeOnChange } as IConfigurableFormComponent;
+    const componentJsonAfter = JSON.stringify(newComponent);
+    if (componentJsonBefore === componentJsonAfter) {
+      this.log(`FD: no changes detetced in component '${payload.componentId}'`);
+      return Promise.resolve();
+    }
+
     this.updateState((state): FormDesignerFormState => {
       const { formFlatMarkup } = state;
-      const component = this.getComponent(payload.componentId) as TModel;
-
-      const componentJsonBefore = JSON.stringify(component);
-      this.log(`FD: updateComponent ${payload.componentId} (${component.type})`, payload);
-
-      const newModel = payload.updater(component);
-      const newComponent = { ...component, ...newModel } as IConfigurableFormComponent;
-      const componentJsonAfter = JSON.stringify(newComponent);
-      if (componentJsonBefore === componentJsonAfter) {
-        this.log(`FD: no changes detetced in component '${payload.componentId}'`);
-        return state;
-      }
-
-      const toolboxComponent = this.getToolboxComponent(component.type);
 
       const newComponents = { ...formFlatMarkup.allComponents, [payload.componentId]: newComponent };
       const componentRelations = { ...formFlatMarkup.componentRelations };
@@ -621,6 +638,8 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         },
       };
     }, `Component ${payload.componentId} updated`);
+
+    return Promise.resolve();
   };
 
   getComponentDefinition: FormDesignerComponentGetter = (type: string) => {

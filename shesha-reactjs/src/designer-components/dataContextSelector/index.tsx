@@ -1,7 +1,7 @@
 import { IToolboxComponent } from '@/interfaces';
 import { CodeOutlined } from '@ant-design/icons';
 import { ConfigurableFormItem } from '@/components/formDesigner/components/formItem';
-import { FC } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import { IConfigurableFormComponent } from '@/providers';
 import { DataTypes, StringFormats } from '@/interfaces/dataTypes';
 import { Select } from 'antd';
@@ -15,26 +15,35 @@ interface IDataContextSelectorProps<TValue = string> {
   size?: SizeType | undefined;
   onChange: (value: TValue) => void;
 }
-const DataContextSelector: FC<IDataContextSelectorProps> = (props) => {
+
+const contextNames = {
+  pageContext: "page.state",
+  formContext: "form.state",
+  appContext: "application.state",
+  application: "application",
+} as Record<string, string>;
+
+export const DataContextSelector: FC<IDataContextSelectorProps> = ({ onChange, readOnly, value, size }) => {
   // Use parent DCM because this control usually used in the properties form and has own DCM
   const dcm = useDataContextManager();
   const { getDataContexts } = dcm.getParent() ?? dcm.getRoot() ?? throwError('DataContext not found');
-
   const dataContexts = getDataContexts('all');
 
-  const onChange = (value: string): void => {
-    props.onChange(value);
-  };
+  const onChangeInternal = useCallback((value: string): void => onChange(value), [onChange]);
+
+  const options = useMemo(() => {
+    return dataContexts.filter((item) => item.hidden !== true).map((item) => ({ value: item.id, label: contextNames[item.id] ?? item.name }));
+  }, [dataContexts]);
 
   return (
     <Select<string>
       allowClear={true}
-      disabled={props.readOnly ?? false}
+      disabled={readOnly ?? false}
       showSearch
-      value={props.value ?? null}
-      size={props.size}
-      onChange={onChange}
-      options={dataContexts.map((item) => ({ value: item.id, label: item.name }))}
+      value={value ?? null}
+      size={size}
+      onChange={onChangeInternal}
+      options={options}
     />
   );
 };
@@ -52,22 +61,10 @@ const DataContextSelectorComponent: IToolboxComponent<IDataContextSelectorCompon
   Factory: ({ model }) => {
     return (
       <ConfigurableFormItem<string> model={{ ...model }}>
-        {(value, onChange) => {
-          return <DataContextSelector {...model} value={value} onChange={onChange} />;
-        }}
+        {(value, onChange) => <DataContextSelector {...model} value={value} onChange={onChange} />}
       </ConfigurableFormItem>
     );
   },
-  initModel: (model) => ({
-    ...model,
-  }),
-  linkToModelMetadata: (model): IDataContextSelectorComponentProps => {
-    return {
-      ...model,
-    };
-  },
 };
-
-export { DataContextSelector };
 
 export default DataContextSelectorComponent;

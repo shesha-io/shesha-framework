@@ -4,9 +4,11 @@ import AdvancedFilterButtonComponent from '../advancedFilterButton/advancedFilte
 import PagerComponent from '../pager/pagerComponent';
 import QuickSearchComponent from '../quickSearch/quickSearchComponent';
 import TableViewSelectorComponent from '../tableViewSelector/tableViewSelectorComponent';
-import { dataContextRequired } from '../requiredParent';
 
-describe('components that need a Data Context', () => {
+describe('standalone dataset-targeted components', () => {
+  // These components no longer require a Data Context parent: the Data Table and
+  // DataList are the dataset providers themselves, and the rest target a dataset
+  // explicitly via their `datasetId` setting.
   it.each([
     ['Data Table', TableComponent],
     ['DataList', DataListComponent],
@@ -14,14 +16,7 @@ describe('components that need a Data Context', () => {
     ['Table Pager', PagerComponent],
     ['Quick Search', QuickSearchComponent],
     ['Table View Selector', TableViewSelectorComponent],
-  ])('%s can only be dropped inside a Data Context', (name, component) => {
-    expect(component.requiredParent).toEqual(dataContextRequired(name));
-  });
-
-  it('accepts both the current and the legacy Data Context', () => {
-    expect(dataContextRequired('Data Table')).toEqual({
-      types: ['dataContext', 'datatableContext'],
-      message: 'Data Table must be placed inside a Data Context.',
-    });
+  ])('%s does not require a Data Context parent', (_name, component) => {
+    expect(component.requiredParent).toBeUndefined();
   });
 });

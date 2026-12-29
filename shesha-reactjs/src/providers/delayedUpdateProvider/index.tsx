@@ -1,4 +1,4 @@
-import { FC, PropsWithChildren, useContext, useRef } from 'react';
+import { FC, PropsWithChildren, useCallback, useContext, useMemo, useRef } from 'react';
 import {
   DelayedUpdateProviderActionsContext,
   IDelayedUpdateStateContext,
@@ -21,37 +21,29 @@ const DelayedUpdateProvider: FC<PropsWithChildren> = ({ children }) => {
   const state = useRef<IDelayedUpdateStateContext>({ groups: [] });
   const allGroups = state.current.groups;
 
-  const addItem = (groupName: string, id: string, data: IAnyObject): void => {
+  const addItem = useCallback((groupName: string, id: string, data: IAnyObject): void => {
     const group = getOrCreateGroup(allGroups, groupName);
     const item = group.items.find((x) => x.id === id);
     if (item)
       item.data = data;
     else
       group.items.push({ id, data });
-  };
+  }, [allGroups]);
 
-  const removeItem = (groupName: string, id: string): void => {
+  const removeItem = useCallback((groupName: string, id: string): void => {
     const group = allGroups.find((x) => x.name === groupName);
     if (group)
       group.items = group.items.filter((x) => x.id !== id);
-  };
+  }, [allGroups]);
 
-  const getPayload = (): IDelayedUpdateGroup[] | undefined => {
+  const getPayload = useCallback((): IDelayedUpdateGroup[] | undefined => {
     const obj = [...allGroups.filter((g) => g.items.length > 0)];
     return obj.length > 0 ? obj : undefined;
-  };
+  }, [allGroups]);
 
-  return (
-    <DelayedUpdateProviderActionsContext.Provider
-      value={{
-        addItem,
-        removeItem,
-        getPayload,
-      }}
-    >
-      {children}
-    </DelayedUpdateProviderActionsContext.Provider>
-  );
+  const value = useMemo(() => ({ addItem, removeItem, getPayload }), [addItem, removeItem, getPayload]);
+
+  return <DelayedUpdateProviderActionsContext.Provider value={value}>{children}</DelayedUpdateProviderActionsContext.Provider>;
 };
 
 const useDelayedUpdateOrUndefined = (): IDelayedUpdateActionContext | undefined => useContext(DelayedUpdateProviderActionsContext);
