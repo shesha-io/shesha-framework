@@ -64,7 +64,7 @@ export const ChevronControl: FC<IChevronControlProps> = (props) => {
     );
   }, [colorSource, getColor, props.font, selectItem, showIcons, styles.chevronButton, styles.chevronButtonActive, value]);
 
-  const buttons = useMemo(() => visibleItems.map((item) => Boolean(renderButton(item, item.id))), [visibleItems, renderButton]);
+  const buttons = useMemo<ReactNode[]>(() => visibleItems.map((item) => renderButton(item, item.id)), [visibleItems, renderButton]);
 
   const updateArrows = React.useCallback((stages: HTMLDivElement): void => {
     setShowLeftArrow(stages.scrollLeft > 0);
