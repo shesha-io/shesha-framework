@@ -10,11 +10,11 @@ import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { getSettings } from './settingsForm';
 import { getStringPropertyOrUndefined } from '@/utils/object';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
-import { asPropertiesArray, IModelMetadata, isEntityReferencePropertyMetadata } from '@/interfaces/metadata';
+import { IModelMetadata, isEntityReferencePropertyMetadata } from '@/interfaces/metadata';
 import { IGetFieldsToFetchContext } from '@/interfaces/formDesigner';
 import { FormIdentifier } from '@/providers/form/models';
-import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 import { isEntityTypeId } from '@/providers/metadataDispatcher/entities/utils';
+import { getEntityTypeFromMetadata } from '@/providers/subForm/utils';
 import SubForm from './subForm';
 import { useMemo } from 'react';
 import { useStyles } from './styles';
@@ -68,14 +68,6 @@ const resolveDynamicFormId = async (
     console.error(`Failed to resolve the '${formType}' view rendered by the sub-form '${propertyName}'`, error);
     return undefined;
   }
-};
-
-const getEntityTypeFromMetadata = (propertyName: string, metadata: IModelMetadata): IEntityTypeIdentifier | undefined => {
-  const properties = asPropertiesArray(metadata.properties, []);
-  const property = properties.find((p) => p.path.toLowerCase() === propertyName.toLowerCase());
-  return isDefined(property) && isEntityReferencePropertyMetadata(property) && !isNullOrWhiteSpace(property.entityType)
-    ? { name: property.entityType, module: property.entityModule ?? null }
-    : undefined;
 };
 
 const SubFormComponent: IToolboxComponent<ISubFormComponentProps> = {

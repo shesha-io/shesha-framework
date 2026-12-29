@@ -125,7 +125,7 @@ const SubForm: FC<ISubFormProps> = ({ readOnly, formSelectionMode }) => {
             {showDynamicPlaceholder && (
               <div className={styles.shaSubFormPlaceholder}>
                 <FormOutlined />
-                <span>Sub Form — the form is resolved at runtime from the entity type of the bound value.</span>
+                <span>Sub Form — the form is picked at runtime from the type of the loaded data. Set &apos;Entity Type&apos; to preview it here.</span>
               </div>
             )}
             {form.formMode === 'designer' && !showDynamicPlaceholder && !isLoading && !showFormError && !isNonEmptyArray(components) && (
