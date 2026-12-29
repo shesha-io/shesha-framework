@@ -5,7 +5,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { FormMarkup } from '@/providers/form/models';
 import GenericSettingsForm from '../genericSettingsForm';
 import { FormItemProvider, IConfigurableFormComponent } from '@/providers';
-import { useFormDesigner } from '@/providers/formDesigner';
+import { useFormDesigner, useFormDesignerMarkup, useFormDesignerSelectedComponent } from '@/providers/formDesigner';
 import { useFormBuilderFactory } from '@/form-factory/hooks';
 import { FormBuilderFactory } from '@/form-factory/interfaces';
 import DefaultModelProvider from '@/designer-components/_settings/defaultModelProvider/defaultModelProvider';
@@ -54,7 +54,10 @@ const getDefaultFactory = <TModel extends IConfigurableFormComponent = IConfigur
 
 //
 export const ComponentPropertiesEditor = <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(props: IComponentPropertiesEditorProps<TModel>): ReactNode => {
-  const { componentModel, readOnly, toolboxComponent, isInModal } = props;
+  const { readOnly, toolboxComponent, isInModal } = props;
+
+  useFormDesignerMarkup();
+  const componentModel = useFormDesignerSelectedComponent() ?? {} as TModel;
 
   const { getCachedComponentEditor } = useFormDesigner();
   const fbf = useFormBuilderFactory();
@@ -88,7 +91,7 @@ export const ComponentPropertiesEditor = <TModel extends IConfigurableFormCompon
       <FormItemProvider namePrefix="">
         <SettingsForm
           readOnly={readOnly}
-          model={componentModel}
+          model={componentModel as TModel}
           onSave={onSave}
           onCancel={onCancel}
           onValuesChange={(_changedValues, values) => {

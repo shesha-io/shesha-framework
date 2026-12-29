@@ -346,7 +346,7 @@ export const getTableDataColumn = (columns: ITableColumn[], id: string): ITableD
  * @param state Data table state
  * @returns Array of sorting column or null
  */
-const getEffectiveUserSorting = (state: IDataTableStateContext): IColumnSorting[] | undefined => {
+const getEffectiveUserSorting = <TData extends object = object>(state: IDataTableStateContext<TData>): IColumnSorting[] | undefined => {
   if (!isNonEmptyArray(state.userSorting)) return undefined;
 
   return state.userSorting.filter((s) => {
@@ -357,7 +357,7 @@ const getEffectiveUserSorting = (state: IDataTableStateContext): IColumnSorting[
   });
 };
 
-export const getCurrentSorting = (state: IDataTableStateContext, groupingSupported: boolean): IColumnSorting[] => {
+export const getCurrentSorting = <TData extends object = object>(state: IDataTableStateContext<TData>, groupingSupported: boolean): IColumnSorting[] => {
   switch (state.sortMode) {
     case 'standard': {
       if (groupingSupported && state.grouping && state.grouping.length > 0) {

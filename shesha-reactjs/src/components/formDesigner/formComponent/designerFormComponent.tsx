@@ -38,6 +38,7 @@ const DesignerFormComponentInner: FC<IDesignerFormComponentProps> = ({
   toolboxComponent,
   apiContext,
 }) => {
+  const designer = useFormDesigner();
   const { styles } = useStyles();
   const { styles: shaComponentStyles } = useShaComponentStyles({ componentModel, toolboxComponent, isDesigner: true });
   const { readOnly } = useFormDesigner();
@@ -138,6 +139,9 @@ const DesignerFormComponentInner: FC<IDesignerFormComponentProps> = ({
       </span>
 
       {isDefined(settingsWrapper) ? settingsWrapper : content}
+      {isDefined(sourceComponentModel.initilaizeModel) && isDefined(toolboxComponent.InitializeComponent)
+        ? <toolboxComponent.InitializeComponent model={sourceComponentModel} designer={designer} />
+        : null}
 
     </DragWrapper>
   );

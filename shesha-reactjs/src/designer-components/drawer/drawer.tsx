@@ -221,6 +221,4 @@ const ShaDrawer: FC<IShaDrawer> = (props) => {
 
 ShaDrawer.displayName = 'ShaDrawer';
 
-;
-
 export default ShaDrawer;

@@ -21,7 +21,7 @@ import { useFormBuilderFactory } from '@/form-factory/hooks';
 import { useTheme } from '../theme';
 import { useCanvas } from '../canvas';
 import { useConfigurableActionDispatcher } from '../configurableActionsDispatcher';
-import { useAvailableConstantsDataNoRefresh, useConfigurationItemsLoader, useHttpClient, useSettingsComponents } from '../..';
+import { DataContextManager, useAvailableConstantsDataNoRefresh, useConfigurationItemsLoader, useHttpClient, useSettingsComponents } from '../..';
 
 interface IFormDesignerProviderProps {
   flatMarkup: IFlatComponentsStructure;
@@ -86,23 +86,25 @@ const FormDesignerProvider: FC<PropsWithChildren<IFormDesignerProviderProps>> = 
       <ConditionalWrap
         condition={noPageContext}
         wrap={(children) => (
-          <DataContextProvider
-            id={SheshaCommonContexts.PageContext}
-            description="Designer Page context"
-            name={SheshaCommonContexts.PageContext}
-            type="page"
-            webStorageType="sessionStorage"
-          >
+          <DataContextManager id="DesignerContextManager">
             <DataContextProvider
-              id={SheshaCommonContexts.FormContext}
-              description="Designer Form context"
-              name={SheshaCommonContexts.FormContext}
-              type="form"
+              id={SheshaCommonContexts.PageContext}
+              description="Designer Page context"
+              name={SheshaCommonContexts.PageContext}
+              type="page"
               webStorageType="sessionStorage"
             >
-              {children}
+              <DataContextProvider
+                id={SheshaCommonContexts.FormContext}
+                description="Designer Form context"
+                name={SheshaCommonContexts.FormContext}
+                type="form"
+                webStorageType="sessionStorage"
+              >
+                {children}
+              </DataContextProvider>
             </DataContextProvider>
-          </DataContextProvider>
+          </DataContextManager>
         )}
       >
         <FormDesignerContext.Provider value={formDesigner}>

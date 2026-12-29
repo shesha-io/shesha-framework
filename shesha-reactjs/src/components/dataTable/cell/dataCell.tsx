@@ -139,7 +139,7 @@ export const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) =
   const model = useMemo<IConfigurableFormComponent | undefined>(() => {
     return customComponent.settings && component
       ? upgradeComponent(
-        { ...customComponent.settings, editMode: (readOnly ?? false) ? 'readOnly' : 'inherited' },
+        { ...customComponent.settings, editMode: (readOnly ?? false) ? 'readOnly' : customComponent.settings.editMode ?? 'inherited' },
         component,
         DEFAULT_FORM_SETTINGS,
         { allComponents: { component: customComponent.settings }, componentRelations: {}, parents: {} },
@@ -186,7 +186,7 @@ const ReadDataCell = <D extends object = object, V = number>(props: IDataCellPro
         propertyMeta={propertyMeta}
         columnConfig={columnConfig}
         customComponent={customComponent}
-        defaultRow={row?.original}
+        defaultRow={row.original}
         readOnly={true}
       />
     )

@@ -1,4 +1,4 @@
-import { CSSProperties, FC, ReactNode } from 'react';
+import { CSSProperties, FC, ReactNode, useCallback, useMemo } from 'react';
 import { Pagination, Select } from 'antd';
 import { useMedia } from 'react-use';
 import { useStyles } from './style';
@@ -51,17 +51,17 @@ const TablePaging: FC<ITablePagerBaseProps> = (props) => {
     style,
   } = props;
 
-  const onPageNumberChange = (page: number, pageSize: number): void => {
+  const onPageNumberChange = useCallback((page: number, pageSize: number): void => {
     setCurrentPage(page);
     changePageSize(pageSize);
-  };
+  }, [setCurrentPage, changePageSize]);
 
-  const onShowSizeChange = (current: number, size: number): void => {
+  const onShowSizeChange = useCallback((current: number, size: number): void => {
     changePageSize(size);
     setCurrentPage(current);
-  };
+  }, [changePageSize, setCurrentPage]);
 
-  const showTotal = (total: number, range: number[]): ReactNode => {
+  const showTotal = useCallback((total: number, range: number[]): ReactNode => {
     if (showTotalItems) {
       const text = total > 0 ? `${range[0]}-${range[1]} of ${total} items` : '0 items found';
 
@@ -69,7 +69,9 @@ const TablePaging: FC<ITablePagerBaseProps> = (props) => {
     }
 
     return null;
-  };
+  }, [showTotalItems]);
+
+  const pageSizeOpts = useMemo(() => pageSizeOptions.map((s) => `${s}`), [pageSizeOptions]);
 
   if (!isWider) return null;
 
@@ -79,7 +81,7 @@ const TablePaging: FC<ITablePagerBaseProps> = (props) => {
         className={styles.pager}
         size="small"
         total={totalRows}
-        pageSizeOptions={pageSizeOptions.map((s) => `${s}`)}
+        pageSizeOptions={pageSizeOpts}
         current={currentPage}
         pageSize={selectedPageSize}
         showSizeChanger={false}

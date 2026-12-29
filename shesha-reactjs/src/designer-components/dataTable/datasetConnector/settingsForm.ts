@@ -12,7 +12,6 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
           { key: 'common', title: 'Main', id: commonTabId,
             components: fbf(commonTabId)
               .addSettingsInput({ inputType: 'textField', propertyName: 'componentName', label: 'Component Name', validate: { required: true }, jsSetting: false })
-              .addSettingsInput({ inputType: 'switch', propertyName: 'visible', label: 'Visible', jsSetting: true, layout: 'horizontal', permissionSettings: true })
               .addSettingsInput({ inputType: 'datasetSelector', propertyName: 'datasetId', label: 'Data Table/List', validate: { required: true } })
               .toJson(),
           },

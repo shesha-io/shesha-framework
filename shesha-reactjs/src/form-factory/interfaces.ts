@@ -2,7 +2,7 @@ import { AlertComponentDefinition } from '@/designer-components/alert/interfaces
 import { AutocompleteComponentDefinition } from '@/designer-components/autocomplete/interfaces';
 import { ButtonsComponentDefinition } from '@/designer-components/button/buttonGroup/buttonsComponent/interfaces';
 import { CheckboxComponentDefinition } from '@/designer-components/checkbox/interfaces';
-import { CodeEditorComponentDefinition } from '@/designer-components/codeEditor/interfaces';
+import { CodeEditorComponentDefinition, GetAvailableConstantsFunc } from '@/designer-components/codeEditor/interfaces';
 import { CollapsiblePanelComponentDefinition } from '@/designer-components/collapsiblePanel/interfaces';
 import { ColorPickerComponentDefinition } from '@/designer-components/colorPicker/interfaces';
 import { ColumnsComponentDefinition } from '@/designer-components/columns/interfaces';
@@ -155,6 +155,7 @@ export type StandardFormBuilderMethods<TConfig extends Record<ComponentTypes, ob
   stdCollapsiblePanel(label: string, components: (fbf: FormBuilder) => FormBuilder, collapsedByDefault?: boolean | undefined, visibleJs?: string | undefined): FluentFormBuilder<TConfig>;
   stdContainer(components: (fbf: FormBuilder) => FormBuilder, visibleJs?: string | undefined): FluentFormBuilder<TConfig>;
   stdContainerChecker(components: (fbf: FormBuilder) => FormBuilder, visibleJs?: string | undefined): FluentFormBuilder<TConfig>;
+  stdConfigurableActionConfigurator: (propertyName: string, label: string, description: string, availableConstants?: string | GetAvailableConstantsFunc | undefined, hiddenJs?: string | undefined) => FormBuilder;
   stdEventHandler(propertyName: string, label: string, tooltip: string, availableConstantsExpression?: string | undefined, meta?: IPropertyMetadata | undefined): FluentFormBuilder<TConfig>;
   /** `events` is readonly so the shared `ALL_INPUT_EVENTS` constant can be passed directly. */
   stdEventHandlers(events: readonly StandardEventHandler[], valueType?: string | undefined, prefix?: string | undefined, prefixLabel?: string | undefined): FluentFormBuilder<TConfig>;

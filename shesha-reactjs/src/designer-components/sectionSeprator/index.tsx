@@ -13,6 +13,7 @@ import { useEvents } from '@/components/formDesigner/components/eventsAndApiValu
 import { getComponentEvents } from '../_common/events';
 import { getStyleBoxValue } from '../styleBox/utils';
 import { DEFAULT_DESIGNER_PADDING, getDesignerPadding } from '@/components/formDesigner/utils/stylingUtils';
+import { useMemo } from 'react';
 
 const SectionSeparatorComponent: SectionSeparatorComponentDefinition = {
   themeGroup: 'layout',
@@ -37,6 +38,10 @@ const SectionSeparatorComponent: SectionSeparatorComponentDefinition = {
   Factory: ({ model }) => {
     const handleEvent = useEvents<void>(model.componentName);
 
+    const additionalDomPropertiesBody = useMemo(() =>
+      getComponentEvents<void, ISectionSeparatorComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }),
+    [model, handleEvent]);
+
     if (model.hidden === true) return null;
     const inputProps = { ...model, lineThickness: model.lineFont?.size, lineColor: model.lineFont?.color };
     return (
@@ -46,7 +51,7 @@ const SectionSeparatorComponent: SectionSeparatorComponentDefinition = {
         tooltip={model.description}
         containerStyle={model.wrapperStyleCss}
         titleStyle={model.styleCss}
-        additionalDomProperties={getComponentEvents<void, ISectionSeparatorComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent })}
+        additionalDomProperties={additionalDomPropertiesBody}
       />
     );
   },

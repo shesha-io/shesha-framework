@@ -84,12 +84,27 @@ interface _ReorderActions {
 interface _SortingActions {
   onSort: (sorting: SortingRule<ITableRowData>[]) => void;
 };
+
 interface _GroupingActions {
   onGroup: (grouping: ISortingItem[]) => void;
 };
 
-export interface IDataTableActionsContext<TData extends object = object> extends IPublicDataTableActions, _PagerActions, _FilterActions, _ColumnsActions, _DataActions, _SelectionActions, _ReorderActions, _SortingActions, _GroupingActions {
-  changeActionedRow: (data: ITableRowData) => void;
+interface _EditableRowAction<TData extends object = object> {
   setEditableRow: (payload: IEditableRow<TData> | undefined) => void;
+  updateEditableRowData: (data: TData | undefined) => void;
+}
+
+export interface IDataTableActionsContext<TData extends object = object> extends
+  IPublicDataTableActions,
+  _PagerActions,
+  _FilterActions,
+  _ColumnsActions,
+  _DataActions,
+  _SelectionActions,
+  _ReorderActions,
+  _SortingActions,
+  _GroupingActions,
+  _EditableRowAction<TData> {
+  changeActionedRow: (data: ITableRowData) => void;
   registerCrudActions: (payload: ICrudActions) => void;
 }

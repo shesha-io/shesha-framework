@@ -19,7 +19,6 @@ import {
   isComponentsContainer,
   isConfigurableFormComponent,
   isObjectWithStringId,
-  isRawComponentsContainer,
   RootContexts,
   STYLE_BOX_CSS_POPERTIES,
   StyleBoxValue,
@@ -737,16 +736,27 @@ export const getChildComponents = (componentId: string, context: SettingsMigrati
 };
 
 export const getClosestComponent = (componentId: string, context: SettingsMigrationContext, componentType: string): IConfigurableFormComponent | null => {
-  let component = context.flatStructure.allComponents[componentId];
-  do {
-    component = !isNullOrWhiteSpace(component?.parentId)
-      ? context.flatStructure.allComponents[component.parentId]
-      : undefined;
-  } while (component && (isRawComponentsContainer(component) || component.type !== componentType));
+  const { allComponents, parents } = context.flatStructure;
 
-  return isConfigurableFormComponent(component) && component.type === componentType
-    ? component
-    : null;
+  const parentIdOf = (id: string): string | undefined => {
+    const entry = allComponents[id];
+    return isDefined(entry) ? entry.parentId : parents[id];
+  };
+
+  let parentId = parentIdOf(componentId);
+  while (!isNullOrWhiteSpace(parentId)) {
+    const component = allComponents[parentId];
+    if (isDefined(component)) {
+      if (isConfigurableFormComponent(component) && component.type === componentType)
+        return component;
+      parentId = component.parentId ?? parents[parentId];
+    } else {
+      // raw container (e.g. tab pane) recorded only in `parents` - keep walking up
+      parentId = parents[parentId];
+    }
+  }
+
+  return null;
 };
 
 export const getClosestTableId = (context: SettingsMigrationContext): string | null => {

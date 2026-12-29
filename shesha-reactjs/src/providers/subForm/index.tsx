@@ -58,13 +58,13 @@ import { IGlobalState } from '../globalState/contexts';
 import { MessageInstance } from 'antd/es/message/interface';
 import { useDataContextManagerActionsOrUndefined } from '../dataContextManager/hooks';
 import { throwError } from '@/utils/errors';
-import { useComponentApiProvider } from '../componentApi/provider';
-import { SubFormApi } from '@/componentsApi/componentApi';
-import { useEffectOnce } from 'react-use';
-
-import apiCode from "../../componentsApi/componentApi.ts?raw";
 import { GetFormDataAction, PostFormDataAction, UpdateFormDataAction } from './configurableActions';
 import { ILoaderInstance } from '../blockingLoader/instance';
+import { useComponentApi } from '../componentApi/hooks';
+import { useComponentApiProvider } from '../componentApi/provider';
+import { ComponentApiInstance } from '../componentApi/instance';
+import { IComponentApi } from '../componentApi/model';
+import { useEffectOnce } from '@/hooks/useEffectOnce';
 
 interface IFormLoadingState {
   isLoading: boolean;
@@ -171,6 +171,18 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
   const ctxManager = useDataContextManagerActionsOrUndefined();
   const contextId = !isNullOrWhiteSpace(context) ? (ctxManager?.getDataContext(context)?.uid ?? context) : undefined;
 
+  // Scoped component API for this subform. Created here (above ParentProvider) so the
+  // subformApi can expose `components` to migrated scripts, and injected into the
+  // scope's ComponentApiProvider so child components register into it.
+  const parentComponentApi = useComponentApiProvider();
+  const [, setComponentApiUpdate] = useState({});
+  const [scopedComponentApi] = useState<IComponentApi>(() => new ComponentApiInstance(
+    `subform_${props.id}`,
+    parentComponentApi,
+    () => setComponentApiUpdate({}),
+  ));
+  useEffectOnce(() => () => scopedComponentApi.dispose());
+
   const getChildComponents = (componentId: string): IConfigurableFormComponent[] => {
     const childIds = state.componentRelations[componentId];
 
@@ -241,7 +253,9 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
       : {},
     defaultApiEndpoints: parentFormApi.defaultApiEndpoints,
     context: {},
-    components: {},
+    get components() {
+      return scopedComponentApi.components;
+    },
     clear: function (): void {
       onChange?.({}); // ToDo: AS - need to review
     },
@@ -297,6 +311,7 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
           name={`SubForm ${!isNullOrWhiteSpace(componentName) ? componentName : configurableItemIdentifierToString(formId ?? "")}`}
           formApi={subFormApi}
           formFlatMarkup={flatMarkup}
+          componentApi={scopedComponentApi}
         >
           {children}
         </ParentProvider>
@@ -324,7 +339,6 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
     entityType,
   } = props;
 
-  const componentApi = useComponentApiProvider();
   const parent = useParentOrUndefined();
   const httpClient = useHttpClient();
 
@@ -361,7 +375,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
     if (onChange)
       onChange({});
     else
-      parentFormApi.clearFieldsValue();
+      parentFormApi.clear();
   };
 
   const classNameFromValue = getClassNameOrUndefined(value);
@@ -806,16 +820,12 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
 
   // register subform api
 
-  useEffect(() => {
-    componentApi?.updateApi<SubFormApi>({
-      id: props.id,
-      componentName: props.componentName ?? "",
-      level: 3,
-      typeDefinition: { typeName: 'SubFormApi', files: [{ content: apiCode, fileName: 'apis/componentApi.ts' }] },
-      api: { getSubFormData: () => debouncedFetchData(true), postSubFormData: () => postData(), putSubFormData: () => putData() }, // TODO: return real promise
-    });
-  }, [componentApi, debouncedFetchData, postData, props.componentName, props.id, putData]);
-  useEffectOnce(() => () => componentApi?.removeApi(props.id));
+  useComponentApi({
+    model: { ...props, type: 'subForm' },
+    typeName: 'SubFormApi',
+    api: { getSubFormData: () => debouncedFetchData(true), postSubFormData: () => postData(), putSubFormData: () => putData() },
+    level: 3,
+  }, [debouncedFetchData, postData, putData]);
 
   //#endregion
 

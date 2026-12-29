@@ -1,23 +1,19 @@
 import { nanoid } from '@/utils/uuid';
 import { FormLayout } from "antd/es/form/Form";
-import { backgroundTypeOptions, positionOptions, repeatOptions, sizeOptions } from "../_settings/utils/background/utils";
-import { getBorderInputs, getCornerInputs } from "../_settings/utils/border/utils";
 import { SettingsFormMarkupFactory } from '@/interfaces';
 
-export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
+export const getSettings: SettingsFormMarkupFactory = ({ fbf, removeStyleRouter }) => {
   const commonTabId = nanoid();
   const appearanceTabId = nanoid();
   const eventsTabId = nanoid();
   const styleRouterId = nanoid();
-  const containerStylePnlId = nanoid();
-  const containerDimensionsStylePnlId = nanoid();
 
   return {
     components: fbf()
       .addSearchableTabs({ propertyName: 'settingsTabs', parentId: 'root', label: 'Settings', hideLabel: true, labelAlign: 'right', size: 'small',
         tabs: [
           { key: 'common', title: 'Main', id: commonTabId,
-            components: [...fbf(commonTabId)
+            components: fbf(commonTabId)
               .addSettingsInput({ inputType: 'textField', propertyName: "componentName", label: "Component Name", validate: { required: true } })
               .addContextPropertyAutocomplete({ propertyName: 'propertyName', label: 'Property Name', size: 'small', validate: { required: true }, styledLabel: true })
               .addSettingsInput({ inputType: 'switch', propertyName: 'visible', label: 'Visible', jsSetting: true, layout: 'horizontal', permissionSettings: true })
@@ -26,17 +22,13 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
               .addSettingsInput({ inputType: 'dropdown', propertyName: "formSelectionMode", label: "Form Selection Mode", jsSetting: false,
                 dropdownOptions: [{ label: 'Name', value: 'name' }, { label: 'Dynamic', value: 'view' }, { label: 'Expression', value: 'expression' }],
               })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "view";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'formType', label: 'Form Type', type: 'formTypeAutocomplete', jsSetting: true }],
-              })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "name";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'formId', label: 'Form', type: 'formAutocomplete', labelAlign: 'right', validate: { required: true } }],
-              })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";', _mode: 'code', _value: false },
-                inputs: [{ type: 'codeEditor', propertyName: "formIdExpression", label: "Form Identifier Expression", jsSetting: false,
-                  hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";', _mode: 'code', _value: false },
-                  description: "Enter code to get form identifier. You must return { name: string; module?: string; version?: number; } object. The global variable data is provided, and allows you to access the data of any form component, by using its API key.",
-                }],
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "view";', _mode: 'code', _value: false },
+                inputType: 'formTypeAutocomplete', propertyName: 'formType', label: 'Form Type', jsSetting: true })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "name";', _mode: 'code', _value: false },
+                inputType: 'formAutocomplete', propertyName: 'formId', label: 'Form', labelAlign: 'right', validate: { required: true } })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.formSelectionMode) !== "expression";', _mode: 'code', _value: false },
+                inputType: 'codeEditor', propertyName: "formIdExpression", label: "Form Identifier Expression", jsSetting: false,
+                description: "Enter code to get form identifier. You must return { name: string; module?: string; version?: number; } object. The global variable data is provided, and allows you to access the data of any form component, by using its API key.",
               })
               .addSettingsInput({ inputType: 'dropdown', propertyName: "selectionMode", label: "Selection Mode", jsSetting: true,
                 dropdownOptions: [{ label: 'None', value: 'none' }, { label: 'Single', value: 'single' }, { label: 'Multiple', value: 'multiple' }],
@@ -44,33 +36,25 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
               .addSettingsInput({ propertyName: 'canAddInline', label: 'Can Add Inline', inputType: 'dropdown', jsSetting: true,
                 dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }],
               })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) === "view";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'createFormId', label: 'Form', type: 'formAutocomplete', labelAlign: 'right', jsSetting: true, validate: { required: true } }],
-              })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) !== "view";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'createFormType', label: 'Form Type', type: 'formTypeAutocomplete', jsSetting: true }],
-              })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'customCreateUrl', label: 'Custom Create URL', type: 'endpointsAutocomplete', jsSetting: true }],
-              })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{ type: 'codeEditor', propertyName: 'onNewListItemInitialize', label: 'New List Item Init', jsSetting: false,
-                  tooltip: 'Custom code to initialize new list items with default values or setup logic' }],
-                hideLabel: true,
-              })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'modalWidth', customTooltip: 'You can use any unit (%, px, em, etc). px by default if without unit',
-                  label: 'Dialog Width', type: 'customDropdown', allowClear: true, jsSetting: true, customDropdownMode: 'single',
-                  dropdownOptions: [{ label: 'Small', value: '40%' }, { label: 'Medium', value: '60%' }, { label: 'Large', value: '80%' }],
-                }],
-                hideLabel: true,
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) === "view";', _mode: 'code', _value: false },
+                inputType: 'formAutocomplete', propertyName: 'createFormId', label: 'Form', labelAlign: 'right', jsSetting: true, validate: { required: true } })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no" || getSettingValue(data?.formSelectionMode) !== "view";', _mode: 'code', _value: false },
+                inputType: 'formTypeAutocomplete', propertyName: 'createFormType', label: 'Form Type', jsSetting: true })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputType: 'endpointsAutocomplete', propertyName: 'customCreateUrl', label: 'Custom Create URL', jsSetting: true })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputType: 'codeEditor', propertyName: 'onNewListItemInitialize', label: 'New List Item Init', jsSetting: false, hideLabel: true,
+                tooltip: 'Custom code to initialize new list items with default values or setup logic' })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canAddInline) === "no";', _mode: 'code', _value: false },
+                inputType: 'customDropdown', propertyName: 'modalWidth', label: 'Dialog Width', hideLabel: true, allowClear: true, jsSetting: true, customDropdownMode: 'single',
+                customTooltip: 'You can use any unit (%, px, em, etc). px by default if without unit',
+                dropdownOptions: [{ label: 'Small', value: '40%' }, { label: 'Medium', value: '60%' }, { label: 'Large', value: '80%' }],
               })
               .addSettingsInput({ propertyName: 'canEditInline', label: 'Can Edit Inline', inputType: 'dropdown', jsSetting: true,
                 dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }],
               })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{ type: 'switch', propertyName: "showEditIcons", label: "Show Edit Icon", jsSetting: true }],
-              })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputType: 'switch', propertyName: "showEditIcons", label: "Show Edit Icon", jsSetting: true })
               .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
                 inputs: [{ propertyName: 'inlineEditMode', label: 'Edit Mode', type: 'dropdown',
                   dropdownOptions: [{ value: 'all-at-once', label: 'All at Once' }, { value: 'one-by-one', label: 'One by One' }],
@@ -79,645 +63,88 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
                   dropdownOptions: [{ value: 'auto', label: 'Auto' }, { value: 'manual', label: 'Manual' }],
                 }],
               })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'customUpdateUrl', label: 'Custom Update URL', type: 'endpointsAutocomplete', jsSetting: true }],
-              })
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canEditInline) === "no";', _mode: 'code', _value: false },
+                inputType: 'endpointsAutocomplete', propertyName: 'customUpdateUrl', label: 'Custom Update URL', jsSetting: true })
               .addSettingsInput({ propertyName: 'canDeleteInline', label: 'Can Delete Inline', inputType: 'dropdown', jsSetting: true,
                 dropdownOptions: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'inherit', label: 'Inherit' }],
               })
-              .addSettingsInputRow({ hidden: { _code: 'return getSettingValue(data?.canDeleteInline) === "no";', _mode: 'code', _value: false },
-                inputs: [{ propertyName: 'customDeleteUrl', label: 'Custom Delete URL', type: 'endpointsAutocomplete', jsSetting: true }],
-              }).toJson(),
-            ],
+              .addSettingsInput({ hidden: { _code: 'return getSettingValue(data?.canDeleteInline) === "no";', _mode: 'code', _value: false },
+                inputType: 'endpointsAutocomplete', propertyName: 'customDeleteUrl', label: 'Custom Delete URL', jsSetting: true })
+              .toJson(),
           },
           {
             key: 'events',
             title: 'Events',
             id: eventsTabId,
-            components: [
-              // Build the base components first
-              ...fbf()
-                .addSettingsInputRow({
-                  id: nanoid(),
-                  inputs: [{
-                    id: nanoid(),
-                    type: 'codeEditor',
-                    propertyName: 'onListItemSave',
-                    label: 'On List Item Save',
-                    jsSetting: false,
-                    templateSettings: {
-                      useAsyncDeclaration: true,
-                      functionName: 'onListItemSave',
-                    },
-                    tooltip: 'Custom business logic executed when saving list items (validation, calculations, etc.)',
-                  }],
-                  hideLabel: true,
-                })
-                .addConfigurableActionConfigurator({
-                  id: nanoid(),
-                  propertyName: "dblClickActionConfiguration",
-                  parentId: eventsTabId,
-                  label: "On Double-Click",
-                  description: "Action to execute when a list item is double-clicked",
-                  jsSetting: false,
-                })
-                .addConfigurableActionConfigurator({
-                  id: nanoid(),
-                  propertyName: 'onListItemSaveSuccessAction',
-                  label: 'On List Item Save Success',
-                  hideLabel: false,
-                  description: 'Custom Action configuration executed when saving list items (validation, calculations, etc.)',
-                })
-                .addConfigurableActionConfigurator({
-                  id: nanoid(),
-                  propertyName: 'onRowDeleteSuccessAction',
-                  label: 'On List Item Delete Success',
-                  description: 'Custom business logic to be executed after successful deletion of a list item.',
-                  hideLabel: false,
-                })
-                .addConfigurableActionConfigurator({
-                  id: nanoid(),
-                  propertyName: 'onListItemClick',
-                  label: 'On List Item Click',
-                  description: 'Action to execute when a list item is clicked',
-                })
-                .addConfigurableActionConfigurator({
-                  id: nanoid(),
-                  propertyName: 'onListItemHover',
-                  label: 'On List Item Hover',
-                  description: 'Action to execute when hovering over a list item',
-                })
-                .addContainer(// Wrap selection configurators in a container with conditional visibility
-                  {
-                    id: nanoid(),
-                    hidden: { _code: 'return (getSettingValue(data?.selectionMode) || "none") === "none";', _mode: 'code', _value: false },
-                    components: [
-                      {
-                        id: nanoid(),
-                        type: 'configurableActionConfigurator',
-                        propertyName: 'onListItemSelect',
-                        label: 'On List Item Select',
-                        description: 'Action to execute when a list item is selected (does not trigger on unselect)',
-                      },
-                      {
-                        id: nanoid(),
-                        type: 'configurableActionConfigurator',
-                        propertyName: 'onSelectionChange',
-                        label: 'On Selection Change',
-                        description: 'Action to execute when the selection changes (triggers on both select and unselect)',
-                      },
-                    ],
-                  })
-                .toJson(),
-            ],
+            components: fbf(eventsTabId)
+              .addSettingsInput({ inputType: 'codeEditor', propertyName: 'onListItemSave', label: 'On List Item Save', jsSetting: false, hideLabel: true,
+                templateSettings: {
+                  useAsyncDeclaration: true,
+                  functionName: 'onListItemSave',
+                },
+                tooltip: 'Custom business logic executed when saving list items (validation, calculations, etc.)',
+              })
+              .addConfigurableActionConfigurator({
+                propertyName: "dblClickActionConfiguration",
+                label: "On Double-Click",
+                description: "Action to execute when a list item is double-clicked",
+                jsSetting: false,
+              })
+              .addConfigurableActionConfigurator({
+                propertyName: 'onListItemSaveSuccessAction',
+                label: 'On List Item Save Success',
+                hideLabel: false,
+                description: 'Custom Action configuration executed when saving list items (validation, calculations, etc.)',
+              })
+              .addConfigurableActionConfigurator({
+                propertyName: 'onRowDeleteSuccessAction',
+                label: 'On List Item Delete Success',
+                description: 'Custom business logic to be executed after successful deletion of a list item.',
+                hideLabel: false,
+              })
+              .addConfigurableActionConfigurator({
+                propertyName: 'onListItemClick',
+                label: 'On List Item Click',
+                description: 'Action to execute when a list item is clicked',
+              })
+              .addConfigurableActionConfigurator({
+                propertyName: 'onListItemHover',
+                label: 'On List Item Hover',
+                description: 'Action to execute when hovering over a list item',
+              })
+              .stdConfigurableActionConfigurator('onListItemSelect', 'On List Item Select', 'Action to execute when a list item is selected (does not trigger on unselect)', undefined,
+                'return (getSettingValue(data?.selectionMode) || "none") === "none";')
+              .stdConfigurableActionConfigurator('onSelectionChange', 'On Selection Change', 'Action to execute when the selection changes (triggers on both select and unselect)', undefined,
+                'return (getSettingValue(data?.selectionMode) || "none") === "none";')
+              .toJson(),
           },
           {
             key: 'appearance',
             title: 'Appearance',
             id: appearanceTabId,
-            components: [...fbf()
-              .addPropertyRouter({
-                id: styleRouterId,
-                propertyName: 'propertyRouter1',
-                componentName: 'propertyRouter',
-                label: 'Property router1',
-                labelAlign: 'right',
-                parentId: appearanceTabId,
-                hidden: false,
-                propertyRouteName: {
-                  _mode: "code",
-                  _code: "    return contexts.canvasContext?.designerDevice || 'desktop';",
-                  _value: "",
-                },
-                components: [
-                  ...fbf()
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'pnlDimensions',
-                      label: 'Dimensions',
-                      parentId: styleRouterId,
-                      labelAlign: 'right',
-                      ghost: true,
-                      collapsible: 'header',
-                      content: {
-                        id: nanoid(),
-                        components: [...fbf()
-                          .addSettingsInputRow({
-                            id: nanoid(),
-                            parentId: styleRouterId,
-                            inline: true,
-                            inputs: [
-                              {
-                                type: 'textField',
-                                id: nanoid(),
-                                label: "Width",
-                                width: 85,
-                                propertyName: "dimensions.width",
-                                icon: "widthIcon",
-                                tooltip: "You can use any unit (%, px, em, etc). px by default if without unit",
-
-                              },
-                              {
-                                type: 'textField',
-                                id: nanoid(),
-                                label: "Min Width",
-                                width: 85,
-                                hideLabel: true,
-                                propertyName: "dimensions.minWidth",
-                                icon: "minWidthIcon",
-                              },
-                              {
-                                type: 'textField',
-                                id: nanoid(),
-                                label: "Max Width",
-                                width: 85,
-                                hideLabel: true,
-                                propertyName: "dimensions.maxWidth",
-                                icon: "maxWidthIcon",
-                              },
-                            ],
-                          })
-                          .addSettingsInputRow({
-                            id: nanoid(),
-                            parentId: styleRouterId,
-                            inline: true,
-                            inputs: [
-                              {
-                                type: 'textField',
-                                id: nanoid(),
-                                label: "Height",
-                                width: 85,
-                                propertyName: "dimensions.height",
-                                icon: "heightIcon",
-                                tooltip: "You can use any unit (%, px, em, etc). px by default if without unit",
-                              },
-                              {
-                                type: 'textField',
-                                id: nanoid(),
-                                label: "Min Height",
-                                width: 85,
-                                hideLabel: true,
-                                propertyName: "dimensions.minHeight",
-                                icon: "minHeightIcon",
-                              },
-                              {
-                                type: 'textField',
-                                id: nanoid(),
-                                label: "Max Height",
-                                width: 85,
-                                hideLabel: true,
-                                propertyName: "dimensions.maxHeight",
-                                icon: "maxHeightIcon",
-                              },
-                            ],
-                          })
-                          .toJson(),
-                        ],
-                      },
+            components: fbf(appearanceTabId)
+              .addPropertyRouter({ id: styleRouterId, componentName: 'propertyRouter1', label: 'Property router1', labelAlign: 'right',
+                propertyRouteName: removeStyleRouter === true ? '' : { _mode: "code", _code: "    return contexts.canvasContext?.designerDevice || 'desktop';", _value: "" },
+                components: fbf(styleRouterId)
+                  .stdDimensionsPanel('dimensions')
+                  .stdBorderPanel(removeStyleRouter !== true)
+                  .stdBackgroundPanel(removeStyleRouter !== true, 'background')
+                  .stdShadowPanel('shadow')
+                  .stdMarginPaddingPanel('stylingBox')
+                  .stdCustomStylePanel(removeStyleRouter !== true, 'style')
+                  .stdCollapsiblePanel('Container Styles', (fbf) => fbf
+                    .addSettingsInput({ inputType: 'dropdown', propertyName: "orientation", label: "Orientation", jsSetting: true,
+                      dropdownOptions: [
+                        { label: 'Vertical', value: 'vertical' },
+                        { label: 'Horizontal', value: 'horizontal' },
+                        { label: 'Wrap', value: 'wrap' },
+                      ],
                     })
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'pnlBorderStyle',
-                      label: 'Border',
-                      labelAlign: 'right',
-                      ghost: true,
-                      parentId: styleRouterId,
-                      collapsible: 'header',
-                      content: {
-                        id: nanoid(),
-                        components: [...fbf()
-
-                          .addContainer({
-                            id: nanoid(),
-                            parentId: styleRouterId,
-                            components: getBorderInputs(fbf),
-                          })
-                          .addContainer({
-                            id: nanoid(),
-                            parentId: styleRouterId,
-                            components: getCornerInputs(fbf),
-                          })
-                          .toJson(),
-                        ],
-                      },
-                    })
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'pnlBackgroundStyle',
-                      label: 'Background',
-                      labelAlign: 'right',
-                      ghost: true,
-                      parentId: styleRouterId,
-                      collapsible: 'header',
-                      content: {
-                        id: nanoid(),
-                        components: [
-                          ...fbf()
-                            .addSettingsInput({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              label: "Type",
-                              jsSetting: false,
-                              propertyName: "background.type",
-                              inputType: "radio",
-                              tooltip: "Select a type of background",
-                              buttonGroupOptions: backgroundTypeOptions,
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              inputs: [{
-                                type: 'colorPicker',
-                                id: nanoid(),
-                                label: "Color",
-                                propertyName: "background.color",
-                                hideLabel: true,
-                                jsSetting: false,
-                              }],
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) !== "color";', _mode: 'code', _value: false },
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              inputs: [{
-                                type: 'multiColorPicker',
-                                id: nanoid(),
-                                propertyName: "background.gradient.colors",
-                                label: "Colors",
-                                jsSetting: false,
-                              },
-                              ],
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) !== "gradient";', _mode: 'code', _value: false },
-                              hideLabel: true,
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              inputs: [{
-                                type: 'textField',
-                                id: nanoid(),
-                                propertyName: "background.url",
-                                jsSetting: false,
-                                label: "URL",
-                              }],
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) !== "url";', _mode: 'code', _value: false },
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              inputs: [{
-                                type: 'imageUploader',
-                                id: nanoid(),
-                                propertyName: 'background.uploadFile',
-                                label: "Image",
-                                jsSetting: false,
-                              }],
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) !== "image";', _mode: 'code', _value: false },
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) !== "storedFile";', _mode: 'code', _value: false },
-                              inputs: [
-                                {
-                                  type: 'textField',
-                                  id: nanoid(),
-                                  jsSetting: false,
-                                  propertyName: "background.storedFile.id",
-                                  label: "File ID",
-                                },
-                              ],
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              inline: true,
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) === "color";', _mode: 'code', _value: false },
-                              inputs: [
-                                {
-                                  type: 'customDropdown',
-                                  id: nanoid(),
-                                  label: "Size",
-                                  hideLabel: true,
-                                  propertyName: "background.size",
-                                  customTooltip: 'Size of the background image, two space separated values with units e.g "100% 100px"',
-                                  dropdownOptions: sizeOptions,
-                                  hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) === "color";', _mode: 'code', _value: false },
-                                },
-                                {
-                                  type: 'customDropdown',
-                                  id: nanoid(),
-                                  label: "Position",
-                                  hideLabel: true,
-                                  customTooltip: 'Position of the background image, two space separated values with units e.g "5em 100px"',
-                                  propertyName: "background.position",
-                                  dropdownOptions: positionOptions,
-                                },
-                              ],
-                            })
-                            .addSettingsInputRow({
-                              id: nanoid(),
-                              parentId: styleRouterId,
-                              inputs: [{
-                                type: 'radio',
-                                id: nanoid(),
-                                label: 'Repeat',
-                                hideLabel: true,
-                                propertyName: 'background.repeat',
-                                buttonGroupOptions: repeatOptions,
-                              }],
-                              hidden: { _code: 'return  getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.background?.type) === "color";', _mode: 'code', _value: false },
-                            })
-                            .toJson(),
-                        ],
-                      },
-                    })
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'pnlShadowStyle',
-                      label: 'Shadow',
-                      labelAlign: 'right',
-                      ghost: true,
-                      parentId: styleRouterId,
-                      collapsible: 'header',
-                      content: {
-                        id: nanoid(),
-                        components: [...fbf()
-                          .addSettingsInputRow({
-                            id: nanoid(),
-                            parentId: styleRouterId,
-                            inline: true,
-                            inputs: [
-                              {
-                                type: 'numberField',
-                                id: nanoid(),
-                                label: 'Offset X',
-                                hideLabel: true,
-                                tooltip: 'Offset X',
-                                width: 80,
-                                icon: "offsetHorizontalIcon",
-                                propertyName: 'shadow.offsetX',
-                              },
-                              {
-                                type: 'numberField',
-                                id: nanoid(),
-                                label: 'Offset Y',
-                                hideLabel: true,
-                                tooltip: 'Offset Y',
-                                width: 80,
-                                icon: 'offsetVerticalIcon',
-                                propertyName: 'shadow.offsetY',
-                              },
-                              {
-                                type: 'numberField',
-                                id: nanoid(),
-                                label: 'Blur',
-                                hideLabel: true,
-                                tooltip: 'Blur Radius',
-                                width: 80,
-                                icon: 'blurIcon',
-                                propertyName: 'shadow.blurRadius',
-                              },
-                              {
-                                type: 'numberField',
-                                id: nanoid(),
-                                label: 'Spread',
-                                hideLabel: true,
-                                tooltip: 'Spread Radius',
-                                width: 80,
-                                icon: 'spreadIcon',
-                                propertyName: 'shadow.spreadRadius',
-                              },
-                              {
-                                type: 'colorPicker',
-                                id: nanoid(),
-                                label: 'Color',
-                                hideLabel: true,
-                                propertyName: 'shadow.color',
-                              },
-                            ],
-                          })
-                          .toJson(),
-                        ],
-                      },
-                    })
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'stylingBox',
-                      label: 'Margin & Padding',
-                      labelAlign: 'right',
-                      ghost: true,
-                      collapsible: 'header',
-                      content: {
-                        id: nanoid(),
-                        components: [...fbf()
-                          .addStyleBox({
-                            id: nanoid(),
-                            label: 'Margin Padding',
-                            hideLabel: true,
-                            propertyName: 'stylingBox',
-                          })
-                          .toJson(),
-                        ],
-                      },
-                    })
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'customStyle',
-                      label: 'Custom Styles',
-                      labelAlign: 'right',
-                      ghost: true,
-                      parentId: styleRouterId,
-                      collapsible: 'header',
-                      content: {
-                        id: nanoid(),
-                        components: [...fbf()
-                          .addSettingsInput({
-                            id: nanoid(),
-                            inputType: 'codeEditor',
-                            propertyName: 'style',
-                            hideLabel: false,
-                            label: 'Style',
-                            description: 'A script that returns the style of the element as an object. This should conform to CSSProperties',
-                          })
-                          .toJson(),
-                        ],
-                      },
-                    })
-                    .addCollapsiblePanel({
-                      id: nanoid(),
-                      propertyName: 'pnlContainerStyle',
-                      label: 'Container Styles',
-                      labelAlign: 'right',
-                      ghost: true,
-                      parentId: styleRouterId,
-                      collapsible: 'header',
-                      content: {
-                        id: containerStylePnlId,
-                        components: [...fbf()
-                          .addSettingsInput({
-                            id: nanoid(),
-                            inputType: 'dropdown',
-                            propertyName: "orientation",
-                            parentId: containerStylePnlId,
-                            label: "Orientation",
-                            jsSetting: true,
-                            dropdownOptions: [
-                              { label: 'Vertical', value: 'vertical' },
-                              { label: 'Horizontal', value: 'horizontal' },
-                              { label: 'Wrap', value: 'wrap' },
-                            ],
-                          })
-                          .addSettingsInputRow({
-                            id: nanoid(),
-                            parentId: containerStylePnlId,
-                            inputs: [
-                              {
-                                id: nanoid(),
-                                propertyName: 'gap',
-                                label: 'Gap',
-                                type: 'numberField',
-                                description: 'The gap between the datalist cards.',
-                                jsSetting: true,
-                              },
-                            ],
-                          })
-                          .addCollapsiblePanel({
-                            id: nanoid(),
-                            propertyName: 'containerDimensionsPanel',
-                            label: 'Dimensions',
-                            parentId: styleRouterId,
-                            labelAlign: 'right',
-                            ghost: true,
-                            collapsible: 'header',
-                            content: {
-                              id: containerDimensionsStylePnlId,
-                              components: [...fbf()
-                                .addSettingsInputRow({
-                                  id: nanoid(),
-                                  parentId: containerDimensionsStylePnlId,
-                                  inline: true,
-                                  // hidden: { _code: 'return getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.orientation) === "vertical";', _mode: 'code', _value: false },
-                                  inputs: [
-                                    {
-                                      type: 'textField',
-                                      id: nanoid(),
-                                      label: "Width",
-                                      width: 85,
-                                      propertyName: "container.dimensions.width",
-                                      icon: "widthIcon",
-                                      tooltip: "You can use any unit (%, px, em, etc). px by default if without unit",
-                                    },
-                                    {
-                                      type: 'textField',
-                                      id: nanoid(),
-                                      label: "Min Width",
-                                      width: 85,
-                                      hideLabel: true,
-                                      propertyName: "container.dimensions.minWidth",
-                                      icon: "minWidthIcon",
-                                    },
-                                    {
-                                      type: 'textField',
-                                      id: nanoid(),
-                                      label: "Max Width",
-                                      width: 85,
-                                      hideLabel: true,
-                                      propertyName: "container.dimensions.maxWidth",
-                                      icon: "maxWidthIcon",
-                                    },
-                                  ],
-                                })
-                                .addSettingsInputRow({
-                                  id: nanoid(),
-                                  parentId: containerDimensionsStylePnlId,
-                                  inline: true,
-                                  // hidden: { _code: 'return getSettingValue(data[`${contexts.canvasContext?.designerDevice || "desktop"}`]?.orientation) === "horizontal";', _mode: 'code', _value: false },
-                                  inputs: [
-                                    {
-                                      type: 'textField',
-                                      id: nanoid(),
-                                      label: "Height",
-                                      width: 85,
-                                      propertyName: "container.dimensions.height",
-                                      icon: "heightIcon",
-                                      tooltip: "You can use any unit (%, px, em, etc). px by default if without unit",
-                                    },
-                                    {
-                                      type: 'textField',
-                                      id: nanoid(),
-                                      label: "Min Height",
-                                      width: 85,
-                                      hideLabel: true,
-                                      propertyName: "container.dimensions.minHeight",
-                                      icon: "minHeightIcon",
-                                    },
-                                    {
-                                      type: 'textField',
-                                      id: nanoid(),
-                                      label: "Max Height",
-                                      width: 85,
-                                      hideLabel: true,
-                                      propertyName: "container.dimensions.maxHeight",
-                                      icon: "maxHeightIcon",
-                                    },
-                                  ],
-                                })
-                                .toJson(),
-                              ],
-                            },
-                          })
-                          .addCollapsiblePanel({
-                            id: nanoid(),
-                            propertyName: 'containerStylingBoxPanel',
-                            label: 'Margin & Padding',
-                            labelAlign: 'right',
-                            collapsible: 'header',
-                            ghost: true,
-                            parentId: styleRouterId,
-                            content: {
-                              id: 'containerStylingBoxPanel',
-                              components: [
-                                ...fbf()
-                                  .addStyleBox({
-                                    id: nanoid(),
-                                    label: 'Margin Padding',
-                                    hideLabel: true,
-                                    propertyName: 'container.stylingBox',
-                                    parentId: 'containerStylingBoxPanel',
-                                  })
-                                  .toJson(),
-                              ],
-                            },
-                          })
-                          .addCollapsiblePanel({
-                            id: nanoid(),
-                            propertyName: 'containerCustomStylePanel',
-                            label: 'Custom Styles',
-                            labelAlign: 'right',
-                            ghost: true,
-                            parentId: styleRouterId,
-                            collapsible: 'header',
-                            content: {
-                              id: 'containerCustomStylePanel',
-                              components: [...fbf()
-                                .addSettingsInput({
-                                  id: nanoid(),
-                                  inputType: 'codeEditor',
-                                  propertyName: 'container.style',
-                                  hideLabel: false,
-                                  label: 'Style',
-                                  description: 'A script that returns the style of the element as an object. This should conform to CSSProperties',
-                                  parentId: 'containerCustomStylePanel',
-                                })
-                                .toJson(),
-                              ],
-                            },
-                          })
-                          .toJson()],
-                      },
-                    })
-                    .toJson()],
+                    .addSettingsInput({ inputType: 'numberField', propertyName: 'gap', label: 'Gap', description: 'The gap between the datalist cards.', jsSetting: true })
+                    .stdDimensionsPanel('container.dimensions', undefined, 'Dimensions')
+                    .stdMarginPaddingPanel('container.stylingBox')
+                    .stdCustomStylePanel(removeStyleRouter !== true, 'container.style', 'Custom Styles'))
+                  .toJson(),
               })
 
             // new props
@@ -818,96 +245,21 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
               //     }
               //   ]
               // })
-              .addCollapsiblePanel({
-                id: nanoid(),
-                propertyName: 'pnlGroup',
-                label: 'Group Styles',
-                parentId: appearanceTabId,
-                labelAlign: 'right',
-                ghost: true,
-                collapsible: 'header',
-                content: {
-                  id: nanoid(),
-                  components: [...fbf()
-                    .addSettingsInputRow({
-                      id: nanoid(),
-                      inputs: [{
-                        id: nanoid(),
-                        type: "switch",
-                        propertyName: "collapsible",
-                        label: "Collapsible",
-                        labelAlign: "right",
-                        hidden: false,
-                        jsSetting: true,
-                      },
-                      {
-                        id: nanoid(),
-                        type: "switch",
-                        propertyName: "collapseByDefault",
-                        label: "Collapsible By Default",
-                        labelAlign: "right",
-                        hidden: false,
-                        jsSetting: true,
-                      }],
-                      hideLabel: true,
-                    })
-                    .addSettingsInputRow({
-                      id: nanoid(),
-                      inputs: [{
-                        id: nanoid(),
-                        type: 'codeEditor',
-                        propertyName: "groupStyle",
-                        parentId: appearanceTabId,
-                        label: "Header Style",
-                        jsSetting: false,
-                        exposedVariables: [
-                          { name: "data", description: "Selected form values", type: "object" },
-                        ],
-                      },
-                      ],
-                      hideLabel: true,
-                    })
-                    .toJson(),
+              .stdCollapsiblePanel('Group Styles', (fbf) => fbf
+                .addSettingsInputRow({ hideLabel: true, inputs: [
+                  { type: "switch", propertyName: "collapsible", label: "Collapsible", labelAlign: "right", jsSetting: true },
+                  { type: "switch", propertyName: "collapseByDefault", label: "Collapsible By Default", labelAlign: "right", jsSetting: true },
+                ] })
+                .addSettingsInput({ inputType: 'codeEditor', propertyName: "groupStyle", label: "Header Style", jsSetting: false, hideLabel: true,
+                  exposedVariables: [
+                    { name: "data", description: "Selected form values", type: "object" },
                   ],
-                },
-              })
-              .addCollapsiblePanel({
-                id: nanoid(),
-                parentId: appearanceTabId,
-                propertyName: 'datalistEmptyState',
-                label: 'Empty State',
-                labelAlign: 'right',
-                ghost: true,
-                collapsible: 'header',
-                content: {
-                  id: nanoid(),
-                  components: [...fbf()
-                    .addSettingsInput({
-                      id: nanoid(),
-                      propertyName: 'noDataIcon',
-                      label: 'Icon',
-                      inputType: 'iconPicker',
-                      jsSetting: true,
-                    })
-                    .addSettingsInput({
-                      id: nanoid(),
-                      propertyName: 'noDataText',
-                      label: 'Primary Text',
-                      inputType: 'textField',
-                      jsSetting: true,
-                    })
-                    .addSettingsInput({
-                      id: nanoid(),
-                      propertyName: 'noDataSecondaryText',
-                      label: 'Secondary Text',
-                      inputType: 'textField',
-                      jsSetting: true,
-                    }).toJson(),
-                  ],
-                },
-              })
+                }))
+              .stdCollapsiblePanel('Empty State', (fbf) => fbf
+                .addSettingsInput({ propertyName: 'noDataIcon', label: 'Icon', inputType: 'iconPicker', jsSetting: true })
+                .addSettingsInput({ propertyName: 'noDataText', label: 'Primary Text', inputType: 'textField', jsSetting: true })
+                .addSettingsInput({ propertyName: 'noDataSecondaryText', label: 'Secondary Text', inputType: 'textField', jsSetting: true }))
               .toJson(),
-            ],
           },
         ],
       })

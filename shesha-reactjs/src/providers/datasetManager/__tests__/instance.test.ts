@@ -199,6 +199,11 @@ describe('DatasetManagerInstance', () => {
       const parent = new DatasetManagerInstance('parent', grandparent);
       const child = new DatasetManagerInstance('child', parent);
 
+      // the constructor only stores the parent pointer - registration is explicit,
+      // same as useDatasetManagerRegister does at runtime
+      grandparent.registerManagerOnce(parent);
+      parent.registerManagerOnce(child);
+
       grandparent.registerDatasetOnce(makePayload('gp-ds'));
       parent.registerDatasetOnce(makePayload('p-ds'));
       child.registerDatasetOnce(makePayload('c-ds'));

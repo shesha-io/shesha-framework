@@ -18,12 +18,12 @@ import { TableOutlined } from '@ant-design/icons';
 import { migrateFormApi } from '@/designer-components/_common-migrations/migrateFormApi1';
 import { isPropertySettings } from '@/designer-components/_settings/utils/utils';
 import { migratePrevStyles } from '@/designer-components/_common-migrations/migrateStyles';
-import { defaultStyles, flattenConfiguredColumns, getTableDefaults, getTableSettingsDefaults } from './utils';
+import { calculateDefaultColumns, defaultStyles, flattenConfiguredColumns, getTableDefaults, getTableSettingsDefaults } from './utils';
 import { IDimensionsValue } from '@/designer-components/_settings/utils/dimensions/interfaces';
 import { isNonEmptyArray } from '@/utils/array';
 import { safeGetProperty } from '@/utils/object';
 import { isDefined } from '@/utils/nullables';
-import { IConfigurableActionConfiguration, MetadataProvider } from '@/providers';
+import { IConfigurableActionConfiguration, MetadataProvider, useMetadataDispatcher } from '@/providers';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { TableControl } from './tableControl';
@@ -31,11 +31,18 @@ import { TableContext } from '../tableContext/tableContext';
 import { migrateDataContextToControl } from '@/designer-components/_common-migrations/migrateDataContextToDatatable';
 import { getClosestComponent } from '@/providers/form/utils';
 import { ITableContextBaseProps } from '../tableContext/models';
+import { App } from 'antd';
+import { DataTypes, IModelMetadata } from '@/interfaces';
+import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
+import { useEffectOnce } from '@/hooks/useEffectOnce';
+import { ModalFunc } from 'antd/lib/modal/confirm';
 
 export const ROW_EVENT_ACTION_PROPERTIES = [
   'onRowClick', 'onRowDoubleClick', 'onRowHover', 'onRowSelect', 'onSelectionChange',
   'onRowSaveSuccessAction', 'onRowDeleteSuccessAction', 'dblClickActionConfiguration',
 ];
+
+let initializeModalInstance: ReturnType<ModalFunc> | undefined;
 
 const TableComponent: TableComponentDefinition = {
   type: 'datatable',
@@ -43,8 +50,60 @@ const TableComponent: TableComponentDefinition = {
   isInput: true,
   isOutput: true,
   name: 'Data Table',
-  preserveDimensionsInDesigner: true,
+  showInThemeEditor: true,
+  allowInherit: true,
   icon: <TableOutlined />,
+  initializePropertiesOnChange: (prevModel, newModel) => Promise.resolve(
+    (JSON.stringify(prevModel.entityType) !== JSON.stringify(newModel.entityType)) ? { entityType: prevModel.entityType } : undefined,
+  ),
+  InitializeComponent: ({ model, designer }) => {
+    const { modal, message } = App.useApp();
+    const metadataDispatcher = useMetadataDispatcher();
+
+    const cancelF = (): Promise<void> => designer.updateComponent({ componentId: model.id, updater: () => ({ ...model, initilaizeModel: undefined }) });
+    const configureF = (metadata: IModelMetadata): Promise<void> => {
+      try {
+        return calculateDefaultColumns(metadata).then((defaultColumns) => {
+          if (defaultColumns.length > 0) {
+            return designer.updateComponent({ componentId: model.id, updater: (model) => ({ ...model, items: defaultColumns }) });
+          }
+          return Promise.resolve();
+        });
+      } catch {
+        message.error('Failed to auto configure columns');
+        return Promise.reject();
+      }
+    };
+
+    useEffectOnce(() => {
+      if (!isEntityTypeIdEmpty(model.entityType)) {
+        void metadataDispatcher.getMetadata({ modelType: model.entityType, dataType: DataTypes.entityReference }).then((metadata) => {
+          if (!isDefined(initializeModalInstance) && isDefined(metadata)) {
+            if (!isNonEmptyArray(model.items))
+              return configureF(metadata);
+            initializeModalInstance = modal.confirm({
+              title: 'Initialize Datatable',
+              content: 'Do you want to auto configure columns?',
+              okText: 'Yes',
+              cancelText: 'No',
+              okButtonProps: { type: 'primary', danger: true },
+              onCancel: () => cancelF(),
+              onOk: () => configureF(metadata),
+            });
+            return Promise.resolve();
+          }
+        });
+      } else {
+        void cancelF();
+      }
+      return () => {
+        initializeModalInstance?.destroy();
+        initializeModalInstance = undefined;
+      };
+    });
+
+    return <></>;
+  },
   getWrapperStyle: (model) => getFullSizeWrapperDesignerStyle(model),
   useSettingsWrapper: ({ model, children }) => {
     return <MetadataProvider modelType={model.entityType}>{children}</MetadataProvider>;
@@ -53,36 +112,28 @@ const TableComponent: TableComponentDefinition = {
     return <TableContext formMode={form.formMode} {...model}><TableControl {...model} /></TableContext>;
   },
   initModel: (model: ITableComponentProps) => {
-    const defaults = defaultStyles();
-    const tableDefaults = getTableDefaults();
-    const tableSettingsDefaults = getTableSettingsDefaults();
-
-    const defaultRowDimensions = {
-      height: 'auto',
-      minHeight: 'auto',
-      maxHeight: 'auto',
-    };
-
     return {
-      rowDimensions: defaultRowDimensions,
-      ...defaults,
-      ...tableDefaults,
-      ...tableSettingsDefaults,
       ...model,
+      sourceType: 'Entity' as const,
+      dataFetchingMode: 'paging' as const,
+      defaultPageSize: 10,
+      sortMode: 'standard' as const,
+      strictSortOrder: 'asc' as const,
+      allowReordering: 'no' as const,
+      visible: model.visible ?? true,
       items: [],
-      // Ensure device-specific rowDimensions are also defaulted to auto
-      mobile: {
-        ...model.mobile,
-        rowDimensions: model.mobile?.rowDimensions ?? defaultRowDimensions,
+    };
+  },
+  getDefaultStyles: () => {
+    return {
+      rowDimensions: {
+        height: 'auto',
+        minHeight: 'auto',
+        maxHeight: 'auto',
       },
-      tablet: {
-        ...model.tablet,
-        rowDimensions: model.tablet?.rowDimensions ?? defaultRowDimensions,
-      },
-      desktop: {
-        ...model.desktop,
-        rowDimensions: model.desktop?.rowDimensions ?? defaultRowDimensions,
-      },
+      ...defaultStyles(),
+      ...getTableDefaults(),
+      ...getTableSettingsDefaults(),
     };
   },
   settingsFormMarkup: getSettings,
@@ -173,49 +224,41 @@ const TableComponent: TableComponentDefinition = {
       noDataText: prev.noDataText ?? 'No Data',
       noDataSecondaryText: prev.noDataSecondaryText ?? 'No data is available for this table',
     }))
-    .add<ITableComponentProps>(12, (prev) => ({ ...migratePrevStyles(prev, defaultStyles()) }))
+    .add<ITableComponentProps>(12, (prev, ctx) => (ctx.isNew === true) ? prev : { ...migratePrevStyles(prev, defaultStyles()) })
     .add<ITableComponentProps>(13, migrateV12toV13)
-    .add<ITableComponentProps>(14, (prev) => ({ ...prev, striped: true }))
-    .add<ITableComponentProps>(15, (prev) => ({ ...prev, striped: prev.striped ?? true }))
-    .add<ITableComponentProps>(16, migrateV15toV16)
-    .add<ITableComponentProps>(17, (prev) => ({
+    .add<ITableComponentProps>(14, (prev, ctx) => (ctx.isNew === true) ? prev : { ...prev, striped: true })
+    .add<ITableComponentProps>(15, (prev, ctx) => (ctx.isNew === true) ? prev : { ...prev, striped: prev.striped ?? true })
+    .add<ITableComponentProps>(16, (prev, ctx) => (ctx.isNew === true) ? prev : migrateV15toV16(prev, ctx))
+    .add<ITableComponentProps>(17, (prev, ctx) => (ctx.isNew === true) ? prev : {
       ...prev,
       rowHeight: prev.rowHeight ?? '40px',
       rowPadding: prev.rowPadding ?? '8px 12px',
       rowBorder: prev.rowBorder ?? '1px solid #f0f0f0',
       headerFontSize: prev.headerFontSize ?? '14px',
       headerFontWeight: prev.headerFontWeight ?? '600',
-    }))
+    })
     .add<ITableComponentProps>(18, migrateV17toV18)
-    .add<ITableComponentProps>(19, migrateV18toV19)
+    .add<ITableComponentProps>(19, (prev, ctx) => (ctx.isNew === true) ? prev : migrateV18toV19(prev, ctx))
     .add<ITableComponentProps>(20, (prev) => ({ ...prev, hoverHighlight: prev.hoverHighlight ?? true }))
-    .add<ITableComponentProps>(21, (prev) => ({
+    .add<ITableComponentProps>(21, (prev, ctx) => (ctx.isNew === true) ? prev : {
       ...prev,
       rowDimensions: prev.rowDimensions ?? { height: 'auto', minHeight: 'auto', maxHeight: 'auto' },
-    }))
-    .add<ITableComponentProps>(22, (prev) => ({
+    })
+    .add<ITableComponentProps>(22, (prev, ctx) => (ctx.isNew === true) ? prev : {
       ...prev,
       rowAlternateBackgroundColor: prev.rowAlternateBackgroundColor ?? '#f5f5f5',
       headerFontWeight: prev.headerFontWeight ?? '500',
       headerBackgroundColor: prev.headerBackgroundColor ?? '#fafafa',
-    }))
-    .add<ITableComponentProps>(23, (prev) => ({
+    })
+    .add<ITableComponentProps>(23, (prev, ctx) => (ctx.isNew === true) ? prev : {
       ...prev,
       striped: prev.striped ?? true,
-      mobile: {
-        ...prev.mobile,
-        striped: prev.striped ?? true,
-      },
-      tablet: {
-        ...prev.tablet,
-        striped: prev.striped ?? true,
-      },
-      desktop: {
-        ...prev.desktop,
-        striped: prev.striped ?? true,
-      },
-    }))
-    .add<ITableComponentProps>(24, (prev) => {
+      mobile: { ...prev.mobile, striped: prev.striped ?? true },
+      tablet: { ...prev.tablet, striped: prev.striped ?? true },
+      desktop: { ...prev.desktop, striped: prev.striped ?? true },
+    })
+    .add<ITableComponentProps>(24, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
       // Migrate rowStylingBox to individual padding fields
       if (prev.rowStylingBox?.padding) {
         const { padding } = prev.rowStylingBox;
@@ -250,15 +293,16 @@ const TableComponent: TableComponentDefinition = {
       }
       return prev;
     })
-    .add<ITableComponentProps>(25, migrateV24toV25)
-    .add<ITableComponentProps>(26, migrateV25toV26)
-    .add<ITableComponentProps>(27, (prev) => ({
+    .add<ITableComponentProps>(25, (prev, ctx) => (ctx.isNew === true) ? prev : migrateV24toV25(prev, ctx))
+    .add<ITableComponentProps>(26, (prev, ctx) => (ctx.isNew === true) ? prev : migrateV25toV26(prev, ctx))
+    .add<ITableComponentProps>(27, (prev, ctx) => (ctx.isNew === true) ? prev : {
       ...prev, hoverHighlight: true,
       mobile: { ...prev.mobile, hoverHighlight: true },
       tablet: { ...prev.tablet, hoverHighlight: true },
       desktop: { ...prev.desktop, hoverHighlight: true },
-    }))
-    .add<ITableComponentProps>(28, (prev) => {
+    })
+    .add<ITableComponentProps>(28, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
       const updateRowHeight = (dimensions: IDimensionsValue | undefined): IDimensionsValue | undefined => {
         if (dimensions?.height === '40px') {
           return { ...dimensions, height: 'auto' };
@@ -311,6 +355,15 @@ const TableComponent: TableComponentDefinition = {
     ];
 
     return (name !== 'items' || isPropertySettings(value)) || allowedStyleProperties.includes(name);
+  },
+  previewConfiguration: {
+    sourceType: 'Url',
+    items: [
+      { columnType: 'data', id: 'col1', propertyName: 'col1', caption: 'Column 1', sortOrder: 0, itemType: 'item', isVisible: true } as IDataColumnsProps,
+      { columnType: 'data', id: 'col2', propertyName: 'col2', caption: 'Column 2', sortOrder: 1, itemType: 'item', isVisible: true } as IDataColumnsProps,
+    ] as IDataColumnsProps[],
+    type: 'datatable',
+    id: 'datatable',
   },
 };
 

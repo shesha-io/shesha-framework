@@ -41,15 +41,10 @@ export type DatatableInitArgs = {
   onAfterRowReorder?: IConfigurableActionConfiguration | undefined;
 };
 
-export interface IEditableRow<TData extends object = object> {
-  form: IFormApi<TData>;
-  calculatedColumns: Record<string, unknown>;
-}
+export type IEditableRow<TData extends object = object> = IFormApi<TData>;
 
 export type IDatasetInstance<TData extends object = object> = IDataTableActionsContext<TData> & {
   init: (args: DatatableInitArgs) => Promise<void>;
-  state: IDataTableStateContext;
+  state: IDataTableStateContext<TData>;
   subscribe: SubscribeFunc<DatasetEvents, IDatasetInstance<TData>>;
-
-  editableRow: IEditableRow<TData> | undefined;
 };

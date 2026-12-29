@@ -17,7 +17,7 @@ export const useDataset = (datasetId: string | undefined): DataTableFullInstance
     return !isNullOrWhiteSpace(datasetId) ? manager?.subscribe(datasetId, () => forceUpdate({})) : undefined;
   }, [datasetId, manager]);
 
-  useDatasetInstanceSubscription(dataset, 'dataset');
+  useDatasetInstanceSubscription(dataset, 'data');
   return isDefined(dataset) ? { ...dataset, ...dataset.state } as DataTableFullInstance : undefined;
 };
 

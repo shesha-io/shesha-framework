@@ -1,4 +1,4 @@
-import { FCUnwrapped, useComponentValidation, useDataTableStore, useDataTableStoreOrUndefined, useMetadataOrUndefined } from "@/providers";
+import { FCUnwrapped, useComponentValidation, useDataTableStoreOrUndefined, useMetadataOrUndefined } from "@/providers";
 import { ITableComponentProps } from "./models";
 import { isDefined, isNullOrWhiteSpace } from "@/utils";
 import { useMemo } from "react";
@@ -10,20 +10,17 @@ import { StandaloneTable } from "./standaloneTable";
 import { useComponentApi } from "@/providers/componentApi/hooks";
 import { DataTableApi } from "@/componentsApi/dataTableApi";
 import { TableWrapper } from "./tableWrapper";
-
-import apiCode from "../../../componentsApi/dataTableApi.ts?raw";
 import { BackendRepositoryType } from "@/providers/dataTable/repository/backendRepository";
 import { useDataset, useDatasetSubscription } from "@/providers/dataTable/hooks";
+
+import apiCode from "../../../componentsApi/dataTableApi.ts?raw";
 
 const columnsMismatchError = 'CONFIGURATION ERROR: The DataTable columns do not match the data source. Please change the columns configured to suit your data source.';
 
 // Factory component that conditionally renders TableWrapper or StandaloneTable based on data context
 const TableComponentFactory: React.FC<{ model: ITableComponentProps; columnsMismatch: boolean }> = ({ model, columnsMismatch }) => {
-  const store = useDataTableStore();
-
   const updateApi = useDatasetSubscription('editableRow');
-
-  const { editableRow } = useDataset();
+  const store = useDataset();
 
   const {
     refreshTable, exportToExcel, changeQuickSearch, performQuickSearch, toggleAdvancedFilter, setRowData, onGroup: group, onSort: sort, changeSelectedIds, clearSelectedRow, setCurrentPage, changePageSize,
@@ -33,22 +30,22 @@ const TableComponentFactory: React.FC<{ model: ITableComponentProps; columnsMism
     typeDefinition: { typeName: 'DataTableApi', files: [{ content: apiCode, fileName: 'apis/dataTableApi.ts' }] },
     api: { refreshTable, exportToExcel, changeQuickSearch, performQuickSearch, toggleAdvancedFilter, setRowData, group, sort, changeSelectedIds, clearSelectedRow, setCurrentPage, changePageSize },
     properties: [
-      { name: 'tableData', getter: () => store.tableData },
-      { name: 'selectedPageSize', getter: () => store.selectedPageSize },
-      { name: 'currentPage', getter: () => store.currentPage },
-      { name: 'totalPages', getter: () => store.totalPages },
-      { name: 'totalRows', getter: () => store.totalRows },
-      { name: 'totalRowsBeforeFilter', getter: () => store.totalRowsBeforeFilter },
-      { name: 'quickSearch', getter: () => store.quickSearch },
-      { name: 'userSorting', getter: () => store.userSorting },
-      { name: 'grouping', getter: () => store.grouping },
-      { name: 'tableFilter', getter: () => store.tableFilter },
-      { name: 'selectedStoredFilterIds', getter: () => store.selectedStoredFilterIds },
-      { name: 'selectedRow', getter: () => store.selectedRow },
-      { name: 'editableRow', getter: () => editableRow },
-      { name: 'selectedIds', getter: () => store.selectedIds },
-      { name: 'isFetchingTableData', getter: () => store.isFetchingTableData },
-      { name: 'selectedRows', getter: () => store.selectedRows },
+      { name: 'tableData', getter: () => store.state.tableData },
+      { name: 'selectedPageSize', getter: () => store.state.selectedPageSize },
+      { name: 'currentPage', getter: () => store.state.currentPage },
+      { name: 'totalPages', getter: () => store.state.totalPages },
+      { name: 'totalRows', getter: () => store.state.totalRows },
+      { name: 'totalRowsBeforeFilter', getter: () => store.state.totalRowsBeforeFilter },
+      { name: 'quickSearch', getter: () => store.state.quickSearch },
+      { name: 'userSorting', getter: () => store.state.userSorting },
+      { name: 'grouping', getter: () => store.state.grouping },
+      { name: 'tableFilter', getter: () => store.state.tableFilter },
+      { name: 'selectedStoredFilterIds', getter: () => store.state.selectedStoredFilterIds },
+      { name: 'selectedRow', getter: () => store.state.selectedRow },
+      { name: 'editableRow', getter: () => store.state.editableRow },
+      { name: 'selectedIds', getter: () => store.state.selectedIds },
+      { name: 'isFetchingTableData', getter: () => store.state.isFetchingTableData },
+      { name: 'selectedRows', getter: () => store.state.selectedRows },
     ],
   }, [store, updateApi]);
 

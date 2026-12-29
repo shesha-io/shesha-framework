@@ -21,10 +21,9 @@ const contextNames = {
   formContext: "form.state",
   appContext: "application.state",
   application: "application",
-
 } as Record<string, string>;
 
-const DataContextSelector: FC<IDataContextSelectorProps> = ({ onChange, readOnly, value, size }) => {
+export const DataContextSelector: FC<IDataContextSelectorProps> = ({ onChange, readOnly, value, size }) => {
   // Use parent DCM because this control usually used in the properties form and has own DCM
   const dcm = useDataContextManager();
   const { getDataContexts } = dcm.getParent() ?? dcm.getRoot() ?? throwError('DataContext not found');
@@ -62,22 +61,10 @@ const DataContextSelectorComponent: IToolboxComponent<IDataContextSelectorCompon
   Factory: ({ model }) => {
     return (
       <ConfigurableFormItem<string> model={{ ...model }}>
-        {(value, onChange) => {
-          return <DataContextSelector {...model} value={value} onChange={onChange} />;
-        }}
+        {(value, onChange) => <DataContextSelector {...model} value={value} onChange={onChange} />}
       </ConfigurableFormItem>
     );
   },
-  initModel: (model) => ({
-    ...model,
-  }),
-  linkToModelMetadata: (model): IDataContextSelectorComponentProps => {
-    return {
-      ...model,
-    };
-  },
 };
-
-export { DataContextSelector };
 
 export default DataContextSelectorComponent;

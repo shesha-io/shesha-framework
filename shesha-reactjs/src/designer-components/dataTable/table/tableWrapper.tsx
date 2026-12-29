@@ -1,6 +1,6 @@
-import { FC, Fragment, useMemo, useRef, useEffect, useState } from 'react';
+import { FC, Fragment, useMemo, useEffect, useState } from 'react';
 import * as React from 'react';
-import { collectMetadataPropertyPaths, filterVisibility, calculateDefaultColumns, convertRowDimensionsToHeight, convertRowBorderStyleToBorder, convertRowStylingBoxToPadding, convertRowPaddingFieldsToPadding, flattenConfiguredColumns, getDataColumnAccessor } from './utils';
+import { collectMetadataPropertyPaths, filterVisibility, convertRowDimensionsToHeight, convertRowBorderStyleToBorder, convertRowStylingBoxToPadding, convertRowPaddingFieldsToPadding, flattenConfiguredColumns, getDataColumnAccessor } from './utils';
 import { getStyle } from '@/providers/form/utils';
 import { ITableComponentProps } from './models';
 import { useFormComponentStyles } from '@/hooks/formComponentHooks';
@@ -23,7 +23,6 @@ import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { FilterList } from '../filterList/filterList';
 import { useStyles } from './styles';
 import { useMetadataOrUndefined } from '@/providers/metadata';
-import { useFormDesignerOrUndefined } from '@/providers/formDesigner';
 import { StandaloneTable } from './standaloneTable';
 import { isPropertiesArray } from '@/interfaces/metadata';
 import { ColumnsItemProps } from '@/providers/datatableColumnsConfigurator/models';
@@ -43,12 +42,9 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
   const isDesignMode = formMode === 'designer';
   const metadataContext = useMetadataOrUndefined(); // Don't require - DataTable may not be in a DataSource
   const metadata = metadataContext?.metadata;
-  const formDesigner = useFormDesignerOrUndefined();
-  const hasAutoConfiguredRef = useRef(false);
 
   const calculatedStyles = useFormComponentStyles(props);
   const allStyles = props.allStyles ?? calculatedStyles;
-  const componentIdRef = useRef(id);
   const normalizedConfiguredColumns = useMemo(
     () => flattenConfiguredColumns(
       Array.isArray(configuredColumns) ? configuredColumns as ColumnsItemProps[] : undefined,
@@ -87,13 +83,6 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     }),
     [permissibleColumns, metadataPropertyNameSet],
   );
-
-  useEffect(() => {
-    if (componentIdRef.current !== id) {
-      componentIdRef.current = id;
-      hasAutoConfiguredRef.current = false;
-    }
-  }, [id]);
 
   const shadowStyles = useMemo(() => getShadowStyle(props.shadow), [props.shadow]);
 
@@ -369,63 +358,6 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
     // column configuration changes (qualifyingColumns, normalizedConfiguredColumns, etc.)
   }, [shouldRegisterColumns, id, permissibleColumns]);
 
-  // Auto-configure columns when DataTable is dropped into a DataContext
-  useEffect(() => {
-    let cancelled = false;
-
-    // Only attempt auto-config if we have empty configuredColumns and haven't tried yet
-    if (hasAutoConfiguredRef.current || !isDesignMode || !formDesigner || !isEntitySource) {
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    if (isNonEmptyArray(configuredColumns)) {
-      // Columns already exist - disarm permanently so a transient empty `items` never repopulates defaults
-      hasAutoConfiguredRef.current = true;
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    if (!isDefined(metadata)) {
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    // Mark as attempted to prevent multiple triggers
-    hasAutoConfiguredRef.current = true;
-
-    const autoConfigureColumns = async (): Promise<void> => {
-      try {
-        const defaultColumns = await calculateDefaultColumns(metadata);
-        if (!cancelled && defaultColumns.length > 0) {
-          formDesigner.updateComponent({
-            componentId: id,
-            updater: (model) => ({
-              ...model,
-              items: defaultColumns,
-            } as ITableComponentProps),
-          });
-        }
-      } catch {
-        // Reset flag to allow retry if it failed (only if not cancelled)
-        if (!cancelled) {
-          hasAutoConfiguredRef.current = false;
-        }
-      }
-    };
-
-    autoConfigureColumns().catch((error) => {
-      console.error('Failed to auto-configure columns', error);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isDesignMode, formDesigner, metadata, configuredColumns, id, isEntitySource]);
-
   const renderSidebarContent = (): React.JSX.Element => {
     if (isAdvancedFilterVisible) {
       return <DatatableAdvancedFilter />;
@@ -456,7 +388,7 @@ export const TableWrapper: FC<TableWrapperProps> = (props) => {
   // In designer mode, show StandaloneTable if:
   // 1. Columns were deliberately deleted (hasAutoConfiguredRef.current means auto-config was attempted)
   // 2. Parent DataContext has configuration errors
-  const shouldShowStandalone = hasNoColumns && hasAutoConfiguredRef.current;
+  const shouldShowStandalone = hasNoColumns;
 
   if (isDesignMode && (shouldShowStandalone || hasContextConfigErrorsOrWarnings)) {
     return (

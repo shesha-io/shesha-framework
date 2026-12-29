@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import ConfigurableComponent from '../appConfigurator/configurableComponent';
 import EditViewMsg from '../appConfigurator/editViewMsg';
-import { RefObject, ReactElement, useEffect, useLayoutEffect, useState } from 'react';
+import { RefObject, ReactElement, useEffect, useLayoutEffect, useState, useCallback } from 'react';
 import { IConfigurableFormProps, SheshaFormProps } from './models';
 import { Form, FormInstance } from 'antd';
 import { BlockingLoaderProvider, useAppConfigurator, useShaRoutingOrUndefined, useSheshaApplication } from '@/providers';
@@ -135,12 +135,19 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
 
   const formDesignerUrl = useFormDesignerUrl(formId);
 
-  const openInDesigner = (): void => {
+  const openInDesigner = useCallback((): void => {
     if (formDesignerUrl && router) {
       router.push(formDesignerUrl);
       switchApplicationMode('live');
     }
-  };
+  }, [formDesignerUrl, router, switchApplicationMode]);
+
+  const onMarkupUpdated = useCallback(() => {
+    shaForm.reloadMarkup().catch((error) => {
+      console.error('Failed to reload markup', error);
+      throw error;
+    });
+  }, [shaForm]);
 
   const { markupLoadingState, dataLoadingState } = shaForm;
   const MarkupErrorRender = markupLoadingError ?? MarkupLoadingError;
@@ -180,12 +187,7 @@ const ConfigurableFormInner = <Values extends object = object>(props: Configurab
                             formFlatMarkup={shaForm.flatStructure}
                             formSettings={shaForm.settings}
                             persistedFormProps={shaForm.form}
-                            onMarkupUpdated={() => {
-                              shaForm.reloadMarkup().catch((error) => {
-                                console.error('Failed to reload markup', error);
-                                throw error;
-                              });
-                            }}
+                            onMarkupUpdated={onMarkupUpdated}
                             shaForm={shaForm}
                             actions={actions}
                             sections={sections}

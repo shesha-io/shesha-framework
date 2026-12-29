@@ -19,14 +19,19 @@ export const useComponentApiUpdate = (): IComponentApi | undefined => {
 
 interface IComponentApiProviderProps {
   id?: string;
+  /** Externally created API instance to expose instead of creating a new one.
+   * Its lifecycle (dispose) is owned by the creator, not by this provider. */
+  instance?: IComponentApi | undefined;
 }
 
-const ComponentApiProvider: FC<PropsWithChildren<IComponentApiProviderProps>> = ({ id, children }) => {
+const ComponentApiProvider: FC<PropsWithChildren<IComponentApiProviderProps>> = ({ id, instance: externalInstance, children }) => {
   const idLocal = useId();
   const parent = useComponentApiProvider();
   const [updateState, setUpdateState] = useState<IComponentApiUpdateState | undefined>(undefined);
-  const [instance] = useState<IComponentApi>(() => new ComponentApiInstance(`${id}_${idLocal}`, parent, () => setUpdateState((prev) => ({ state: {}, instance: prev?.instance }))));
-  useEffectOnce(() => () => instance.dispose());
+  const [instance] = useState<IComponentApi>(() => externalInstance ?? new ComponentApiInstance(`${id}_${idLocal}`, parent, () => setUpdateState((prev) => ({ state: {}, instance: prev?.instance }))));
+  useEffectOnce(() => () => {
+    if (!externalInstance) instance.dispose();
+  });
   if (updateState === undefined) setUpdateState({ state: {}, instance });
 
   return (

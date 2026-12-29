@@ -98,44 +98,51 @@ const KnownFormComponent: FC<KnownFormComponentProps> = ({ componentModel, toolb
     return undefined;
   }, [toolboxComponent, componentModel, validationErrors]);
 
-  const wrappedControl = shaForm.formMode === 'designer' && !isSubForm
-    ? control
-    : <div className={shaComponentStyles.shaComponent}>{control}</div>;
+  const attributes = useMemo(() => {
+    const attributes: CustomHtmlAttributes = {
+      'data-sha-c-id': `${componentModel.id}`,
+      'data-sha-c-name': `${componentModel.componentName}`,
+      'data-sha-c-property-name': `${componentModel.propertyName}`,
+      'data-sha-c-type': `${componentModel.type}`,
+    };
 
-  // Wrap component with error icon if there are validation errors
+    if (isSubFormComponent(componentModel)) {
+      const subform = componentModel as ISubFormComponentProps;
+      if (subform.formSelectionMode !== 'dynamic' && isFormFullName(subform.formId)) {
+        attributes['data-sha-c-form-name'] = `${subform.formId.module}/${subform.formId.name}`;
+      }
+      if (!isNullOrWhiteSpace(shaForm.form?.id))
+        attributes['data-sha-parent-form-id'] = `${shaForm.form.id}`;
+      if (isFormFullName(shaForm.formId))
+        attributes['data-sha-parent-form-name'] = `${shaForm.formId.module}/${shaForm.formId.name}`;
+    };
+    return attributes;
+  }, [componentModel, shaForm.form, shaForm.formId]);
+
+  const wrappedControl = useMemo(() => {
+    return shaForm.formMode === 'designer' && !isSubForm
+      ? control
+      : <div className={shaComponentStyles.shaComponent}>{control}</div>;
+  }, [shaForm.formMode, isSubForm, control, shaComponentStyles.shaComponent]);
+
+  // Wrap component with error icon
   // Show error icons only in designer mode
   // Use the validationType from the validation result (error/warning/info) or default to 'warning'
-  const wrappedErrorControl = isDefined(validationResult) && validationResult.hasErrors && shaForm.formMode === 'designer' ? (
-    <ErrorIconPopover
-      mode="validation"
-      validationResult={validationResult}
-      type={validationResult.validationType ?? 'warning'}
-      isDesignerMode={true}
-    >
-      {wrappedControl}
-    </ErrorIconPopover>
-  ) : wrappedControl;
+  const wrappedErrorControl = useMemo(() => {
+    return (
+      <ErrorIconPopover
+        mode="validation"
+        validationResult={validationResult ?? { hasErrors: false }}
+        type={validationResult?.validationType ?? 'warning'}
+        isDesignerMode={true}
+      >
+        {wrappedControl}
+      </ErrorIconPopover>
+    );
+  }, [validationResult, wrappedControl]);
 
   if (shaForm.form && (shaForm.form.settings.isSettingsForm ?? false))
     return wrappedErrorControl;
-
-  const attributes: CustomHtmlAttributes = {
-    'data-sha-c-id': `${componentModel.id}`,
-    'data-sha-c-name': `${componentModel.componentName}`,
-    'data-sha-c-property-name': `${componentModel.propertyName}`,
-    'data-sha-c-type': `${componentModel.type}`,
-  };
-
-  if (isSubFormComponent(componentModel)) {
-    const subform = componentModel as ISubFormComponentProps;
-    if (subform.formSelectionMode !== 'dynamic' && isFormFullName(subform.formId)) {
-      attributes['data-sha-c-form-name'] = `${subform.formId.module}/${subform.formId.name}`;
-    }
-    if (!isNullOrWhiteSpace(shaForm.form?.id))
-      attributes['data-sha-parent-form-id'] = `${shaForm.form.id}`;
-    if (isFormFullName(shaForm.formId))
-      attributes['data-sha-parent-form-name'] = `${shaForm.formId.module}/${shaForm.formId.name}`;
-  }
 
   return <AttributeDecorator attributes={attributes as Record<string, string>}>{wrappedErrorControl}</AttributeDecorator>;
 };

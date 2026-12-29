@@ -13,10 +13,11 @@ export const findFirstNestedTableComponent = (flatStructure: IFlatComponentsStru
     const childIds = componentRelations[parentId] ?? [];
     for (const childId of childIds) {
       const child = allComponents[childId];
-      if (!isConfigurableFormComponent(child))
-        continue;
-      if (TABLE_COMPONENT_TYPES.includes(child.type))
+      if (isConfigurableFormComponent(child) && TABLE_COMPONENT_TYPES.includes(child.type))
         return child;
+      // a nested dataContext has its own data scope - its tables don't belong to this context
+      if (isConfigurableFormComponent(child) && child.type === 'dataContext')
+        continue;
       const nested = visit(childId);
       if (nested)
         return nested;
@@ -71,14 +72,36 @@ export const replaceScriptContextsInValue = (value: unknown, pattern: RegExp, re
   return value;
 };
 
-export const migrateScriptContexts = (component: IConfigurableFormComponent, dataContextName: string | undefined, tableName: string | undefined): void => {
+const DATA_LIST_COMPONENT_TYPE = 'datalist';
+
+export const migrateScriptContexts = (component: IConfigurableFormComponent, dataContextName: string | undefined, tableName: string | undefined, tableComponentType?: string): void => {
   if (isNullOrWhiteSpace(dataContextName) || isNullOrWhiteSpace(tableName))
     return;
 
-  const pattern = new RegExp(`contexts\\.${escapeRegExp(dataContextName)}(?![\\w$])`, 'g');
   const record = component as unknown as Record<string, unknown>;
+  const replacements: Array<[RegExp, string]> = [];
+
+  if (tableComponentType === DATA_LIST_COMPONENT_TYPE) {
+    replacements.push([
+      new RegExp(`contexts\\.${escapeRegExp(dataContextName)}\\.api\\.refreshTable(?![\\w$])`, 'g'),
+      `form.components.${tableName}.refreshList`,
+    ]);
+  }
+
+  replacements.push([
+    new RegExp(`contexts\\.${escapeRegExp(dataContextName)}\\.api(?![\\w$])`, 'g'),
+    `form.components.${tableName}`,
+  ]);
+
+  replacements.push([
+    new RegExp(`contexts\\.${escapeRegExp(dataContextName)}(?![\\w$])`, 'g'),
+    `form.components.${tableName}`,
+  ]);
+
   for (const key of Object.keys(record)) {
-    record[key] = replaceScriptContextsInValue(record[key], pattern, `form.components.${tableName}`);
+    for (const [pattern, replacement] of replacements) {
+      record[key] = replaceScriptContextsInValue(record[key], pattern, replacement);
+    }
   }
 };
 
@@ -99,7 +122,7 @@ export const migrateDataContext = (flatStructure: IFlatComponentsStructure): IFl
           if (!isConfigurableFormComponent(ownerComponent))
             continue;
 
-          migrateScriptContexts(ownerComponent, component.componentName, tableComponent.componentName);
+          migrateScriptContexts(ownerComponent, component.componentName, tableComponent.componentName, tableComponent.type);
 
           const actionConfigurations = getActionConfigurationEntries(ownerComponent, component.id);
           for (const actionConfiguration of actionConfigurations) {

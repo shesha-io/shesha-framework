@@ -15,7 +15,7 @@ export interface IConfigurableCellProps<TConfig extends ITableColumn>
   IHasColumnConfig<TConfig> { }
 
 export interface ICommonCellProps<TConfig extends ITableColumn, D extends object = object, V = unknown>
-  extends Partial<CellProps<D, V>>,
+  extends CellProps<D, V>,
   IConfigurableCellProps<TConfig> { }
 
 export type IDataCellProps<D extends object = object, V = unknown> = ICommonCellProps<ITableDataColumn, D, V>;

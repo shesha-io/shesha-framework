@@ -130,9 +130,9 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
       : values;
   };
 
-  const onFinishFailed: OnFormFinishFailedHandler<TModel> = (errorInfo) => {
+  const onFinishFailed: OnFormFinishFailedHandler<TModel> = React.useCallback((errorInfo) => {
     console.error('onFinishFailed', errorInfo);
-  };
+  }, []);
 
   if (formRef)
     formRef.current = {

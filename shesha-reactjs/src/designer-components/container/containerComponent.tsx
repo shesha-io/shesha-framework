@@ -21,6 +21,7 @@ import { migratePermissionsToVisiblePermissions } from '../_common-migrations/mi
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { useActualContextExecutionNoRefresh } from '@/hooks/formComponentHooks';
 import { getDirection } from '@/components/formDesigner/containers/util';
+import { useMemo } from 'react';
 
 const ContainerComponent: ContainerComponentDefinition = {
   showInThemeEditor: false,
@@ -39,6 +40,10 @@ const ContainerComponent: ContainerComponentDefinition = {
     const wrappedStyleJson = useActualContextExecutionNoRefresh(model.wrapperStyle, undefined, {});
     const handleEvent = useEvents<void>(model.componentName);
 
+    const additionalDomPropertiesBody = useMemo(() =>
+      getComponentEvents<void, IContainerComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave', 'onKeyDown'], { handleEvent }),
+    [model, handleEvent]);
+
     return model.hidden === true ? null : (
       <ParentProvider model={model} name={`ContainerComponent-${model.id}`}>
         <ComponentsContainer
@@ -48,7 +53,7 @@ const ContainerComponent: ContainerComponentDefinition = {
           style={model.styleCss}
           className={cx(model.className, styles.container)}
           dynamicComponents={model.isDynamic === true ? model.components : ContainerComponent.emptyComponents}
-          additionalDomProperties={getComponentEvents<void, IContainerComponentProps>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave', 'onKeyDown'], { handleEvent })}
+          additionalDomProperties={additionalDomPropertiesBody}
         />
       </ParentProvider>
     );

@@ -88,27 +88,28 @@ const FormProvider = <TValues extends object = object>({
   }, [props.shaForm]);
 
   // TODO: memoize after review handling of form data
-  const configurableFormActions: IFormActionsContext<TValues> = {
+  const configurableFormActions: IFormActionsContext<TValues> = useMemo(() => ({
     setFormMode,
     setFormData,
     isComponentFiltered: isComponentFilteredLocal,
-  };
+  }), [setFormMode, setFormData, isComponentFilteredLocal]);
 
   useEffect(() => {
     if (formRef)
       formRef.current = configurableFormActions;
   });
 
-  const realState: IFormStateContext<TValues> = {
-    formSettings: props.shaForm.settings,
-    modelMetadata: props.shaForm.modelMetadata,
-    shaForm: props.shaForm,
+  const { settings, modelMetadata, formMode, antdForm, formData } = props.shaForm;
 
+  const realState: IFormStateContext<TValues> = useMemo(() => ({
+    formSettings: settings,
+    modelMetadata: modelMetadata,
+    shaForm: props.shaForm,
     name: name,
-    formMode: props.shaForm.formMode,
-    form: props.shaForm.antdForm,
-    formData: props.shaForm.formData,
-  };
+    formMode: formMode,
+    form: antdForm,
+    formData: formData,
+  }), [settings, modelMetadata, props.shaForm, name, formMode, antdForm, formData]);
 
   return (
     <FormStateContext.Provider value={realState as unknown as IFormStateContext<object>}> {/* TODO V1: implement generic context and fix unsafe cast */}

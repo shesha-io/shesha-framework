@@ -20,6 +20,7 @@ export const migrateDataContextToDatasetId = <T>(prev: IComponentWithDatasetId, 
 export const migrateDataContextToControl = <T>(control: T, context: ITableContextBaseProps): T => {
   return {
     ...control,
+    // BREAKING CHANGE: If sourceType is 'Form', then propertyName of dataContext can be lost
     sourceType: context.sourceType,
     entityType: context.entityType,
     endpoint: context.endpoint,

@@ -24,15 +24,15 @@ export const useDatasetInstance = <TData extends object = object>(repository: IR
   return instance;
 };
 
-export const useDataset = (): IDatasetInstance => {
-  return useDataTableActions() as IDatasetInstance; // TODO: remove cast when refactoring is done
+export const useDataset = <TData extends object = object>(): IDatasetInstance<TData> => {
+  return useDataTableActions() as IDatasetInstance<TData>; // TODO: remove cast when refactoring is done
 };
 
 /**
  * Subscribe to the events of the specified dataset instance. Is used when the instance is not available
  * through the context yet (e.g. by the component that registers the data table context)
  */
-export const useDatasetInstanceSubscription = (instance: IDatasetInstance | undefined, eventType: DatasetEvents): object => {
+export const useDatasetInstanceSubscription = <TData extends object = object>(instance: IDatasetInstance<TData> | undefined, eventType: DatasetEvents): object => {
   const [dummy, forceUpdate] = useState({});
   useEffect(() => {
     return instance?.subscribe(eventType, () => {
@@ -43,9 +43,8 @@ export const useDatasetInstanceSubscription = (instance: IDatasetInstance | unde
   return dummy;
 };
 
-export const useDatasetSubscription = (eventType: DatasetEvents): object => {
-  const instance = useDataset();
-
+export const useDatasetSubscription = <TData extends object = object>(eventType: DatasetEvents): object => {
+  const instance = useDataTableActionsOrUndefined() as IDatasetInstance<TData> | undefined; // TODO: remove cast when refactoring is done
   return useDatasetInstanceSubscription(instance, eventType);
 };
 

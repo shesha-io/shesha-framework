@@ -21,10 +21,22 @@ import { ITableContextBaseProps } from "../dataTable/tableContext/models";
 const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
   type: 'datalist',
   isInput: true,
+  allowInherit: true,
+  showInThemeEditor: true,
   themeGroup: 'standard',
   name: 'DataList',
   icon: <UnorderedListOutlined />,
-  initModel: (model) => ({ ...model, visible: model.visible ?? true }),
+  initModel: (model) => ({
+    ...model,
+    visible: model.visible ?? true,
+    sourceType: 'Entity' as const,
+    dataFetchingMode: 'paging' as const,
+    defaultPageSize: 10,
+    sortMode: 'standard' as const,
+    strictSortOrder: 'asc' as const,
+    allowReordering: 'no' as const,
+    items: [],
+  }),
   Factory: ({ model, form }) => {
     if (model.hidden === true) return null;
     return <TableContext formMode={form.formMode} {...model}><DataListControl {...model} /></TableContext>;
@@ -34,9 +46,6 @@ const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
       ...prev,
       formSelectionMode: 'name',
       selectionMode: 'single',
-      items: [],
-      // Set default form to the starter template
-      formId: { name: 'dummy-datalist-item', module: 'Shesha' },
     }))
     .add<IDataListComponentProps>(1, (prev) => ({ ...prev, orientation: 'vertical', listItemWidth: 1 }))
     .add<IDataListComponentProps>(2, (prev) => migratePropertyName(migrateCustomFunctions(prev)))
@@ -60,23 +69,24 @@ const DataListComponent: IToolboxComponent<IDataListComponentProps> = {
       onNewListItemInitialize: migrateFormApi.full(prev.onNewListItemInitialize),
       onListItemSave: migrateFormApi.full(prev.onListItemSave),
     }))
-    .add<IDataListComponentProps>(8, (prev) => ({ ...migratePrevStyles(prev, defaultStyles()) }))
-    .add<IDataListComponentProps>(9, (prev) => {
-      return {
-        ...prev,
-        desktop: {
-          ...prev.desktop,
-          gap: prev.cardSpacing,
-          dimensions: {
-            ...prev.desktop?.dimensions,
-            minWidth: prev.cardMinWidth,
-            maxWidth: prev.cardMaxWidth,
-            width: prev.customWidth,
-            height: prev.cardHeight,
-          },
+    .add<IDataListComponentProps>(8, (prev, ctx) => ctx.isNew === true ? prev : ({ ...migratePrevStyles(prev, defaultStyles()) }))
+    .add<IDataListComponentProps>(9, (prev, ctx) => ctx.isNew === true ? prev : ({
+      ...prev,
+      desktop: {
+        ...prev.desktop,
+        gap: prev.cardSpacing,
+        dimensions: {
+          ...prev.desktop?.dimensions,
+          minWidth: prev.cardMinWidth,
+          maxWidth: prev.cardMaxWidth,
+          width: prev.customWidth,
+          height: prev.cardHeight,
         },
-      };
-    }).add<IDataListComponentProps>(10, (prev) => {
+      },
+    }))
+    .add<IDataListComponentProps>(10, (prev, ctx) => {
+      if (ctx.isNew === true) return prev;
+
       const cardSpacing = isNullOrWhiteSpace(prev.cardSpacing) ? '0px' : prev.cardSpacing;
       const parsedGap = parseInt(cardSpacing.replace('px', ''), 10);
       const gap = isNaN(parsedGap) ? 0 : parsedGap;

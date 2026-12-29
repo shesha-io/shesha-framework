@@ -156,6 +156,4 @@ const SubForm: FC<ISubFormProps> = ({ readOnly, formSelectionMode }) => {
 
 SubForm.displayName = 'SubForm';
 
-;
-
 export default SubForm;

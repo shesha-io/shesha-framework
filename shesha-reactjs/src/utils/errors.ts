@@ -3,7 +3,7 @@ import { isDefined, isNullOrWhiteSpace } from "./nullables";
 import axios from "axios";
 import { isAxiosResponse } from "@/interfaces/ajaxResponse";
 
-export type ISheshaErrorTypes = 'info' | 'warning' | 'error';
+export type ISheshaErrorTypes = 'info' | 'warning' | 'error' | 'noerror';
 
 interface IModelError {
   propertyName?: string | undefined;

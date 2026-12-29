@@ -113,14 +113,14 @@ export interface ICrudActions {
   deleter?: ((rowIndex: number, rowData: ITableRowData) => Promise<void>) | undefined;
 }
 
-export interface IDataTableStateContext extends IHasModelType, _PagerState, _FiltersState, _ColumnsState, _SortingState, _SelectionState, _GroupingState, _ReorderState, _DataState {
+export interface IDataTableStateContext<TData extends object = object> extends IHasModelType, _PagerState, _FiltersState, _ColumnsState, _SortingState, _SelectionState, _GroupingState, _ReorderState, _DataState {
   actionedRow?: ITableRowData | undefined;
 
   /** Validation result from parent DataContext component */
   contextValidation?: IModelValidation | undefined;
 
   /** Row forms, indexed by row position within the current page. Length is kept equal to `selectedPageSize`, missing entries are `undefined` */
-  editableRow: IEditableRow | undefined;
+  editableRow: IEditableRow<TData> | undefined;
 
   /** CRUD actions */
   crudActions?: ICrudActions | undefined;

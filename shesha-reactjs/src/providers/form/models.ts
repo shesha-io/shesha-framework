@@ -435,6 +435,9 @@ export interface IConfigurableFormComponent<TDeviceStyles extends IInputStyles =
 
   // TODO: V1: review usages and remove if not used
   jsStyle?: CSSProperties | undefined;
+
+  /** perto of model */
+  initilaizeModel?: object | undefined;
 }
 
 export const isHasEditMode = (value: object): value is { editMode: EditMode | undefined; readOnly: boolean | undefined; disabled: boolean | undefined } => 'editMode' in value;

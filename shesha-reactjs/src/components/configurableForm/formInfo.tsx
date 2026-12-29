@@ -26,6 +26,9 @@ interface FormInfoProps {
   children?: React.ReactNode;
 }
 
+const iconColor = { color: '#FFFFFF' };
+const padding0 = { padding: 0 };
+
 const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) => {
   const { toggleShowInfoBlock, formInfoBlockVisible, softInfoBlock } = useAppConfigurator();
   const { styles } = useStyles();
@@ -36,13 +39,11 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
   const [panelShowing, setPanelShowing] = useState<boolean>(formInfoBlockVisible);
   const displayEditMode = formInfoBlockVisible && isDefined(formProps) && !isNullOrWhiteSpace(formProps.id);
 
-  const onModalOpen = (): void => setOpen(true);
-  const onUpdated = (): void => {
-    if (onMarkupUpdated) {
-      onMarkupUpdated();
-    }
+  const onModalOpen = React.useCallback(() => setOpen(true), []);
+  const onUpdated = React.useCallback(() => {
+    onMarkupUpdated?.();
     setOpen(false);
-  };
+  }, [onMarkupUpdated]);
 
   useEffect(() => {
     if (displayEditMode)
@@ -100,11 +101,8 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
             }}
           >
             {id && (
-              <Button type="link" onClick={onModalOpen} style={{ padding: 0 }}>
-                <EditOutlined
-                  style={{ color: '#FFFFFF' }}
-                  title="Click to open this form in the designer"
-                />
+              <Button type="link" onClick={onModalOpen} style={padding0}>
+                <EditOutlined style={iconColor} title="Click to open this form in the designer" />
               </Button>
             )}
 
@@ -120,7 +118,7 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
               <CloseOutlined
                 onClick={() => toggleShowInfoBlock(false)}
                 title="Click to hide form info"
-                style={{ color: '#FFFFFF' }}
+                style={iconColor}
               />
             </div>
 

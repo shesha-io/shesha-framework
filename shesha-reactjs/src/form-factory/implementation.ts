@@ -2,7 +2,7 @@ import { IAlertComponentProps } from "@/designer-components/alert/interfaces";
 import { IAutocompleteComponentProps } from "@/designer-components/autocomplete/interfaces";
 import { IButtonsProps } from "@/designer-components/button/buttonGroup/buttonsComponent/interfaces";
 import { ICheckboxComponentProps } from "@/designer-components/checkbox/interfaces";
-import { ICodeEditorComponentProps } from "@/designer-components/codeEditor/interfaces";
+import { GetAvailableConstantsFunc, ICodeEditorComponentProps } from "@/designer-components/codeEditor/interfaces";
 import { ICollapsiblePanelComponentProps } from "@/designer-components/collapsiblePanel/interfaces";
 import { IColorPickerComponentProps } from "@/designer-components/colorPicker/interfaces";
 import { IColumnsComponentProps } from "@/designer-components/columns/interfaces";
@@ -322,6 +322,23 @@ export class FormBuilderImplementation implements FormBuilder, StandardFormBuild
     const fbf = new FormBuilderImplementation(this.componentDefinitions, containerId) as FormBuilder;
     const fixedProps: FluentSettings<IContainerCheckerComponentProps> = { id: containerId, components: components(fbf).toJson(), visibleJs };
     return this.addContainerChecker(fixedProps);
+  };
+
+  stdConfigurableActionConfigurator = (
+    propertyName: string,
+    label: string,
+    description: string,
+    availableConstants?: string | GetAvailableConstantsFunc | undefined,
+    hiddenJs?: string | undefined,
+  ): FormBuilder => {
+    this.addConfigurableActionConfigurator({
+      propertyName,
+      label,
+      availableConstantsExpression: availableConstants,
+      description,
+      ...(isNullOrWhiteSpace(hiddenJs) ? {} : { hidden: { _code: hiddenJs, _mode: 'code', _value: false } }),
+    });
+    return this;
   };
 
   stdEventHandler = (

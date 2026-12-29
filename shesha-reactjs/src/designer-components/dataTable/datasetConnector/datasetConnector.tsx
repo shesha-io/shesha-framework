@@ -1,24 +1,50 @@
 import ComponentsContainer from "@/components/formDesigner/containers/componentsContainer";
-import { FormItemProvider, useFormDesignerComponents } from "@/providers";
-import { FC, useCallback, useEffect, useMemo, useRef } from "react";
-import { IDatasetConnectorComponentProps, IDatasetConnectorRegisterActions, IDatasetConnectorRegisterCrud } from "./model";
+import { FormItemProvider, useShaFormInstance } from "@/providers";
+import { FC, ReactNode, useCallback, useEffect, useMemo, useRef } from "react";
+import { IDatasetConnectorComponentProps, IDatasetConnectorRegisterActions, IDatasetConnectorInnerProps, useDataSetConnectorComponents } from "./model";
 import { useDataset } from "@/providers/datasetManager/hooks";
-import { DEFAULT_FORM_SETTINGS, MetadataProvider } from "@/providers";
-import { DataListCrudProvider, useDataListCrud } from "@/providers/dataListCrudContext";
-import { componentsTreeToFlatStructure } from "@/providers/form/utils";
-import { IContainerComponentProps } from "@/interfaces";
-import { ITableRowData } from "@/providers/dataTable/interfaces";
-import { isDefined } from "@/utils";
+import { DEFAULT_FORM_SETTINGS } from "@/providers";
+import { useDataListCrud } from "@/providers/dataListCrudContext";
+import { isCalculatedColumn, ITableCalculatedColumn, ITableRowData } from "@/providers/dataTable/interfaces";
+import { isDefined, isNullOrWhiteSpace } from "@/utils";
 import { ICrudContext } from "@/providers/crudContext/contexts";
+import { CrudProvider } from "@/providers/crudContext";
+import { useActualContextExecution } from "@/hooks";
+import { IDataContextProviderActionsContext, IDataContextProviderStateContext, useDataContextOrUndefined } from "@/providers/dataContextProvider/contexts";
+import { useDatasetInstanceSubscription } from "@/providers/dataTable/hooks";
+import { IDatasetInstance } from "@/providers/dataTable/models";
+
+const CalcColumnsExcutor = (props: { column: ITableCalculatedColumn; context: (IDataContextProviderStateContext & IDataContextProviderActionsContext<object>) }): ReactNode => {
+  const { propertyName, calcExpression } = props.column;
+  const shaForm = useShaFormInstance<ITableRowData>();
+  const calcVal = useActualContextExecution(calcExpression, undefined, undefined);
+  const ctxVal = shaForm.getFieldsValue()[propertyName ?? 'data'];
+  const val = isNullOrWhiteSpace(calcExpression) ? ctxVal : calcVal;
+
+  useEffect(() => {
+    if (!isNullOrWhiteSpace(calcExpression) && ctxVal !== val)
+      shaForm.setFieldsValue({ [propertyName ?? 'data']: val });
+  }, [calcExpression, val, ctxVal, propertyName, shaForm]);
+
+  return null;
+};
 
 // Inner component rendered inside DataListCrudProvider.
 // Captures the CRUD context from the provider and renders the configured form
 // components (root container) so they can read/write the selected row's data.
-const DatasetConnectorInner: FC<IDatasetConnectorRegisterCrud> = ({ registerCrud }) => {
+const DatasetConnectorInner: FC<IDatasetConnectorInnerProps> = ({ registerCrud, calculatedColumns }) => {
   const crud = useDataListCrud();
   // Expose the CRUD context to the parent on every change so it can drive mode switches.
   useEffect(() => registerCrud(crud), [crud, registerCrud]);
-  return <FormItemProvider namePrefix=""><ComponentsContainer containerId="root" /></FormItemProvider>;
+
+  const ctx = useDataContextOrUndefined();
+
+  return (
+    <FormItemProvider namePrefix="">
+      {isDefined(ctx) && calculatedColumns.map((col) => <CalcColumnsExcutor key={col.propertyName} column={col} context={ctx} />)}
+      <ComponentsContainer containerId="root" />
+    </FormItemProvider>
+  );
 };
 
 // Connects a dataset (data source) to a generated form. It wraps the
@@ -26,21 +52,17 @@ const DatasetConnectorInner: FC<IDatasetConnectorRegisterCrud> = ({ registerCrud
 // currently selected dataset row, and exposes CRUD actions (create/edit/save/...)
 // back to the parent via registerActions.
 export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConnectorRegisterActions> = (props) => {
-  const { id, datasetId, components, registerActions } = props;
+  const { id, datasetId, registerActions } = props;
   // Dataset store provides the selected row, model metadata and CRUD callbacks.
   const store = useDataset(datasetId);
+  useDatasetInstanceSubscription(store as IDatasetInstance | undefined, 'crud');
+
+  const flatComponents = useDataSetConnectorComponents(id);
+  const calculatedColumns = useMemo(() => store?.columns.filter((x) => isCalculatedColumn(x)) ?? [], [store]);
 
   // Holds the latest CRUD context so action callbacks can reach it.
   const crudRef = useRef<ICrudContext | undefined>(undefined);
   const setCrud = useCallback((crud: ICrudContext | undefined) => crudRef.current = crud, []);
-
-  const toolboxComponents = useFormDesignerComponents();
-  // Flatten the component tree (wrapped in a synthetic root container) into the
-  // flat markup format expected by the form renderer.
-  const flatComponents = useMemo(() => {
-    const wrap: IContainerComponentProps = { type: 'container', components: components, id: id, parentId: 'root' };
-    return componentsTreeToFlatStructure(toolboxComponents, [wrap]);
-  }, [components, toolboxComponents, id]);
 
   // Row selected in the dataset; undefined means "create new" mode.
   const selectedRow = store?.selectedRow;
@@ -49,9 +71,15 @@ export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConn
   // Data source callbacks delegating to the dataset's own create/update/delete handlers.
   const creater = useMemo(() => isDefined(actions?.creater) ? (data: ITableRowData) => actions.creater!(data) : undefined, [actions]);
   const updater = useMemo(() => isDefined(selectedRow) && isDefined(actions?.updater)
-    ? (data: ITableRowData) => actions.updater!(selectedRow.index ?? 0, data)
+    ? (data: ITableRowData) => {
+      const preparedData = { ...data };
+      calculatedColumns.forEach((col) => {
+        if (!isNullOrWhiteSpace(col.propertyName)) delete preparedData[col.propertyName];
+      });
+      return actions.updater!(selectedRow.index ?? 0, preparedData);
+    }
     : undefined,
-  [actions, selectedRow]);
+  [actions, calculatedColumns, selectedRow]);
   const deleter = useMemo(() => isDefined(selectedRow) && isDefined(actions?.deleter)
     ? () => actions.deleter!(selectedRow.index ?? 0, selectedRow.row)
     : undefined,
@@ -95,9 +123,12 @@ export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConn
   // currently selected row. Returns a resolved promise when no CRUD
   // context is available yet.
   const save = useMemo(() => (): Promise<void> => {
-    return crudRef.current?.mode === 'create'
-      ? crudRef.current.performCreate().then(() => crudRef.current?.reset())
-      : crudRef.current?.performUpdate() ?? Promise.resolve();
+    // Capture the context once: the provider may remount (new selected row) while
+    // performCreate is pending, and crudRef.current would then point to the new row's context.
+    const crud = crudRef.current;
+    return crud?.mode === 'create'
+      ? crud.performCreate().then(() => crud.reset())
+      : crud?.performUpdate() ?? Promise.resolve();
   }, []);
 
   // Reset the form to its initial values.
@@ -124,29 +155,27 @@ export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConn
     }
   }, [setCrud, registerActions, create, edit, cancel, save, reset, delete_]);
 
-  // Provide entity metadata (for field lookups) and a CRUD context bound to
-  // the selected dataset row, then render the configured form components.
   return (
     // key on the selected row index forces the provider to re-initialize
     // (data + mode) whenever a different row is selected.
-    <MetadataProvider modelType={store?.modelType} id="connector">
-      <DataListCrudProvider
-        key={store?.selectedRow?.index}
-        isNewObject={isDefined(store?.selectedRow)}
-        data={store?.selectedRow?.row}
-        allowEdit={true}
-        creater={creater}
-        updater={updater}
-        allowDelete={true}
-        deleter={deleter}
-        mode="read"
-        allowChangeMode={true}
-        autoSave={false}
-        formFlatMarkup={flatComponents}
-        formSettings={DEFAULT_FORM_SETTINGS}
-      >
-        <DatasetConnectorInner registerCrud={registerCrudInner} />
-      </DataListCrudProvider>
-    </MetadataProvider>
+    <CrudProvider
+      key={store?.selectedRow?.index}
+      isNewObject={isDefined(store?.selectedRow)}
+      data={store?.selectedRow?.row ?? {} as ITableRowData}
+      allowEdit={true}
+      creater={creater}
+      updater={updater}
+      allowDelete={true}
+      deleter={deleter}
+      mode="read"
+      allowChangeMode={true}
+      autoSave={false}
+      editorComponents={flatComponents}
+      displayComponents={flatComponents}
+      // formFlatMarkup={flatComponents}
+      formSettings={DEFAULT_FORM_SETTINGS}
+    >
+      <DatasetConnectorInner registerCrud={registerCrudInner} calculatedColumns={calculatedColumns} />
+    </CrudProvider>
   );
 };

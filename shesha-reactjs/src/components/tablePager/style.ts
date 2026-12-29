@@ -69,6 +69,8 @@ export const useStyles = createStyles(({ css, cx, prefixCls }, model: Pick<ITabl
   `);
 
   const dropdown = cx("sha-dropdown", css`
+      width: auto !important;
+      
       .${select}-selection-item {
           ${isDefined(model.font?.size) ? `height: calc(${model.font.size}px * 1.5px);` : ''}            
           display: flex;

@@ -125,10 +125,7 @@ interface _FilterActions {
   toggleAdvancedFilter: (isVisible?: boolean | undefined) => void;
 };
 
-export interface IEditableRow {
-  form: FormApi;
-  calculatedColumns: Record<string, unknown>;
-}
+export type IEditableRow = FormApi;
 
 export interface DataTableApi extends BaseComponentApi, PagerActions, SelectionActions, SortingActions, GroupingActions, DataActions, _FilterActions {
   /** Refresh table */

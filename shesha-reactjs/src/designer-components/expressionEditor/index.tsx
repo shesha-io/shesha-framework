@@ -69,7 +69,7 @@ const ExpressionEditorComponent: ExpressionEditorComponentDefinition = {
 
     if (isDesignMode) {
       const onDesignerChange = (value: string): void => {
-        formDesigner?.updateComponent({
+        void formDesigner?.updateComponent({
           componentId: model.id,
           updater: (prev) => ({ ...prev, value } as IExpressionEditorComponentProps),
         });

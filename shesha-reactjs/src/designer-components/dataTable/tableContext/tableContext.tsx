@@ -108,6 +108,7 @@ const TableContextInner: FCUnwrapped<PropsWithChildren<ITableContextInnerProps>>
           />
         ) : (
           <DataTableProvider
+            key={props.id}
             userConfigId={props.id}
             entityType={entityType}
             getDataPath={endpoint}

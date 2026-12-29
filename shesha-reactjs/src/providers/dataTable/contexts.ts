@@ -62,7 +62,7 @@ export const DATA_TABLE_CONTEXT_INITIAL_STATE: IDataTableStateContext = {
   editableRow: undefined,
 };
 
-export interface DataTableFullInstance extends IDataTableStateContext, IDataTableActionsContext { }
+export interface DataTableFullInstance<TData extends object = object> extends IDataTableStateContext, IDataTableActionsContext<TData> { }
 
 export const DataTableStateContext = createNamedContext<IDataTableStateContext | undefined>(undefined, "DataTableStateContext");
 

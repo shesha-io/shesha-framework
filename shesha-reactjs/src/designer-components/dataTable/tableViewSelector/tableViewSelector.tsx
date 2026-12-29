@@ -5,6 +5,7 @@ import { evaluateDynamicFilters } from '@/utils/datatable';
 import { ITableViewSelectorComponentProps } from './models';
 import {
   useDataFetchDependency,
+  useDataTableStoreOrUndefined,
   useGlobalState,
   useNestedPropertyMetadatAccessor,
   useSheshaApplication,
@@ -26,7 +27,10 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
   showIcon,
   datasetId,
 }) => {
-  const store = useDataset(datasetId);
+  const tableContext = useDataTableStoreOrUndefined();
+  const dataset = useDataset(datasetId);
+  const store = dataset ?? tableContext;
+
   if (!isDefined(store))
     throw new Error('No data source is available for this Table view selector');
 

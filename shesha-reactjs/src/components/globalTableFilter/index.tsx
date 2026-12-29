@@ -4,6 +4,7 @@ import { SearchProps } from 'antd/lib/input';
 import GlobalTableFilterBase from '@/components/globalTableFilterBase';
 import { useDataset } from '@/providers/datasetManager/hooks';
 import { isDefined } from '@/utils';
+import { useDataTableStoreOrUndefined } from '@/providers';
 
 export interface IGlobalTableFilterProps {
   datasetId?: string | undefined;
@@ -12,7 +13,9 @@ export interface IGlobalTableFilterProps {
 }
 
 export const GlobalTableFilter: FC<IGlobalTableFilterProps> = ({ datasetId, searchProps, style }) => {
-  const store = useDataset(datasetId);
+  const tableContext = useDataTableStoreOrUndefined();
+  const dataset = useDataset(datasetId);
+  const store = dataset ?? tableContext;
 
   if (!isDefined(store)) return <></>;
 

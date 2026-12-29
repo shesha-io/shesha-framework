@@ -370,7 +370,7 @@ const DataListControlInner: FCUnwrapped<IDataListWithDataSourceProps, "dataSourc
 const DataListControl: FCUnwrapped<IDataListComponentProps> = (model) => {
   const dataset = useDataset(model.dataSource);
   const dataTableContext = useDataTableStoreOrUndefined();
-  const store = dataTableContext ?? dataset;
+  const store = dataset ?? dataTableContext;
 
   // TODO: review validation
   // Check if there's a real data source available

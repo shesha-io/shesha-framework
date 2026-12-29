@@ -98,7 +98,7 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
   constructor(args: DataTableInstanceArgs) {
     this.id = args.id;
     this.repository = args.repository;
-    this.state = { ...DATA_TABLE_CONTEXT_INITIAL_STATE };
+    this.state = { ...DATA_TABLE_CONTEXT_INITIAL_STATE } as IDataTableStateContext<TData>;
     this.#subscriptionManager = new SubscriptionManager<DatasetEvents, IDatasetInstance<TData>>();
     this.#storage = args.storage;
 
@@ -106,13 +106,14 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
     this.log = args.logEnabled ? console.log : () => {};
   }
 
-  editableRow: IEditableRow<TData> | undefined;
-
   setEditableRow = (payload: IEditableRow<TData> | undefined): void => {
-    if (this.editableRow?.form !== payload?.form) {
-      this.editableRow = payload;
-      this.notifySubscribers(['editableRow']);
+    if (this.state.editableRow !== payload) {
+      this.updateState((prev) => ({ ...prev, editableRow: payload }));
     }
+  };
+
+  updateEditableRowData = (_data: TData | undefined): void => {
+    this.notifySubscribers(['editableRow']);
   };
 
   updateRepository = (repository: IRepository): void => {
@@ -125,7 +126,7 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
     return this.#subscriptionManager.subscribe(type, callback);
   };
 
-  state: IDataTableStateContext;
+  state: IDataTableStateContext<TData>;
 
   initialPageSize: number = 10;
 
@@ -230,12 +231,12 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
     });
   };
 
-  private updateState = (updater: (state: IDataTableStateContext) => IDataTableStateContext): void => {
+  private updateState = (updater: (state: IDataTableStateContext<TData>, notifyTypes?: DatasetEvents[] | undefined) => IDataTableStateContext<TData>, notifyTypes?: DatasetEvents[]): void => {
     const stateBeforeUpdate = this.state;
     this.state = updater(this.state);
     if (stateBeforeUpdate === this.state)
       return;
-    this.notifySubscribers(['data', 'dataset']);
+    this.notifySubscribers(notifyTypes ?? ['data']);
   };
 
   private updateColumn = (id: string, updater: (column: ITableColumn) => ITableColumn): void => {
@@ -314,7 +315,12 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
     } catch (error) {
       if (isSuperseded())
         return;
-      this.updateState((state) => ({ ...state, isFetchingTableData: false, fetchTableDataError: extractErrorInfo(error) }));
+      this.updateState((state) => ({
+        ...state,
+        isFetchingTableData: false,
+        hasFetchTableDataError: true,
+        fetchTableDataError: extractErrorInfo(error),
+      }));
     }
   };
 
@@ -381,7 +387,7 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
     return payload;
   };
 
-  private getFilter = (state: IDataTableStateContext): string => {
+  private getFilter = (state: IDataTableStateContext<TData>): string => {
     const allFilters = state.predefinedFilters ?? [];
 
     const filters = allFilters.filter((f) => (isNonEmptyArray(state.selectedStoredFilterIds) && state.selectedStoredFilterIds.indexOf(f.id) > -1));
@@ -686,12 +692,7 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
   };
 
   registerCrudActions = (payload: ICrudActions): void => {
-    this.updateState((state) => {
-      return {
-        ...state,
-        crudActions: payload,
-      };
-    });
+    this.updateState((state) => ({ ...state, crudActions: payload }), ['crud']);
   };
 
   getRepository = (): IRepository => {
@@ -705,10 +706,12 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
       const newData = [...tableData];
       newData.splice(rowIndex, 1, rowData);
 
-      return {
-        ...state,
-        tableData: newData,
-      };
+      const newState = { ...state, tableData: newData };
+
+      if (this.state.selectedRow?.index === rowIndex)
+        newState.selectedRow = { ...state.selectedRow, row: rowData };
+
+      return newState;
     });
   };
 

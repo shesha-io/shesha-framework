@@ -1,5 +1,5 @@
 import { Form, FormInstance, FormProps } from 'antd';
-import { RefObject, PropsWithChildren, ComponentProps, ReactNode } from 'react';
+import { RefObject, PropsWithChildren, ComponentProps, ReactNode, useCallback } from 'react';
 import { useForm } from '@/providers';
 import { IFormSettings, resolveFormLayout } from '@/providers/form/models';
 import { IConfigurableTheme } from '@/providers/theme/contexts';
@@ -36,12 +36,12 @@ export const FormWrapper = <TData extends object = object>({ initialValues, onVa
   if (delayedUpdate && getDelayedUpdate)
     delayedUpdate.current = getDelayedUpdate();
 
-  const onValuesChangeInternal: FormProps<TData>['onValuesChange'] = (changedValues, values) => {
+  const onValuesChangeInternal = useCallback((changedValues: Partial<TData>, values: TData) => {
     // recalculate components visibility
     setFormData({ values, mergeValues: true });
 
     if (onValuesChange) onValuesChange(changedValues, values);
-  };
+  }, [setFormData, onValuesChange]);
 
   const { theme } = useThemeState();
   const formProps = extractantdFormPropertiesFromFormSettings(formSettings, theme);

@@ -561,23 +561,24 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     }, `Duplicated component ${payload.componentId}`);
   };
 
-  updateComponent = <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): void => {
+  updateComponent = async <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): Promise<void> => {
+    const component = this.getComponent(payload.componentId) as TModel;
+    const toolboxComponent = this.getToolboxComponent(component.type);
+
+    const componentJsonBefore = JSON.stringify(component);
+    this.log(`FD: updateComponent ${payload.componentId} (${component.type})`, payload);
+
+    const newModel = payload.updater(component);
+    const initializeOnChange = await toolboxComponent.initializePropertiesOnChange?.(component, newModel);
+    const newComponent = { ...component, ...newModel, initilaizeModel: initializeOnChange } as IConfigurableFormComponent;
+    const componentJsonAfter = JSON.stringify(newComponent);
+    if (componentJsonBefore === componentJsonAfter) {
+      this.log(`FD: no changes detetced in component '${payload.componentId}'`);
+      return Promise.resolve();
+    }
+
     this.updateState((state): FormDesignerFormState => {
       const { formFlatMarkup } = state;
-      const component = this.getComponent(payload.componentId) as TModel;
-
-      const componentJsonBefore = JSON.stringify(component);
-      this.log(`FD: updateComponent ${payload.componentId} (${component.type})`, payload);
-
-      const newModel = payload.updater(component);
-      const newComponent = { ...component, ...newModel } as IConfigurableFormComponent;
-      const componentJsonAfter = JSON.stringify(newComponent);
-      if (componentJsonBefore === componentJsonAfter) {
-        this.log(`FD: no changes detetced in component '${payload.componentId}'`);
-        return state;
-      }
-
-      const toolboxComponent = this.getToolboxComponent(component.type);
 
       const newComponents = { ...formFlatMarkup.allComponents, [payload.componentId]: newComponent };
       const componentRelations = { ...formFlatMarkup.componentRelations };
@@ -621,6 +622,8 @@ export class FormDesignerInstance implements IFormDesignerInstance {
         },
       };
     }, `Component ${payload.componentId} updated`);
+
+    return Promise.resolve();
   };
 
   getComponentDefinition: FormDesignerComponentGetter = (type: string) => {

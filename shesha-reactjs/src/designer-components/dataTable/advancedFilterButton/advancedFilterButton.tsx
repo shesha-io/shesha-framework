@@ -1,5 +1,5 @@
 import { Badge, Tooltip } from 'antd';
-import { FCUnwrapped } from '@/providers';
+import { FCUnwrapped, useDataTableStoreOrUndefined } from '@/providers';
 import { useStyles } from './style';
 import { ButtonType } from 'antd/es/button/buttonHelpers';
 import { IAdvancedFilterButtonComponentProps } from './types';
@@ -30,7 +30,9 @@ const getIconName = (icon: string | undefined, hasFilters: boolean): string | un
 
 export const AdvancedFilterButton: FCUnwrapped<IAdvancedFilterButtonComponentProps> = (props) => {
   const { styles } = useStyles(props);
-  const store = useDataset(props.datasetId);
+  const tableContext = useDataTableStoreOrUndefined();
+  const dataset = useDataset(props.datasetId);
+  const store = dataset ?? tableContext;
 
   if (!isDefined(store)) {
     return null;

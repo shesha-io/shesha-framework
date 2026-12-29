@@ -319,6 +319,6 @@ export const isTableRowData = (obj: unknown): obj is ITableRowData => {
   return typeof obj === 'object' && obj !== null && 'id' in obj;
 };
 
-export type DatasetEvents = 'data' | 'dataset' | 'editableRow';
+export type DatasetEvents = 'data' | 'crud' | 'editableRow';
 
 export type RowSelection<D extends Record<string, unknown> = Record<string, unknown>> = Pick<Row<D>, 'id' | 'original' | 'isSelected'>;
