@@ -91,6 +91,7 @@ interface _GroupingActions {
 
 interface _EditableRowAction<TData extends object = object> {
   setEditableRow: (payload: IEditableRow<TData> | undefined) => void;
+  clearEditableRow(payload: unknown): void;
   updateEditableRowData: (data: TData | undefined) => void;
 }
 

@@ -11,8 +11,12 @@ export const migrateDataContextToDatasetId = <T>(prev: IComponentWithDatasetId, 
   if (isDefined(prev.datasetId)) return prev as T;
   const dataContextId = getClosestComponent(prev.id, context, 'dataContext')?.id;
   if (!isDefined(dataContextId)) return prev as T;
-  const tables = getChildComponents(dataContextId, context, 'datatable', true);
-  const lists = getChildComponents(dataContextId, context, 'datalist', true);
+  // deep search crosses nested data contexts - keep only tables/lists whose
+  // closest data context is this one, otherwise the filter would bind to an inner dataset
+  const belongsToContext = (component: IConfigurableFormComponent): boolean =>
+    getClosestComponent(component.id, context, 'dataContext')?.id === dataContextId;
+  const tables = getChildComponents(dataContextId, context, 'datatable', true).filter(belongsToContext);
+  const lists = getChildComponents(dataContextId, context, 'datalist', true).filter(belongsToContext);
   const tableId = tables.length > 0 ? tables[0]?.id : lists.length > 0 ? lists[0]?.id : undefined;
   return { ...prev, datasetId: tableId } as T;
 };

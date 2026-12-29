@@ -20,7 +20,6 @@ const PagerComponent: PagerComponentDefinition = {
   isInput: false,
   name: 'Table Pager',
   icon: <ControlOutlined />,
-  // requiredParent: dataContextRequired('Table Pager'),
   getWrapperStyle: () => ({ designerStyle: DEFAULT_DESIGNER_PADDING }),
   Factory: ({ model }) => {
     return model.hidden === true ? null : <TablePager {...model} style={model.styleCss ?? EMPTY_STYLE} />;

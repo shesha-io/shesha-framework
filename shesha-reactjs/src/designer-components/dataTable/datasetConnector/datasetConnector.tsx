@@ -127,7 +127,10 @@ export const DatasetConnector: FC<IDatasetConnectorComponentProps & IDatasetConn
     // performCreate is pending, and crudRef.current would then point to the new row's context.
     const crud = crudRef.current;
     return crud?.mode === 'create'
-      ? crud.performCreate().then(() => crud.reset())
+      ? crud.performCreate().then(() => {
+        crudRef.current?.switchMode('read');
+        return crud.reset();
+      })
       : crud?.performUpdate() ?? Promise.resolve();
   }, []);
 

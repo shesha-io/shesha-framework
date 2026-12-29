@@ -2,15 +2,34 @@ import { ITableContextComponentProps } from "@/designer-components/dataTable/tab
 import { IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFormComponent } from "@/providers";
 import { IConfigurableActionConfiguration, isConfigurableActionConfiguration } from "@/interfaces/configurableAction";
 import { isNullOrWhiteSpace } from "@/utils/nullables";
-import { escapeRegExp } from "@/utils/string";
+import { escapeRegExp, toCamelCase } from "@/utils/string";
 
 const TABLE_COMPONENT_TYPES = ['datatable', 'datalist'];
 
 export const findFirstNestedTableComponent = (flatStructure: IFlatComponentsStructure, ownerId: string): IConfigurableFormComponent | undefined => {
-  const { allComponents, componentRelations } = flatStructure;
+  const { allComponents, componentRelations, parents } = flatStructure;
 
+  // Raw containers (e.g. tab panes) are recorded in `parents` but are not listed in
+  // `componentRelations` of their parent - index those links so the search can
+  // descend through them (dataContext → tabs → tab pane → datatable).
+  const rawChildren = new Map<string, string[]>();
+  Object.entries(parents).forEach(([childId, parentId]) => {
+    if (isNullOrWhiteSpace(parentId) || componentRelations[parentId]?.includes(childId) === true)
+      return;
+    const list = rawChildren.get(parentId);
+    if (list)
+      list.push(childId);
+    else
+      rawChildren.set(parentId, [childId]);
+  });
+
+  const visited = new Set<string>();
   const visit = (parentId: string): IConfigurableFormComponent | undefined => {
-    const childIds = componentRelations[parentId] ?? [];
+    if (visited.has(parentId))
+      return undefined;
+    visited.add(parentId);
+
+    const childIds = [...(componentRelations[parentId] ?? []), ...(rawChildren.get(parentId) ?? [])];
     for (const childId of childIds) {
       const child = allComponents[childId];
       if (isConfigurableFormComponent(child) && TABLE_COMPONENT_TYPES.includes(child.type))
@@ -81,21 +100,25 @@ export const migrateScriptContexts = (component: IConfigurableFormComponent, dat
   const record = component as unknown as Record<string, unknown>;
   const replacements: Array<[RegExp, string]> = [];
 
+  // ComponentApiInstance.updateApi registers APIs under the camel-cased component name,
+  // so migrated references must use the same normalized name to resolve.
+  const apiName = toCamelCase(tableName, { keepLeadingSeparators: false });
+
   if (tableComponentType === DATA_LIST_COMPONENT_TYPE) {
     replacements.push([
       new RegExp(`contexts\\.${escapeRegExp(dataContextName)}\\.api\\.refreshTable(?![\\w$])`, 'g'),
-      `form.components.${tableName}.refreshList`,
+      `form.components.${apiName}.refreshList`,
     ]);
   }
 
   replacements.push([
     new RegExp(`contexts\\.${escapeRegExp(dataContextName)}\\.api(?![\\w$])`, 'g'),
-    `form.components.${tableName}`,
+    `form.components.${apiName}`,
   ]);
 
   replacements.push([
     new RegExp(`contexts\\.${escapeRegExp(dataContextName)}(?![\\w$])`, 'g'),
-    `form.components.${tableName}`,
+    `form.components.${apiName}`,
   ]);
 
   for (const key of Object.keys(record)) {

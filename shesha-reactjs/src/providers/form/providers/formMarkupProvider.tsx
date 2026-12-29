@@ -2,6 +2,7 @@ import { FC, PropsWithChildren, useContext, useMemo } from 'react';
 import { IComponentRelations, IComponentsDictionary, IConfigurableFormComponent, IFlatComponentsStructure, isConfigurableFormComponent } from '../models';
 import { createNamedContext } from '@/utils/react';
 import { throwError } from '@/utils/errors';
+import { isNullOrWhiteSpace } from '@/utils/nullables';
 
 export interface IFormFlatMarkupProviderProps {
   markup: IFlatComponentsStructure;
@@ -59,18 +60,35 @@ export const useChildComponentsFull = (containerId: string): IFlatComponentsStru
 
   const result = useMemo(() => {
     const { componentRelations, allComponents, parents } = markup;
+
+    // Raw containers (e.g. tab panes) are linked to their parent only via `parents`
+    // and are missing from the parent's `componentRelations` - index those edges
+    // so descendants inside custom containers are collected as well.
+    const rawChildren = new Map<string, string[]>();
+    Object.entries(parents).forEach(([childId, parentId]) => {
+      if (isNullOrWhiteSpace(parentId) || componentRelations[parentId]?.includes(childId) === true)
+        return;
+      const list = rawChildren.get(parentId);
+      if (list)
+        list.push(childId);
+      else
+        rawChildren.set(parentId, [childId]);
+    });
+
+    const childrenOf = (id: string): string[] => [
+      ...(componentRelations[id] ?? []),
+      ...(rawChildren.get(id) ?? []),
+    ];
+
     const descendantIds = new Set<string>([containerId]);
-    const queue = [...(componentRelations[containerId] ?? [])];
+    const queue = childrenOf(containerId);
 
     while (queue.length > 0) {
       const childId = queue.shift()!;
       if (descendantIds.has(childId))
         continue;
       descendantIds.add(childId);
-
-      const nestedIds = componentRelations[childId];
-      if (nestedIds)
-        queue.push(...nestedIds);
+      queue.push(...childrenOf(childId));
     }
 
     const childAllComponents: IComponentsDictionary = {};

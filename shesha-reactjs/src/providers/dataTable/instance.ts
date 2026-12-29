@@ -112,6 +112,11 @@ export class DatasetInstance<TData extends object = object> implements IDatasetI
     }
   };
 
+  clearEditableRow = (payload: IEditableRow<TData>): void => {
+    if (this.state.editableRow === payload)
+      this.setEditableRow(undefined);
+  };
+
   updateEditableRowData = (_data: TData | undefined): void => {
     this.notifySubscribers(['editableRow']);
   };

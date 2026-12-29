@@ -53,7 +53,7 @@ export const ErrorIconPopover: FC<IErrorIconPopoverProps> = (props) => {
     }
   };
 
-  const renderPopover = (content: React.ReactElement, popoverTitle: string | null, effectiveType: ISheshaErrorTypes): React.ReactElement => {
+  const renderPopover = (content: React.ReactElement, popoverTitle: string | null, effectiveType: ISheshaErrorTypes | 'noerror'): React.ReactElement => {
     const iconWrapperClass = [
       styles.iconWrapper,
       getPositionClass(),

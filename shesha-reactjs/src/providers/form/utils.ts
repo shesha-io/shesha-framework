@@ -716,16 +716,39 @@ export const upgradeComponents = (
 
 export const getChildComponents = (componentId: string, context: SettingsMigrationContext, componentType: string, deep: boolean = false): IConfigurableFormComponent[] => {
   const result: IConfigurableFormComponent[] = [];
-  const { allComponents, componentRelations } = context.flatStructure;
+  const { allComponents, componentRelations, parents } = context.flatStructure;
 
+  // Raw containers (e.g. tab panes) are linked to their parent only via `parents`
+  // and are missing from the parent's `componentRelations` - index those edges
+  // so deep search can descend through them (dataContext → tabs → pane → datatable).
+  const rawChildren = new Map<string, string[]>();
+  Object.entries(parents).forEach(([childId, parentId]) => {
+    if (isNullOrWhiteSpace(parentId) || componentRelations[parentId]?.includes(childId) === true)
+      return;
+    const list = rawChildren.get(parentId);
+    if (list)
+      list.push(childId);
+    else
+      rawChildren.set(parentId, [childId]);
+  });
+
+  const childrenOf = (id: string): string[] => [
+    ...(componentRelations[id] ?? []),
+    ...(rawChildren.get(id) ?? []),
+  ];
+
+  const visited = new Set<string>();
   const visit = (ownerId: string): void => {
-    const childIds = componentRelations[ownerId] ?? [];
-    childIds.forEach((childId) => {
+    if (visited.has(ownerId))
+      return;
+    visited.add(ownerId);
+
+    childrenOf(ownerId).forEach((childId) => {
       const component = allComponents[childId];
-      if (!isConfigurableFormComponent(component))
-        return;
-      if (component.type === componentType)
+      if (isConfigurableFormComponent(component) && component.type === componentType)
         result.push(component);
+      // recurse even for raw containers - they have no `allComponents` entry
+      // but their children are listed under their own id
       if (deep)
         visit(childId);
     });

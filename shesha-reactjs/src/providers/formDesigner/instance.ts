@@ -133,6 +133,14 @@ export class FormDesignerInstance implements IFormDesignerInstance {
   /** Whether a container has been asked to take the item on the current dragover. */
   private isDropAsked = false;
 
+  /**
+   * Per-component serialization of `updateComponent`. The updater reads a component snapshot and
+   * then awaits `initializePropertiesOnChange`, so two overlapping calls for the same component
+   * would otherwise both apply against the same stale snapshot and the later commit would drop
+   * the earlier edit.
+   */
+  private componentUpdateQueues = new Map<string, Promise<void>>();
+
   isDebug: boolean;
 
   readOnly: boolean;
@@ -561,7 +569,15 @@ export class FormDesignerInstance implements IFormDesignerInstance {
     }, `Duplicated component ${payload.componentId}`);
   };
 
-  updateComponent = async <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): Promise<void> => {
+  updateComponent = <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): Promise<void> => {
+    const previous = this.componentUpdateQueues.get(payload.componentId) ?? Promise.resolve();
+    const next = previous.then(() => this.applyComponentUpdate(payload));
+    // store a non-rejecting continuation so a failed update doesn't break the queue for later ones
+    this.componentUpdateQueues.set(payload.componentId, next.then(() => undefined, () => undefined));
+    return next;
+  };
+
+  private applyComponentUpdate = async <TModel extends IConfigurableFormComponent = IConfigurableFormComponent>(payload: IComponentUpdatePayload<TModel>): Promise<void> => {
     const component = this.getComponent(payload.componentId) as TModel;
     const toolboxComponent = this.getToolboxComponent(component.type);
 

@@ -1,7 +1,7 @@
 import { CSSProperties, FC } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { PHONE_SIZE_QUERY } from '@/shesha-constants/media-queries';
-import { IStyleValue, useComponentValidation } from '@/providers';
+import { IStyleValue, useComponentValidation, useDataTableStoreOrUndefined } from '@/providers';
 import TablePaging from './tablePaging';
 import TableNoPaging from './tableNoPaging';
 import { validationError } from '@/designer-components/dataTable/utils';
@@ -39,7 +39,9 @@ const EmptyPager: FC<ITablePagerProps> = (props) => {
 };
 
 export const TablePager: FC<ITablePagerProps> = (props) => {
-  const store = useDataset(props.datasetId);
+  const datatableContext = useDataTableStoreOrUndefined();
+  const datatset = useDataset(props.datasetId);
+  const store = datatset ?? datatableContext;
 
   useComponentValidation(() => !isDefined(store) ? outsideContextValidationError : undefined, [store]);
 

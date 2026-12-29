@@ -151,7 +151,7 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
   });
 
   const dts = useDataTableStoreOrUndefined<TData>();
-  const { setEditableRow, updateEditableRowData } = dataset ?? dts ?? {};
+  const { setEditableRow, clearEditableRow, updateEditableRowData } = dataset ?? dts ?? {};
 
   const toolboxComponents = useFormDesignerComponents();
   const delayedUpdate = useRef<IDelayedUpdateGroup[]>(undefined);
@@ -319,6 +319,12 @@ const CrudProvider = <TData extends object = object>(props: PropsWithChildren<IC
         form.setOnValuesChange((x) => updateEditableRowData(x as TData));
     },
   });
+
+  const publicFormApi = shaForm.getPublicFormApi();
+
+  // Clear the registered editable row on unmount, but only if this form still owns it:
+  // another row may have registered its API after this one was focused.
+  useEffect(() => () => clearEditableRow?.(publicFormApi), [clearEditableRow, publicFormApi]);
 
   const switchModeInternal = useCallback((mode: CrudMode, allowChangeMode: boolean): void => {
     dispatch(switchModeAction({ mode, allowChangeMode }));
