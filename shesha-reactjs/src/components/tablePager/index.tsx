@@ -40,8 +40,8 @@ const EmptyPager: FC<ITablePagerProps> = (props) => {
 
 export const TablePager: FC<ITablePagerProps> = (props) => {
   const datatableContext = useDataTableStoreOrUndefined();
-  const datatset = useDataset(props.datasetId);
-  const store = datatset ?? datatableContext;
+  const dataset = useDataset(props.datasetId);
+  const store = dataset ?? datatableContext;
 
   useComponentValidation(() => !isDefined(store) ? outsideContextValidationError : undefined, [store]);
 

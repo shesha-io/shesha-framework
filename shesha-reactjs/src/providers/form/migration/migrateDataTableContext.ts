@@ -4,7 +4,8 @@ import { IConfigurableActionConfiguration, isConfigurableActionConfiguration } f
 import { isNullOrWhiteSpace } from "@/utils/nullables";
 import { escapeRegExp, toCamelCase } from "@/utils/string";
 
-const TABLE_COMPONENT_TYPES = ['datatable', 'datalist'];
+const TABLE_COMPONENT_TYPE = 'datatable';
+const LIST_COMPONENT_TYPE = 'datalist';
 
 export const findFirstNestedTableComponent = (flatStructure: IFlatComponentsStructure, ownerId: string): IConfigurableFormComponent | undefined => {
   const { allComponents, componentRelations, parents } = flatStructure;
@@ -23,28 +24,35 @@ export const findFirstNestedTableComponent = (flatStructure: IFlatComponentsStru
       rawChildren.set(parentId, [childId]);
   });
 
-  const visited = new Set<string>();
-  const visit = (parentId: string): IConfigurableFormComponent | undefined => {
-    if (visited.has(parentId))
-      return undefined;
-    visited.add(parentId);
+  const findOfType = (type: string): IConfigurableFormComponent | undefined => {
+    const visited = new Set<string>();
+    const visit = (parentId: string): IConfigurableFormComponent | undefined => {
+      if (visited.has(parentId))
+        return undefined;
+      visited.add(parentId);
 
-    const childIds = [...(componentRelations[parentId] ?? []), ...(rawChildren.get(parentId) ?? [])];
-    for (const childId of childIds) {
-      const child = allComponents[childId];
-      if (isConfigurableFormComponent(child) && TABLE_COMPONENT_TYPES.includes(child.type))
-        return child;
-      // a nested dataContext has its own data scope - its tables don't belong to this context
-      if (isConfigurableFormComponent(child) && child.type === 'dataContext')
-        continue;
-      const nested = visit(childId);
-      if (nested)
-        return nested;
-    }
-    return undefined;
+      const childIds = [...(componentRelations[parentId] ?? []), ...(rawChildren.get(parentId) ?? [])];
+      for (const childId of childIds) {
+        const child = allComponents[childId];
+        if (isConfigurableFormComponent(child) && child.type === type)
+          return child;
+        // a nested dataContext has its own data scope - its tables don't belong to this context
+        if (isConfigurableFormComponent(child) && child.type === 'dataContext')
+          continue;
+        const nested = visit(childId);
+        if (nested)
+          return nested;
+      }
+      return undefined;
+    };
+
+    return visit(ownerId);
   };
 
-  return visit(ownerId);
+  // Same selection rule as migrateDataContextToDatasetId: prefer a datatable,
+  // fall back to a datalist, so scripts/action owners and companion controls
+  // target the same dataset.
+  return findOfType(TABLE_COMPONENT_TYPE) ?? findOfType(LIST_COMPONENT_TYPE);
 };
 
 export const collectActionConfigurations = (value: unknown, ownerId: string, result: IConfigurableActionConfiguration[]): void => {
