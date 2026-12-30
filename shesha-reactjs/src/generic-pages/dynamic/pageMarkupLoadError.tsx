@@ -5,11 +5,13 @@ import { App, Button, Result } from 'antd';
 import Link from 'next/link';
 import { FC, useEffect } from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 export const PageMarkupLoadingError: FC<MarkupLoadingErrorRenderProps> = ({ formId, markupLoadingState }) => {
   const { notification } = App.useApp();
 
   useEffect(() => {
-    if (markupLoadingState.status === 'failed' && markupLoadingState.error) {
+    if (markupLoadingState.status === 'failed' && isDefined(markupLoadingState.error)) {
       notification.error({
         message: 'Sorry! An error occurred.',
         icon: null,

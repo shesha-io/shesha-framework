@@ -13,7 +13,7 @@ import { removeComponents } from '../_common-migrations/removeComponents';
 import { getSettings } from './settingsForm';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { migrateV9toV10 } from './migrations/migrate-v10';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 import { defaultHeaderStyles as getDefaultHeaderStyles, defaultStyles as getDefaultStyles, headerGroupStyle } from './utils';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
@@ -89,7 +89,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
               additionalDomProperties={getComponentEvents<void>(model, ['onClick', 'onDoubleClick', 'onMouseEnter', 'onMouseMove', 'onMouseLeave'], { handleEvent }, undefined, undefined, 'headerEvents')}
             />
           ) : model.label}
-          {...(!isIconHidden && expandIconPosition ? { expandIconPlacement: expandIconPosition } : {})}
+          {...(!isIconHidden && isNotNullOrWhiteSpace(expandIconPosition) ? { expandIconPlacement: expandIconPosition } : {})}
           showArrow={collapsible !== 'disabled' && !isIconHidden}
           collapsedByDefault={collapsedByDefault}
           collapsible={collapsible === 'header' ? 'header' : 'icon'}
@@ -134,7 +134,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
         content.components =
           (prev.components ?? []).map((x) => {
             const component = context.flatStructure.allComponents[x.id];
-            if (!component)
+            if (!isDefined(component))
               return undefined;
 
             component.parentId = content.id;
@@ -145,7 +145,7 @@ const CollapsiblePanelComponent: CollapsiblePanelComponentDefinition = {
 
         const result: ICollapsiblePanelComponentProps & { components: undefined } = {
           ...prev,
-          expandIconPosition: !prev.expandIconPosition
+          expandIconPosition: !isNotNullOrWhiteSpace(prev.expandIconPosition)
             ? undefined
             : prev.expandIconPosition === "left"
               ? "start"

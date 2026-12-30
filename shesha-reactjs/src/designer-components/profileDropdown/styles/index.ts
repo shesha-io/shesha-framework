@@ -1,5 +1,7 @@
 import { createStyles } from 'antd-style';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IStyle {
   subText?: string | undefined;
 }
@@ -10,7 +12,7 @@ export const useStyles = createStyles(({ css, cx, prefixCls, token }, props: ISt
     css`
       display: flex;
       justify-content: space-between;
-      width: ${props.subText ? '400px' : '200px'};
+      width: ${isNotNullOrWhiteSpace(props.subText) ? '400px' : '200px'};
       align-items: center;
       padding: 0px 5px 0px 5px;
     `,

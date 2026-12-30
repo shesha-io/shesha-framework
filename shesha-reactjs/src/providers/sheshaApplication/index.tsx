@@ -106,7 +106,7 @@ const ShaApplicationProvider: FC<PropsWithChildren<IShaApplicationProviderProps>
     <SheshaApplicationInstanceContext.Provider value={application}>
       <ConditionalMonacoProvider monaco={monaco}>
         <SettingsProvider>
-          <ThemeProvider {...(themeProps || {})}>
+          <ThemeProvider {...(themeProps ?? ({}))}>
             <ConfigurableActionDispatcherProvider>
               <ShaRoutingProvider
                 getFormUrlFunc={getFormUrlFunc}

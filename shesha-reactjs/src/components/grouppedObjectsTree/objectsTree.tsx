@@ -2,7 +2,7 @@ import { useState, useEffect, ReactNode, useCallback, Key, RefObject } from 'rea
 import * as React from 'react';
 import { Tree } from 'antd';
 import { ShaIcon } from '@/components/shaIcon';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getFirstNonEmptyStringPropertyOrUndefined, getStringPropertyOrUndefined } from '@/utils/object';
 import { isNonEmptyArray } from '@/utils/array';
 
@@ -60,7 +60,7 @@ export const ObjectsTree = <TItem extends object = object>(props: IProps<TItem>)
     const node: DataNodeWithObject<TItem> = {
       key: (getId(item)).toLowerCase(),
       title: getName(item),
-      isLeaf: getIsLeaf
+      isLeaf: isDefined(getIsLeaf)
         ? getIsLeaf(item)
         : !isNonEmptyArray(nested),
       selectable: false,
@@ -77,7 +77,7 @@ export const ObjectsTree = <TItem extends object = object>(props: IProps<TItem>)
   useEffect(() => {
     setNodes([...props.items.map((item) =>
       getTreeData(item, (item) => {
-        if (props.defaultExpandAll)
+        if (props.defaultExpandAll === true)
           setManuallyExpanded((state) => {
             if (state.indexOf(getId(item)) === -1)
               return [...state, getId(item)];
@@ -112,7 +112,7 @@ export const ObjectsTree = <TItem extends object = object>(props: IProps<TItem>)
 
   useEffect(() => {
     // TODO: find another way to scrolling after expand
-    if (scrollId) {
+    if (isNotNullOrWhiteSpace(scrollId)) {
       const timeout = setTimeout(() => {
         refs[scrollId.toLowerCase()]?.current?.scrollIntoView({
           behavior: "auto",
@@ -125,7 +125,7 @@ export const ObjectsTree = <TItem extends object = object>(props: IProps<TItem>)
   }, [scrollId]);
 
   useEffect(() => {
-    if (!scrollId) {
+    if (!isNotNullOrWhiteSpace(scrollId)) {
       setScrollId(props.defaultSelected);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,7 +135,7 @@ export const ObjectsTree = <TItem extends object = object>(props: IProps<TItem>)
     const icon = isDefined(props.getIcon) ? props.getIcon(node.object) : <ShaIcon iconName="BookOutlined" />;
     const markup = (
       <div className="sha-toolbox-component" key={node.key} ref={refs[node.key.toString()]}>
-        {props.onRenterItem
+        {isDefined(props.onRenterItem)
           ? props.onRenterItem(node.object)
           : <>{icon}<span className="sha-component-title"> {getTitle(node.object)}</span></>}
       </div>

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Collapse, Empty } from 'antd';
 import { getLastSection } from '@/utils/string';
 import { ObjectsTree } from './objectsTree';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 import { getStringPropertyOrUndefined } from '@/utils/object';
 
@@ -36,7 +36,7 @@ const GrouppedObjectsTree = <TItem extends object = object>(props: IGrouppedObje
 
   const getVisible = useCallback((items: TItem[] | undefined, searchText: string = ""): TItem[] => {
     const result: TItem[] = [];
-    if (!items)
+    if (!isDefined(items))
       return result;
 
     items.forEach((item) => {
@@ -49,7 +49,7 @@ const GrouppedObjectsTree = <TItem extends object = object>(props: IGrouppedObje
         searchText === '' ||
         (typeof isMatch === 'function' ? isMatch(item, searchText) : false);
 
-      if (matched) {
+      if (matched === true) {
         const filteredItem: TItem = { ...item, [childFieldName]: [...childItems] };
         result.push(filteredItem);
       }
@@ -107,9 +107,9 @@ const GrouppedObjectsTree = <TItem extends object = object>(props: IGrouppedObje
 
   useEffect(() => {
     if (defaultSelected) {
-      const g = groups.find((group) => group.visibleItems.find((item) => getStringPropertyOrUndefined(item, idFieldName)?.toLowerCase() === defaultSelected.toLocaleLowerCase()));
-      if (g) {
-        if (!openedKeys.find((key) => key === g.groupName)) {
+      const g = groups.find((group) => isDefined(group.visibleItems.find((item) => getStringPropertyOrUndefined(item, idFieldName)?.toLowerCase() === defaultSelected.toLocaleLowerCase())));
+      if (isDefined(g)) {
+        if (!isNotNullOrWhiteSpace(openedKeys.find((key) => key === g.groupName))) {
           onCollapseChange([...openedKeys, g.groupName]);
         }
       }
@@ -136,7 +136,7 @@ const GrouppedObjectsTree = <TItem extends object = object>(props: IGrouppedObje
       )}
       {groups.length > 0 && (
         <Collapse
-          {...(props.openedKeys ? { activeKey: props.openedKeys } : {})}
+          {...(isDefined(props.openedKeys) ? { activeKey: props.openedKeys } : {})}
           accordion
           onChange={onCollapseChange}
           items={groups.map((ds) => {

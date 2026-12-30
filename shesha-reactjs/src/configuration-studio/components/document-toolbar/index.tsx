@@ -6,6 +6,7 @@ import { useActiveDoc } from '../../cs/hooks';
 import { usePortal } from '@/hooks/usePortal';
 import { isDefined } from '../../../utils/nullables';
 
+
 export interface IDocumentToolbarProps {
   doc: IDocumentInstance;
 }
@@ -25,7 +26,7 @@ export const DocumentToolbar: FC<IDocumentToolbarProps> = ({ doc }) => {
   return (
     <Portal>
       <CustomErrorBoundary key={doc.itemId}>
-        {Toolbar && <Toolbar doc={doc} key={doc.itemId} />}
+        {isDefined(Toolbar) ? (<Toolbar doc={doc} key={doc.itemId} />) : Toolbar}
       </CustomErrorBoundary>
     </Portal>
   );

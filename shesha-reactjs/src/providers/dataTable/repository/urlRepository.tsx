@@ -106,7 +106,7 @@ const createRepository = (args: ICreateUrlRepositoryArgs): IUrlRepository => {
       quickSearch: payload.quickSearch,
       sorting: isNonEmptyArray(payload.sorting)
         ? payload.sorting
-          .filter((s) => Boolean(s.id))
+          .filter((s) => !isNullOrWhiteSpace(s.id))
           .map((s) => camelcaseDotNotation(s.id) + (s.desc === true ? ' desc' : ''))
           .join(',')
         : undefined,

@@ -11,6 +11,8 @@ import { DynamicModal } from '@/components/dynamicModal';
 import { DynamicModalInstanceContext, DynamicModalRendererContext } from './contexts';
 import { useDynamicModals } from '.';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IDynamicModalRendererProps {
   id: string;
 };
@@ -19,7 +21,7 @@ function useDynamicRendererRegistar(id: string, dep: DependencyList): void {
   const renderer = useContext(DynamicModalRendererContext);
 
   useEffect(() => {
-    if (renderer) {
+    if (isDefined(renderer)) {
       renderer.registerChildren(id);
       return () => {
         renderer.unregisterChildren(id);
@@ -50,7 +52,7 @@ const DynamicModalRenderer: FC<PropsWithChildren<IDynamicModalRendererProps>> = 
     for (const id in instances) {
       if (instances.hasOwnProperty(id)) {
         const instance = instances[id];
-        if (instance) {
+        if (isDefined(instance)) {
           rendered.push(
             <DynamicModalInstanceContext.Provider
               key={instance.id}

@@ -4,7 +4,7 @@ import { CopyOutlined } from '@ant-design/icons';
 import { App } from 'antd';
 import { FC } from 'react';
 import { useStyles } from '../styles/styles';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export const FormName: FC = () => {
   const { formProps } = useFormPersister();
@@ -12,7 +12,7 @@ export const FormName: FC = () => {
 
   const { styles } = useStyles();
 
-  const fullName = formProps && !isNullOrWhiteSpace(formProps.name)
+  const fullName = isDefined(formProps) && !isNullOrWhiteSpace(formProps.name)
     ? getFormFullName(formProps.module ?? null, formProps.name)
     : "";
 

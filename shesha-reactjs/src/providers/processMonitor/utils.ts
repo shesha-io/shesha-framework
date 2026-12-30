@@ -1,6 +1,8 @@
 import moment from "moment";
 import { ILogEvent, LogLevel } from "./interfaces";
 
+import { isDefined } from '@/utils/nullables';
+
 export const mergeSortedEvents = (sortedEvents1: ILogEvent[], sortedEvents2: ILogEvent[]): ILogEvent[] => {
   const result: ILogEvent[] = [];
   let i = 0, j = 0;
@@ -8,12 +10,12 @@ export const mergeSortedEvents = (sortedEvents1: ILogEvent[], sortedEvents2: ILo
   // Merge like in merge sort (O(n))
   while (i < sortedEvents1.length && j < sortedEvents2.length) {
     const event1 = sortedEvents1[i];
-    if (!event1 || !event1.timeStamp) {
+    if (!isDefined(event1) || !isDefined(event1.timeStamp)) {
       i++;
       continue;
     }
     const event2 = sortedEvents2[j];
-    if (!event2 || !event2.timeStamp) {
+    if (!isDefined(event2) || !isDefined(event2.timeStamp)) {
       j++;
       continue;
     }
@@ -72,12 +74,12 @@ export const parseLog4NetLine = (logLine: string, id: string | number): ILogEven
 
   const match = trimmedLine.match(pattern);
 
-  if (!match) {
+  if (!isDefined(match)) {
     // Alternative pattern if log level has trailing spaces from %-5level
     const altPattern = /^(\w+)\s{1,2}(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2},\d{3})\s+(.+)$/;
     const altMatch = trimmedLine.match(altPattern);
 
-    if (!altMatch)
+    if (!isDefined(altMatch))
       return null;
 
     return {

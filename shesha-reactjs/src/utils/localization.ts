@@ -1,5 +1,7 @@
 import { getLocalStorage } from './storage';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const LOCALIZATION = 'LOCALIZATION';
 
 /**
@@ -12,7 +14,7 @@ const setLocalization = (localization: string): void => getLocalStorage()?.setIt
 const getLocalization = (): string | undefined => getLocalStorage()?.getItem(LOCALIZATION) ?? undefined;
 export const getLocalizationOrDefault = (): string => {
   let localization = getLocalization();
-  if (localization)
+  if (isNotNullOrWhiteSpace(localization))
     return localization;
 
   if (typeof navigator !== 'undefined') {

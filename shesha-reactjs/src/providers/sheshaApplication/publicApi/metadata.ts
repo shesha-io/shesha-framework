@@ -12,6 +12,8 @@ import { useDataContextManagerOrUndefined } from '@/providers/dataContextManager
 import { getContextWithProperties as addContextWthProperties } from '@/utils/metadata/hooks/useContextsRegistration';
 
 
+import { isDefined } from '@/utils/nullables';
+
 export interface UseApplicationContextMetadataProps {
   plugins: ApplicationPluginRegistration[];
 }
@@ -37,7 +39,7 @@ export const useApplicationContextMetadata = (props: UseApplicationContextMetada
       .addObject("entities", "Entities", (m) => getEntitiesApiProperties(m, httpClient))
       .addObject("forms", "Forms", (m) => getFormsApiProperties(m))
     ;
-    if (appContext)
+    if (isDefined(appContext))
       addContextWthProperties(apiBuilder, { ...appContext, name: 'state' });
 
     props.plugins.forEach((plugin) => {

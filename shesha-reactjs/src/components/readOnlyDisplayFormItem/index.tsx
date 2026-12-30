@@ -141,7 +141,7 @@ const ReadOnlyDisplayFormItem: FC<IReadOnlyDisplayFormItemProps> = <TValue = unk
         const typedValue = Array.isArray(value) && (!isNonEmptyArray(value) || typeof (value[0]) === "object")
           ? (value as ISelectOption[]).filter(isDefined)
           : undefined;
-        if (typedValue) {
+        if (isDefined(typedValue)) {
           const values = typedValue.map(({ label }) => label);
 
           return dropdownDisplayMode === 'raw'

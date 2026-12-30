@@ -9,6 +9,8 @@ import {
 } from 'antd';
 import { useFormDesigner, useFormDesignerIsModified } from '@/providers/formDesigner';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface ISaveButtonProps extends Pick<ButtonProps, 'size' | 'type'> {
   onSaved?: () => void;
 }
@@ -28,7 +30,7 @@ export const SaveButton: FC<ISaveButtonProps> = (props) => {
       .then(() => {
         message.destroy();
 
-        if (props.onSaved)
+        if (isDefined(props.onSaved))
           props.onSaved();
         else {
           message.success('Form saved successfully');
@@ -45,7 +47,7 @@ export const SaveButton: FC<ISaveButtonProps> = (props) => {
     <Button
       icon={<SaveOutlined />}
       onClick={onSaveClick}
-      {...(props.type ? { type: props.type } : {})}
+      {...(isNotNullOrWhiteSpace(props.type) ? { type: props.type } : {})}
       size={props.size}
       disabled={!isModified}
     />

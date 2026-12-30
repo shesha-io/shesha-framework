@@ -10,6 +10,8 @@ import { useStyles } from '../styles/styles';
 import { FormName } from './formName';
 
 
+import { isDefined } from '@/utils/nullables';
+
 export interface ISaveMenuProps {
   onSaved?: () => void;
 }
@@ -37,7 +39,7 @@ export const SaveMenu: FC<ISaveMenuProps> = ({ onSaved }) => {
       .then(() => {
         message.destroy();
 
-        if (onSaved)
+        if (isDefined(onSaved))
           onSaved();
         else {
           message.success('Form saved successfully');

@@ -3,7 +3,7 @@ import { FormIdentifier, IConfigurableFormComponent, IInputStyles, IStyleValue }
 import { ButtonGroupItemProps } from '@/providers/buttonGroupConfigurator/models';
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 export type LayoutType = 'vertical' | 'horizontal' | 'grid';
 export type ListType = 'text' | 'thumbnail';
@@ -28,7 +28,7 @@ const THUMBNAIL_PRESET_SIZES: Partial<Record<DisplayStyle, number>> = {
 
 /** The preset's tile edge, or undefined for file-name and custom, which take their size elsewhere. */
 export const presetThumbnailSize = (displayStyle: DisplayStyle | undefined): number | undefined =>
-  displayStyle ? THUMBNAIL_PRESET_SIZES[displayStyle] : undefined;
+  isNotNullOrWhiteSpace(displayStyle) ? THUMBNAIL_PRESET_SIZES[displayStyle] : undefined;
 
 /** Everything but file-name renders as a tile, so the renderers keep their two-value switch. */
 export const displayStyleToListType = (displayStyle: DisplayStyle | undefined): ListType =>

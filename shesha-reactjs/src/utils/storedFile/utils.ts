@@ -1,4 +1,4 @@
-import { isNullOrWhiteSpace } from "@/utils/nullables";
+import { isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { FileListReference, FileReference, StoredFileModel } from "./models";
 import { isEntityTypeIdEmpty } from "../../providers/metadataDispatcher/entities/utils";
 import { StoredFileDto } from "./api-models";
@@ -54,7 +54,7 @@ export const storedFileDtoToModel = (dto: StoredFileDto): StoredFileModel => {
 };
 
 export const getFileExtension = (file: File): string => {
-  return file.name.split('.').pop() || '';
+  return undefinedIfEmpty(file.name.split('.').pop()) ?? ('');
 };
 
 export const storedFileModel2UploadFile = (file: StoredFileModel): UploadFile => {
@@ -63,9 +63,9 @@ export const storedFileModel2UploadFile = (file: StoredFileModel): UploadFile =>
     name: file.name,
     size: file.size ?? 0,
     type: file.type ?? '',
-    ...(file.status ? { status: file.status } : {}),
+    ...(isNotNullOrWhiteSpace(file.status) ? { status: file.status } : {}),
     id: file.id ?? undefined,
-    ...(file.url ? { url: file.url } : {}),
+    ...(isNotNullOrWhiteSpace(file.url) ? { url: file.url } : {}),
     error: file.error,
   };
 };

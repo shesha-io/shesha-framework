@@ -16,11 +16,11 @@ export const RequestConfigButton: FC<IRequestConfigButtonProps> = ({
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
 
-  const currentConfig: IRequestConfig = value || {
+  const currentConfig: IRequestConfig = value ?? ({
     params: [],
     headers: [],
     body: { type: 'none', content: '' },
-  };
+  });
 
   const handleOpenModal = (): void => {
     setModalVisible(true);

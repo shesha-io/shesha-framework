@@ -18,6 +18,7 @@ import { extractErrorInfo } from '@/utils/errors';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
 import { useIsInFormDesigner } from '@/providers/formDesigner';
 
+
 export const ConfigurableFormRenderer = <Values extends object = object>({
   children,
   form,
@@ -74,7 +75,7 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
     ...(formLayout.colon !== undefined ? { colon: formLayout.colon } : {}),
   };
 
-  if (!isInDesigner && formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions || [])) {
+  if (!isInDesigner && formSettings.access === 4 && !anyOfPermissionsGranted(formSettings.permissions ?? ([]))) {
     return (
       <Result
         status="403"
@@ -104,17 +105,17 @@ export const ConfigurableFormRenderer = <Values extends object = object>({
       <ShaSpin spinning={showDataSubmitIndicator && dataSubmitState.status === 'loading'} tip="Saving data...">
         <Form
           {...(isDefined(formComponent) ? { component: formComponent } : {})}
-          {...(form ? { form } : {})}
+          {...(isDefined(form) ? { form } : {})}
           labelWrap
           size={props.size}
           onFinish={onFinishInternal}
           onFinishFailed={onFinishFailedInternal}
           onValuesChange={onValuesChangeInternal}
-          {...(initialValues ? { initialValues } : {})}
+          {...(isDefined(initialValues) ? { initialValues } : {})}
           className={classNames(styles.shaForm, { [styles.shaConfiguredForm]: !followsAppTheme }, props.className)}
           {...mergedProps}
-          {...(shaForm.form && !isNullOrWhiteSpace(shaForm.form.id) ? { "data-sha-form-id": shaForm.form.id } : {})}
-          {...(shaForm.form && !isNullOrWhiteSpace(shaForm.form.module) && !isNullOrWhiteSpace(shaForm.form.name) ? { "data-sha-form-name": `${shaForm.form.module}/${shaForm.form.name}` } : {})}
+          {...(isDefined(shaForm.form) && !isNullOrWhiteSpace(shaForm.form.id) ? { "data-sha-form-id": shaForm.form.id } : {})}
+          {...(isDefined(shaForm.form) && !isNullOrWhiteSpace(shaForm.form.module) && !isNullOrWhiteSpace(shaForm.form.name) ? { "data-sha-form-name": `${shaForm.form.module}/${shaForm.form.name}` } : {})}
         >
           <ComponentsContainer containerId={ROOT_COMPONENT_KEY} name="form" />
           {children}

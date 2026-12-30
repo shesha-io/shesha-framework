@@ -5,6 +5,8 @@ import { IDynamicActionsContext, isDynamicActionsContext } from '../contexts';
 import { IResolvedDynamicItem } from './utils';
 import { isNullOrWhiteSpace } from '@/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 interface SingleDynamicItemEvaluatorProps {
   item: IResolvedDynamicItem;
   onEvaluated: (response: ButtonGroupItemProps[]) => void;
@@ -33,7 +35,7 @@ export const SingleDynamicItemEvaluator: FC<SingleDynamicItemEvaluatorProps> = (
   const { providerUid, settings } = item.dynamicItemsConfiguration ?? {};
   const providers = dispatcher.getProviders();
   const provider = !isNullOrWhiteSpace(providerUid) ? providers[providerUid] : undefined;
-  const actionsContext = provider ? provider.contextValue : DEFAULT_DYNAMIC_EVALUATOR;
+  const actionsContext = isDefined(provider) ? provider.contextValue : DEFAULT_DYNAMIC_EVALUATOR;
   const useEvaluator = isDynamicActionsContext(actionsContext) // should always be true
     ? actionsContext.useEvaluator
     : DEFAULT_DYNAMIC_EVALUATOR.useEvaluator;

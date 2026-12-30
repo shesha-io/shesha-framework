@@ -4,13 +4,15 @@ import { useStyles } from '../styles';
 import Icon from '@/components/icon/Icon';
 import { Button } from 'antd';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 export const ButtonWrapper: FCUnwrapped<IButtonSettingsInputProps> = (props) => {
   const { styles } = useStyles();
   const { value, readOnly, size, icon, iconAlt, tooltip, tooltipAlt, onChange } = props;
   return (
     <Button
-      icon={!value ? <Icon icon={icon} hint={tooltip} className={styles.icon} /> : <Icon icon={iconAlt || icon} hint={tooltipAlt || tooltip} className={styles.icon} />}
-      onClick={() => onChange?.(!value)}
+      icon={!Boolean(value) ? <Icon icon={icon} hint={tooltip} className={styles.icon} /> : <Icon icon={iconAlt ?? (icon)} hint={undefinedIfEmpty(tooltipAlt) ?? (tooltip)} className={styles.icon} />}
+      onClick={() => onChange?.(!Boolean(value))}
       disabled={readOnly ?? false}
 
       style={{ maxWidth: "100%" }}

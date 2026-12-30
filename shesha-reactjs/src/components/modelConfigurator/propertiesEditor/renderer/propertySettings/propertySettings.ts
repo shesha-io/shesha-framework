@@ -8,6 +8,8 @@ import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/e
 import { EntityFormats } from '@/interfaces/dataTypes';
 import dataTypesCode from '@/interfaces/dataTypes.ts?raw';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const getSettings = (
   fbf: FormBuilderFactory,
   components: IToolboxComponents,
@@ -180,10 +182,10 @@ export const getSettings = (
                     })
                     .addSettingsInput({ parentId: listFormatId, inputType: 'propertyAutocomplete', propertyName: 'listConfiguration.foreignProperty', label: 'Referencing Property',
                       modelType: { _code: 'return data?.entityType;', _mode: 'code', _value: '' },
-                      propertyModelType: modelConfiguration ? { module: modelConfiguration.module, name: modelConfiguration.name } as IEntityTypeIdentifier : undefined,
+                      propertyModelType: isDefined(modelConfiguration) ? { module: modelConfiguration.module, name: modelConfiguration.name } as IEntityTypeIdentifier : undefined,
                       hidden: { _code: 'return data?.dataFormat !== \'entity\';', _mode: 'code', _value: false },
                       editMode: { _value: 'inherited', _mode: 'code', _code: 'return data.allowEdit;' },
-                      tooltip: modelConfiguration ? `Allow to select only the properties with the type of edited entity ${Boolean(modelConfiguration.name) ? '(' + modelConfiguration.name + ')' : ''}.` : "",
+                      tooltip: isDefined(modelConfiguration) ? `Allow to select only the properties with the type of edited entity ${isNotNullOrWhiteSpace(modelConfiguration.name) ? '(' + modelConfiguration.name + ')' : ''}.` : "",
                       validate: { required: true },
                     })
 

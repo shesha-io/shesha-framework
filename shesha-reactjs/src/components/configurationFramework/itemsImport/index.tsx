@@ -14,6 +14,8 @@ import { AnalyzePackageResponse } from './models';
 import { PackageContent } from '../packageContent';
 import { extractAjaxResponse, IAjaxResponse } from '@/interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 const { Dragger } = Upload;
 
 type DraggerProps = ComponentProps<typeof Dragger>;
@@ -102,7 +104,7 @@ export const ConfigurationItemsImport: FC<IConfigurationItemsImportProps> = (pro
   };
 
   const importExecuter = (): Promise<void> => {
-    if (!uploadFile?.originFileObj)
+    if (!isDefined(uploadFile?.originFileObj))
       return Promise.reject('Please upload a file for import');
     if (checkedIds.length === 0)
       return Promise.reject('Please select items to import');
@@ -140,16 +142,16 @@ export const ConfigurationItemsImport: FC<IConfigurationItemsImportProps> = (pro
           itemRender={fileRender}
           className={styles.shaPackageUploadDrag}
           style={{ display: Boolean(uploadFile) ? "none" : undefined }}
-          fileList={uploadFile ? [uploadFile] : []}
+          fileList={isDefined(uploadFile) ? [uploadFile] : []}
         >
           <p className={`${prefixCls}-upload-drag-icon`}>
             <InboxOutlined />
           </p>
           <p className={`${prefixCls}-upload-text`}>Click or drag <strong>.shaconfig</strong> file to this area to upload</p>
         </Dragger>
-        {packageContent && (
+        {isDefined(packageContent) ? ((
           <PackageContent packageState={packageContent} onChangeSelection={onChangeSelection} />
-        )}
+        )) : packageContent}
       </div>
     </Spin>
   );

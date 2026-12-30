@@ -11,6 +11,8 @@ import { useDataTableStore } from '@/providers/index';
 import { useStyles } from './styles/styles';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 type RowEditMode = 'read' | 'edit';
 
 export interface ISortableRowProps<TData extends ITableRowData = ITableRowData> {
@@ -85,30 +87,30 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
   const handleRowClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement;
 
-    const isInPortal = target.closest('.ant-select-dropdown') ||
-      target.closest('.ant-picker-dropdown') ||
-      target.closest('.ant-dropdown') ||
-      target.closest('.ant-drawer') ||
-      target.closest('.ant-tooltip');
+    const isInPortal = target.closest('.ant-select-dropdown') ??
+      target.closest('.ant-picker-dropdown') ??
+      target.closest('.ant-dropdown') ??
+      target.closest('.ant-drawer') ??
+      (target.closest('.ant-tooltip'));
 
     const isEditableElement = target.tagName === 'INPUT' ||
       target.tagName === 'TEXTAREA' ||
       target.tagName === 'SELECT' ||
       target.tagName === 'BUTTON' ||
-      target.closest('.ant-select') ||
-      target.closest('.ant-picker') ||
-      target.closest('.ant-input-number') ||
-      target.closest('.ant-checkbox') ||
-      target.closest('.ant-radio') ||
-      target.closest('.ant-switch') ||
-      target.closest('.ant-slider') ||
-      target.closest('.ant-rate') ||
-      target.closest('.ant-upload') ||
-      target.closest('.sha-form-cell') ||
-      target.closest('[contenteditable="true"]');
+      (target.closest('.ant-select') ??
+        target.closest('.ant-picker') ??
+        target.closest('.ant-input-number') ??
+        target.closest('.ant-checkbox') ??
+        target.closest('.ant-radio') ??
+        target.closest('.ant-switch') ??
+        target.closest('.ant-slider') ??
+        target.closest('.ant-rate') ??
+        target.closest('.ant-upload') ??
+        target.closest('.sha-form-cell') ??
+        (target.closest('[contenteditable="true"]')));
 
 
-    if (isEditableElement || isInPortal || editMode === 'edit') {
+    if (Boolean(isEditableElement) || isDefined(isInPortal) || editMode === 'edit') {
       return;
     }
 
@@ -116,7 +118,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
     isDoubleClickRef.current = false;
 
     // Clear any existing timeout
-    if (clickTimeoutRef.current) {
+    if (isDefined(clickTimeoutRef.current)) {
       clearTimeout(clickTimeoutRef.current);
       clickTimeoutRef.current = null;
     }
@@ -126,7 +128,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
       // Only execute click logic if it wasn't part of a double-click
       if (!isDoubleClickRef.current) {
         onClick(row);
-        if (onRowClick) {
+        if (isDefined(onRowClick)) {
           onRowClick();
         }
       }
@@ -140,7 +142,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
     isDoubleClickRef.current = true;
 
     // Clear any pending click timeout
-    if (clickTimeoutRef.current) {
+    if (isDefined(clickTimeoutRef.current)) {
       clearTimeout(clickTimeoutRef.current);
       clickTimeoutRef.current = null;
     }
@@ -152,7 +154,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
   // Cleanup timeout on unmount
   React.useEffect(() => {
     return () => {
-      if (clickTimeoutRef.current) {
+      if (isDefined(clickTimeoutRef.current)) {
         clearTimeout(clickTimeoutRef.current);
       }
     };
@@ -161,7 +163,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
   const handleRowMouseEnter = (): void => {
     if (dragState === 'finished')
       setDragState(null);
-    if (onRowHover) {
+    if (isDefined(onRowHover)) {
       onRowHover();
     }
   };
@@ -193,7 +195,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
         className={classNames(
           styles.tr,
           styles.trBody,
-          { [styles.trOdd]: striped && index % 2 === 0 },
+          { [styles.trOdd]: striped === true ? (index % 2 === 0) : striped },
           { [styles.trSelected]: selectedRowIndex === index || row.isSelected },
         )}
         key={rowId}

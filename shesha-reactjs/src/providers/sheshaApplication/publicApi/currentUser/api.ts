@@ -87,7 +87,7 @@ export class CurrentUserApi implements IInternalCurrentUserApi {
     if (!this.isLoggedIn) return Promise.resolve(false);
 
     if (isDefined(this.#grantedPermissions)) {
-      return permissionedEntity
+      return isDefined(permissionedEntity)
         ? this.#grantedPermissions.some(
           (p) =>
             p.permission === permissionName &&
@@ -101,8 +101,8 @@ export class CurrentUserApi implements IInternalCurrentUserApi {
 
     const requestParams = {
       permissionName,
-      permissionedEntityId: permissionedEntity ? permissionedEntity.id : undefined,
-      permissionedEntityClass: permissionedEntity ? permissionedEntity._className : undefined,
+      permissionedEntityId: isDefined(permissionedEntity) ? permissionedEntity.id : undefined,
+      permissionedEntityClass: isDefined(permissionedEntity) ? permissionedEntity._className : undefined,
     };
     const response = await this.#httpClient
       .get<IAjaxResponse<boolean>>(`${URLS.IS_PERMISSION_GRANTED}?${qs.stringify(requestParams, { allowDots: true })}`);

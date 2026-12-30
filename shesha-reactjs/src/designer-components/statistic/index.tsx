@@ -15,6 +15,8 @@ import { getFontStyle } from '../_settings/utils/font/utils';
 import { getSettings } from './settingsForm';
 import { defaultStyles } from './utils';
 
+import { isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 interface IStatisticComponentProps extends Omit<IInputStyles, 'font'>, IConfigurableFormComponent {
   value?: number | string | undefined;
   precision?: number | undefined;
@@ -60,20 +62,20 @@ const StatisticComponent: IToolboxComponent<IStatisticComponentProps> = {
         {(value, _, __, ctx) => {
           return (
             <ShaStatistic
-              value={(value || passedModel.value || passedModel.placeholder) ?? ""}
-              {...(passedModel.precision ? { precision: passedModel.precision } : {})}
+              value={(undefinedIfEmpty(value) ?? undefinedIfEmpty(passedModel.value) ?? (passedModel.placeholder)) ?? ""}
+              {...(isNotEmpty(passedModel.precision) ? { precision: passedModel.precision } : {})}
               title={passedModel.title}
               prefix={(
                 <div>
-                  {passedModel.prefixIcon && <ShaIcon iconName={prefixIcon as IconType} />}
-                  <span style={{ marginLeft: 5 }}>{prefix ? prefix : null}</span>
+                  {isNotEmpty(passedModel.prefixIcon) ? (<ShaIcon iconName={prefixIcon as IconType} />) : passedModel.prefixIcon}
+                  <span style={{ marginLeft: 5 }}>{isNotNullOrWhiteSpace(prefix) ? prefix : null}</span>
                 </div>
               )}
               suffix={(
                 <div>
                   <span style={{ marginRight: 5 }}>
                     {suffix}
-                    {suffixIcon && <ShaIcon iconName={suffixIcon} />}
+                    {isNotEmpty(suffixIcon) ? (<ShaIcon iconName={suffixIcon} />) : suffixIcon}
                   </span>
                 </div>
               )}
@@ -83,7 +85,7 @@ const StatisticComponent: IToolboxComponent<IStatisticComponentProps> = {
                 content: removeUndefinedProps({
                   ...valueFontStyles,
                   ...valueStyles,
-                  ...(!(value || passedModel.value) && { opacity: 0.5, color: '#999' }),
+                  ...(!(isNotEmpty(value) || isNotEmpty(passedModel.value)) && { opacity: 0.5, color: '#999' }),
                 }),
               }}
               onClick={(event) => {

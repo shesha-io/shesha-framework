@@ -95,7 +95,7 @@ export const ConfigurableComponentRenderer = <TSettings extends object>({
 
 
   const onOverlayClick = (): void => {
-    if (onStartEdit) onStartEdit();
+    if (isDefined(onStartEdit)) onStartEdit();
     else setEditorIsVisible(true);
   };
 

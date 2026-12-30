@@ -5,7 +5,7 @@ import { IStoredFileHelper, StoredFileHelper } from "../../utils/storedFile/stor
 import { IEntityTypeIdentifier } from "../sheshaApplication/publicApi/entities/models";
 import { DownloadFileArgs, FileUploadMode, OnFileUploadChanged, UploadFileArgs } from "./models";
 import { FileReference, StoredFileModel } from "../../utils/storedFile/models";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { STORED_FILES_DELAYED_UPDATE } from "../delayedUpdateProvider/models";
 import { extractErrorMessage } from "@/utils/errors";
 import { nanoid } from "@/utils/uuid";
@@ -100,7 +100,7 @@ export class FileUploadInstance implements IFileUpload {
     const { file } = args;
     const newFile = this.makeFileModelFromFile(file);
     try {
-      if (isNullOrWhiteSpace(this.ownerId) && !this.#delayedUpdateClient)
+      if (isNullOrWhiteSpace(this.ownerId) && !isDefined(this.#delayedUpdateClient))
         throw new Error("Delayed update client is mandatory if owner id is not defined");
 
       this.updateFileInfo(() => newFile);
@@ -115,7 +115,7 @@ export class FileUploadInstance implements IFileUpload {
 
       this.updateFileInfo(() => storedFileDtoToModel(responseFile));
 
-      if (responseFile.temporary && this.#delayedUpdateClient)
+      if (responseFile.temporary && isDefined(this.#delayedUpdateClient))
         this.#delayedUpdateClient.addItem(STORED_FILES_DELAYED_UPDATE, responseFile.id, {
           propertyName: this.propertyName,
         });
@@ -133,7 +133,7 @@ export class FileUploadInstance implements IFileUpload {
   uploadFileSync = (payload: UploadFileArgs): Promise<void> => {
     this.updateFileInfo(() => this.makeFileModelFromFile(payload.file));
 
-    if (this.#onChange)
+    if (isDefined(this.#onChange))
       this.#onChange(payload.file);
 
     return Promise.resolve();
@@ -151,7 +151,7 @@ export class FileUploadInstance implements IFileUpload {
   deleteFileSync = (): Promise<void> => {
     this.clearFileInfo();
 
-    if (this.#onChange)
+    if (isDefined(this.#onChange))
       this.#onChange(null);
 
     return Promise.resolve();
@@ -169,7 +169,7 @@ export class FileUploadInstance implements IFileUpload {
 
   deleteFileAsync = async (): Promise<void> => {
     const fileReference = this.getValidFileReference();
-    if (fileReference) {
+    if (isDefined(fileReference)) {
       await this.#fileHelper.deleteFileByReferenceAsync(fileReference);
     } else {
       const fileId = this.fileInfo?.id;
@@ -197,11 +197,11 @@ export class FileUploadInstance implements IFileUpload {
     // This avoids unnecessary fetch after upload (which already returns file info)
     const shouldFetch = this.uploadMode === 'async' &&
       (!isNullOrWhiteSpace(this.fileId) || isDefined(this.getValidFileReference())) &&
-      (!this.fileInfo || this.fileInfo.id !== this.fileId);
+      (!isDefined(this.fileInfo) || this.fileInfo.id !== this.fileId);
 
     if (shouldFetch) {
       void this.fetchFileInfo();
-    } else if (this.uploadMode === 'async' && isNullOrWhiteSpace(this.fileId) && !this.getValidFileReference()) {
+    } else if (this.uploadMode === 'async' && isNullOrWhiteSpace(this.fileId) && !isDefined(this.getValidFileReference())) {
       // Clear stale fileInfo when there's no valid target to prevent showing old data
       this.clearFileInfo();
     }
@@ -216,7 +216,7 @@ export class FileUploadInstance implements IFileUpload {
       }
 
       const filereference = this.getValidFileReference();
-      if (filereference) {
+      if (isDefined(filereference)) {
         const fileDto = await this.#fileHelper.fetchFileInfoByReferenceAsync(filereference);
         this.updateFileInfo(() => storedFileDtoToModel(fileDto));
         return;

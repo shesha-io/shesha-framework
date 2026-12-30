@@ -3,6 +3,8 @@ import { Empty } from 'antd';
 import { useFormDesigner, useFormDesignerReadOnly, useFormDesignerSelectedComponentId } from '@/providers/formDesigner';
 import { useStyles } from './styles';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const ComponentPropertiesPanelInner: FC = () => {
   const { styles } = useStyles();
   const formDesigner = useFormDesigner();
@@ -15,7 +17,7 @@ const ComponentPropertiesPanelInner: FC = () => {
 
   return (
     <>
-      {!selectedComponentId && (
+      {!isNotNullOrWhiteSpace(selectedComponentId) && (
         <div className={styles.emptyState}>
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}

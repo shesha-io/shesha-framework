@@ -5,7 +5,7 @@ import { IPropertyMetadata } from '@/interfaces/metadata';
 import { formatDateStringAndPrefix } from '@/utils/formatting';
 import { numberToFormattedString } from '@/utils/string';
 import { IAnyObject } from '@/interfaces';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
 
 const getFormatContent = (content: string, dataType: string | undefined, dataFormat: string | undefined): string => {
   switch (dataType) {
@@ -16,7 +16,7 @@ const getFormatContent = (content: string, dataType: string | undefined, dataFor
       return formatDateStringAndPrefix(content, dataFormat);
 
     case 'number':
-      return numberToFormattedString(content, dataFormat || 'round');
+      return numberToFormattedString(content, undefinedIfEmpty(dataFormat) ?? ('round'));
 
     default:
       return content;

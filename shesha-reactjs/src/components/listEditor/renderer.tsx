@@ -34,14 +34,14 @@ const makeListContext = <TItem extends ListItem>({ value, onChange, initNewItem,
       const newValue = [...value];
 
       const deletedItem = newValue.splice(index, 1);
-      if (setSelectedItem && selectedItem && selectedItem === deletedItem[0]) {
+      if (isDefined(setSelectedItem) && isDefined(selectedItem) && selectedItem === deletedItem[0]) {
         setSelectedItem(undefined);
       }
 
       onChange(newValue);
     },
     addItem: function (factory?: ListItemFactory<TItem>): void {
-      const factoryToUse = factory || initNewItem;
+      const factoryToUse = factory ?? (initNewItem);
       const newItem = factoryToUse(value);
       const newValue = [...value];
       newValue.push(newItem);
@@ -115,7 +115,7 @@ export const ListEditorRenderer = <TItem extends ListItem>(props: IListEditorRen
     }
   };
 
-  const headerRenderer = header
+  const headerRenderer = isDefined(header)
     ? header
     : () => ((!isDefined(maxItemsCount) || sortableItems.length < maxItemsCount) && <Button icon={<PlusCircleOutlined />} shape="round" onClick={onAddClick} size="small" disabled={readOnly ?? false}>Add</Button>);
 
@@ -167,7 +167,7 @@ export const ListEditorRenderer = <TItem extends ListItem>(props: IListEditorRen
                 }}
                 readOnly={readOnly ?? false}
                 isLast={index === value.length - 1}
-                {...(selectedItem && !isNullOrWhiteSpace(selectedItem.id) && item.id === selectedItem.id ? { className: styles.listItemSelected } : {})}
+                {...(isDefined(selectedItem) && !isNullOrWhiteSpace(selectedItem.id) && item.id === selectedItem.id ? { className: styles.listItemSelected } : {})}
               >
                 {children({
                   item,

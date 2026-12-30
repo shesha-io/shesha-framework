@@ -188,7 +188,7 @@ class SheshaApplicationInstance implements ISheshaApplicationInstance {
       // do initialization actions...
       // wait all dependencies
       for (const uid in this.#initializationActions) {
-        if (!this.#initializationActions[uid]) continue;
+        if (!isDefined(this.#initializationActions[uid])) continue;
         const action = this.#initializationActions[uid];
         await action(this);
       }
@@ -241,7 +241,7 @@ class SheshaApplicationInstance implements ISheshaApplicationInstance {
     const registrations = { ...this.#formDesignerComponentRegistrations, [owner]: components };
     const componentGroups: IToolboxComponentGroup[] = [];
     for (const key in registrations) {
-      if (registrations.hasOwnProperty(key) && registrations[key]) componentGroups.push(...registrations[key]);
+      if (registrations.hasOwnProperty(key) && isDefined(registrations[key])) componentGroups.push(...registrations[key]);
     }
     this.#formDesignerComponentRegistrations = registrations;
     this.#formDesignerComponentGroups = componentGroups;
@@ -252,7 +252,7 @@ class SheshaApplicationInstance implements ISheshaApplicationInstance {
     const registrations = { ...this.#settingsComponentRegistrations, [owner]: components };
     const componentGroups: ISettingsComponentGroup[] = [];
     for (const key in registrations) {
-      if (registrations.hasOwnProperty(key) && registrations[key]) {
+      if (registrations.hasOwnProperty(key) && isDefined(registrations[key])) {
         componentGroups.push(...registrations[key]);
       }
     }

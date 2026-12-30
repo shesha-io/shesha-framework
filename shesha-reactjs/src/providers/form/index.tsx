@@ -29,6 +29,8 @@ import { ConfigurableFormSectionsProvider } from './sections';
 import { throwError } from '@/utils/errors';
 import { isComponentFiltered } from './utils';
 
+import { isDefined } from '@/utils/nullables';
+
 type ShaFormCompoundedComponent = {
   useMarkup: typeof useFormMarkup;
   useComponentModel: typeof useComponentModel;
@@ -95,7 +97,7 @@ const FormProvider = <TValues extends object = object>({
   };
 
   useEffect(() => {
-    if (formRef)
+    if (isDefined(formRef))
       formRef.current = configurableFormActions;
   });
 
@@ -147,7 +149,7 @@ const useIsDrawingForm = (): boolean => {
   const designer = useFormDesignerOrUndefined();
 
   const isDrawing = useMemo(() => {
-    return formMode === 'designer' && Boolean(designer);
+    return formMode === 'designer' && isDefined(designer);
   }, [formMode, designer]);
   return isDrawing;
 };

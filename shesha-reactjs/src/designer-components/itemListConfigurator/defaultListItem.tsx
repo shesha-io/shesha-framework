@@ -6,6 +6,8 @@ import { QuestionCircleOutlined } from '@ant-design/icons';
 import { useStyles } from '@/components/listEditor/styles/styles';
 import { useActualContextData } from '@/hooks';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 export interface IListItemProps {
   item: DefaultItemRenderingProps;
 }
@@ -18,15 +20,15 @@ export const DefaultListItem: FC<IListItemProps> = ({ item }) => {
   const { styles } = useStyles();
   return (
     <>
-      {actualItem.icon && <ShaIcon iconName={actualItem.icon as IconType} />}
+      {isNotEmpty(actualItem.icon) ? (<ShaIcon iconName={actualItem.icon as IconType} />) : actualItem.icon}
 
       <span className={styles.listItemName}>{actualItem.label}</span>
 
-      {actualItem.description && (
+      {isNotEmpty(actualItem.description) ? ((
         <Tooltip title={actualItem.description}>
           <QuestionCircleOutlined className={styles.helpIcon} />
         </Tooltip>
-      )}
+      )) : actualItem.description}
     </>
   );
 };

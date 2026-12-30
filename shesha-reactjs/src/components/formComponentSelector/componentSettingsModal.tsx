@@ -5,6 +5,8 @@ import { useMedia } from 'react-use';
 import { IConfigurableFormComponent } from '@/providers/form/models';
 import { ComponentPropertiesEditor } from '@/components/formDesigner/componentPropertiesPanel/componentPropertiesEditor';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IProps<T extends IConfigurableFormComponent> {
   model: T;
   isVisible: boolean;
@@ -30,13 +32,13 @@ function ComponentSettingsModal<T extends IConfigurableFormComponent = IConfigur
   const saving = false;
 
   const onCancelClick = (): void => {
-    if (formRef.current)
+    if (isDefined(formRef.current))
       formRef.current.reset();
     onCancel();
   };
 
   const onOkClick = (): void => {
-    if (formRef.current)
+    if (isDefined(formRef.current))
       formRef.current.submit();
   };
 

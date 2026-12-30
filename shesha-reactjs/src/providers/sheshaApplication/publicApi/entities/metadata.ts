@@ -9,7 +9,7 @@ import { TypesImporter } from "@/utils/metadata/typesImporter";
 import { getEntityIdJsType } from "@/utils/metadata";
 import camelcase from "camelcase";
 import { EOL } from "@/utils/metadata/models";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 type EntityItemType = 'module' | 'entityType';
 
@@ -29,7 +29,7 @@ const entitiesConfigurationToProperties = (entityConfigs: EntityConfigurationDto
   const result: IEntityPropertyMetadata[] = [];
   entityConfigs.forEach((entityConfig) => {
     let moduleProp = result.find((m) => m.path === entityConfig.module.accessor);
-    if (!moduleProp) {
+    if (!isDefined(moduleProp)) {
       moduleProp = {
         path: entityConfig.module.accessor,
         label: entityConfig.module.name,
@@ -188,7 +188,7 @@ const entitiesConfigurationToTypeDefinition = async (configurations: EntityConfi
 
           const typeDef = await typesBuilder.getEntityType({ name: prop.entityType, module: prop.entityModule });
 
-          if (typeDef) {
+          if (isDefined(typeDef)) {
             typesImporter.import(typeDef);
 
             if (!isDefined(typeDef.metadata)) {

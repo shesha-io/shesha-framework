@@ -5,6 +5,7 @@ import { IStoredToken } from '@/interfaces/accessToken';
 import { DEFAULT_ACCESS_TOKEN_NAME } from '@/providers/sheshaApplication/contexts';
 import { isDefined, isNullOrWhiteSpace } from './nullables';
 
+
 export const saveUserToken = ({ accessToken, expireInSeconds, expireOn }: IAccessToken, tokenName: string = DEFAULT_ACCESS_TOKEN_NAME): IAccessToken => {
   const nonce = crypto.randomUUID();
 
@@ -88,7 +89,7 @@ export const getAccessToken = (tokenName: string): IAccessToken | null => {
   if (!isNullOrWhiteSpace(token)) {
     const deserializedToken = parseToken(token);
 
-    if (!deserializedToken || hasTokenExpired(deserializedToken.expireOn ?? '')) {
+    if (!isDefined(deserializedToken) || hasTokenExpired(deserializedToken.expireOn ?? '')) {
       removeAccessToken(tokenName);
 
       return null;

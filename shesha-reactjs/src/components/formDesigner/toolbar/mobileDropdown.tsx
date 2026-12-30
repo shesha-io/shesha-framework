@@ -4,6 +4,8 @@ import { useCanvas } from '@/providers';
 import CustomDropdown from '@/designer-components/_settings/utils/CustomDropdown';
 import { CANVAS_PRESET_SENTINEL, defaultDesignerWidth, getDeviceTypeByWidth, screenSizeOptions } from '@/providers/canvas/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 export const DeviceOptions: FC = () => {
   const { setCanvasWidth, designerWidth } = useCanvas();
 
@@ -32,7 +34,7 @@ export const DeviceOptions: FC = () => {
         const Icon = option?.icon;
         return (
           <Tooltip title={value}>
-            {Icon ? <Icon /> : null} {label ?? value}
+            {isDefined(Icon) ? <Icon /> : null} {Boolean(label) ? label : value}
           </Tooltip>
         );
       }}

@@ -1,5 +1,5 @@
 import { Path } from "@/utils/dotnotation";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues, getStringPropertyOrUndefined, getValueByPropertyName, setValueByPropertyName } from "@/utils/object";
 import { isEqual } from "lodash";
 import { ReactElement } from "react";
@@ -51,7 +51,7 @@ const getDataForPropertyUpdateSubscription = <T extends object = object>(dfi: ID
 
 const defaultModelSubscriptionFuncs = new Map<DefaultModelSubscriptionType, (subscr: DefaultModelSubscription, dfi: IDefaultModelInstance) => Record<string, unknown> | undefined>([
   ['property-modified', (subscr, dfi) => {
-    const propertyName = subscr.data
+    const propertyName = isDefined(subscr.data)
       ? getStringPropertyOrUndefined(subscr.data, 'propertyName') ?? ""
       : "";
     const data = getDataForPropertyUpdateSubscription(dfi, propertyName);
@@ -111,10 +111,10 @@ export class DefaultModelInstance<T extends object = object> implements IDefault
 
   private unsubscribe(type: DefaultModelSubscriptionType, callback: (dfi: DefaultModelInstance<T>) => void): void {
     const current = this.subscriptions.get(type);
-    if (!current)
+    if (!isDefined(current))
       return;
     const subscription = Array.from(current).find((e) => e.callback === callback);
-    if (subscription) {
+    if (isDefined(subscription)) {
       current.delete(subscription);
     }
     this.subscriptions.set(type, current);
@@ -124,7 +124,7 @@ export class DefaultModelInstance<T extends object = object> implements IDefault
     const func = defaultModelSubscriptionFuncs.get(type);
     const subscriptions = this.subscriptions.get(type);
     // TODO: Alex, please check types and review defaultModelSubscriptionFuncs
-    if (func && subscriptions)
+    if (isDefined(func) && isDefined(subscriptions))
       subscriptions.forEach((subscription) => subscription.data = func(subscription as unknown as DefaultModelSubscription, this as unknown as IDefaultModelInstance));
   }
 

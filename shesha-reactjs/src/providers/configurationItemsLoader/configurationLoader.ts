@@ -3,7 +3,7 @@ import { FormIdFullNameDtoAjaxResponse } from "@/apis/entityConfig";
 import { ConfigurableItemFullName, ConfigurableItemIdentifier, ConfigurableItemUid, FormFullName, IFormDto, isConfigurableItemFullName, isConfigurableItemRawId, IToolboxComponents } from "@/interfaces";
 import { extractAjaxResponse, IAjaxResponse, isAjaxSuccessResponse } from "@/interfaces/ajaxResponse";
 import { HttpClientApi, HttpResponse } from "@/publicJsApis/apis/httpClient";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { PromisedValue, StatefulPromise } from "@/utils/promises";
 import { buildUrl } from "@/utils/url";
 import axios from "axios";
@@ -225,7 +225,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
     if (isConfigurableItemRawId(id)) {
       const key = this.getCacheKeyByUid(type, id);
       const rawIdLookup = await cache.getItem<ConfigurationRawIdLookup>(key) ?? undefined;
-      return rawIdLookup && rawIdLookup.module && rawIdLookup.name
+      return isDefined(rawIdLookup) && rawIdLookup.module && rawIdLookup.name
         ? await this.getConfigLookupAsync(type, { module: rawIdLookup.module, name: rawIdLookup.name })
         : undefined;
     }
@@ -236,7 +236,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
     const key = this.getCacheKeyByUid(type, id);
     const cache = this.getLookupCache(type);
     const rawIdLookup = await cache.getItem<ConfigurationRawIdLookup>(key);
-    return rawIdLookup && !isNullOrWhiteSpace(rawIdLookup.module) && !isNullOrWhiteSpace(rawIdLookup.name)
+    return isDefined(rawIdLookup) && !isNullOrWhiteSpace(rawIdLookup.module) && !isNullOrWhiteSpace(rawIdLookup.name)
       ? { name: rawIdLookup.name, module: rawIdLookup.module }
       : undefined;
   };
@@ -288,9 +288,9 @@ export class ConfigurationLoader implements IConfigurationLoader {
         }
       } else {
       // if lookup exists remove record for current top module
-        if (lookup) {
+        if (isDefined(lookup)) {
           const updatedLookup = this.removeLookupModule(lookup, topLevelModule);
-          if (updatedLookup)
+          if (isDefined(updatedLookup))
             await cache.setItem<ConfigurationLookup>(key, updatedLookup);
           else
             await cache.removeItem(key);
@@ -307,7 +307,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
 
   getConfigLookupModuleAsync = async (type: string, id: ConfigurableItemFullName, topLevelModule?: string): Promise<string | undefined> => {
     const lookup = await this.getConfigLookupAsync(type, id);
-    if (!lookup) return undefined;
+    if (!isDefined(lookup)) return undefined;
     return !isNullOrWhiteSpace(topLevelModule)
       ? lookup[topLevelModule]
       : lookup._default;
@@ -366,7 +366,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
 
     if (isConfigurableItemRawId(id)) {
       const lookup = await this.getConfigRawIdLookupAsync(type, id);
-      if (!lookup)
+      if (!isDefined(lookup))
         return undefined;
       return await this.getCachedConfigAsync<TConfigDto>({ ...args, id: lookup });
     }
@@ -426,7 +426,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
       if (axios.isAxiosError(e)) {
         switch (e.status) {
           case 304:
-            if (cachedConfiguration) {
+            if (isDefined(cachedConfiguration)) {
               // TODO: call post-processor
               return cachedConfiguration;
             } else
@@ -456,7 +456,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
 
   getExistingRequests = (type: string): IConfigurationRequests => {
     const result = this.#requests.get(type);
-    if (result)
+    if (isDefined(result))
       return result;
     const requests = {};
     this.#requests.set(type, requests);
@@ -495,7 +495,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
 
     if (!skipCache) {
       const existingRequest = this.getExistingConfigRequest(args);
-      if (existingRequest)
+      if (isDefined(existingRequest))
         return existingRequest as PromisedValue<TConfigDto>;
     }
 

@@ -5,6 +5,8 @@ import { DataContextManagerInstance } from "./instance";
 import { useDataContextManager, useDataContextManagerOrUndefined, useDataManagerRegister } from "./hooks";
 import { useEffectOnce } from "@/hooks/useEffectOnce";
 
+;
+
 export const DataContextTopLevels = {
   /** Only aplication root contexts */
   Root: 'root',

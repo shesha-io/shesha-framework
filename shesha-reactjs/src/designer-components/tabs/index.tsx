@@ -17,7 +17,7 @@ import { defaultCardStyles, defaultStyles, tabPosition2TabPlacement } from './ut
 import { useStyles } from './styles';
 import { migratePrevStyles } from '../_common-migrations/migrateStyles';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getFullSizeWrapperDesignerStyle } from '@/components/formDesigner/utils/stylingUtils';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
 import { useComponentApiProvider } from '@/providers/componentApi/provider';
@@ -117,8 +117,8 @@ const TabsComponent: TabsComponentDefinition = {
           components,
         } = item;
 
-        const granted = anyOfPermissionsGranted(visiblePermissions || []);
-        const disableGranted = anyOfPermissionsGranted(editModePermissions || []);
+        const granted = anyOfPermissionsGranted(visiblePermissions ?? ([]));
+        const disableGranted = anyOfPermissionsGranted(editModePermissions ?? ([]));
         if ((!granted || visible !== true) && formMode !== 'designer') return;
 
         const tab: TabItem = {
@@ -152,7 +152,7 @@ const TabsComponent: TabsComponentDefinition = {
         onChange={setActiveKey}
         size={size}
         type={tabType}
-        {...(tabPlacement ? { tabPlacement } : {})}
+        {...(isNotNullOrWhiteSpace(tabPlacement) ? { tabPlacement } : {})}
         items={items}
         className={styles.shaTabContent}
         {...(isDefined(activeKey) ? { activeKey } : {})}

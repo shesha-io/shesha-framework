@@ -7,7 +7,7 @@ import type { ColorPickerProps } from 'antd';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { IConfigurableTheme } from '@/providers/theme/contexts';
 import { useTheme } from '@/providers/theme';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 type Preset = Required<ColorPickerProps>['presets'][number];
 type ColorFormat = ColorPickerProps['format'];
@@ -28,7 +28,7 @@ export interface IColorPickerProps {
 }
 
 const formatColor = (color: AggregationColor | undefined, format: ColorFormat): string | null => {
-  if (!color)
+  if (!isDefined(color))
     return null;
 
   switch (format) {
@@ -86,7 +86,7 @@ export const ColorPicker: FC<IColorPickerProps> = ({
 
   const panelRender = (panel: React.ReactNode): ReactNode => (
     <div onClick={onPanelClick}>
-      {title && (
+      {isNotEmpty(title) ? ((
         <div
           style={{
             fontSize: 12,
@@ -97,7 +97,7 @@ export const ColorPicker: FC<IColorPickerProps> = ({
         >
           {title}
         </div>
-      )}
+      )) : title}
       {panel}
     </div>
   );
@@ -144,7 +144,7 @@ export const ColorPicker: FC<IColorPickerProps> = ({
       <div style={scaleContainerStyle}>
         <AntdColorPicker
           trigger="click"
-          {...(format ? { format } : {})}
+          {...(isNotNullOrWhiteSpace(format) ? { format } : {})}
           onFormatChange={setFormat}
           disabledAlpha={disabledAlpha}
           showText={isDefined(value) && showText}
@@ -155,9 +155,9 @@ export const ColorPicker: FC<IColorPickerProps> = ({
           style={containerStyle}
           value={(readThemeColor(theme)[value as string] ?? value) ?? ""}
           onChange={handleChange}
-          {...(presets ? { presets } : {})}
+          {...(isDefined(presets) ? { presets } : {})}
           panelRender={panelRender}
-          {...(className ? { className } : {})}
+          {...(isNotNullOrWhiteSpace(className) ? { className } : {})}
         />
       </div>
     </div>

@@ -300,7 +300,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   };
 
   const nodeContextMenuItems = useMemo<MenuItems>(() => {
-    if (!contextNode)
+    if (!isDefined(contextNode))
       return [];
 
     return buildNodeContextMenu({
@@ -357,7 +357,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     if (nextFocusIdx < 0 || nextFocusIdx >= flatVisibleNodes.length) return;
 
     const nextFocusNode = flatVisibleNodes[nextFocusIdx];
-    if (!nextFocusNode) return;
+    if (!isDefined(nextFocusNode)) return;
     setShiftFocusKey(nextFocusNode.key);
 
     const [lo, hi] = anchorIdx <= nextFocusIdx ? [anchorIdx, nextFocusIdx] : [nextFocusIdx, anchorIdx];
@@ -412,7 +412,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
   const [treeHeight, setTreeHeight] = useState(0);
   useLayoutEffect(() => {
     const container = treeContainerRef.current;
-    if (!showTree || !container)
+    if (!showTree || !isDefined(container))
       return undefined;
     const updateHeight = (): void => setTreeHeight(Math.floor(container.clientHeight));
     updateHeight();
@@ -433,7 +433,7 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
     const handleDragOver = (event: DragEvent): void => {
       const container = treeContainerRef.current;
       const holder = container?.querySelector<HTMLElement>(`.${prefixCls}-tree-list-holder`);
-      if (!container || !holder)
+      if (!isDefined(container) || !isDefined(holder))
         return;
       const rect = container.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right)
@@ -508,14 +508,14 @@ export const ConfigurationTree: FC<IConfigurationTreeProps> = ({ debugDnd = fals
             </Dropdown>
             {debugDnd && (
               <div>
-                {dndState && (
+                {isDefined(dndState) ? ((
                   <DndPreview
                     dragNode={dndState.dragNode}
                     dropNode={dndState.dropNode}
                     dropPosition={dndState.dropPosition}
                     allowed={dndState.allowed}
                   />
-                )}
+                )) : dndState}
               </div>
             )}
           </div>

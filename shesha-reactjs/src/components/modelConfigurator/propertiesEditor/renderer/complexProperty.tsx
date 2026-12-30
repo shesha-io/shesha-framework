@@ -11,6 +11,8 @@ import { ItemChangeDetails } from '@/components/listEditor';
 import PropertyWrapper from './propertyWrapper';
 import { ContainerRenderer } from './itemsContainer';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IProps {
   index: number[];
   data: IModelItem;
@@ -32,24 +34,24 @@ const ComplexProperty: FC<IProps> = (props) => {
     });
   };
 
-  const label = props.data.isItemsType
+  const label = props.data.isItemsType === true
     ? <>Array items type</>
-    : <>{props.data.name} {props.data.label && <>({props.data.label})</>}</>;
+    : <>{props.data.name} {isNotEmpty(props.data.label) ? (<>({props.data.label})</>) : props.data.label}</>;
 
   // skip array items type property
-  const properties = props.data.properties?.filter((p) => !p.isItemsType) || [];
+  const properties = props.data.properties?.filter((p) => !(p.isItemsType === true)) ?? ([]);
 
   return (
     <PropertyWrapper {...props.data} index={props.index}>
-      {icon && <ShaIcon iconName={icon} />}
+      {isNotEmpty(icon) ? (<ShaIcon iconName={icon} />) : icon}
       <span className={styles.shaToolbarItemName}>{label}</span>
-      {props.data.description && (
+      {isNotEmpty(props.data.description) ? ((
         <Tooltip title={props.data.description}>
           <QuestionCircleOutlined className={styles.shaHelpIcon} />
         </Tooltip>
-      )}
+      )) : props.data.description}
       {
-        props.data.source === MetadataSourceType.UserDefined && !props.data.inheritedFromId &&
+        props.data.source === MetadataSourceType.UserDefined && !isNotNullOrWhiteSpace(props.data.inheritedFromId) &&
         <Button icon={<PlusOutlined color="red" />} onClick={onAddChildClick} size="small">Add child</Button>
       }
 
@@ -59,7 +61,7 @@ const ComplexProperty: FC<IProps> = (props) => {
           items: properties,
           parent: props.data,
           onChange: (newItems, changeDetails) => {
-            if (props.onChange)
+            if (isDefined(props.onChange))
               props.onChange({ ...props.data, properties: [...newItems] }, changeDetails);
           },
         })}

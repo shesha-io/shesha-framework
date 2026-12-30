@@ -21,6 +21,8 @@ import { getSettings } from './settingsForm';
 import { useStyles } from './styles';
 import { defaultStyles, getPhoneValidationError, normalizeCountryCode, parseCountryCodes, splitPhoneNumber } from './utils';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 type PhoneNumberValue = string | IPhoneNumberValue | null | undefined;
 
 const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
@@ -59,10 +61,10 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
   const { styles: styleClasses } = useStyles(props);
 
   useEffect(() => {
-    const prevHadValue = prevValueRef.current && prevValueRef.current !== '';
-    const nowHasValue = value && value !== '';
+    const prevHadValue = isDefined(prevValueRef.current) ? (prevValueRef.current !== '') : prevValueRef.current;
+    const nowHasValue = isDefined(value) ? (value !== '') : value;
 
-    if (prevHadValue && !nowHasValue) {
+    if (Boolean(prevHadValue) && !Boolean(nowHasValue)) {
       setClearKey((prev) => prev + 1);
     }
 
@@ -70,7 +72,7 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
   }, [value]);
 
   const activeCountry = useMemo(
-    () => (normalizeCountryCode(country) || normalizeCountryCode(defaultCountry) || 'ZA').toLowerCase(),
+    () => (undefinedIfEmpty(normalizeCountryCode(country)) ?? undefinedIfEmpty(normalizeCountryCode(defaultCountry)) ?? ('ZA')).toLowerCase(),
     [country, defaultCountry],
   );
 
@@ -84,22 +86,22 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
       phoneNumberString = value.number;
     }
 
-    if (!phoneNumberString || !phoneNumberString.trim()) return undefined;
+    if (!isNotNullOrWhiteSpace(phoneNumberString) || !phoneNumberString.trim()) return undefined;
 
     let parsed = parsePhoneNumberFromString(phoneNumberString);
-    if (!parsed && defaultCountry) {
+    if (!isDefined(parsed) && isNotNullOrWhiteSpace(defaultCountry)) {
       parsed = parsePhoneNumberFromString(phoneNumberString, normalizeCountryCode(defaultCountry));
     }
 
-    if (!parsed) return phoneNumberString;
+    if (!isDefined(parsed)) return phoneNumberString;
 
     const nationalNumber = parsed.nationalNumber.toString() || '';
-    const isoCode = parsed.country?.toLowerCase() || defaultCountry?.toLowerCase();
+    const isoCode = undefinedIfEmpty(parsed.country?.toLowerCase()) ?? (defaultCountry?.toLowerCase());
     const { areaCode, phoneNumber: phoneNum } = splitPhoneNumber(nationalNumber, parsed.country);
 
     const result: IAntdPhoneNumber = { areaCode, phoneNumber: phoneNum };
     if (parsed.countryCallingCode) result.countryCode = Number(parsed.countryCallingCode);
-    if (isoCode) result.isoCode = isoCode;
+    if (isNotNullOrWhiteSpace(isoCode)) result.isoCode = isoCode;
     return result;
   }, [value, defaultCountry]);
 
@@ -126,8 +128,8 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
 
   const onChangeInternal = (phoneNumber: IAntdPhoneNumber): void => {
     const { areaCode, phoneNumber: phoneNum, countryCode, isoCode } = phoneNumber;
-    const dialCodePrefix = countryCode ? `+${countryCode}` : '';
-    const rawValue = `${dialCodePrefix}${areaCode || ''}${phoneNum || ''}`.trim();
+    const dialCodePrefix = isNotEmpty(countryCode) ? `+${countryCode}` : '';
+    const rawValue = `${dialCodePrefix}${undefinedIfEmpty(areaCode) ?? ('')}${undefinedIfEmpty(phoneNum) ?? ('')}`.trim();
 
     const trimmed = rawValue.trim();
 
@@ -140,17 +142,17 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
 
       let parsed = parsePhoneNumberFromString(trimmed, normalizedCountryCode);
 
-      if ((!parsed || !parsed.isValid()) && defaultCountry) {
+      if ((!isDefined(parsed) || !parsed.isValid()) && isNotNullOrWhiteSpace(defaultCountry)) {
         parsed = parsePhoneNumberFromString(trimmed, normalizeCountryCode(defaultCountry));
       }
 
-      if (!parsed || !parsed.isValid()) {
+      if (!isDefined(parsed) || !parsed.isValid()) {
         parsed = parsePhoneNumberFromString(trimmed);
       }
 
       let isValidNumber = parsed?.isValid() ?? false;
 
-      if (parsed && typeof parsed.isPossible === 'function' && !parsed.isPossible()) {
+      if (isDefined(parsed) && typeof parsed.isPossible === 'function' && !parsed.isPossible()) {
         isValidNumber = false;
       }
 
@@ -169,7 +171,7 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
         } else if (valueFormat === 'national') {
           nextValue = nationalNumber;
         } else {
-          nextValue = stripCountryCode ? nationalNumber : internationalNumber;
+          nextValue = stripCountryCode === true ? nationalNumber : internationalNumber;
         }
       }
     }
@@ -177,7 +179,7 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
     onChange?.(nextValue);
 
     const expression = model.onChangeCustom;
-    if (expression) {
+    if (isNotNullOrWhiteSpace(expression)) {
       const contextWithValue = { ...allData, value: nextValue, phoneValue: phoneNumber };
       try {
         executeScriptSync(expression, contextWithValue);
@@ -189,7 +191,7 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
 
   const onBlurInternal = (event: React.FocusEvent<HTMLInputElement>): void => {
     const expression = model.onBlurCustom;
-    if (expression) {
+    if (isNotNullOrWhiteSpace(expression)) {
       try {
         executeScriptSync(expression, { ...allData, event });
       } catch (e) {
@@ -200,7 +202,7 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
 
   const onFocusInternal = (event: React.FocusEvent<HTMLInputElement>): void => {
     const expression = model.onFocusCustom;
-    if (expression) {
+    if (isNotNullOrWhiteSpace(expression)) {
       try {
         executeScriptSync(expression, { ...allData, event });
       } catch (e) {
@@ -211,7 +213,7 @@ const PhoneNumberControl: FC<IPhoneNumberComponentProps & {
 
   const displayValue = typeof value === 'string' ? value : value?.number;
 
-  if (readOnly) {
+  if (readOnly === true) {
     return (
       <ReadOnlyDisplayFormItem
         value={displayValue}
@@ -260,7 +262,7 @@ const PhoneNumberComponent: PhoneNumberComponentDefinition = {
   name: 'Phone Number',
   icon: <PhoneOutlined />,
   Factory: ({ model }) => {
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     return (
       <ConfigurableFormItem<PhoneNumberValue> model={model} initialValue={model.initialValue}>
@@ -274,17 +276,17 @@ const PhoneNumberComponent: PhoneNumberComponentDefinition = {
     {
       validator: (_rule, value: PhoneNumberValue) => {
         const error = getPhoneValidationError(value, model.country ?? model.defaultCountry);
-        return error ? Promise.reject(new Error(error)) : Promise.resolve();
+        return isNotNullOrWhiteSpace(error) ? Promise.reject(new Error(error)) : Promise.resolve();
       },
     },
   ],
   initModel: (model) => ({
     ...model,
-    valueFormat: model.valueFormat || 'string',
+    valueFormat: undefinedIfEmpty(model.valueFormat) ?? ('string'),
     stripCountryCode: model.stripCountryCode ?? false,
-    defaultCountry: model.defaultCountry || 'za',
+    defaultCountry: undefinedIfEmpty(model.defaultCountry) ?? ('za'),
     enableArrow: model.enableArrow ?? true,
-    labelAlign: model.labelAlign || 'left',
+    labelAlign: undefinedIfEmpty(model.labelAlign) ?? ('left'),
   }),
   getDefaultStyles: () => defaultStyles(),
   migrator: (m) => m

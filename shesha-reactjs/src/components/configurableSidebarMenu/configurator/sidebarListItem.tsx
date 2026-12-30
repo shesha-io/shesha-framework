@@ -6,6 +6,8 @@ import { ISidebarMenuItem } from '@/interfaces/sidebar';
 import { useStyles } from '@/components/listEditor/styles/styles';
 import { useActualContextData } from '@/hooks';
 
+;
+
 const { Text } = Typography;
 
 export interface ISidebarMenuItemProps {
@@ -20,13 +22,13 @@ export const SidebarListItem: FC<ISidebarMenuItemProps> = ({ item }) => {
     <>
       {actialItem.itemType === 'button' && (
         <>
-          {actialItem.icon && <ShaIcon iconName={actialItem.icon as IconType} />}
+          {Boolean(actialItem.icon) ? (<ShaIcon iconName={actialItem.icon as IconType} />) : actialItem.icon}
           <span className={styles.listItemName}>{actialItem.title}</span>
-          {actialItem.tooltip && (
+          {Boolean(actialItem.tooltip) ? ((
             <Tooltip title={actialItem.tooltip}>
               <QuestionCircleOutlined className={styles.helpIcon} />
             </Tooltip>
-          )}
+          )) : actialItem.tooltip}
         </>
       )}
       {actialItem.itemType === 'divider' && (<Text type="secondary">— divider —</Text>)}

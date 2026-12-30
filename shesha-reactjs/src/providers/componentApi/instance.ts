@@ -2,6 +2,7 @@ import { toCamelCase } from "@/utils/string";
 import { IComponentApi, IComponentApiDescription, ComponentApiProperty } from "./model";
 import { isDefined } from "@/utils";
 
+
 export class ComponentApiInstance implements IComponentApi {
   private parent?: IComponentApi | undefined;
 
@@ -25,7 +26,7 @@ export class ComponentApiInstance implements IComponentApi {
     this.nestedApis = new Map<string, IComponentApi>();
     this.componentApis = new Map<string, IComponentApiDescription>();
     this.onApiChange = onApiChange;
-    if (this.parent) this.parent.registerNestedApi(this);
+    if (isDefined(this.parent)) this.parent.registerNestedApi(this);
   }
 
   updateParent(api: IComponentApi | undefined): void {
@@ -92,14 +93,14 @@ export class ComponentApiInstance implements IComponentApi {
     const localApi = (existsApi ?? { id: api.id }) as IComponentApiDescription<T>;
     if (localApi.api === undefined) localApi.api = { } as T;
     localApi.componentName = componentName;
-    if (api.typeDefinition && (localApi.typeDefinition === undefined || (localApi.definitionLevel ?? 0) <= api.level)) {
+    if (isDefined(api.typeDefinition) && (localApi.typeDefinition === undefined || (localApi.definitionLevel ?? 0) <= api.level)) {
       // Component APIs are always nullable because they may not have been initialized yet at some point in the lifecycle.
       localApi.typeDefinition = { ...api.typeDefinition };
       localApi.definitionLevel = api.definitionLevel ?? api.level;
     }
-    if (api.componentModel)
+    if (isDefined(api.componentModel))
       localApi.componentModel = api.componentModel;
-    if (api.metadata)
+    if (isDefined(api.metadata))
       localApi.metadata = api.metadata;
     if (api.isInput === true)
       localApi.isInput = api.isInput;
@@ -116,14 +117,14 @@ export class ComponentApiInstance implements IComponentApi {
     }
     api.properties?.forEach((property) => {
       if (localApi.propertiesLevel === undefined) localApi.propertiesLevel = {};
-      if (localApi.api && (localApi.propertiesLevel[String(property.name)] ?? 0) <= api.level && (!(property.name in localApi.api) || property.skipIfExists !== true)) {
+      if (isDefined(localApi.api) && (localApi.propertiesLevel[String(property.name)] ?? 0) <= api.level && (!(property.name in localApi.api) || property.skipIfExists !== true)) {
         this.createOrUpdateApiProperty(localApi.api as T, { name: property.name, getter: property.getter, setter: property.setter });
         localApi.propertiesLevel[String(property.name)] = api.level;
       }
     });
     this.componentApis.set(api.id, localApi as IComponentApiDescription);
 
-    if (!existsApi) {
+    if (!isDefined(existsApi)) {
       this.refreshComponents();
     }
   };

@@ -61,16 +61,16 @@ const RadioGroup = (model: IRadioProps & { ref?: React.Ref<HTMLDivElement> }): R
       onMouseLeave={isDisabled ? undefined : model.onMouseLeave}
       onKeyDown={isDisabled ? undefined : model.onKeyDown}
       onKeyUp={isDisabled ? undefined : model.onKeyUp}
-      {...(model.style ? { style: model.style } : {})}
+      {...(isDefined(model.style) ? { style: model.style } : {})}
     >
       <Radio.Group
         {...(isNotNullOrWhiteSpace(model.className) ? { className: model.className } : {})}
         disabled={isDisabled}
         value={value != null ? `${value}` : undefined}
-        {...(model.onChange ? { onChange: model.onChange } : {})}
+        {...(isDefined(model.onChange) ? { onChange: model.onChange } : {})}
       >
         <Space
-          {...(model.direction ? { orientation: model.direction } : {})}
+          {...(isNotNullOrWhiteSpace(model.direction) ? { orientation: model.direction } : {})}
           style={{ margin: `${DEFAULT_MARGINS.vertical} ${DEFAULT_MARGINS.horizontal}` }}
         >
           {options.map((checkItem, index) => (

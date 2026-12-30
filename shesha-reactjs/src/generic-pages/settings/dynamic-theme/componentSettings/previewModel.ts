@@ -1,7 +1,7 @@
 import { IFormValidationErrors, IToolboxComponent } from '@/interfaces/formDesigner';
 import { getEmptyFlatMarkup, IConfigurableFormComponent } from '@/providers/form/models';
 import { upgradeComponent } from '@/providers/form/utils';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { IDataColumnsProps, standardCellComponentTypes } from '@/providers/datatableColumnsConfigurator/models';
 
 /** Sample entity used to give data-driven components something to render in the preview. */
@@ -31,7 +31,7 @@ const PREVIEW_AS_NEW_COMPONENT: ReadonlySet<string> = new Set(['barChart', 'line
 const createNewComponentModel = (definition: IToolboxComponent, model: IConfigurableFormComponent): IConfigurableFormComponent => {
   // No version, so every migration runs, as for a freshly dropped component.
   const { version: _version, ...unversioned } = model;
-  const initialised = definition.initModel ? definition.initModel(unversioned) : unversioned;
+  const initialised = isDefined(definition.initModel) ? definition.initModel(unversioned) : unversioned;
   return upgradeComponent(initialised, definition, undefined, getEmptyFlatMarkup(), true);
 };
 
@@ -188,11 +188,11 @@ export const getPreviewComponentModel = (
     (PREVIEW_AS_NEW_COMPONENT.has(componentType) ? createNewComponentModel(componentDefinition, genericModel) : genericModel);
 
   const extras = getPreviewModelExtras(componentType);
-  const model = isNullOrWhiteSpace(componentType) || !extras
+  const model = isNullOrWhiteSpace(componentType) || !isDefined(extras)
     ? baseModel
     : { ...baseModel, ...extras };
 
-  if (!variant)
+  if (!isDefined(variant))
     return withSmallSize(model);
 
   // Each variant needs its own id and propertyName, otherwise the renderings share form state and

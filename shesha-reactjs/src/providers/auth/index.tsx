@@ -17,6 +17,8 @@ import { useSheshaApplication } from '../sheshaApplication';
 import { useSettings } from '../settings';
 import { App } from 'antd';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IAuthProviderRefProps {
   anyOfPermissionsGranted?: (permissions: string[]) => boolean;
   getIsLoggedIn: () => boolean;
@@ -75,7 +77,7 @@ const AuthProvider: FC<PropsWithChildren<IAuthProviderProps>> = ({
   });
 
   useLayoutEffect(() => {
-    if (authRef)
+    if (isDefined(authRef))
       authRef.current = {
         anyOfPermissionsGranted: authenticator.anyOfPermissionsGranted,
         getIsLoggedIn: () => authenticator.isLoggedIn,

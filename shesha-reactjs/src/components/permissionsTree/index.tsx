@@ -22,7 +22,7 @@ import { useShaFormInstanceOrUndefined } from '@/providers/form/providers/shaFor
 import { isAjaxSuccessResponse } from '@/interfaces/ajaxResponse';
 import { useAvailableConstantsData } from '@/providers/form/utils';
 import { ShaSpin } from '../shaSpin';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { FirstArgument } from '@/interfaces/utilityTypes';
 import { extractErrorInfo } from '@/utils/errors';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
@@ -125,16 +125,16 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   useEffect(() => {
     const exp = openedKeys ?? [];
     const expand = (key: string): void => {
-      if (!exp.find((e) => e === key)) {
+      if (!isNotNullOrWhiteSpace(exp.find((e) => e === key))) {
         exp.push(key);
       }
     };
 
-    if (value) {
+    if (isDefined(value)) {
       const f = (list: PermissionDto[]): void => {
         list.forEach((item) => {
-          if (isNonEmptyArray(item.child) && item.child.find((c) => value.find((v) => v === c.id))) {
-            if (!isNullOrWhiteSpace(item.id) && exp.find((e) => e === item.id))
+          if (isNonEmptyArray(item.child) && isDefined(item.child.find((c) => isNotNullOrWhiteSpace(value.find((v) => v === c.id))))) {
+            if (!isNullOrWhiteSpace(item.id) && isNotNullOrWhiteSpace(exp.find((e) => e === item.id)))
               expand(item.id);
             f(item.child);
           }
@@ -147,7 +147,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     const sorted = [...allItems].sort((a, b) => (a.module?._displayName ?? "").localeCompare(b.module?._displayName ?? ""));
 
     sorted.forEach((item) => {
-      if (isDefined(item.module) && !modules.find((m) => m.id === item.module?.id))
+      if (isDefined(item.module) && !isDefined(modules.find((m) => m.id === item.module?.id)))
         modules.push(item.module);
     });
 
@@ -165,11 +165,11 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     if (!isFetchingData) {
       if (isDefined(fetchingDataResponse) && isAjaxSuccessResponse(fetchingDataResponse)) {
         const fetchedData = fetchingDataResponse.result;
-        if (fetchedData)
+        if (isDefined(fetchedData))
           setAllItems(fetchedData);
       }
 
-      if (fetchingDataError) {
+      if (isDefined(fetchingDataError)) {
         message.error(fetchingDataError.message);
       }
     }
@@ -177,7 +177,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   }, [isFetchingData, fetchingDataError, fetchingDataResponse]);
 
   const onCheck: OnTreeCheck<IDataNode> = (keys, _info) => {
-    if (rest.readOnly) return;
+    if (rest.readOnly === true) return;
     if (Array.isArray(keys))
       return;
     setChecked(keys.checked);
@@ -200,11 +200,11 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
 
     let res = undefined;
     let i = 0;
-    while (!res && i < items.length) {
+    while (!isDefined(res) && i < items.length) {
       const item = items[i];
       if (isDefined(item)) {
         res = item.id === key ? item : null;
-        if (!res) {
+        if (!isDefined(res)) {
           res = findItem(item.child ?? undefined, key);
         }
       }
@@ -214,7 +214,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   };
 
   const onChangeAction = (selectedRow: PermissionDto | null): void => {
-    if (onSelectAction?.actionName) {
+    if (isNotNullOrWhiteSpace(onSelectAction?.actionName)) {
       void executeAction({
         actionConfiguration: onSelectAction,
         argumentsEvaluationContext: { ...allData, selectedRow },
@@ -233,11 +233,11 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
       return item.toString();
     });
     const item = findItem(allItems, ids[0]);
-    if (!item)
+    if (!isDefined(item))
       return;
 
     if (rest.mode === 'Edit') {
-      if (!item.isDbPermission) {
+      if (!(item.isDbPermission === true)) {
         setFormMode?.('readonly');
       }
     }
@@ -246,7 +246,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   };
 
   useEffect(() => {
-    if (doSelect) {
+    if (isNotNullOrWhiteSpace(doSelect)) {
       if (doSelect === '') {
         onSelect([]);
       } else {
@@ -263,7 +263,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
       name: 'NewPermission',
       displayName: 'New permission',
       description: '',
-      parentName: parent ? parent.name ?? null : null,
+      parentName: isDefined(parent) ? parent.name ?? null : null,
       isDbPermission: true,
       parent: undefined,
       child: [],
@@ -280,7 +280,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     if (!isNullOrWhiteSpace(s.parentName)) {
       setDoSelect(s.parentName);
       const p = findItem(allItems, s.parentName);
-      if (p && p.child) {
+      if (isDefined(p) && isDefined(p.child)) {
         const index = p.child.indexOf(s);
         if (index > -1) p.child.splice(index, 1);
       }
@@ -294,22 +294,22 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   };
 
   const expandNode = (key: string): void => {
-    if (expanded.length === 0 || !expanded.find((x) => x === key))
+    if (expanded.length === 0 || !isDefined(expanded.find((x) => x === key)))
       setExpanded((prev) => [...prev, key]);
   };
 
   const expandParent = (items: PermissionDto[], item: PermissionDto): void => {
-    const parent = item.parentName ? findItem(items, item.parentName) : null;
-    const exp = parent ? parent.id : item.module?._displayName ?? withoutModule;
+    const parent = isNotNullOrWhiteSpace(item.parentName) ? findItem(items, item.parentName) : null;
+    const exp = isDefined(parent) ? parent.id : item.module?._displayName ?? withoutModule;
     if (isDefined(exp))
       expandNode(exp);
-    if (parent)
+    if (isDefined(parent))
       expandParent(items, parent);
   };
 
   useEffect(() => {
     if (!isDeleting && Boolean(selected[0]) && selected.length > 0) {
-      if (deleteDataError) {
+      if (isDefined(deleteDataError)) {
         message.error(getErrorMessageOrDefault(deleteDataError));
       } else {
         deletePermission();
@@ -320,7 +320,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
 
   useEffect(() => {
     if (!isParentUpdating && isDefined(dragInfo)) {
-      if (updateParentDataError) {
+      if (isDefined(updateParentDataError)) {
         message.error(getErrorMessageOrDefault(updateParentDataError));
       } else {
         const newItems = [...allItems];
@@ -331,7 +331,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
         // remove from the old place
         if (!isNullOrWhiteSpace(dragItem.parentName)) {
           const parent = findItem(newItems, dragItem.parentName);
-          if (parent) {
+          if (isDefined(parent)) {
             parent.child = parent.child ?? [];
             const index = parent.child.indexOf(dragItem);
             if (index > -1) {
@@ -349,7 +349,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
 
         const dropItem = findItem(newItems, dragInfo.node.key);
         // drop to Permission
-        if (dropItem) {
+        if (isDefined(dropItem)) {
           if (dragInfo.dropToGap) {
             newItems.push(dragItem);
             dragItem.parentName = null;
@@ -381,16 +381,16 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   const onDrop: OnDropHandler<IDataNode> = (info) => {
     const dropItem = findItem(allItems, info.node.key);
     const dragItem = findItem(allItems, info.dragNode.key);
-    if (!dragItem) return;
+    if (!isDefined(dragItem)) return;
 
-    if (!dragItem.isDbPermission) {
+    if (!(dragItem.isDbPermission === true)) {
       message.warning('Permission "' + dragItem.displayName + '" is a system permission and can not be moved!');
       return;
     }
 
     // drop to Permission
-    if (dropItem) {
-      if (dragItem.parentName === dropItem.name || (!dragItem.parentName && info.dropToGap)) return;
+    if (isDefined(dropItem)) {
+      if (dragItem.parentName === dropItem.name || (!isNotNullOrWhiteSpace(dragItem.parentName) && info.dropToGap)) return;
       setDragInfo(info);
       updateParentRequest.mutate({ ...dragItem, parentName: info.dropToGap ? null : dropItem.name ?? null, module: { ...dropItem.module } })
         .catch((error) => {
@@ -410,7 +410,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
       return;
     }
     const dropModule = allModules.find((x) => x._displayName === info.node.key);
-    if (dropModule) {
+    if (isDefined(dropModule)) {
       setDragInfo(info);
       updateParentRequest.mutate({ ...dragItem, parentName: null, module: { ...dropModule } }).catch((error) => {
         console.error('Failed to update parent', error);
@@ -420,7 +420,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   };
 
   const getVisible = (items: PermissionDto[] | undefined, searchText: string | undefined): PermissionDto[] => {
-    if (!items) return [];
+    if (!isDefined(items)) return [];
     if (isNullOrWhiteSpace(searchText))
       return items;
 
@@ -428,11 +428,9 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     items.forEach((item) => {
       const childItems = getVisible(item.child, searchText);
       const matched =
-        item.displayName?.toLowerCase().includes(searchText.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchText.toLowerCase()) ||
-        item.name?.toLowerCase().includes(searchText.toLowerCase());
+        (item.displayName?.toLowerCase().includes(searchText.toLowerCase()) ?? false) || (item.description?.toLowerCase().includes(searchText.toLowerCase()) ?? false) || (item.name?.toLowerCase().includes(searchText.toLowerCase()));
 
-      if (matched || childItems.length > 0) {
+      if (matched === true || childItems.length > 0) {
         const filteredItem: PermissionDto = { ...item, child: childItems };
         result.push(filteredItem);
       }
@@ -449,7 +447,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     sorted.forEach((item) => {
       const moduleName = item.module?._displayName ?? withoutModule;
       let m = result.find((m) => m.moduleName === moduleName);
-      if (!m) {
+      if (!isDefined(m)) {
         m = { moduleName: moduleName, permissions: [] };
         result.push(m);
       }
@@ -461,7 +459,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
 
   const mapItem = (item: IPermissionModule | PermissionDto): IDataNode => {
     const p = item as PermissionDto;
-    if (!p.id) {
+    if (!isNotNullOrWhiteSpace(p.id)) {
       const m = item as IPermissionModule;
       return {
         key: m.moduleName,
@@ -477,13 +475,13 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
         ? (
           <Tooltip title={p.description} mouseEnterDelay={1}>
             <span>
-              {!p.isDbPermission ? <Tag>sys</Tag> : null} {p.displayName ?? p.name}
+              {!(p.isDbPermission === true) ? <Tag>sys</Tag> : null} {p.displayName ?? p.name}
             </span>
           </Tooltip>
         )
         : (
           <span>
-            {!p.isDbPermission ? <Tag>sys</Tag> : null} {p.displayName ?? p.name}
+            {!(p.isDbPermission === true) ? <Tag>sys</Tag> : null} {p.displayName ?? p.name}
           </span>
         ),
       children: p.child?.map(mapItem),
@@ -493,8 +491,8 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   };
 
   const updateTree = (): void => {
-    const visible = getVisible(allItems, rest.hideSearch ? rest.searchText : searchText);
-    if (searchText || rest.searchText) {
+    const visible = getVisible(allItems, rest.hideSearch === true ? rest.searchText : searchText);
+    if (isNotNullOrWhiteSpace(searchText) || isNotNullOrWhiteSpace(rest.searchText)) {
       const nodes: PermissionDto[] = [];
       const f = (item: PermissionDto): void => {
         if (isNonEmptyArray(item.child)) {
@@ -521,12 +519,12 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     owner: actionOwnerName,
     executer: (arg: IUpdateItemArguments) => {
       const item = findItem(allItems, selected[0]);
-      if (rest.mode === 'Edit' && item) {
+      if (rest.mode === 'Edit' && isDefined(item)) {
         item.id = arg.name;
         item.name = arg.name;
         item.displayName = arg.displayName;
         item.description = arg.description ?? null;
-        item.module = arg.moduleId ? { id: arg.moduleId, _displayName: arg.moduleName ?? null } : null;
+        item.module = isNotNullOrWhiteSpace(arg.moduleId) ? { id: arg.moduleId, _displayName: arg.moduleName ?? null } : null;
         setAllItems([...allItems]);
         setSelected([item.id]);
         setSearchText('');
@@ -541,7 +539,7 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     owner: actionOwnerName,
     executer: () => {
       let s = findItem(allItems, emptyId);
-      if (!s) {
+      if (!isDefined(s)) {
         setAllItems((prev) => {
           addPermission(null, prev);
           return [...prev];
@@ -563,17 +561,17 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     executer: () => {
       const newItems = [...allItems];
       let s = findItem(newItems, emptyId);
-      if (!s) {
+      if (!isDefined(s)) {
         s = findItem(newItems, selected[0]);
-        if (s) {
-          if (!s.child) s.child = [];
+        if (isDefined(s)) {
+          if (!isDefined(s.child)) s.child = [];
           s = addPermission(s, s.child);
           setAllItems([...newItems]);
         }
       } else {
         message.warning('A new permission is already added! Please edit it first.');
       }
-      if (s)
+      if (isDefined(s))
         expandParent(newItems, s);
       setDoSelect(emptyId);
       setSearchText('');
@@ -587,8 +585,8 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
     owner: actionOwnerName,
     executer: () => {
       const s = findItem(allItems, selected[0]);
-      if (s) {
-        if (!s.isDbPermission) {
+      if (isDefined(s)) {
+        if (!(s.isDbPermission === true)) {
           message.warning('Permission "' + s.displayName + '" is a system permission and can not be deleted!');
           return Promise.resolve();
         }
@@ -625,13 +623,13 @@ export const PermissionsTree: FC<IPermissionsTreeProps> = ({ value, onChange, on
   return (
     <Space orientation="vertical" style={{ width: '100%' }}>
       <ShaSpin spinning={isFetchingData || isDeleting || isParentUpdating} tip={getLoadingHint()}>
-        {!rest.hideSearch && <SearchBox value={searchText ?? ""} onChange={setSearchText} placeholder="Search objects" />}
+        {!(rest.hideSearch === true) && <SearchBox value={searchText ?? ""} onChange={setSearchText} placeholder="Search objects" />}
         <Tree<IDataNode>
           expandedKeys={expanded}
           defaultExpandAll
           checkable={rest.mode === 'Select'}
-          selectable={!rest.readOnly}
-          draggable={rest.mode === 'Edit' && !rest.readOnly}
+          selectable={!(rest.readOnly === true)}
+          draggable={rest.mode === 'Edit' && !(rest.readOnly === true)}
           onCheck={onCheck}
           onExpand={onExpand}
           onSelect={onSelect}

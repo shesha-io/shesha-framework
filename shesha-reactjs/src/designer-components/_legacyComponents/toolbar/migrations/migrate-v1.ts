@@ -9,6 +9,8 @@ import { IToolbarProps, ToolbarItemProps } from './models';
 
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IShowModalActionArguments {
   modalTitle: string;
   formId: FormIdentifier;
@@ -90,7 +92,7 @@ const getActionConfiguration = (buttonProps: IToolbarButtonV0, context: Settings
       };
       actionConfig.actionArguments = modalArguments;
 
-      if (propsWithModal.onSuccessRedirectUrl) {
+      if (isNotNullOrWhiteSpace(propsWithModal.onSuccessRedirectUrl)) {
         actionConfig.handleSuccess = true;
         actionConfig.onSuccess = makeAction({
           actionOwner: 'Common',
@@ -100,7 +102,7 @@ const getActionConfiguration = (buttonProps: IToolbarButtonV0, context: Settings
           },
         });
       }
-      if (propsWithModal.refreshTableOnSuccess) {
+      if (propsWithModal.refreshTableOnSuccess === true) {
         actionConfig.handleSuccess = true;
         actionConfig.onSuccess = makeAction({
           actionOwner: getClosestTableId(context) ?? "",

@@ -2,6 +2,8 @@ import { useLayoutEffect } from 'react';
 import { ILayoutColor } from './model';
 import { convertJsonToCss, convertJsonToCssWithImportant } from '@/utils';
 
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 interface UseHorizontalMenuDropdownStylesProps {
   menuId?: string | undefined;
   colors?: ILayoutColor | undefined;
@@ -28,12 +30,12 @@ export const useHorizontalMenuDropdownStyles = ({
   menuItemStyle,
 }: UseHorizontalMenuDropdownStylesProps): void => {
   useLayoutEffect(() => {
-    if (!menuId) return;
+    if (!isNotNullOrWhiteSpace(menuId)) return;
 
     const styleId = `horizontal-menu-dropdown-styles-${menuId}`;
 
     const existingStyle = document.getElementById(styleId);
-    if (existingStyle) {
+    if (isDefined(existingStyle)) {
       existingStyle.remove();
     }
 
@@ -54,30 +56,30 @@ export const useHorizontalMenuDropdownStyles = ({
         min-width: 200px !important;
         max-width: 400px !important;
         width: 200px !important;
-        ${colors?.subItemBackground ? `background: ${colors.subItemBackground} !important;` : ''}
+        ${isNotNullOrWhiteSpace(colors?.subItemBackground) ? `background: ${colors.subItemBackground} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item {
         font-family: ${fontStyles?.fontFamily} !important;
         font-weight: ${fontStyles?.fontWeight} !important;
         text-align: ${fontStyles?.textAlign} !important;
-        color: ${colors?.subItemColor || BLACK_CLR};
-        ${colors?.subItemBackground ? `background: ${colors.subItemBackground};` : ''}
-        ${customMenuItemStyle || ''}
-        ${customStyleOnSubMenu || ''}
+        color: ${undefinedIfEmpty(colors?.subItemColor) ?? (BLACK_CLR)};
+        ${isNotNullOrWhiteSpace(colors?.subItemBackground) ? `background: ${colors.subItemBackground};` : ''}
+        ${undefinedIfEmpty(customMenuItemStyle) ?? ('')}
+        ${undefinedIfEmpty(customStyleOnSubMenu) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item .anticon {
         margin-right: 10px !important;
         margin-left: 0 !important;
-        color: ${customStyleOnSubMenu ? 'inherit' : 'currentColor'};
+        color: ${isNotNullOrWhiteSpace(customStyleOnSubMenu) ? 'inherit' : 'currentColor'};
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item:hover,
       .horizontal-menu-${menuId}-dropdown .ant-menu-item:hover {
-        color: ${colors?.hoverItemColor || BLACK_CLR} !important;
-        background: ${colors?.hoverItemBackground || 'white'} !important;
-        ${customStyleOnHover || ''}
+        color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.hoverItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnHover) ?? ('')}
       }
 
       /* Menu labels are wrapped in <Link>/<a> with class .nav-links-renderer.
@@ -93,39 +95,39 @@ export const useHorizontalMenuDropdownStyles = ({
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item:hover .anticon,
       .horizontal-menu-${menuId}-dropdown .ant-menu-item:hover .anticon {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item.ant-menu-item-selected {
-        color: ${colors?.selectedItemColor || BLACK_CLR} !important;
-        background: ${colors?.selectedItemBackground || 'white'} !important;
-        ${customStyleOnSelected || ''}
+        color: ${undefinedIfEmpty(colors?.selectedItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.selectedItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnSelected) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title {
         font-family: ${fontStyles?.fontFamily} !important;
         font-weight: ${fontStyles?.fontWeight} !important;
         text-align: ${fontStyles?.textAlign} !important;
-        color: ${colors?.subItemColor || BLACK_CLR};
-        ${colors?.subItemBackground ? `background: ${colors.subItemBackground};` : ''}
-        ${customMenuItemStyle || ''}
-        ${customStyleOnSubMenu || ''}
+        color: ${undefinedIfEmpty(colors?.subItemColor) ?? (BLACK_CLR)};
+        ${isNotNullOrWhiteSpace(colors?.subItemBackground) ? `background: ${colors.subItemBackground};` : ''}
+        ${undefinedIfEmpty(customMenuItemStyle) ?? ('')}
+        ${undefinedIfEmpty(customStyleOnSubMenu) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title .anticon {
         margin-right: 10px !important;
         margin-left: 0 !important;
-        color: ${customStyleOnSubMenu ? 'inherit' : 'currentColor'};
+        color: ${isNotNullOrWhiteSpace(customStyleOnSubMenu) ? 'inherit' : 'currentColor'};
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title .ant-menu-submenu-arrow {
-        color: ${customStyleOnSubMenu ? 'inherit' : `${colors?.subItemColor || BLACK_CLR}`} !important;
+        color: ${isNotNullOrWhiteSpace(customStyleOnSubMenu) ? 'inherit' : `${undefinedIfEmpty(colors?.subItemColor) ?? (BLACK_CLR)}`} !important;
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title:hover {
-        color: ${colors?.hoverItemColor || BLACK_CLR} !important;
-        background: ${colors?.hoverItemBackground || 'white'} !important;
-        ${customStyleOnHover || ''}
+        color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.hoverItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnHover) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title a,
@@ -134,37 +136,37 @@ export const useHorizontalMenuDropdownStyles = ({
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title:hover .anticon {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu .ant-menu-submenu-title:hover .ant-menu-submenu-arrow {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu.ant-menu-submenu-selected .ant-menu-submenu-title {
-        color: ${colors?.selectedItemColor || BLACK_CLR} !important;
-        background: ${colors?.selectedItemBackground || 'white'} !important;
-        ${customStyleOnSelected || ''}
+        color: ${undefinedIfEmpty(colors?.selectedItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.selectedItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnSelected) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item-active {
-        color: ${colors?.hoverItemColor || BLACK_CLR};
-        background: ${colors?.hoverItemBackground || 'white'} !important;
-        ${customStyleOnHover || ''}
+        color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)};
+        background: ${undefinedIfEmpty(colors?.hoverItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnHover) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-item-active .anticon {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)};` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu-active .ant-menu-submenu-title {
-        color: ${colors?.hoverItemColor || BLACK_CLR};
-        background: ${colors?.hoverItemBackground || 'white'} !important;
-        ${customStyleOnHover || ''}
+        color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)};
+        background: ${undefinedIfEmpty(colors?.hoverItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnHover) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown .ant-menu .ant-menu-submenu-active .ant-menu-submenu-title .anticon {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)};` : ''}
       }
 
     `;
@@ -174,7 +176,7 @@ export const useHorizontalMenuDropdownStyles = ({
     // Add global styles for nested submenu popups
     const nestedStyleId = `horizontal-menu-nested-dropdown-styles-${menuId}`;
     const existingNestedStyle = document.getElementById(nestedStyleId);
-    if (existingNestedStyle) {
+    if (isDefined(existingNestedStyle)) {
       existingNestedStyle.remove();
     }
 
@@ -193,22 +195,22 @@ export const useHorizontalMenuDropdownStyles = ({
         font-family: ${fontStyles?.fontFamily} !important;
         font-weight: ${fontStyles?.fontWeight} !important;
         text-align: ${fontStyles?.textAlign} !important;
-        color: ${colors?.subItemColor || BLACK_CLR};
-        ${colors?.subItemBackground ? `background: ${colors.subItemBackground};` : ''}
-        ${customMenuItemStyle || ''}
-        ${customStyleOnSubMenu || ''}
+        color: ${undefinedIfEmpty(colors?.subItemColor) ?? (BLACK_CLR)};
+        ${isNotNullOrWhiteSpace(colors?.subItemBackground) ? `background: ${colors.subItemBackground};` : ''}
+        ${undefinedIfEmpty(customMenuItemStyle) ?? ('')}
+        ${undefinedIfEmpty(customStyleOnSubMenu) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-item .anticon {
         margin-right: 10px !important;
         margin-left: 0 !important;
-        color: ${customStyleOnSubMenu ? 'inherit' : 'currentColor'};
+        color: ${isNotNullOrWhiteSpace(customStyleOnSubMenu) ? 'inherit' : 'currentColor'};
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-item:hover {
-        color: ${colors?.hoverItemColor || BLACK_CLR} !important;
-        background: ${colors?.hoverItemBackground || 'white'} !important;
-        ${customStyleOnHover || ''}
+        color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.hoverItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnHover) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-item a,
@@ -217,13 +219,13 @@ export const useHorizontalMenuDropdownStyles = ({
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-item:hover .anticon {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-item.ant-menu-item-selected {
-        color: ${colors?.selectedItemColor || BLACK_CLR} !important;
-        background: ${colors?.selectedItemBackground || 'white'} !important;
-        ${customStyleOnSelected || ''}
+        color: ${undefinedIfEmpty(colors?.selectedItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.selectedItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnSelected) ?? ('')}
       }
 
       /* Submenu items (with children) in submenu popups */
@@ -231,26 +233,26 @@ export const useHorizontalMenuDropdownStyles = ({
         font-family: ${fontStyles?.fontFamily} !important;
         font-weight: ${fontStyles?.fontWeight} !important;
         text-align: ${fontStyles?.textAlign} !important;
-        color: ${colors?.subItemColor || BLACK_CLR};
-        ${colors?.subItemBackground ? `background: ${colors.subItemBackground};` : ''}
-        ${customMenuItemStyle || ''}
-        ${customStyleOnSubMenu || ''}
+        color: ${undefinedIfEmpty(colors?.subItemColor) ?? (BLACK_CLR)};
+        ${isNotNullOrWhiteSpace(colors?.subItemBackground) ? `background: ${colors.subItemBackground};` : ''}
+        ${undefinedIfEmpty(customMenuItemStyle) ?? ('')}
+        ${undefinedIfEmpty(customStyleOnSubMenu) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu .ant-menu-submenu-title .anticon {
         margin-right: 10px !important;
         margin-left: 0 !important;
-        color: ${customStyleOnSubMenu ? 'inherit' : 'currentColor'};
+        color: ${isNotNullOrWhiteSpace(customStyleOnSubMenu) ? 'inherit' : 'currentColor'};
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu .ant-menu-submenu-title .ant-menu-submenu-arrow {
-        color: ${customStyleOnSubMenu ? 'inherit' : `${colors?.subItemColor || BLACK_CLR}`} !important;
+        color: ${isNotNullOrWhiteSpace(customStyleOnSubMenu) ? 'inherit' : `${undefinedIfEmpty(colors?.subItemColor) ?? (BLACK_CLR)}`} !important;
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu .ant-menu-submenu-title:hover {
-        color: ${colors?.hoverItemColor || BLACK_CLR} !important;
-        background: ${colors?.hoverItemBackground || 'white'} !important;
-        ${customStyleOnHover || ''}
+        color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.hoverItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnHover) ?? ('')}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu .ant-menu-submenu-title a,
@@ -259,17 +261,17 @@ export const useHorizontalMenuDropdownStyles = ({
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu .ant-menu-submenu-title:hover .anticon {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu .ant-menu-submenu-title:hover .ant-menu-submenu-arrow {
-        ${!customStyleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${!isNotNullOrWhiteSpace(customStyleOnHover) ? `color: ${undefinedIfEmpty(colors?.hoverItemColor) ?? (BLACK_CLR)} !important;` : ''}
       }
 
       .horizontal-menu-${menuId}-dropdown.ant-menu-submenu-popup .ant-menu-submenu.ant-menu-submenu-selected .ant-menu-submenu-title {
-        color: ${colors?.selectedItemColor || BLACK_CLR} !important;
-        background: ${colors?.selectedItemBackground || 'white'} !important;
-        ${customStyleOnSelected || ''}
+        color: ${undefinedIfEmpty(colors?.selectedItemColor) ?? (BLACK_CLR)} !important;
+        background: ${undefinedIfEmpty(colors?.selectedItemBackground) ?? ('white')} !important;
+        ${undefinedIfEmpty(customStyleOnSelected) ?? ('')}
       }
     `;
 
@@ -277,11 +279,11 @@ export const useHorizontalMenuDropdownStyles = ({
 
     return () => {
       const styleElement = document.getElementById(styleId);
-      if (styleElement) {
+      if (isDefined(styleElement)) {
         styleElement.remove();
       }
       const nestedStyleElement = document.getElementById(nestedStyleId);
-      if (nestedStyleElement) {
+      if (isDefined(nestedStyleElement)) {
         nestedStyleElement.remove();
       }
     };

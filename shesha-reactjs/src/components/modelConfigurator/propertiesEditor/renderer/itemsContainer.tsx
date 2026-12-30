@@ -9,6 +9,8 @@ import { ItemChangeDetails } from '@/components/listEditor';
 import { useDeepCompareMemo } from '@/hooks';
 import { isEqual } from 'lodash';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IContainerRenderArgs {
   index?: number[];
   items: IModelItem[];
@@ -32,7 +34,7 @@ const ItemsContainer: FC<IItemsContainerProps> = (props) => {
 
   const onSetList = (newState: ISortableItem<IModelItem>[]): void => {
     const chosen = newState.find((item) => item.chosen === true);
-    if (chosen) {
+    if (isDefined(chosen)) {
       selectItem(chosen.data.id);
       return;
     }

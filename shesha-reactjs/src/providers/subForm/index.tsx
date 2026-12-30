@@ -174,7 +174,7 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
   const getChildComponents = (componentId: string): IConfigurableFormComponent[] => {
     const childIds = state.componentRelations[componentId];
 
-    if (!childIds) return [];
+    if (!isDefined(childIds)) return [];
     const components: IConfigurableFormComponent[] = [];
     childIds.forEach((childId) => {
       if (isConfigurableFormComponent(state.allComponents[childId]))
@@ -277,7 +277,7 @@ const SubFormWithMetadataProvider: FC<PropsWithChildren<ISubForWithMetadataProvi
           wrapperCol: getColSpan(wrapperCol) ?? getColSpan(state.formSettings?.wrapperCol), // Override with the incoming one
         },
         propertyName,
-        value: value || defaultValue,
+        value: value ?? (defaultValue),
         context: contextId,
         modelMetadata: metadata?.metadata ?? undefined,
       }}
@@ -350,7 +350,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
   var parentFormApi = parent?.formApi ?? form.shaForm.getPublicFormApi();
 
   const onChangeInternal = <TValue extends object = object>(newValue: TValue | null): void => {
-    if (onChange)
+    if (isDefined(onChange))
       onChange(newValue);
     else
       // onChange is empty only if propertyName is not set and need to set value directly to the form data
@@ -358,7 +358,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
   };
 
   const onClearInternal = (): void => {
-    if (onChange)
+    if (isDefined(onChange))
       onChange({});
     else
       parentFormApi.clearFieldsValue();
@@ -403,7 +403,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
       : isValidEntityType(internalEntityType)
         ? urlHelper // if entityType is specified - get default url for the entity
           .getDefaultActionUrl({ modelType: internalEntityType, actionName: StandardEntityActions.read })
-          .then((endpoint) => endpoint ? endpoint.url : "")
+          .then((endpoint) => isDefined(endpoint) ? endpoint.url : "")
         : Promise.resolve(''); // return empty string
   };
 
@@ -476,7 +476,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
         if (!isAlreadyRendered) {
           const currentForm: IRenderedDynamicForm = { entityType: dynamicFormEntityType, formType };
           const cachedFormDto = entityTypeFormCache.current[getDynamicFormCacheKey(dynamicFormEntityType, formType)];
-          if (cachedFormDto) {
+          if (isDefined(cachedFormDto)) {
             // the markup of the previously resolved form is not needed anymore, a pending request
             // would overwrite what is rendered here
             markupRequestId.current++;
@@ -609,7 +609,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
       return;
     }
 
-    if (dataRequestAbortController.current) dataRequestAbortController.current.abort('out of date');
+    if (isDefined(dataRequestAbortController.current)) dataRequestAbortController.current.abort('out of date');
 
     // Skip loading if we work with entity and the `id` is not specified
     if (isValidEntityType(internalEntityType) && isNullOrWhiteSpace(finalQueryParams?.id)) {
@@ -726,7 +726,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
 
   //#region Fetch Form
   useDeepCompareEffect(() => {
-    if (isValidFormIdentifier(formConfig.formId) && !markup) {
+    if (isValidFormIdentifier(formConfig.formId) && !isDefined(markup)) {
       const requestId = ++markupRequestId.current;
       setFormLoadingState({ isLoading: true, error: null });
 
@@ -738,7 +738,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
 
           if (isValidEntityType(dynamicFormEntityType) && formSelectionMode === 'dynamic') {
             const cacheKey = getDynamicFormCacheKey(dynamicFormEntityType, formType);
-            if (!entityTypeFormCache.current[cacheKey])
+            if (!isDefined(entityTypeFormCache.current[cacheKey]))
               entityTypeFormCache.current[cacheKey] = response;
           }
 
@@ -766,7 +766,7 @@ const SubFormProvider: FC<PropsWithChildren<ISubFormProviderProps>> = (props) =>
       // there is nothing left to fetch, a spinner left over from a cancelled request would never stop
       setFormLoadingState((prev) => prev.isLoading ? { isLoading: false, error: prev.error } : prev);
 
-      if (markup)
+      if (isDefined(markup))
         setMarkup({ ...markup, hasFetchedConfig: false });
       else
         setMarkup({ components: [], formSettings: DEFAULT_FORM_SETTINGS, hasFetchedConfig: false });

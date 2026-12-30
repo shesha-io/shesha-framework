@@ -20,7 +20,7 @@ import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/uti
 import { isNonEmptyArray } from '@/utils/array';
 import { getNestedStringOrUndefined } from '@/utils/dotnotation';
 import { isEntityReferenceId } from '@/utils/entity';
-import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { getBooleanPropertyOrUndefined, getStringEnumOrDefault, getStringPropertyOrUndefined, getValueByPropertyName, pick } from '@/utils/object';
 import { FileSearchOutlined } from '@ant-design/icons';
 import { useCallback, useEffect, useRef } from 'react';
@@ -263,7 +263,7 @@ const AutocompleteComponent: AutocompleteComponentDefinition = {
       const useRawValues = getBooleanPropertyOrUndefined(prev, 'useRawValues') === true;
       return {
         ...prev,
-        mode: prev.mode || 'single',
+        mode: undefinedIfEmpty(prev.mode) ?? ('single'),
         entityType: prev.entityType ?? getStringPropertyOrUndefined(prev, "entityTypeShortAlias"),
         valueFormat: prev.dataSourceType === 'entitiesList'
           ? useRawValues ? 'simple' : 'entityReference'

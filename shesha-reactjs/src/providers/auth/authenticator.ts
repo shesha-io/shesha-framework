@@ -145,7 +145,7 @@ class Authenticator implements IAuthenticator {
     const headers: IHttpHeaders = {};
 
     const token = this.#getToken();
-    if (token && !isNullOrWhiteSpace(token.accessToken))
+    if (isDefined(token) && !isNullOrWhiteSpace(token.accessToken))
       headers['Authorization'] = `Bearer ${token.accessToken}`;
 
     headers[ASPNET_CORE_CULTURE] = getLocalizationOrDefault();
@@ -216,7 +216,7 @@ class Authenticator implements IAuthenticator {
       ? response.result
       : null;
 
-    if (token && !isNullOrWhiteSpace(token.accessToken)) {
+    if (isDefined(token) && !isNullOrWhiteSpace(token.accessToken)) {
       // save token to the localStorage
       this.#saveUserToken({
         accessToken: token.accessToken,
@@ -280,7 +280,7 @@ class Authenticator implements IAuthenticator {
       const userProfile = await this.#fetchUserInfoHttp();
       this.#loginInfo = userProfile;
 
-      if (!userProfile.user)
+      if (!isDefined(userProfile.user))
         throw new Error(ERROR_MESSAGES.USER_PROFILE_IS_UNAVAILABLE);
 
       this.#updateState('ready');
@@ -359,7 +359,7 @@ class Authenticator implements IAuthenticator {
   };
 
   #clearTokenExpirationTimer = (): void => {
-    if (this.#timer) {
+    if (isDefined(this.#timer)) {
       clearTimeout(this.#timer);
       this.#timer = undefined;
     }
@@ -371,7 +371,7 @@ class Authenticator implements IAuthenticator {
   };
 
   checkAuthAsync = async (notAuthorizedRedirectUrl: string): Promise<void> => {
-    if (this.loginInfo && !this.#isTokenExpired())
+    if (isDefined(this.loginInfo) && !this.#isTokenExpired())
       return;
 
     const getRedirectUrlAsync = async (): Promise<string> => {
@@ -399,12 +399,12 @@ class Authenticator implements IAuthenticator {
     };
 
     const token = this.#getToken();
-    if (token) {
+    if (isDefined(token)) {
       this.#updateState('inprogress', 'User profile loading...');
       try {
         // fetch user profile
         const userProfile = await this.#fetchUserInfoHttp();
-        if (userProfile.user) {
+        if (isDefined(userProfile.user)) {
           this.#loginInfo = userProfile;
           this.#updateState('ready');
           this.#startTokenExpirationTimer(token.expireOn);
@@ -435,17 +435,17 @@ class Authenticator implements IAuthenticator {
 
   anyOfPermissionsGranted = (permissions: string[], permissionedEntities?: IEntityReferenceDto[]): boolean => {
     const loginInfo = this.loginInfo;
-    if (!loginInfo) return false;
+    if (!isDefined(loginInfo)) return false;
 
     if (!isDefined(permissions) || permissions.length === 0) return true;
 
-    const granted = loginInfo.grantedPermissions || [];
+    const granted = loginInfo.grantedPermissions ?? ([]);
 
     return permissions.some((p) =>
       granted.some(
         (gp) =>
           gp.permission === p &&
-          (!gp.permissionedEntity ||
+          (!isDefined(gp.permissionedEntity) ||
             gp.permissionedEntity.length === 0 ||
             (isNonEmptyArray(permissionedEntities) &&
               gp.permissionedEntity.some((pe) =>

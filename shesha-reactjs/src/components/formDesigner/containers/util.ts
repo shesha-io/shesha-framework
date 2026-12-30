@@ -3,6 +3,8 @@ import { ICommonContainerProps } from '@/interfaces';
 import { isDefined } from '@/utils';
 import { ContainerDirection } from '../common/interfaces';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type AlignmentProps = Pick<
   ICommonContainerProps,
   | 'direction' |
@@ -52,7 +54,7 @@ export const getAlignmentStyle = ({
     style['flexWrap'] = flexWrap;
   }
 
-  if (direction === 'horizontal' && justifyContent) {
+  if (direction === 'horizontal' && isNotNullOrWhiteSpace(justifyContent)) {
     style['justifyContent'] = justifyContent;
     style['alignItems'] = alignItems;
     style['justifyItems'] = justifyItems;

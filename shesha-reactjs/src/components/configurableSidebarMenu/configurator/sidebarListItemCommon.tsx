@@ -5,6 +5,8 @@ import { SidebarListGroup } from './sidebarListGroup';
 import { SidebarListItem } from './sidebarListItem';
 import { ItemChangeDetails, NestedItemsRenderingArgs } from '@/components/listEditor';
 
+;
+
 export interface ISidebarItemCommonProps {
   item: ISidebarMenuItem;
   onChange: (newValue: ISidebarMenuItem, changeDetails?: ItemChangeDetails | undefined) => void;

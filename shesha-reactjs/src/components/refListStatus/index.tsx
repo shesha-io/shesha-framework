@@ -1,7 +1,7 @@
 import { IReferenceListIdentifier } from '@/interfaces/referenceList';
 import { useReferenceListItem } from '@/providers/referenceListDispatcher';
 import { extractErrorMessage } from '@/providers/referenceListDispatcher/models';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { Alert, Skeleton } from 'antd';
 import { CSSProperties, FC, useEffect } from 'react';
 import { ShaIcon } from '../shaIcon';
@@ -71,7 +71,7 @@ export const RefListStatus: FC<IRefListStatusProps> = (props) => {
     onItemTextChange?.(resolvedItemText);
   }, [onItemTextChange, resolvedItemText]);
 
-  if (listItem.error && !listItem.loading) {
+  if (isDefined(listItem.error) && !listItem.loading) {
     return (
       <Alert
         showIcon
@@ -84,7 +84,7 @@ export const RefListStatus: FC<IRefListStatusProps> = (props) => {
 
   const itemData = listItem.data;
 
-  const canShowIcon = showIcon && itemData?.icon;
+  const canShowIcon = showIcon === true ? (itemData?.icon) : showIcon;
 
   /**
    * A solid badge pulls its colour from the reference list item, the way the chevron does when its
@@ -114,7 +114,7 @@ export const RefListStatus: FC<IRefListStatusProps> = (props) => {
     return null;
   }
 
-  return listItem.loading || !itemData ? (
+  return listItem.loading || !isDefined(itemData) ? (
     <Skeleton.Button />
   ) : (
 
@@ -122,7 +122,7 @@ export const RefListStatus: FC<IRefListStatusProps> = (props) => {
       <DescriptionTooltip showReflistName={showReflistName} currentStatus={itemData}>
         <RefTag
           {...(solidBackground === true ? solidTagProps(solidColor) : {})}
-          icon={canShowIcon && !isNullOrWhiteSpace(itemData.icon) ? <ShaIcon iconName={itemData.icon} /> : null}
+          icon={Boolean(canShowIcon) && !isNullOrWhiteSpace(itemData.icon) ? <ShaIcon iconName={itemData.icon} /> : null}
           /* With the name hidden the tag carries no text of its own, so name it explicitly - the
              description tooltip only reaches pointer users. */
           aria-label={showReflistName ? undefined : itemData.item ?? undefined}

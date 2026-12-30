@@ -6,6 +6,8 @@ import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { useDebouncedCallback } from 'use-debounce';
 import { useStyles } from './styles/styles';
 
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
+
 export interface IGlobalTableFilterBaseProps {
   searchProps?: SearchProps | undefined;
   changeQuickSearch: (val: string) => void;
@@ -26,7 +28,7 @@ const GlobalTableFilterBase: FC<IGlobalTableFilterBaseProps> = ({
   const srcProps: SearchProps = {
     allowClear: true,
     ...searchProps,
-    size: searchProps?.size || 'small',
+    size: undefinedIfEmpty(searchProps?.size) ?? ('small'),
   };
 
   // Type into local state and push to the datatable store on a debounce: every store update
@@ -46,7 +48,7 @@ const GlobalTableFilterBase: FC<IGlobalTableFilterBaseProps> = ({
     event?.stopPropagation();
     event?.preventDefault();
     debouncedChangeQuickSearch.cancel();
-    if (performQuickSearch) {
+    if (isDefined(performQuickSearch)) {
       performQuickSearch(value);
     }
   };

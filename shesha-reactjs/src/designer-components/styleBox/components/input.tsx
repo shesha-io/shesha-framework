@@ -39,7 +39,7 @@ const BoxInput: FC<IProps> = ({ direction, onChange, readOnly, type, value, prop
   const localValue: string | undefined = rawValue == null ? undefined : String(rawValue);
 
   const internalOnChange = (val: string | undefined): void => {
-    if ((!isDefined(val) || val.length < 4) && onChange)
+    if ((!isDefined(val) || val.length < 4) && isDefined(onChange))
       onChange({ [propertyName]: val });
   };
 

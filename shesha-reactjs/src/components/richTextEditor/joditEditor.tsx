@@ -2,7 +2,7 @@ import { Suspense, FC, lazy, useCallback, useEffect, useMemo, useRef } from 'rea
 import { Skeleton } from 'antd';
 import { JoditEditorProps } from "jodit-react";
 import DOMPurify, { UponSanitizeElementHookEvent } from 'dompurify';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export type JoditConfig = JoditEditorProps["config"];
 type JoditInstance = Parameters<NonNullable<JoditEditorProps["editorRef"]>>[0];
@@ -129,7 +129,7 @@ export const JoditEditorWrapper: FC<IJoditEditorProps> = (props) => {
       <JoditEditor
         value={sanitizedValue}
         config={mergedConfig}
-        {...(id ? { id } : {})}
+        {...(isNotNullOrWhiteSpace(id) ? { id } : {})}
         editorRef={handleEditorRef}
         onBlur={handleBlur} // preferred to use only this option to update the content for performance reasons
       />

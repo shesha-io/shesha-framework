@@ -3,7 +3,7 @@ import { useForm, useQueryBuilderOrUndefined } from '@/providers';
 import { FC } from 'react';
 import { IQueryBuilderProps } from './models';
 import QueryBuilderPlain from './queryBuilderPlain';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 export const QueryBuilderPlainRenderer: FC<IQueryBuilderProps> = (props) => {
   const { fieldsUnavailableHint } = props;
@@ -12,7 +12,7 @@ export const QueryBuilderPlainRenderer: FC<IQueryBuilderProps> = (props) => {
   const { formMode } = useForm();
 
   const fieldsAvailable = isDefined(queryBuilder);
-  if (!fieldsAvailable && formMode === 'designer' && !fieldsUnavailableHint)
+  if (!fieldsAvailable && formMode === 'designer' && !isNotNullOrWhiteSpace(fieldsUnavailableHint))
     return (
       <Alert
         className="sha-designer-warning"
@@ -21,7 +21,7 @@ export const QueryBuilderPlainRenderer: FC<IQueryBuilderProps> = (props) => {
       />
     );
 
-  return !fieldsAvailable && fieldsUnavailableHint ? (
+  return !fieldsAvailable && isNotNullOrWhiteSpace(fieldsUnavailableHint) ? (
     <Typography.Text type="secondary">{fieldsUnavailableHint}</Typography.Text>
   ) : (
     <QueryBuilderPlain

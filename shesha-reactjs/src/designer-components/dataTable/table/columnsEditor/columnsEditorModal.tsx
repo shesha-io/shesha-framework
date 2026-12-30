@@ -9,6 +9,8 @@ import { useMetadataOrUndefined } from '@/providers/metadata';
 import { calculateDefaultColumns } from '../utils';
 import { BackendRepositoryType } from '@/providers/dataTable/repository/backendRepository';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IColumnsEditorModal {
   readOnly: boolean;
   visible: boolean;
@@ -43,7 +45,7 @@ export const ColumnsEditorModal: FC<IColumnsEditorModal> = ({ onChange, value, v
   // Prepopulate the draft with default columns when the modal opens on an empty entity-backed table.
   // Seeds at most once per opening so clearing the draft doesn't repopulate it.
   useEffect(() => {
-    if (visible && !hasSeededDefaults && isEntitySource && metadata && (!value || value.length === 0) && localValue.length === 0) {
+    if (visible && !hasSeededDefaults && isEntitySource && isDefined(metadata) && (!isDefined(value) || value.length === 0) && localValue.length === 0) {
       setHasSeededDefaults(true);
       const loadDefaultColumns = async (): Promise<void> => {
         try {

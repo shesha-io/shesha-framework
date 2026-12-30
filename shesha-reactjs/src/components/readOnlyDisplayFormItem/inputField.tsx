@@ -9,9 +9,10 @@ interface IInputFieldProps {
 }
 
 function InputField({ value, style, children, className }: IInputFieldProps): ReactNode {
-  const { height } = style || {};
+  const { height } = style ?? ({});
 
   const strValue = String(value ?? '');
+  const displayValue = !strValue ? ' ' : value;
 
   // Apply all styles to single container to avoid double borders
   return (
@@ -26,9 +27,8 @@ function InputField({ value, style, children, className }: IInputFieldProps): Re
       }}
     >
       {
-        (!strValue ? ' ' : value) || // add space if value is empty to keep base comopnent style
-        children ||
-        null
+        // add space if value is empty to keep base comopnent style
+        Boolean(displayValue) ? displayValue : (Boolean(children) ? children : null)
       }
     </div>
   );

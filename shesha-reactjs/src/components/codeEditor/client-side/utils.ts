@@ -1,4 +1,4 @@
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { IPosition, IRange } from "monaco-editor";
 
 interface TextPosition {
@@ -91,7 +91,7 @@ export const makeCodeTemplate = (strings: TemplateStringsArray, ...expr: (string
     content += line;
     const startPosition = getLastCharPosition(content);
 
-    if (item) {
+    if (isDefined(item)) {
       const placeholderContent = isPlaceholderEvaluator(item)
         ? item({
           position: getLastCharPosition(content),

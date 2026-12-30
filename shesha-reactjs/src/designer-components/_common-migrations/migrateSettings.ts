@@ -18,7 +18,7 @@ export const migrateFunctionToProp = <T extends object = object>(
 
   const propSettings = getPropertySettingsFromValue(prev[propName]);
 
-  if (Boolean(model[funcPropname]) && !Boolean(propSettings._code)) {
+  if (Boolean(model[funcPropname]) && isNullOrWhiteSpace(propSettings._code)) {
     let func = `// Automatically updated from '${String(funcPropname)}', please review\n\n` +
       (invert ? 'return !(() => {\n    // Source code\n\n' : "") +
       model[funcPropname] +
@@ -105,12 +105,12 @@ export const migrateReadOnly = <T>(prev: T, defaultValue?: EditMode): T => {
     ...prev,
     editMode:
       (readOnly === true && disabled === true) ||
-      (readOnly === true && !disabled) ||
-      (disabled === true && !readOnly)
+      (readOnly === true && !Boolean(disabled)) ||
+      (disabled === true && !Boolean(readOnly))
         ? 'readOnly'
-        : readOnly === true && !!disabled && disabledMode === 'code'
+        : readOnly === true && Boolean(disabled) && disabledMode === 'code'
           ? { _value: 'readOnly', _mode: 'value', _code: disabledCode }
-          : !readOnly && !!disabled && disabledMode === 'code'
+          : !Boolean(readOnly) && Boolean(disabled) && disabledMode === 'code'
             ? { _value: 'inherited', _mode: 'code', _code: disabledCode }
             : undefined,
   } as T;

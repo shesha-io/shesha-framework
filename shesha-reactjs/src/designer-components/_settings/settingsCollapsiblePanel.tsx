@@ -2,6 +2,7 @@ import { FC, useContext, useState } from 'react';
 import { CollapsiblePanel, ICollapsiblePanelProps } from '@/components/panel';
 import { useSettingsForm } from './settingsForm';
 import { createNamedContext } from '@/utils/react';
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 type ISettingsCollapsiblePanelProps = ICollapsiblePanelProps;
 
@@ -16,14 +17,14 @@ const SettingsCollapsiblePanel: FC<ISettingsCollapsiblePanelProps> = (props) => 
   const { propertyFilter } = useSettingsForm();
 
   const registerField = (name: string): void => {
-    if (!Boolean(fields.find((x) => (x === name))))
+    if (!isNotNullOrWhiteSpace(fields.find((x) => (x === name))))
       setFields((prev) => ([...prev, name]));
   };
 
   const settingsCollapsiblePanelActions: ISettingsCollapsiblePanelActionsContext = { registerField };
 
   const show = fields.length === 0 || typeof propertyFilter !== 'function' ||
-    Boolean(fields.find((x) => (propertyFilter(x))));
+    isNotNullOrWhiteSpace(fields.find((x) => (propertyFilter(x))));
 
   return (
     <SettingsCollapsiblePanelActionsContext.Provider value={settingsCollapsiblePanelActions}>

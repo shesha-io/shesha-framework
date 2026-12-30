@@ -6,6 +6,8 @@ import { useFormActions } from '@/providers/form';
 import { useFormData } from '@/providers/formContext';
 import { unsafeGetValueByPropertyName, setValueByPropertyName } from '@/utils/object';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface IAddressInputControlProps {
@@ -124,7 +126,7 @@ function isMapClickEvent(e: unknown): e is IMapClickEvent {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const toDisplayString = (value: unknown): string => {
-  if (!value) return '';
+  if (!isDefined(value) || !Boolean(value)) return '';
   if (typeof value === 'string') return value;
   if (
     typeof value === 'object' &&
@@ -146,12 +148,12 @@ let googleMapsLoadPromise: Promise<void> | null = null;
 let googleMapsLoadedApiKey: string | null = null;
 
 function loadGoogleMapsScript(apiKey: string): Promise<void> {
-  if (googleMapsLoadPromise && googleMapsLoadedApiKey && googleMapsLoadedApiKey !== apiKey) {
+  if (isDefined(googleMapsLoadPromise) && isNotNullOrWhiteSpace(googleMapsLoadedApiKey) && googleMapsLoadedApiKey !== apiKey) {
     return Promise.reject(
       new Error('Google Maps is already initialised with a different API key'),
     );
   }
-  if (googleMapsLoadPromise) return googleMapsLoadPromise;
+  if (isDefined(googleMapsLoadPromise)) return googleMapsLoadPromise;
 
   if (getGoogleMaps() !== null) {
     googleMapsLoadedApiKey = apiKey;
@@ -171,7 +173,7 @@ function loadGoogleMapsScript(apiKey: string): Promise<void> {
     script.onload = () => {
       // Load the new Places library (not the legacy one).
       const maps = getGoogleMaps();
-      if (maps?.importLibrary) {
+      if (isDefined(maps?.importLibrary)) {
         maps.importLibrary('places')
           .then(() => resolve())
           .catch((error: unknown) => {
@@ -197,7 +199,7 @@ function loadGoogleMapsScript(apiKey: string): Promise<void> {
 function geocodeLatLng(geocoder: IGeocoder, lat: number, lng: number): Promise<string> {
   return new Promise((resolve, reject) => {
     geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-      if (status === 'OK' && results[0]) resolve(results[0].formatted_address);
+      if (status === 'OK' && isDefined(results[0])) resolve(results[0].formatted_address);
       else reject(new Error(`Reverse geocode failed: ${status}`));
     });
   });
@@ -207,7 +209,7 @@ function geocodeAddressString(geocoder: IGeocoder, address: string): Promise<{ l
   return new Promise((resolve, reject) => {
     geocoder.geocode({ address }, (results, status) => {
       const loc = status === 'OK' ? results[0]?.geometry?.location : undefined;
-      if (loc) {
+      if (isDefined(loc)) {
         resolve({ lat: loc.lat(), lng: loc.lng() });
       } else {
         reject(new Error(`Geocode failed: ${status}`));
@@ -264,7 +266,7 @@ const MapModal: FC<IMapModalProps> = ({
 
     const timer = setTimeout(() => {
       const maps = getGoogleMaps();
-      if (!mapContainerRef.current || !maps) return;
+      if (!isDefined(mapContainerRef.current) || !isDefined(maps)) return;
 
       const center = { lat: initialLat, lng: initialLng };
       const mapInstance = new maps.Map(mapContainerRef.current, { center, zoom: defaultZoom });
@@ -275,7 +277,7 @@ const MapModal: FC<IMapModalProps> = ({
       if (!readOnly) {
         markerInstance.addListener('dragend', async () => {
           const pos = markerRef.current?.getPosition();
-          if (!pos) return;
+          if (!isDefined(pos)) return;
           const lat = pos.lat();
           const lng = pos.lng();
           setCurrentLat(lat);
@@ -348,7 +350,7 @@ const MapModal: FC<IMapModalProps> = ({
     if (!(e.target instanceof HTMLInputElement)) return;
     const currentText = e.target.value;
     const match = currentText.match(LAT_LNG_RE);
-    if (!match || !isGeocoder(geocoder)) return;
+    if (!isDefined(match) || !isGeocoder(geocoder)) return;
 
     e.preventDefault();
     const lat = parseFloat(match[1] ?? "");
@@ -371,9 +373,9 @@ const MapModal: FC<IMapModalProps> = ({
   // ── Suggestions for modal search (debounced 300 ms) ─────────────────────
 
   const fetchModalSuggestions = (text: string): void => {
-    if (modalSearchTimerRef.current) clearTimeout(modalSearchTimerRef.current);
+    if (isDefined(modalSearchTimerRef.current)) clearTimeout(modalSearchTimerRef.current);
     const autocomplete = getGoogleMaps()?.places?.AutocompleteSuggestion;
-    if (!text || !autocomplete) {
+    if (!text || !isDefined(autocomplete)) {
       setModalSuggestions([]);
       return;
     }
@@ -397,13 +399,13 @@ const MapModal: FC<IMapModalProps> = ({
   const handleModalSelect = async (_address: string, option: { placeId: string }): Promise<void> => {
     setModalSuggestions([]);
     const PlaceClass = getGoogleMaps()?.places?.Place;
-    if (!option.placeId || !PlaceClass) return;
+    if (!option.placeId || !isDefined(PlaceClass)) return;
     try {
       const place = new PlaceClass({ id: option.placeId });
       await place.fetchFields({ fields: ['formattedAddress', 'location'] });
       const lat: number = place.location?.lat() ?? currentLat;
       const lng: number = place.location?.lng() ?? currentLng;
-      const addr: string = place.formattedAddress || _address;
+      const addr: string = undefinedIfEmpty(place.formattedAddress) ?? (_address);
       setCurrentLat(lat);
       setCurrentLng(lng);
       setCurrentAddress(addr);
@@ -435,7 +437,7 @@ const MapModal: FC<IMapModalProps> = ({
       onCancel={handleCancel}
       footer={readOnly ? null : undefined}
       destroyOnHidden
-      width={mapWidth ? mapWidth + 48 : 600}
+      width={isNotEmpty(mapWidth) ? mapWidth + 48 : 600}
     >
       {!readOnly && (
         <Space.Compact style={{ width: '100%', marginBottom: 8 }}>
@@ -467,7 +469,7 @@ const MapModal: FC<IMapModalProps> = ({
           )}
         </Space.Compact>
       )}
-      <div ref={mapContainerRef} style={{ width: mapWidth ? `${mapWidth}px` : '100%', height: mapHeight }} />
+      <div ref={mapContainerRef} style={{ width: isNotEmpty(mapWidth) ? `${mapWidth}px` : '100%', height: mapHeight }} />
       <div style={{ marginTop: 8, color: '#666', fontSize: 12 }}>
         {currentAddress && <div style={{ marginBottom: 2 }}>{currentAddress}</div>}
         <span>{currentLat.toFixed(6)}, {currentLng.toFixed(6)}</span>
@@ -522,8 +524,8 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
 
   useEffect(() => {
     const maps = getGoogleMaps();
-    if (maps) {
-      if (!geocoderRef.current)
+    if (isDefined(maps)) {
+      if (!isDefined(geocoderRef.current))
         geocoderRef.current = new maps.Geocoder();
       // Ensure the new places library is loaded (importLibrary is a no-op if
       // already loaded, so this is safe to call multiple times).
@@ -532,12 +534,12 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
       return;
     }
 
-    if (!googleMapsApiKey) return;
+    if (!isNotNullOrWhiteSpace(googleMapsApiKey)) return;
 
     loadGoogleMapsScript(googleMapsApiKey)
       .then(() => {
         const loadedMaps = getGoogleMaps();
-        if (loadedMaps) geocoderRef.current = new loadedMaps.Geocoder();
+        if (isDefined(loadedMaps)) geocoderRef.current = new loadedMaps.Geocoder();
         setGooglePlaceReady(true);
       })
       .catch(() => {
@@ -561,9 +563,9 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
   const writeLatLng = useCallback(
     (lat: number | null, lng: number | null) => {
       let values: Record<string, unknown> = {};
-      if (latitudePropertyName)
+      if (isNotNullOrWhiteSpace(latitudePropertyName))
         values = setValueByPropertyName(values, latitudePropertyName, lat, true);
-      if (longitudePropertyName)
+      if (isNotNullOrWhiteSpace(longitudePropertyName))
         values = setValueByPropertyName(values, longitudePropertyName, lng, true);
       if (Object.keys(values).length > 0)
         setFormData({ values, mergeValues: true });
@@ -574,9 +576,9 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
   // ── Fetch suggestions via AutocompleteService (debounced 300 ms) ──────────
 
   const fetchSuggestions = (text: string): void => {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    if (isDefined(searchTimerRef.current)) clearTimeout(searchTimerRef.current);
     const autocomplete = getGoogleMaps()?.places?.AutocompleteSuggestion;
-    if (!text || !autocomplete) {
+    if (!text || !isDefined(autocomplete)) {
       setSuggestions([]);
       return;
     }
@@ -611,7 +613,7 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
   const handleSelect = async (_address: string, option: ISuggestion): Promise<void> => {
     setSuggestions([]);
     const PlaceClass = getGoogleMaps()?.places?.Place;
-    if (!option.placeId || !PlaceClass) {
+    if (!option.placeId || !isDefined(PlaceClass)) {
       lastExternalValueRef.current = _address;
       setSearchText(_address);
       onChange?.(_address);
@@ -623,7 +625,7 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
       // New Places API — no deprecated PlacesService needed
       const place = new PlaceClass({ id: option.placeId });
       await place.fetchFields({ fields: ['formattedAddress', 'location'] });
-      const finalAddress: string = place.formattedAddress || _address;
+      const finalAddress: string = undefinedIfEmpty(place.formattedAddress) ?? (_address);
       const lat: number = place.location?.lat() ?? DEFAULT_LAT;
       const lng: number = place.location?.lng() ?? DEFAULT_LNG;
       lastExternalValueRef.current = finalAddress;
@@ -645,7 +647,7 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
     if (!(e.target instanceof HTMLInputElement)) return;
     const currentText = e.target.value;
     const match = currentText.match(LAT_LNG_RE);
-    if (!match || !geocoderRef.current) return;
+    if (!isDefined(match) || !isDefined(geocoderRef.current)) return;
 
     e.preventDefault();
     const lat = parseFloat(match[1] ?? "");
@@ -669,14 +671,14 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
     let lat = DEFAULT_LAT;
     let lng = DEFAULT_LNG;
 
-    const storedLat = latitudePropertyName ? unsafeGetValueByPropertyName(formData, latitudePropertyName) : null;
-    const storedLng = longitudePropertyName ? unsafeGetValueByPropertyName(formData, longitudePropertyName) : null;
+    const storedLat = isNotNullOrWhiteSpace(latitudePropertyName) ? unsafeGetValueByPropertyName(formData, latitudePropertyName) : null;
+    const storedLng = isNotNullOrWhiteSpace(longitudePropertyName) ? unsafeGetValueByPropertyName(formData, longitudePropertyName) : null;
     if (typeof storedLat === 'number' && typeof storedLng === 'number') {
       lat = storedLat;
       lng = storedLng;
     }
 
-    if (lat === DEFAULT_LAT && lng === DEFAULT_LNG && searchText && geocoderRef.current) {
+    if (lat === DEFAULT_LAT && lng === DEFAULT_LNG && searchText && isDefined(geocoderRef.current)) {
       try {
         const coords = await geocodeAddressString(geocoderRef.current, searchText);
         lat = coords.lat;
@@ -702,7 +704,7 @@ const AddressInputControl: FC<IAddressInputControlProps> = ({
 
   const handleMapCancel = (): void => setMapVisible(false);
 
-  const showMapButton = enableMapInterface && !!googleMapsApiKey && googlePlaceReady;
+  const showMapButton = enableMapInterface && !!isNotNullOrWhiteSpace(googleMapsApiKey) && googlePlaceReady;
   const displayText = toDisplayString(value);
   const canOpenReadOnlyMap = enableMapInterface && googlePlaceReady && !!displayText;
 

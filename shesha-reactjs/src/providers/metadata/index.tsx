@@ -47,7 +47,7 @@ const MetadataProvider: FC<PropsWithChildren<IMetadataProviderProps>> = ({ id = 
   }, [modelType, dataType, getMetadata, dispatch]);
 
   const getPropertyMeta = (name: string): IPropertyMetadata | undefined => {
-    return state.metadata
+    return isDefined(state.metadata)
       ? asPropertiesArray(state.metadata.properties, []).find((p) => camelcase(p.path) === name)
       : undefined;
   };

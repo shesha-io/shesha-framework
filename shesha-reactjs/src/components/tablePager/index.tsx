@@ -39,14 +39,14 @@ const EmptyPager: FC<ITablePagerProps> = (props) => {
 export const TablePager: FC<ITablePagerProps> = (props) => {
   const dataTableContext = useDataTableStoreOrUndefined();
 
-  useComponentValidation(() => !dataTableContext ? outsideContextValidationError : undefined, [dataTableContext]);
+  useComponentValidation(() => !isDefined(dataTableContext) ? outsideContextValidationError : undefined, [dataTableContext]);
 
   const hideTotalItems = useMediaQuery({ query: PHONE_SIZE_QUERY });
 
   const { showSizeChanger, showTotalItems, font, stylingBoxJson, style } = props;
 
   // Fallback UI when not in a Data Context
-  if (!dataTableContext) return (<EmptyPager {...props} />);
+  if (!isDefined(dataTableContext)) return (<EmptyPager {...props} />);
 
   const {
     pageSizeOptions,

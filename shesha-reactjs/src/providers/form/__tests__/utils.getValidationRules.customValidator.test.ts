@@ -2,13 +2,15 @@ import { getValidationRules } from '../utils';
 import { IConfigurableFormComponent } from '../models';
 import { InternalRuleItem } from '@rc-component/async-validator';
 
+import { isDefined } from '@/utils/nullables';
+
 const ruleStub = {} as InternalRuleItem;
 
 const runRule = (validator: string, value: unknown): Promise<void> => {
   const component = { id: 'c1', type: 'textField', propertyName: 'name', validate: { validator } } as IConfigurableFormComponent;
   const rules = getValidationRules(component, { formData: { name: value } });
   const rule = rules.find((r) => typeof r.asyncValidator === 'function');
-  if (!rule?.asyncValidator) throw new Error('no asyncValidator rule was built');
+  if (!isDefined(rule?.asyncValidator)) throw new Error('no asyncValidator rule was built');
   return rule.asyncValidator(ruleStub, value, () => {}, {}, {}) as Promise<void>;
 };
 

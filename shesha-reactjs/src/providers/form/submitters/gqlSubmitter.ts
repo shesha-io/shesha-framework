@@ -12,7 +12,7 @@ import { HttpResponse } from "@/publicJsApis/apis/httpClient";
 import { addFormFieldsList, hasFiles, jsonToFormData, removeGhostKeys } from "@/utils/form";
 import { useFormDesignerComponents } from "../hooks";
 import { addDelayedUpdateProperty } from "@/providers/delayedUpdateProvider";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getIdOrUndefined } from "@/utils/entity";
 import { isNonEmptyArray } from "@/utils/array";
 
@@ -44,7 +44,7 @@ class GqlSubmitter implements IFormDataSubmitter {
 
     const postData = removeGhostKeys({ ...data });
 
-    const postDataAfterPreparation = payload.onPrepareSubmitData
+    const postDataAfterPreparation = isDefined(payload.onPrepareSubmitData)
       ? await payload.onPrepareSubmitData({ data: postData })
       : postData;
 
@@ -54,7 +54,7 @@ class GqlSubmitter implements IFormDataSubmitter {
       : addFormFieldsList({}, postDataAfterPreparation, antdForm);
 
     // handle delayed updates
-    if (Boolean(getDelayedUpdates)) {
+    if (isDefined(getDelayedUpdates)) {
       const delayedUpdates = getDelayedUpdates();
       if (isNonEmptyArray(delayedUpdates))
         addDelayedUpdateProperty(postDataWithServiceFields, delayedUpdates);
@@ -129,7 +129,7 @@ class GqlSubmitter implements IFormDataSubmitter {
 
     const { onBeforeSubmit, onSubmitSuccess, onSubmitFailed, customSubmitCaller } = payload;
 
-    if (onBeforeSubmit)
+    if (isDefined(onBeforeSubmit))
       await onBeforeSubmit({ data: removeGhostKeys<Values>(data) });
 
     const getDefaultSubmitCaller = async (): Promise<SubmitCaller> => {
@@ -148,12 +148,12 @@ class GqlSubmitter implements IFormDataSubmitter {
     try {
       const response = await submitCaller(data);
 
-      if (onSubmitSuccess)
+      if (isDefined(onSubmitSuccess))
         await onSubmitSuccess();
 
       return response;
     } catch (error) {
-      if (onSubmitFailed)
+      if (isDefined(onSubmitFailed))
         await onSubmitFailed();
       throw error;
     }

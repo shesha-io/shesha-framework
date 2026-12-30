@@ -15,7 +15,7 @@ import { useShaFormDataUpdate } from '@/providers/form/providers/shaFormProvider
 import useStyles from './styles';
 import ChartLoader from './components/chartLoader';
 import { useChartFilters } from './hooks/useChartFilters';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { DEFAULT_FONT_TYPE } from '@/designer-components/_settings/utils/font/utils';
 
 const PieChartComponent: IToolboxComponent<IChartProps> = {
@@ -49,10 +49,10 @@ const PieChartComponent: IToolboxComponent<IChartProps> = {
       ...jsStyle,
     });
 
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     // Show error alert if there was an error evaluating filters
-    if (filterError) {
+    if (isNotNullOrWhiteSpace(filterError)) {
       return (
         <ConfigurableFormItem model={model} className={styles.formItem}>
           <Alert

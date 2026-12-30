@@ -8,7 +8,7 @@ import { CloseOutlined, EditOutlined } from '@ant-design/icons';
 import { QuickEditDialog } from '../formDesigner/quickEdit/quickEditDialog';
 import { useStyles } from './styles/styles';
 import classNames from 'classnames';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface FormInfoProps {
   /**
@@ -38,7 +38,7 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
 
   const onModalOpen = (): void => setOpen(true);
   const onUpdated = (): void => {
-    if (onMarkupUpdated) {
+    if (isDefined(onMarkupUpdated)) {
       onMarkupUpdated();
     }
     setOpen(false);
@@ -51,7 +51,7 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [softInfoBlock]);
 
-  if (!isDefined(formProps) || !formProps.id) {
+  if (!isDefined(formProps) || !isNotNullOrWhiteSpace(formProps.id)) {
     return <>{children}</>;
   }
 
@@ -69,11 +69,11 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
     <div
       onMouseEnter={(event) => {
         event.stopPropagation();
-        if (Boolean(displayEditMode)) setPanelShowing(true);
+        if (displayEditMode) setPanelShowing(true);
       }}
       onMouseLeave={(event) => {
         event.stopPropagation();
-        if (Boolean(displayEditMode)) setPanelShowing(false);
+        if (displayEditMode) setPanelShowing(false);
       }}
       className={classNames(styles.shaFormContainer, { [styles.shaEditMode]: displayEditMode })}
     >
@@ -81,7 +81,7 @@ const FormInfo: FC<FormInfoProps> = ({ formProps, onMarkupUpdated, children }) =
       <div
         className={`${styles.shaFormInfoCardParent}`}
         style={{
-          height: Boolean(displayEditMode) ? '40px' : '0px',
+          height: displayEditMode ? '40px' : '0px',
         }}
       >
         <div

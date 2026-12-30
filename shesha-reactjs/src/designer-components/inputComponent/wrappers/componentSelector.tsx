@@ -4,17 +4,19 @@ import { useMetadataOrUndefined, useShaFormInstance } from '@/providers';
 import { FormComponentSelector } from '@/components/formComponentSelector';
 import { evaluateString } from '@/providers/form/utils';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const ComponentSelectorWrapper: FCUnwrapped<IComponentSelectorSettingsInputProps> = (props) => {
   const { value, onChange, readOnly, size, componentType, propertyAccessor, noSelectionItemText, noSelectionItemValue } = props;
 
   const { formData } = useShaFormInstance();
-  const property = propertyAccessor
+  const property = isNotNullOrWhiteSpace(propertyAccessor)
     ? evaluateString(propertyAccessor, { data: formData })
     : null;
 
   const meta = useMetadataOrUndefined();
 
-  const propertyMeta = property && meta
+  const propertyMeta = isNotNullOrWhiteSpace(property) && isDefined(meta)
     ? meta.getPropertyMeta(property)
     : undefined;
   return (
@@ -24,7 +26,7 @@ export const ComponentSelectorWrapper: FCUnwrapped<IComponentSelectorSettingsInp
       readOnly={readOnly}
 
       componentType={componentType ?? 'input'}
-      noSelectionItem={noSelectionItemText
+      noSelectionItem={isNotNullOrWhiteSpace(noSelectionItemText)
         ? { label: noSelectionItemText, value: noSelectionItemValue ?? "" }
         : undefined}
       size={size}

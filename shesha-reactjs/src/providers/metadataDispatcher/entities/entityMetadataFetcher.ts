@@ -7,6 +7,8 @@ import { IEntityTypeIdentifier } from "@/providers/sheshaApplication/publicApi/e
 import { EntityTypesMap } from "./entityTypesMap";
 import { IConfigurationLoader } from "@/providers/configurationItemsLoader/configurationLoader";
 
+import { isDefined } from '@/utils/nullables';
+
 type EntityMetadataByClassNameFetcher = (className: string) => Promise<IEntityMetadata | null>;
 type EntityMetadataByIdFetcher = (etityIdentifier: IEntityTypeIdentifier) => Promise<IEntityMetadata | null>;
 type EntityMetadataByEntityTypeFetcher = (entityType: string | IEntityTypeIdentifier) => Promise<IEntityMetadata | null>;
@@ -30,7 +32,7 @@ export class EntityMetadataFetcher implements IEntityMetadataFetcher {
   }
 
   #ensureSynchronized = (): Promise<void> => {
-    if (!this.#syncPromise) {
+    if (!isDefined(this.#syncPromise)) {
       this.#syncPromise = this.#syncEntities();
     }
     return this.#syncPromise;
@@ -73,7 +75,7 @@ export class EntityMetadataFetcher implements IEntityMetadataFetcher {
   };
 
   resetSynchronized = async (): Promise<void> => {
-    if (this.#syncPromise) {
+    if (isDefined(this.#syncPromise)) {
       await this.#syncPromise.catch(() => {}); // Wait for in-flight sync to complete (ignore errors)
     }
     this.#syncPromise = undefined;
@@ -90,7 +92,7 @@ export class EntityMetadataFetcher implements IEntityMetadataFetcher {
 
     await this.#ensureSynchronized();
     const metadata = await this.#configurationItemsLoader.getCachedConfigAsync<IEntityMetadata>({ type: 'entity', id: entityType, skipCache: false });
-    return metadata
+    return isDefined(metadata)
       ? this.#convertMetadata(metadata.configuration, this.getByTypeId)
       : null;
   };
@@ -106,17 +108,17 @@ export class EntityMetadataFetcher implements IEntityMetadataFetcher {
   isEntity = (modelType: string | IEntityTypeIdentifier): Promise<boolean> => {
     return this.#ensureSynchronized().then(async () => {
       // Check if modelType is a string and alias exists
-      if (typeof modelType === 'string' && this.#typesMap.resolve(modelType))
+      if (typeof modelType === 'string' && isDefined(this.#typesMap.resolve(modelType)))
         return true;
 
       // check if entity is cached
       const key = getEntityMetadataCacheKey(modelType as IEntityTypeIdentifier);
       const entity = await this.#cacheProvider.getCache(ENTITY_CACHE.ENTITIES).getItem<IEntityMetadata>(key);
-      if (Boolean(entity))
+      if (isDefined(entity))
         return true;
 
       // Check if entitty type exists in the types map
-      return Boolean(this.#typesMap.identifierExists(modelType as IEntityTypeIdentifier));
+      return this.#typesMap.identifierExists(modelType as IEntityTypeIdentifier);
     });
   };
 

@@ -52,6 +52,7 @@ import { INotificationApi } from "./notificationApi";
 import { MutableApi } from "./utils";
 import { IConfigurationStudioEnvironment } from "../cs-environment/interfaces";
 
+
 const SPECIAL_NODES: { HOME: SpecialTreeNode; SETTINGS: SpecialTreeNode } = {
   HOME: {
     id: 'home',
@@ -158,7 +159,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   setDocumentToolbarRerenderer = (itemId: string, forceRender: ForceRenderFunc): void => {
     const doc = this.findDoc(itemId);
-    if (!doc)
+    if (!isDefined(doc))
       return;
     doc.toolbarForceRender = forceRender;
   };
@@ -242,7 +243,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   reorderDocumentsAsync = async (fromIndex: number, toIndex: number): Promise<void> => {
     const doc = this.docs[fromIndex];
-    if (!doc)
+    if (!isDefined(doc))
       throw new Error("Could not find document to move");
 
     const newDocs = [...this.docs];
@@ -507,7 +508,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
   };
 
   doSelectTreeNodeAsync = async (node?: TreeNode): Promise<void> => {
-    this._selectedNodeIds = node ? [node.key.toString()] : [];
+    this._selectedNodeIds = isDefined(node) ? [node.key.toString()] : [];
     this.notifySubscribers(['tree']);
     await Promise.resolve();
   };
@@ -559,14 +560,14 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   openDocumentByIdAsync = async (docId: string): Promise<void> => {
     const node = this._treeNodesMap.get(docId);
-    if (node)
+    if (isDefined(node))
       await this.openDocumentByNodeAsync(node);
   };
 
   openDocumentByNodeAsync = async (node: TreeNode): Promise<void> => {
     if (isConfigItemTreeNode(node) && this.activeDocId !== node.id) {
       const tab = this.findDocumentById(node.id);
-      if (!tab) {
+      if (!isDefined(tab)) {
         // load item, add new tab and select
         const newTab = await this.createNewCiTabAsync(node);
         this.notifySubscribers(['tabs']);
@@ -580,7 +581,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
     } else
       if (isSpecialTreeNode(node) && this.activeDocId !== node.id) {
         const tab = this.findDocumentById(node.id);
-        if (!tab) {
+        if (!isDefined(tab)) {
           // load item, add new tab and select
           const newTab = await this.createNewSpecialTabAsync(node);
           // select new tab
@@ -610,7 +611,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
       const node = this.getTreeNodeById(d.itemId);
       if (isConfigItemTreeNode(node)) {
         const definition = this.csEnvironment.getDocumentDefinition(node.itemType);
-        if (!definition)
+        if (!isDefined(definition))
           return undefined;
 
         return definition.documentInstanceFactory({
@@ -628,7 +629,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
       if (isSpecialTreeNode(node)) {
         const definition = this.csEnvironment.getDocumentDefinition(node.id);
-        if (!definition)
+        if (!isDefined(definition))
           return undefined;
 
         return definition.documentInstanceFactory({
@@ -670,7 +671,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
     this.log(`create CI tab for item '${node.name}'`);
 
     const definition = this.csEnvironment.getDocumentDefinition(node.itemType);
-    if (!definition)
+    if (!isDefined(definition))
       throw new Error(`Unsupported item type: '${node.itemType}'`);
 
     const newDocument = definition.documentInstanceFactory({
@@ -696,7 +697,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
     this.log(`create special tab for item '${node.name}'`);
 
     const definition = this.csEnvironment.getDocumentDefinition(node.id);
-    if (!definition)
+    if (!isDefined(definition))
       throw new Error(`Unknown special document: '${node.id}'`);
 
     const newDocument = definition.documentInstanceFactory({
@@ -797,7 +798,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
       const docToSwitchTo = indexToSwitch >= 0
         ? this.docs[indexToSwitch]
         : undefined;
-      if (docToSwitchTo)
+      if (isDefined(docToSwitchTo))
         await this.navigateToDocumentAsync(docToSwitchTo.itemId);
       else {
         this.navigateToRoot();
@@ -811,10 +812,10 @@ export class ConfigurationStudio implements IConfigurationStudio {
     const activeDoc = this.activeDocument;
     // build list of reversed docs with active one on top of it
     const indexedDocs = this.docs.map<IndexedItem<IDocumentInstance>>((d, idx) => ({ value: d, originalIndex: idx }));
-    if (activeDoc) {
+    if (isDefined(activeDoc)) {
       const activeDocIndex = indexedDocs.findIndex((d) => d.value === activeDoc);
       const [activeDocElement] = indexedDocs.splice(activeDocIndex, 1);
-      if (activeDocElement)
+      if (isDefined(activeDocElement))
         indexedDocs.push(activeDocElement);
     }
     indexedDocs.reverse();
@@ -831,7 +832,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   confirmSaveDocumentAsync = async (docId: string): Promise<SaveDocumentResponse | undefined> => {
     const doc = this.findDoc(docId);
-    if (doc && doc.isDataModified) {
+    if (isDefined(doc) && doc.isDataModified) {
       return await confirmSaveDocumentAsync(doc, this.modalApi);
     }
     return undefined;
@@ -843,7 +844,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   private getSubscriptions = (type: CsSubscriptionType): Set<CsSubscription> => {
     const existing = this.subscriptions.get(type);
-    if (existing)
+    if (isDefined(existing))
       return existing;
 
     const subscriptions = new Set<CsSubscription>();
@@ -885,7 +886,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   getItemTypeDefinition = (itemType: string): ItemTypeDefinition => {
     const definition = this._itemTypesMap.get(itemType);
-    if (!definition)
+    if (!isDefined(definition))
       throw new Error(`Item type '${itemType}' is not registered`);
     return definition;
   };
@@ -945,7 +946,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
         if (isDefined(node.parentId)) {
           const parent = treeNodeMap.get(node.parentId);
-          if (parent) {
+          if (isDefined(parent)) {
             parent.children ??= [];
             parent.children.push(currentNode);
           }
@@ -1099,7 +1100,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   reloadDocumentAsync = async (docId: string): Promise<void> => {
     const doc = this.getDocumenById(docId);
-    if (!doc)
+    if (!isDefined(doc))
       return;
 
     this.log('reloadItemAsync', docId);
@@ -1110,7 +1111,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
     this.log(`create item of type '${itemType}'`, { moduleId, folderId });
 
     const definition = this.getItemTypeDefinition(discriminator);
-    if (!definition.createFormId)
+    if (!isDefined(definition.createFormId))
       throw new Error(`Create form is not specified for item type '${itemType}'`);
 
     const response = await this.modalApi.showModalFormAsync<CreateItemResponse>({
@@ -1130,7 +1131,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
     if (!isNullOrWhiteSpace(response?.id)) {
       const treeNode = this._treeNodesMap.get(response.id);
 
-      if (treeNode && isConfigItemTreeNode(treeNode)) {
+      if (isDefined(treeNode) && isConfigItemTreeNode(treeNode)) {
         // Reveal the new node in the tree (issue #4783). Selecting the tab below selects the node and
         // navigates to it - preselecting here would make selectTabAsync skip that navigation.
         this.revealTreeNode(treeNode);
@@ -1199,7 +1200,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
       if (!isNullOrWhiteSpace(duplicateId)) {
         const treeNode = this._treeNodesMap.get(duplicateId);
 
-        if (treeNode && isConfigItemTreeNode(treeNode)) {
+        if (isDefined(treeNode) && isConfigItemTreeNode(treeNode)) {
           // Reveal the duplicate in the tree (issue #4783); selecting its tab below selects and navigates.
           this.revealTreeNode(treeNode);
 
@@ -1220,7 +1221,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   setDocumentModified = (docId: string, isModified: boolean): void => {
     const doc = this.getDocumenById(docId);
-    if (doc && doc.isDataModified !== isModified) {
+    if (isDefined(doc) && doc.isDataModified !== isModified) {
       doc.isDataModified = isModified;
       this.notifySubscribers(['doc', 'tabs']);
     }
@@ -1228,7 +1229,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   showRevisionHistoryAsync = (node: ConfigItemTreeNode): Promise<void> => {
     const doc = this.getDocumenById(node.id);
-    if (!doc)
+    if (!isDefined(doc))
       return Promise.reject(`Document with id = '${node.id}' not found`);
 
     doc.isHistoryVisible = true;
@@ -1239,7 +1240,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
 
   hideRevisionHistoryAsync = (docId: string): Promise<void> => {
     const doc = this.getDocumenById(docId);
-    if (!doc)
+    if (!isDefined(doc))
       return Promise.reject(`Document with id = '${docId}' not found`);
 
     doc.isHistoryVisible = false;
@@ -1347,7 +1348,7 @@ export class ConfigurationStudio implements IConfigurationStudio {
     } else {
       // if docId is not provided - check opened tabs and select first one
       const doc = this.docs.at(0);
-      if (doc) {
+      if (isDefined(doc)) {
         await this.navigateToDocumentAsync(doc.itemId);
       } else {
         // open home page

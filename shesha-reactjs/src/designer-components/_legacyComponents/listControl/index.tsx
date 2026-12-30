@@ -8,6 +8,8 @@ import { IListComponentProps, IListItemsProps } from './models';
 import { getBooleanPropertyOrUndefined, getNumberPropertyOrUndefined, getStringPropertyOrUndefined } from '@/utils/object';
 import { ButtonGroupItemProps } from '@/providers';
 
+import { isDefined } from '@/utils/nullables';
+
 /** @deprecated: Use DataListComponent instead */
 const ListComponent: IToolboxComponent<IListComponentProps> = {
   type: 'list',
@@ -59,8 +61,8 @@ const ListComponent: IToolboxComponent<IListComponentProps> = {
         if ("useExpression" in result)
           delete result['useExpression'];
 
-        if (useExpression) {
-          const migratedExpression = prev.filters ? migrateDynamicExpression(prev.filters) : undefined;
+        if (useExpression === true) {
+          const migratedExpression = isDefined(prev.filters) ? migrateDynamicExpression(prev.filters) : undefined;
           result.filters = migratedExpression;
         }
 

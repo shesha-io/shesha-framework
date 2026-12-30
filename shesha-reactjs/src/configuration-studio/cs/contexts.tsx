@@ -16,6 +16,8 @@ import { isDefined } from "../../utils/nullables";
 import { useSearchParams } from "next/navigation";
 import { useConfigurationStudioEnvironment } from "../cs-environment/contexts";
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const useConfigurationStudioSingletone = (): [IConfigurationStudio] => {
   const [, forceUpdate] = useState({});
   const csEnvironment = useConfigurationStudioEnvironment();
@@ -47,7 +49,7 @@ const useConfigurationStudioSingletone = (): [IConfigurationStudio] => {
   const query = useSearchParams();
   const docId = query.get('docId');
   useEffect(() => {
-    if (docId)
+    if (isNotNullOrWhiteSpace(docId))
       void configurationStudio.openDocumentByIdAsync(docId);
   }, [configurationStudio, docId]);
 

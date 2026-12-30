@@ -5,10 +5,12 @@ import { useIsDrawingForm } from '@/providers/form';
 import { ComponentsContainerLive } from './componentsContainerLive';
 import { ComponentsContainerDynamic } from './componentsContainerDynamic';
 
+import { isDefined } from '@/utils/nullables';
+
 const ComponentsContainerFormInner: FC<IComponentsContainerProps> = (props) => {
   const isDrawing = useIsDrawingForm();
 
-  return props.dynamicComponents && props.dynamicComponents.length > 0
+  return isDefined(props.dynamicComponents) && props.dynamicComponents.length > 0
     ? <ComponentsContainerDynamic {...props} />
     : isDrawing
       ? <ComponentsContainerDesigner {...props} />

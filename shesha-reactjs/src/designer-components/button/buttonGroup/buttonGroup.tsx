@@ -32,7 +32,7 @@ export const ButtonGroup: FC<IButtonGroupProps> = (props) => {
     if (visible === false)
       return false;
 
-    const granted = anyOfPermissionsGranted(visiblePermissions || []);
+    const granted = anyOfPermissionsGranted(visiblePermissions ?? ([]));
     return granted;
   };
 
@@ -41,7 +41,7 @@ export const ButtonGroup: FC<IButtonGroupProps> = (props) => {
     if (disabled === true)
       return true;
 
-    const granted = anyOfPermissionsGranted(editModePermissions || []);
+    const granted = anyOfPermissionsGranted(editModePermissions ?? ([]));
     return !granted;
   };
 
@@ -55,7 +55,7 @@ export const ButtonGroup: FC<IButtonGroupProps> = (props) => {
         // analyze buttons and groups only
         return ((isItem(item) && item.itemSubType === 'button') || isGroup(item)) && itemVibilityFunc(item);
       });
-      if (!firstVisibleItem)
+      if (!isDefined(firstVisibleItem))
         return false;
     }
 

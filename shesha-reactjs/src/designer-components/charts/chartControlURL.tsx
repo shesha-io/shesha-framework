@@ -10,7 +10,7 @@ import { getPredictableColor, getPredictableColorPolarArea, getURLChartDataRefet
 import ChartLoader from './components/chartLoader';
 import { IAjaxResponse } from '@/interfaces';
 import { isAjaxSuccessResponse } from '@/interfaces/ajaxResponse';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { useForm } from '@/providers';
 
 const DESIGNER_SAMPLE_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -38,8 +38,8 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
   const { styles, cx } = useStyles();
   const transformedUrl = useMemo(() => {
-    if (!url) return null;
-    const queryString = props.additionalProperties
+    if (!isNotNullOrWhiteSpace(url)) return null;
+    const queryString = isDefined(props.additionalProperties)
       ? '?' + props.additionalProperties.map(({ key, value }) =>
         `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
       ).join('&')
@@ -49,7 +49,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
   const fetchData = useCallback(() => {
     // Early return if already fetching or missing required URL
-    if (isFetchingRef.current || !transformedUrl || transformedUrl === '') {
+    if (isFetchingRef.current || !isNotNullOrWhiteSpace(transformedUrl) || transformedUrl === '') {
       return;
     }
 
@@ -58,7 +58,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
     // Set up timeout (configurable, default 5 seconds)
     const timeoutId = setTimeout(() => {
-      if (currentControllerRef.current) {
+      if (isDefined(currentControllerRef.current)) {
         currentControllerRef.current.abort("Request timed out");
         isFetchingRef.current = false;
         setError(`Request timed out after ${requestTimeout / 1000} seconds`);
@@ -72,7 +72,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
     refetch({ ...getURLChartDataRefetchParams(transformedUrl), signal: newController.signal })
       .then((response) => {
-        if (!response)
+        if (!isDefined(response))
           throw new Error('Response is null, please check the URL and try again.');
         if (!isAjaxSuccessResponse(response))
           throw new Error(response.error.details ?? 'Invalid response structure, please check the URL and try again.');
@@ -114,7 +114,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
   useEffect(() => {
     // Only fetch data if URL is properly configured
-    if (!transformedUrl || transformedUrl === '') {
+    if (!isNotNullOrWhiteSpace(transformedUrl) || transformedUrl === '') {
       // If missing URL, just set loaded state without fetching
       setIsLoaded(true);
       setError(null);
@@ -131,7 +131,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
   // Cleanup effect to abort requests on unmount
   useEffect(() => {
     return () => {
-      if (currentControllerRef.current && isFetchingRef.current) {
+      if (isDefined(currentControllerRef.current) && isFetchingRef.current) {
         try {
           currentControllerRef.current.abort("Unmounting chart");
         } catch {
@@ -146,8 +146,8 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
   // Memoize missing properties check to prevent unnecessary re-renders
   const missingPropertiesInfo = useMemo(() => {
     const missingProperties: string[] = [];
-    if (!url) missingProperties.push("'url'");
-    if (!chartType) missingProperties.push("'chartType'");
+    if (!isNotNullOrWhiteSpace(url)) missingProperties.push("'url'");
+    if (!isNotNullOrWhiteSpace(chartType)) missingProperties.push("'chartType'");
 
     return {
       hasMissingProperties: missingProperties.length > 0,
@@ -157,7 +157,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
   // Memoize Alert components to prevent re-renders
   const missingPropertiesAlert = useMemo(() => {
-    if (url && chartType) return null;
+    if (isNotNullOrWhiteSpace(url) && isNotNullOrWhiteSpace(chartType)) return null;
 
     return (
       <Alert
@@ -171,13 +171,13 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
 
   // Memoize the loader component
   const loaderComponent = useMemo(() => {
-    if (!state.isLoaded && chartType) {
+    if (!(state.isLoaded === true) && isNotNullOrWhiteSpace(chartType)) {
       return (
         <div className={cx(styles.loadingContainer)}>
           <ChartLoader
             chartType={chartType}
             handleCancelClick={() => {
-              if (isFetchingRef.current && currentControllerRef.current) {
+              if (isFetchingRef.current && isDefined(currentControllerRef.current)) {
                 try {
                   currentControllerRef.current.abort("Request cancelled by user");
                 } catch {
@@ -233,7 +233,7 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
   }
 
   // Early returns with memoized components
-  if (error) {
+  if (isNotNullOrWhiteSpace(error)) {
     const isUserCancelled = error === 'Request cancelled by user';
     const isTimeoutError = error.includes('Request timed out after');
 
@@ -257,12 +257,12 @@ const ChartControlURL: React.FC<IChartsProps> = (props) => {
     );
   }
 
-  if (!url || !chartType) {
-    return missingPropertiesAlert;
+  if (!isNotNullOrWhiteSpace(url) || !isNotNullOrWhiteSpace(chartType)) {
+    return isDefined(missingPropertiesAlert);
   }
 
-  if (!state.isLoaded) {
-    return loaderComponent;
+  if (!(state.isLoaded === true)) {
+    return isDefined(loaderComponent);
   }
 
   const hasValidData = isDefined(state.urlTypeData) && isDefined(state.urlTypeData.labels) && state.urlTypeData.labels.length > 0 &&

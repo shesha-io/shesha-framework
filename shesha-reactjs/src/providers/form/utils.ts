@@ -209,7 +209,7 @@ export interface IApplicationContext<Value extends object = object> {
   test?: { getArguments: (args: Array<object> | object) => unknown[] };
 }
 
-export const isApplicationContext = (obj: object): obj is IApplicationContext => Boolean(obj) && 'data' in obj && 'contexts' in obj && 'application' in obj && 'form' in obj;
+export const isApplicationContext = (obj: object): obj is IApplicationContext => isDefined(obj) && 'data' in obj && 'contexts' in obj && 'application' in obj && 'form' in obj;
 
 export type GetAvailableConstantsDataArgs<TValues extends object = object> = {
   topContextId?: string;
@@ -475,13 +475,13 @@ export const getParentReadOnly = (parent: IParentProviderProps | undefined, allD
 };
 
 const getContainerNames = (toolboxComponent: IToolboxComponent): string[] => {
-  return toolboxComponent.customContainerNames
+  return isDefined(toolboxComponent.customContainerNames)
     ? [...(toolboxComponent.customContainerNames ?? [])]
     : ['components'];
 };
 
 const getSubContainers = (component: IConfigurableFormComponent, componentRegistration: IToolboxComponent | undefined): IComponentsContainer[] => {
-  const customContainerNames = componentRegistration?.customContainerNames || [];
+  const customContainerNames = componentRegistration?.customContainerNames ?? ([]);
   let subContainers: IComponentsContainer[] = [];
   customContainerNames.forEach((containerName) => {
     const containerValue = unsafeGetValueByPropertyName(component, containerName);
@@ -496,7 +496,7 @@ const getSubContainers = (component: IConfigurableFormComponent, componentRegist
           ? [containerValue]
           : undefined
       : undefined;
-    if (containers) subContainers = [...subContainers, ...containers];
+    if (isDefined(containers)) subContainers = [...subContainers, ...containers];
   });
   const standardComponents = unsafeGetValueByPropertyName(component, "components");
   if (isDefined(standardComponents))
@@ -550,7 +550,7 @@ export const componentsTreeToFlatStructure = (
 
       // Handle nested custom containers inside array items (e.g., stepFooter inside steps)
       // Generic approach: look for any property that is a container (has id and components)
-      if (componentRegistration?.customContainerNames) {
+      if (isDefined(componentRegistration?.customContainerNames)) {
         componentRegistration.customContainerNames.forEach((containerName) => {
           const containerData = unsafeGetValueByPropertyName(component, containerName);
           if (Array.isArray(containerData)) {
@@ -678,7 +678,7 @@ export const upgradeComponent = (
   flatStructure: IFlatComponentsStructure,
   isNew?: boolean,
 ): IConfigurableFormComponent => {
-  if (!definition.migrator) return componentModel;
+  if (!isDefined(definition.migrator)) return componentModel;
 
   const migrator = new Migrator<IConfigurableFormComponent, IConfigurableFormComponent, SettingsMigrationContext>();
   const fluent = definition.migrator(migrator);
@@ -704,7 +704,7 @@ export const upgradeComponents = (
       const component = allComponents[key] as IConfigurableFormComponent;
 
       const componentDefinition = toolboxComponents[component.type];
-      if (componentDefinition) {
+      if (isDefined(componentDefinition)) {
         allComponents[key] = upgradeComponent(component, componentDefinition, formSettings, flatStructure, isNew);
       }
     }
@@ -719,7 +719,7 @@ export const getClosestComponent = (componentId: string, context: SettingsMigrat
     component = !isNullOrWhiteSpace(component?.parentId)
       ? context.flatStructure.allComponents[component.parentId]
       : undefined;
-  } while (component && (isRawComponentsContainer(component) || component.type !== componentType));
+  } while (isDefined(component) && (isRawComponentsContainer(component) || component.type !== componentType));
 
   return isConfigurableFormComponent(component) && component.type === componentType
     ? component
@@ -728,7 +728,7 @@ export const getClosestComponent = (componentId: string, context: SettingsMigrat
 
 export const getClosestTableId = (context: SettingsMigrationContext): string | null => {
   const table = getClosestComponent(context.componentId, context, 'dataContext');
-  if (!table)
+  if (!isDefined(table))
     return null;
 
   const uniqueStateId = unsafeGetValueByPropertyName(table, "uniqueStateId");
@@ -749,19 +749,19 @@ export const componentsFlatStructureToTree = (
   const processComponent = (container: IConfigurableFormComponent[], ownerId: string): void => {
     const componentIds = flat.componentRelations[ownerId];
 
-    if (!componentIds) return;
+    if (!isDefined(componentIds)) return;
 
     const ownerComponent = flat.allComponents[ownerId];
 
     const staticContainerIds: string[] = [];
     // Track nested container ids that should be handled separately (e.g., stepFooter)
     const nestedContainerMap: Map<string, { parent: unknown; property: string }> = new Map();
-    if (ownerComponent) {
+    if (isDefined(ownerComponent)) {
       const ownerDefinition = isConfigurableFormComponent(ownerComponent) && ownerComponent.type
         ? toolboxComponents[ownerComponent.type]
         : undefined;
 
-      if (isDefined(ownerDefinition) && ownerDefinition.customContainerNames) {
+      if (isDefined(ownerDefinition) && isDefined(ownerDefinition.customContainerNames)) {
         ownerDefinition.customContainerNames.forEach((sc) => {
           const subContainer = unsafeGetValueByPropertyName(ownerComponent, sc);
           if (isDefined(subContainer)) {
@@ -813,7 +813,7 @@ export const componentsFlatStructureToTree = (
       if (component.type) {
         const componentRegistration = toolboxComponents[component.type];
 
-        const customContainers = componentRegistration?.customContainerNames || [];
+        const customContainers = componentRegistration?.customContainerNames ?? ([]);
         customContainers.forEach((containerName) => {
           const processContainer = (container: IComponentsContainer): IComponentsContainer => {
             const childComponents: IConfigurableFormComponent[] = [];
@@ -936,7 +936,7 @@ export const evaluateString = (template: string = '', data: object, skipUnknownT
       if (skipUnknownTags) {
         normalizedTemplate.match(/{{\s*[\w\.]+\s*}}/g)?.forEach((x) => {
           const mathes = x.match(/[\w\.]+/);
-          const tag = mathes && mathes.length > 0
+          const tag = isDefined(mathes) && mathes.length > 0
             ? mathes[0]
             : undefined;
 
@@ -1132,7 +1132,7 @@ export const isComponentFiltered = (
   component: IConfigurableFormComponent,
   propertyFilter?: (name: string) => boolean,
 ): boolean => {
-  if (propertyFilter && !isNullOrWhiteSpace(component.propertyName)) {
+  if (isDefined(propertyFilter) && !isNullOrWhiteSpace(component.propertyName)) {
     const filteredOut = propertyFilter(component.propertyName);
     if (filteredOut === false) return false;
   }
@@ -1233,7 +1233,7 @@ export const getValidationRules = (component: IConfigurableFormComponent, option
   // they only matter if/when the field does hold a value (e.g. one set programmatically).
   const canBeRequired = component.readOnly !== true && component.disabled !== true;
 
-  if (validate) {
+  if (isDefined(validate)) {
     if (validate.required === true && canBeRequired)
       rules.push({
         required: true,
@@ -1264,12 +1264,12 @@ export const getValidationRules = (component: IConfigurableFormComponent, option
         type: 'string',
       });
 
-    if (!isNullOrWhiteSpace(validate.validator) && options) {
+    if (!isNullOrWhiteSpace(validate.validator) && isDefined(options)) {
       const validatorFunc = new Function('rule', 'value', 'callback', 'data', validate.validator) as InternalValidatorFunc;
 
       rules.push({
         asyncValidator: (rule, value) => {
-          const formData = options.getFormData ? options.getFormData() : options.formData;
+          const formData = isDefined(options.getFormData) ? options.getFormData() : options.formData;
           return runCustomValidator(validatorFunc, rule, value, formData);
         },
       });
@@ -1305,14 +1305,14 @@ const evaluateValueInternal = (value: string, dictionary: IAnyObject, isRoot: bo
     return value;
 
   const match = value.match(isRoot ? DICTIONARY_ACCESSOR_REGEX : NESTED_ACCESSOR_REGEX);
-  if (!match || !match.groups) return value;
+  if (!isDefined(match) || !isDefined(match.groups)) return value;
 
   const { key, accessor } = match.groups;
   if (isNullOrWhiteSpace(key) || isNullOrWhiteSpace(accessor))
     return value;
 
   // check nested properties
-  if (accessor.match(NESTED_ACCESSOR_REGEX)) {
+  if (isDefined(accessor.match(NESTED_ACCESSOR_REGEX))) {
     // try get value recursive
     return evaluateValueInternal(accessor, dictionary[key] as IAnyObject, false);
   } else {
@@ -1340,7 +1340,7 @@ export const getComponentsFromMarkup = (markup: FormMarkup): IConfigurableFormCo
 };
 
 export const getFromSettingsFromMarkup = (markup: FormMarkup): IFormSettings => {
-  return Array.isArray(markup) || !Boolean(markup)
+  return Array.isArray(markup) || !isDefined(markup)
     ? DEFAULT_FORM_SETTINGS
     : (markup as FormMarkupWithSettings).formSettings;
 };
@@ -1412,7 +1412,7 @@ export const setRuleAtPath = (rules: RulesDescriptor, path: string, rule: RuleIt
         current[segment] = [...newRules];
     } else {
       // ---- Intermediate: ensure an object/array container exists ----
-      if (!current[segment]) {
+      if (!isDefined(current[segment])) {
         // Create a default object node with a `fields` child
         const newContainer: RuleItem = { type: 'object', fields: {} };
         current[segment] = newContainer;
@@ -1425,7 +1425,7 @@ export const setRuleAtPath = (rules: RulesDescriptor, path: string, rule: RuleIt
         if (isRequired)
           currentSegment.required = true;
 
-        if (!currentSegment.fields) {
+        if (!isDefined(currentSegment.fields)) {
           // If it's a rule without fields, we convert it to a container
           // (this keeps the existing type if present, but adds fields)
           const newFields: RulesDescriptor = {};
@@ -1569,7 +1569,7 @@ export function linkComponentToModelMetadata<TModel extends IConfigurableFormCom
   // map configurable properties
   if (metadata.readonly === true) mappedModel.editMode = 'readOnly';
   if (metadata.isVisible === false) mappedModel.hidden = true;
-  if (!mappedModel.validate)
+  if (!isDefined(mappedModel.validate))
     mappedModel.validate = {};
 
   if (isDefined(metadata.max)) mappedModel.validate.maxValue = metadata.max;
@@ -1580,7 +1580,7 @@ export function linkComponentToModelMetadata<TModel extends IConfigurableFormCom
   if (!isNullOrWhiteSpace(metadata.validationMessage)) mappedModel.validate.message = metadata.validationMessage;
 
   // map component-specific properties
-  if (component.linkToModelMetadata) mappedModel = component.linkToModelMetadata(mappedModel, metadata);
+  if (isDefined(component.linkToModelMetadata)) mappedModel = component.linkToModelMetadata(mappedModel, metadata);
 
   return mappedModel;
 }
@@ -1633,7 +1633,7 @@ export const processRecursive = (
   if (isNullOrWhiteSpace(component.type))
     return;
   const toolboxComponent = findToolboxComponent(componentsRegistration, (c) => c.type === component.type);
-  if (!toolboxComponent) return;
+  if (!isDefined(toolboxComponent)) return;
   const containers = getContainerNames(toolboxComponent);
 
   containers.forEach((cnt) => {
@@ -1643,7 +1643,7 @@ export const processRecursive = (
         ? (component[containerName] as IConfigurableFormComponent[])
         : [component[containerName] as IConfigurableFormComponent]
       : undefined;
-    if (containerComponents) {
+    if (isDefined(containerComponents)) {
       containerComponents.forEach((child) => {
         func(child, component.id);
         processRecursive(componentsRegistration, parentId, child, func);
@@ -1676,7 +1676,7 @@ export const cloneComponents = (
     containers.forEach((cnt) => {
       const containerName = cnt as keyof IConfigurableFormComponent;
       const containerComponents = clone[containerName] as IConfigurableFormComponent[] | undefined;
-      if (containerComponents) {
+      if (isDefined(containerComponents)) {
         const newChilds = cloneComponents(componentsRegistration, containerComponents);
         (clone as IAnyObject)[containerName] = newChilds;
       }
@@ -1711,7 +1711,7 @@ export const createComponentModelForDataProperty = (
         }),
     );
 
-  if (!toolboxComponent) return undefined;
+  if (!isDefined(toolboxComponent)) return undefined;
 
   // find appropriate toolbox component
   // create instance of the component
@@ -1730,9 +1730,9 @@ export const createComponentModelForDataProperty = (
     visible: true,
     isDynamic: false,
   };
-  if (toolboxComponent.initModel) componentModel = toolboxComponent.initModel(componentModel);
+  if (isDefined(toolboxComponent.initModel)) componentModel = toolboxComponent.initModel(componentModel);
 
-  if (toolboxComponent.migrator && migrator) componentModel = migrator(componentModel, toolboxComponent);
+  if (isDefined(toolboxComponent.migrator) && isDefined(migrator)) componentModel = migrator(componentModel, toolboxComponent);
 
   if (toolboxComponent.allowInherit !== true)
     componentModel = linkComponentToModelMetadata(toolboxComponent, componentModel, propertyMetadata);
@@ -1777,7 +1777,7 @@ export const getStyle = (
   const evaluator = new Function('data, globalState', style) as StyleFunction;
   const allStyle = evaluator(formData, globalState);
 
-  if (!allStyle || typeof allStyle !== 'object')
+  if (!isDefined(allStyle) || typeof allStyle !== 'object')
     return defaultStyle;
   const { margin, marginTop, marginBottom, marginLeft, marginRight, ...rest } = allStyle;
   return excludeMargin
@@ -1903,7 +1903,7 @@ const evaluateRecursive = (data: unknown, evaluationContext: EvaluationContext):
     return data;
 
   const { path, contextData, evaluationFilter } = evaluationContext;
-  if (evaluationFilter && !evaluationFilter(evaluationContext, data))
+  if (isDefined(evaluationFilter) && !evaluationFilter(evaluationContext, data))
     return data;
 
   if (typeof data === 'string') {
@@ -1930,7 +1930,7 @@ export const recursiveEvaluator = <TArguments = ActionParametersDictionary>(
   argumentsConfiguration: TArguments,
   evaluationContext: EvaluationContext,
 ): Promise<TArguments | undefined> => {
-  if (!Boolean(argumentsConfiguration)) return Promise.resolve(undefined);
+  if (!isDefined(argumentsConfiguration)) return Promise.resolve(undefined);
 
   return new Promise<TArguments>((resolve) => {
     const evaluated = evaluateRecursive(argumentsConfiguration, evaluationContext);
@@ -1997,7 +1997,7 @@ export const standardActualModelPropertyFilter = (name: string): boolean => {
  * @returns true if the property should be included, false otherwise
  */
 export const formComponentActualModelPropertyFilter = (component: IToolboxComponent | undefined, name: string, value: unknown): boolean => {
-  if (isDefined(component) && component.actualModelPropertyFilter) {
+  if (isDefined(component) && isDefined(component.actualModelPropertyFilter)) {
     return component.actualModelPropertyFilter(name, value) && standardActualModelPropertyFilter(name);
   }
   return standardActualModelPropertyFilter(name);

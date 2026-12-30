@@ -18,7 +18,7 @@ import { evaluateString, useAvailableConstantsData } from "@/providers/form/util
 import { isNavigationActionConfiguration, useShaRouting } from "@/providers/shaRouting";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useMainMenu } from "@/providers/mainMenu";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface IProps {
   colors?: ILayoutColor | undefined;
@@ -111,7 +111,7 @@ const LayoutMenu: FC<IProps> = ({
   const initialSelection = useRef<string>(undefined);
 
   const checkOverflow = (): void => {
-    if (current) {
+    if (isDefined(current)) {
       setState((s) => ({
         ...s,
         hasOverflow: current.scrollWidth > current.clientWidth,
@@ -129,13 +129,13 @@ const LayoutMenu: FC<IProps> = ({
 
 
   const scrollRight = useCallback(() => {
-    if (menuWrapperRef.current) {
+    if (isDefined(menuWrapperRef.current)) {
       menuWrapperRef.current.scrollLeft += 200;
     }
   }, []);
 
   const scrollLeft = useCallback(() => {
-    if (menuWrapperRef.current) {
+    if (isDefined(menuWrapperRef.current)) {
       menuWrapperRef.current.scrollLeft -= 200;
     }
   }, []);
@@ -188,18 +188,18 @@ const LayoutMenu: FC<IProps> = ({
               nestedItem.actionConfiguration.actionArguments,
             );
 
-            if (url && normalizeUrl(url) === currentUrl) {
+            if (isNotNullOrWhiteSpace(url) && normalizeUrl(url) === currentUrl) {
               initialSelection.current = nestedItem.id;
-              if (!selectedKey) setSelectedKey(nestedItem.id);
+              if (!isNotNullOrWhiteSpace(selectedKey)) setSelectedKey(nestedItem.id);
             }
           }
         },
       }),
     );
 
-    if (menuId) {
+    if (isNotNullOrWhiteSpace(menuId)) {
       const addDropdownClassName = (item: MenuItem): MenuItem => {
-        if (!item) return item;
+        if (!isDefined(item)) return item;
 
         const newItem = { ...item };
 
@@ -250,7 +250,7 @@ const LayoutMenu: FC<IProps> = ({
 
   return (
     <div className={styles.menuContainer} style={style}>
-      {menuId ? (
+      {isNotNullOrWhiteSpace(menuId) ? (
         <ScopedMenuStyles
           colors={colors}
           padding={padding}
@@ -279,19 +279,19 @@ const LayoutMenu: FC<IProps> = ({
           className={classNames(
             styles.menuWrapper,
             styles.menuWrapperScroll,
-            menuId ? `horizontal-menu-${menuId}` : undefined,
+            isNotNullOrWhiteSpace(menuId) ? `horizontal-menu-${menuId}` : undefined,
           )}
           ref={menuWrapperRef}
         >
           <Menu
             mode="horizontal"
             className={styles.shaMenu}
-            {...(keys ? { defaultOpenKeys: keys } : {})}
+            {...(isDefined(keys) ? { defaultOpenKeys: keys } : {})}
             items={menuItems}
             onOpenChange={onOpenChange}
             selectedKeys={getSelectedKeys(router.fullPath, items ?? [])}
             overflowedIndicator={<OverflowedIndicator className={styles.shaHamburgerItem} />}
-            {...(menuId ? { overflowedIndicatorPopupClassName: `horizontal-menu-${menuId}-dropdown` } : {})}
+            {...(isNotNullOrWhiteSpace(menuId) ? { overflowedIndicatorPopupClassName: `horizontal-menu-${menuId}-dropdown` } : {})}
             disabledOverflow={isScrolling}
             style={{ background: 'none' }}
           />

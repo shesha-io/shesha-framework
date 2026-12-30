@@ -41,7 +41,7 @@ export const ConfigurableFormItemLive = <TValue = unknown>({
 
   const layout = useMemo(() => {
     // Make sure the `wrapperCol` and `labelCol` from `FormItemProver` override the ones from the main form
-    return { labelCol: formItemlabelCol ?? labelCol, wrapperCol: formItemWrapperCol || wrapperCol };
+    return { labelCol: formItemlabelCol ?? labelCol, wrapperCol: formItemWrapperCol ?? (wrapperCol) };
   }, [formItemlabelCol, labelCol, formItemWrapperCol, wrapperCol]);
 
   const validationRules = useComponentValidationRules(model);
@@ -58,7 +58,7 @@ export const ConfigurableFormItemLive = <TValue = unknown>({
     marginBottom = defaultMarginBottom,
     marginRight = defaultMarginRight,
     marginLeft = defaultMarginLeft,
-  } = (model.stylingBoxJson || {});
+  } = (model.stylingBoxJson ?? ({}));
 
   // ToDo: AS - remove after migration all components to the new styles
   const marginStyle = toolboxComponent?.allowInherit === true
@@ -85,10 +85,10 @@ export const ConfigurableFormItemLive = <TValue = unknown>({
     ...(isDefined(model.validationDependencies?.length) ? { dependencies: model.validationDependencies } : {}),
     name: isNotNullOrWhiteSpace(model.context) ? undefined : getFieldNameFromExpression(propName),
     style: marginStyle,
-    ...(model.labelAlign ? { labelAlign: model.labelAlign } : {}),
+    ...(isNotNullOrWhiteSpace(model.labelAlign) ? { labelAlign: model.labelAlign } : {}),
     ...(!Boolean(hideLabel) ? { label: model.label } : {}),
-    ...(layout.labelCol ? { labelCol: layout.labelCol } : {}),
-    ...(Boolean(hideLabel) || isVertical ? { wrapperCol: { span: 24 } } : layout.wrapperCol ? { wrapperCol: layout.wrapperCol } : {}),
+    ...(isDefined(layout.labelCol) ? { labelCol: layout.labelCol } : {}),
+    ...(Boolean(hideLabel) || isVertical ? { wrapperCol: { span: 24 } } : isDefined(layout.wrapperCol) ? { wrapperCol: layout.wrapperCol } : {}),
   };
 
   if (typeof children === 'function') {

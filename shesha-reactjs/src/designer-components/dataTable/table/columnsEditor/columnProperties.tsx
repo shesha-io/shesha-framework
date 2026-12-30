@@ -13,6 +13,8 @@ import { usePrevious } from '@/hooks';
 import { useShaFormRef } from '@/providers/form/providers/shaFormProvider';
 import { OnFormValuesChangeHandler } from '@/components/configurableForm/models';
 
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
+
 export interface IColumnPropertiesProps {
   item?: ColumnsItemProps | undefined;
   onChange?: ((item: ColumnsItemProps) => void) | undefined;
@@ -54,7 +56,7 @@ export const ColumnProperties: FC<IColumnPropertiesProps> = ({ item, onChange, r
     // next field change would save back over the reset
     const shaForm = shaFormRef.current;
     const base = shaForm?.formData ?? item;
-    if (!shaForm || !base) return;
+    if (!isDefined(shaForm) || !isDefined(base)) return;
     shaForm.setFormData({ values: { ...base, ...defaultWidths }, mergeValues: true });
   }, [columnType, prevColumnType, shaFormRef, item, readOnly]);
 
@@ -65,7 +67,7 @@ export const ColumnProperties: FC<IColumnPropertiesProps> = ({ item, onChange, r
     const newValues: ColumnsItemProps = {
       ...values,
       columnType: 'data',
-      caption: metadata.label || metadata.path,
+      caption: undefinedIfEmpty(metadata.label) ?? (metadata.path),
       description: metadata.description ?? undefined,
       permissions: values.permissions ?? [],
     };

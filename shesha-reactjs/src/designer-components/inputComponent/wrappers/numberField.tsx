@@ -3,7 +3,7 @@ import { FCUnwrapped } from '@/providers/form/models';
 import { useStyles } from '../styles';
 import Icon from '@/components/icon/Icon';
 import { InputNumber, Space } from 'antd';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 export const NumberFieldWrapper: FCUnwrapped<INumberFieldSettingsInputProps> = (props) => {
   const { styles } = useStyles();
@@ -16,15 +16,15 @@ export const NumberFieldWrapper: FCUnwrapped<INumberFieldSettingsInputProps> = (
         {...(isDefined(onChange) ? { onChange } : {})}
         readOnly={readOnly}
         placeholder={placeholder}
-        {...(variant ? { variant } : {})}
+        {...(isNotNullOrWhiteSpace(variant) ? { variant } : {})}
         size={size}
         style={{ width: "100%" }}
         {...(isDefined(min) ? { min } : {})}
         {...(isDefined(max) ? { max } : {})}
         {...(isDefined(step) ? { step } : {})}
-        controls={!icon}
+        controls={!Boolean(icon)}
       />
-      {icon && <Space.Addon><Icon icon={icon} hint={tooltip || (typeof label === 'string' ? label : undefined)} className={styles.icon} /></Space.Addon>}
+      {Boolean(icon) ? (<Space.Addon><Icon icon={icon} hint={undefinedIfEmpty(tooltip) ?? ((typeof label === 'string' ? label : undefined))} className={styles.icon} /></Space.Addon>) : icon}
     </Space.Compact>
   );
 };

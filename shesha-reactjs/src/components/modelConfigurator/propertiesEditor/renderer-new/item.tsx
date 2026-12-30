@@ -8,6 +8,8 @@ import { IModelItem } from '@/interfaces/modelConfigurator';
 import { SimpleProperty } from './simpleProperty';
 import { ItemChangeDetails } from '@/components/listEditor';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IItemProps {
   itemProps: IModelItem;
   index: number[];
@@ -34,7 +36,7 @@ export const Item: FC<IItemProps> = ({ itemProps, index, containerRendering, onC
         key={itemProps.id}
       />
     );
-  } else if (itemProps.dataType === DataTypes.entityReference && !itemProps.entityType) {
+  } else if (itemProps.dataType === DataTypes.entityReference && !isDefined(itemProps.entityType)) {
     return (
       <GenericEntityProperty
         index={index}
@@ -42,7 +44,7 @@ export const Item: FC<IItemProps> = ({ itemProps, index, containerRendering, onC
         key={itemProps.id}
       />
     );
-  } else if (itemProps.dataType === DataTypes.entityReference && itemProps.entityType) {
+  } else if (itemProps.dataType === DataTypes.entityReference && isDefined(itemProps.entityType)) {
     return (
       <EntityProperty
         index={index}

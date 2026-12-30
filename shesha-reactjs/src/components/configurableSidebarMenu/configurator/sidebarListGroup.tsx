@@ -8,6 +8,8 @@ import { useStyles } from '@/components/listEditor/styles/styles';
 import { ItemChangeDetails } from '@/components/listEditor';
 import { useActualContextData } from '@/hooks';
 
+;
+
 interface IContainerRenderArgs {
   id?: string;
   items: ISidebarMenuItem[];
@@ -25,15 +27,15 @@ export const SidebarListGroup: FC<ISidebarMenuGroupProps> = ({ item, onChange, c
   const actialItem = useActualContextData(item);
   return (
     <>
-      {actialItem.icon && <ShaIcon iconName={actialItem.icon as IconType} />}
+      {Boolean(actialItem.icon) ? (<ShaIcon iconName={actialItem.icon as IconType} />) : actialItem.icon}
       <span className={styles.listItemName}>{actialItem.title}</span>
-      {actialItem.tooltip && (
+      {Boolean(actialItem.tooltip) ? ((
         <Tooltip title={actialItem.tooltip}>
           <QuestionCircleOutlined className={styles.helpIcon} />
         </Tooltip>
-      )}
+      )) : actialItem.tooltip}
       {containerRendering({
-        items: item.childItems || [],
+        items: item.childItems ?? ([]),
         onChange: (newItems, changeDetails) => {
           onChange({ ...item, childItems: [...newItems] }, changeDetails);
         },

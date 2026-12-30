@@ -1,6 +1,8 @@
 import { useContext, FC, PropsWithChildren, useMemo, useId, useRef, useEffect } from "react";
 import { createNamedContext } from "@/utils/react";
 
+import { isDefined } from '@/utils/nullables';
+
 interface IValidator {
   id: string;
   validate: () => Promise<void>;
@@ -48,7 +50,7 @@ const ValidateProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const registerChild = (input: IValidateProviderStateContext): void => {
     const exists = childValidateProvider.current.find((item) => item.id === input.id);
-    if (!exists)
+    if (!isDefined(exists))
       childValidateProvider.current = [...childValidateProvider.current, input];
     else
       childValidateProvider.current = childValidateProvider.current.map((item) => {
@@ -64,7 +66,7 @@ const ValidateProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const registerValidator = (input: IValidator): void => {
     const exists = validators.current.find((item) => item.id === input.id);
-    if (!exists)
+    if (!isDefined(exists))
       validators.current = [...validators.current, input];
     else
       validators.current = validators.current.map((item) => {
@@ -95,11 +97,11 @@ const ValidateProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [childValidateProvider.current, validators.current]);
 
   useEffect(() => {
-    if (parent) {
+    if (isDefined(parent)) {
       parent.registerChild(value);
     }
     return () => {
-      if (parent)
+      if (isDefined(parent))
         parent.unRegisterChild(value);
     };
   }, [parent, value]);

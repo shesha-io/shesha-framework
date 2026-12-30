@@ -6,6 +6,8 @@ import { ISettingFullAccessor, ISettingIdentifier } from "@/providers/settings/m
 import { isAjaxErrorResponse } from "@/interfaces/ajaxResponse";
 import { isNullOrWhiteSpace } from "@/utils";
 
+import { isDefined } from '@/utils/nullables';
+
 interface CategorySettingsMap {
   name: string;
   settings: Map<string, string>;
@@ -32,9 +34,9 @@ export class SettingsManager {
   resolveSettingAsync = (id: ISettingFullAccessor): Promise<ISettingIdentifier> => {
     return this.#fetchModulesMapAsync().then((map) => {
       const moduleItem = map.get(id.module);
-      if (moduleItem) {
+      if (isDefined(moduleItem)) {
         const category = moduleItem.categories.get(id.category);
-        if (!category)
+        if (!isDefined(category))
           throw new Error(`Category '${id.category}' not found in module '${id.module}'`);
 
         const settingName = category.settings.get(id.name);
@@ -78,7 +80,7 @@ export class SettingsManager {
   }
 
   static fetchConfigurationsAsync = (httpClient: HttpClientApi): Promise<SettingConfigurationDto[]> => {
-    if (this.#configurationsPromise)
+    if (isDefined(this.#configurationsPromise))
       return this.#configurationsPromise;
 
     this.#configurationsPromise = httpClient.get<IAjaxResponse<SettingConfigurationDto[]>>(SETTINGS_URLS.GET_CONFIGURATIONS)
@@ -94,14 +96,14 @@ export class SettingsManager {
   };
 
   #fetchModulesMapAsync = (): Promise<Map<string, ModuleSettingsMap>> => {
-    if (this.#modulesMapPromise)
+    if (isDefined(this.#modulesMapPromise))
       return this.#modulesMapPromise;
 
     this.#modulesMapPromise = this.#fetchConfigurationsAsync().then((configs) => {
       const map = new Map<string, ModuleSettingsMap>();
       configs.forEach((config) => {
         let moduleItem = map.get(config.module.accessor);
-        if (!moduleItem) {
+        if (!isDefined(moduleItem)) {
           moduleItem = {
             name: config.module.name,
             categories: new Map<string, CategorySettingsMap>(),
@@ -109,7 +111,7 @@ export class SettingsManager {
           map.set(config.module.accessor, moduleItem);
         }
         let categoryItem = moduleItem.categories.get(config.category.accessor);
-        if (!categoryItem) {
+        if (!isDefined(categoryItem)) {
           categoryItem = { name: config.category.name, settings: new Map<string, string>() };
           moduleItem.categories.set(config.category.accessor, categoryItem);
         }

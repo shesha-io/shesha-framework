@@ -3,6 +3,7 @@ import { INumberFieldComponentProps } from './interfaces';
 import { backgroundStyles, borderStyles, dimensionsStyles, fontStyles, paddingStyles, shadowStyles } from '../_common/styles/utils';
 import { isDefined, isNotNullOrWhiteSpace } from '@/utils';
 
+
 export const useStyles = createStyles(({ css, cx }, model: INumberFieldComponentProps) => {
   const hasPrefix = isNotNullOrWhiteSpace(model.prefix) || isDefined(model.prefixIcon);
   const hasSuffix = isNotNullOrWhiteSpace(model.suffix) || isDefined(model.suffixIcon);
@@ -20,7 +21,7 @@ export const useStyles = createStyles(({ css, cx }, model: INumberFieldComponent
       ${dimensionsStyles(model.dimensions)}
       
       //&:focus {
-      //  ${model.background && model.background.type === 'color' && `background-color: ${model.background.color};`}
+      //  ${isDefined(model.background) && model.background.type === 'color' && `background-color: ${model.background.color};`}
       //}
 
       &:hover {

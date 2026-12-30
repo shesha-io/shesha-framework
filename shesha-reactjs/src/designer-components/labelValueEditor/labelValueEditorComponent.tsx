@@ -8,6 +8,8 @@ import settingsFormJson from './settingsForm.json';
 import { migrateCustomFunctions, migratePropertyName, migrateReadOnly } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 const settingsForm = settingsFormJson as FormMarkup;
 
 const LabelValueEditorComponent: LabelValueEditorComponentDefinition = {
@@ -18,7 +20,7 @@ const LabelValueEditorComponent: LabelValueEditorComponentDefinition = {
   isOutput: true,
   canBeJsSetting: true,
   Factory: ({ model }) => {
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     return (
       <ConfigurableFormItem<ILabelValueItem[]> model={model}>
@@ -31,7 +33,7 @@ const LabelValueEditorComponent: LabelValueEditorComponentDefinition = {
     .add<ILabelValueEditorComponentProps>(1, (prev) => {
       return {
         ...prev,
-        mode: prev.mode || 'dialog',
+        mode: undefinedIfEmpty(prev.mode) ?? ('dialog'),
         // re-implemented initModel
         label: prev.label ?? 'Items',
         labelTitle: prev.labelTitle ?? 'Label',

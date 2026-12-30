@@ -6,6 +6,8 @@ import { DefaultListItem } from './defaultListItem';
 import { DefaultItemRenderer, ItemSettingsMarkupFactory, isDefaultItemRenderingProps } from './interfaces';
 import { ListEditorChildrenFn } from '@/components/listEditor';
 
+;
+
 export interface IItemListConfiguratorProps<TItem extends ListItemWithId> {
   readOnly: boolean;
   value: TItem[];

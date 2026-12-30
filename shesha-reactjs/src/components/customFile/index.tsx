@@ -72,7 +72,7 @@ const CustomFile: FC<ICustomFileProps> = (props) => {
       isStub={props.isStub}
       isDragger={props.isDragger}
 
-      disabled={props.disabled || !props.allowAdd}
+      disabled={(props.disabled ?? false) || (!(props.allowAdd === true))}
       allowUpload={props.allowAdd ?? false}
       allowDelete={props.allowDelete ?? false}
       allowViewHistory={props.allowViewHistory ?? false}

@@ -8,7 +8,7 @@ import { DefaultOptionType } from 'antd/lib/select';
 import { isAjaxSuccessResponse } from '@/interfaces/ajaxResponse';
 import { useFormData } from '@/providers';
 import { evaluateValueAsString } from '@/providers/form/utils';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { useStyles } from './styles';
 
 export interface IHttpVerb {
@@ -90,7 +90,7 @@ const looksLikeSchemelessExternalUrl = (url: string | null): boolean => {
 };
 
 const getUrlFromValue = (value?: EndpointsAutocompleteValue): string | null => {
-  if (!value)
+  if (!isDefined(value))
     return null;
 
   return isApiEndpoint(value)
@@ -98,7 +98,7 @@ const getUrlFromValue = (value?: EndpointsAutocompleteValue): string | null => {
     : value;
 };
 const getVerbFromValue = (value?: EndpointsAutocompleteValue): string | null => {
-  return !value || !isApiEndpoint(value)
+  return !isDefined(value) || !isApiEndpoint(value)
     ? null
     : value.httpVerb;
 };
@@ -107,7 +107,7 @@ export const EndpointsAutocomplete: FC<IEndpointsAutocompleteProps> = ({ readOnl
   const { styles } = useStyles();
   const endpointsFetcher = useApiEndpoints({ lazy: true });
   const { data: formData } = useFormData();
-  const verb = (props.httpVerb ? evaluateValueAsString(props.httpVerb, { data: formData }) : props.httpVerb) ?? "";
+  const verb = (isNotNullOrWhiteSpace(props.httpVerb) ? evaluateValueAsString(props.httpVerb, { data: formData }) : props.httpVerb) ?? "";
 
 
   const doFetchItems = (term: string, verb: string): void => {
@@ -132,7 +132,7 @@ export const EndpointsAutocomplete: FC<IEndpointsAutocompleteProps> = ({ readOnl
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentVerb]);
 
-  const loadedEndpoints = endpointsFetcher.data && isAjaxSuccessResponse(endpointsFetcher.data)
+  const loadedEndpoints = isDefined(endpointsFetcher.data) && isAjaxSuccessResponse(endpointsFetcher.data)
     ? endpointsFetcher.data.result
     : undefined;
   const options = useMemo(() => {
@@ -179,7 +179,7 @@ export const EndpointsAutocomplete: FC<IEndpointsAutocompleteProps> = ({ readOnl
       onChange={onChangeUrl}
       showSearch={{ onSearch: handleSearch }}
       notFoundContent={null}
-      {...(props.dropdownStyle ? { styles: { popup: { root: props.dropdownStyle } } } : {})}
+      {...(isDefined(props.dropdownStyle) ? { styles: { popup: { root: props.dropdownStyle } } } : {})}
       popupMatchSelectWidth={false}
     >
       <Input
@@ -204,7 +204,7 @@ export const EndpointsAutocomplete: FC<IEndpointsAutocompleteProps> = ({ readOnl
           <VerbSelector
             verbs={props.availableHttpVerbs ?? []}
             onChange={onVerbChange}
-            value={props.value && isApiEndpoint(props.value) ? props.value.httpVerb : ""}
+            value={isDefined(props.value) && isApiEndpoint(props.value) ? props.value.httpVerb : ""}
             size={props.size}
           />
           {autocomplete}

@@ -20,7 +20,7 @@ import { IChartData, IChartDataProps } from '../../model';
 import { useGeneratedTitle } from '../../hooks/hooks';
 import { splitTitleIntoLines, getPredictableColor, createFontConfig } from '../../utils';
 import { getNumberOrUndefined } from '@/utils/string';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 interface ILineChartProps extends IChartDataProps {
   data: IChartData;
@@ -61,7 +61,7 @@ const LineChart: React.FC<ILineChartProps> = ({ data }) => {
   useEffect(() => {
     if (dataMode === 'url') {
       data.datasets.map((dataset) => {
-        dataset.borderColor = strokeColor || 'black';
+        dataset.borderColor = undefinedIfEmpty(strokeColor) ?? ('black');
         dataset.pointRadius = isSmallScreen ? 3 : 5; // Smaller points on mobile
         dataset.borderWidth = isDefined(strokeWidth) && strokeWidth > 1 ? strokeWidth : 1;
         dataset.tension = tension;
@@ -79,12 +79,12 @@ const LineChart: React.FC<ILineChartProps> = ({ data }) => {
         // Use different colors for each group in pivot mode
         if (isPivotMode) {
           // Generate a unique color for each dataset based on its label
-          const label = dataset.label || `Dataset ${index}`;
+          const label = undefinedIfEmpty(dataset.label) ?? (`Dataset ${index}`);
           dataset.borderColor = getPredictableColor(label);
           dataset.backgroundColor = dataset.borderColor;
         } else {
           // Use the stroke color for single dataset
-          dataset.borderColor = strokeColor || 'black';
+          dataset.borderColor = undefinedIfEmpty(strokeColor) ?? ('black');
         }
 
         return dataset;
@@ -120,20 +120,20 @@ const LineChart: React.FC<ILineChartProps> = ({ data }) => {
     },
     plugins: {
       legend: {
-        display: !!showLegend && simpleOrPivot === 'pivot',
+        display: !!(showLegend === true) && simpleOrPivot === 'pivot',
         position: isSmallScreen ? 'bottom' : (legendPosition ?? 'top'), // Move legend to bottom on mobile
         labels: {
           boxWidth: isSmallScreen ? 12 : 40,
           padding: isSmallScreen ? 8 : 10,
           font: createFontConfig(legendFont, isSmallScreen ? 10 : 12, 400),
-          color: legendFont?.color || '#000000',
+          color: undefinedIfEmpty(legendFont?.color) ?? ('#000000'),
         },
       },
       title: {
-        display: !!(showTitle && chartTitle.length > 0),
+        display: !!(showTitle === true && chartTitle.length > 0),
         text: splitTitleIntoLines(chartTitle),
         font: createFontConfig(titleFont, isSmallScreen ? 12 : 16, 'bold'),
-        color: titleFont?.color || '#000000',
+        color: undefinedIfEmpty(titleFont?.color) ?? ('#000000'),
         padding: {
           top: isSmallScreen ? 8 : 16,
           bottom: isSmallScreen ? 8 : 16,
@@ -143,16 +143,16 @@ const LineChart: React.FC<ILineChartProps> = ({ data }) => {
     scales: {
       x: {
         title: {
-          display: showXAxisTitle && !isNullOrWhiteSpace(xProperty),
+          display: showXAxisTitle === true ? (!isNullOrWhiteSpace(xProperty)) : showXAxisTitle,
           text: dataMode === 'url' ? splitTitleIntoLines(axisPropertyLabel, 12, 1) : splitTitleIntoLines(!isNullOrWhiteSpace(axisPropertyLabel) ? axisPropertyLabel : xProperty, 12, 1),
           font: createFontConfig(axisLabelFont, isSmallScreen ? 10 : 12, getNumberOrUndefined(axisLabelFont?.weight) ?? 400),
-          color: axisLabelFont?.color || '#000000',
+          color: undefinedIfEmpty(axisLabelFont?.color) ?? ('#000000'),
           padding: {
             top: isSmallScreen ? 4 : 8,
             bottom: isSmallScreen ? 4 : 8,
           },
         },
-        display: !!showXAxisScale,
+        display: !!(showXAxisScale === true),
         offset: true,
         afterFit: (axis: Scale) => {
           axis.height += isSmallScreen ? 16 : 24;
@@ -161,7 +161,7 @@ const LineChart: React.FC<ILineChartProps> = ({ data }) => {
           maxRotation: 45, // Allow rotation up to 45 degrees
           minRotation: 0,
           font: createFontConfig(tickFont, isSmallScreen ? 9 : 12, 400),
-          color: tickFont?.color || '#000000',
+          color: undefinedIfEmpty(tickFont?.color) ?? ('#000000'),
           padding: isSmallScreen ? 4 : 8,
           autoSkip: false, // Show all labels
           maxTicksLimit: undefined, // Remove tick limit
@@ -172,20 +172,20 @@ const LineChart: React.FC<ILineChartProps> = ({ data }) => {
       },
       y: {
         title: {
-          display: showYAxisTitle && !isNullOrWhiteSpace(yProperty),
+          display: showYAxisTitle === true ? (!isNullOrWhiteSpace(yProperty)) : showYAxisTitle,
           text: dataMode === 'url' ? splitTitleIntoLines(valuePropertyLabel, 10, 1) : splitTitleIntoLines(yTitle, 10, 1),
           font: createFontConfig(axisLabelFont, isSmallScreen ? 10 : 12, getNumberOrUndefined(axisLabelFont?.weight) ?? 400),
-          color: axisLabelFont?.color || '#000000',
+          color: undefinedIfEmpty(axisLabelFont?.color) ?? ('#000000'),
           padding: {
             top: isSmallScreen ? 4 : 8,
             bottom: isSmallScreen ? 4 : 8,
           },
         },
-        display: !!showYAxisScale,
+        display: !!(showYAxisScale === true),
         beginAtZero: true,
         ticks: {
           font: createFontConfig(tickFont, isSmallScreen ? 9 : 12, 400),
-          color: tickFont?.color || '#000000',
+          color: undefinedIfEmpty(tickFont?.color) ?? ('#000000'),
           padding: isSmallScreen ? 4 : 8,
           callback: function (value) {
             // Format large numbers on mobile

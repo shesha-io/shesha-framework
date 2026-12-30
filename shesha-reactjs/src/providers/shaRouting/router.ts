@@ -5,7 +5,7 @@ import { mapKeyValueToDictionary } from "@/utils/dictionary";
 import { buildUrl } from "@/utils/url";
 import { IKeyValue } from "@/interfaces/keyValue";
 import { IShaRouter } from "./contexts";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const LOGGED_IN_DYNAMIC_PAGE = 'dynamic';
 const ANONYMOUS_DYNAMIC_PAGE = 'no-auth';
@@ -43,7 +43,7 @@ export class ShaRouter implements IShaRouter {
   }
 
   prepareUrl = (url: string): string => {
-    return this._urlOverrideFunc
+    return isDefined(this._urlOverrideFunc)
       ? this._urlOverrideFunc(url)
       : url;
   };
@@ -76,7 +76,7 @@ export class ShaRouter implements IShaRouter {
 
   getFormUrl = (formId: FormIdentifier): string => {
     const isLoggedIn = this._getIsLoggedIn();
-    if (this._getFormUrlFunc)
+    if (isDefined(this._getFormUrlFunc))
       return this._getFormUrlFunc(formId, isLoggedIn);
 
     const dynamicPage = isLoggedIn

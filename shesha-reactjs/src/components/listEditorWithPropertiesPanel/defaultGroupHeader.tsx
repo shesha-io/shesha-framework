@@ -12,7 +12,7 @@ export const DefaultGroupHeader = <TItem extends ListItemWithId>({ contextAccess
     addItem();
   };
 
-  return !readOnly
+  return !(readOnly === true)
     ? (
       <div className={styles.customActionButtons}>
         <Button onClick={onAddItemClick} type="primary">{addItemText ?? 'Add New Item'}</Button>

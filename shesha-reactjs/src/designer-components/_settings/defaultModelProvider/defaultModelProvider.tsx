@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { DefaultModelInstance, IDefaultModelInstance } from './defaultModelInstance';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IDefaultModelProviderProps<TData extends object = object> {
   name: string;
   defaultModel?: TData | undefined;
@@ -23,7 +25,7 @@ export const useDefaultModelPropertyUpdateSubscription = (propertyName: string):
   const defaultModel = useDefaultModelActionsOrUndefined();
   const [dummy, updateProperty] = useState({});
   useEffect(() => {
-    if (!defaultModel) return undefined;
+    if (!isDefined(defaultModel)) return undefined;
     // Subscribe to changes
     const unsubscribe = defaultModel.subscribePropertyUpdate(propertyName, () => updateProperty({}));
     return unsubscribe; // Cleanup on unmount

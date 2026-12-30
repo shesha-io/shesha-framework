@@ -23,19 +23,19 @@ const AddressInputComponent: IToolboxComponent<IAddressInputComponentProps> = {
 
   Factory: ({ model }) => {
     const finalStyle =
-      !model.enableStyleOnReadonly && model.readOnly
+      !(model.enableStyleOnReadonly === true) && model.readOnly === true
         ? {
           ...model.allStyles?.fontStyles,
           ...model.allStyles?.dimensionsStyles,
         }
         : model.allStyles?.fullStyle;
 
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     return (
       <ConfigurableFormItem model={model}>
         {(value, onChange) =>
-          model.readOnly && !model.enableMapInterface ? (
+          model.readOnly === true && !(model.enableMapInterface === true) ? (
             <ReadOnlyDisplayFormItem value={value} style={finalStyle} />
           ) : (
             <AddressInputControl

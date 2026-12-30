@@ -8,7 +8,7 @@ import ReadOnlyDisplayFormItem from '@/components/readOnlyDisplayFormItem';
 import { CustomLabeledValue, IGenericRefListDropDownProps, ISelectOption } from './models';
 import ReflistTag from './reflistTag';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const parseDisabledValues = (input: number[] | string | undefined): number[] => {
   if (!isDefined(input))
@@ -85,7 +85,7 @@ const GenericRefListDropDown = <TValue = unknown>(props: IGenericRefListDropDown
   }, [disabledValues]);
 
   const options = useMemo<ISelectOption<TValue>[]>(() => {
-    const fetchedData = (refList?.items || []).filter(filter);
+    const fetchedData = (refList?.items ?? ([])).filter(filter);
 
     const fetchedItems = fetchedData.map<ISelectOption<TValue>>((item) => getOptionFromFetchedItem(item, undefined));
 
@@ -99,7 +99,7 @@ const GenericRefListDropDown = <TValue = unknown>(props: IGenericRefListDropDown
 
     const result = [...fetchedItems, ...selectedItems] as ISelectOption<TValue>[];
 
-    return disabledValues ? result.map(disableValue) : result;
+    return isDefined(disabledValues) ? result.map(disableValue) : result;
   }, [refList?.items, filter, wrapValue, value, disabledValues, disableValue, getOptionFromFetchedItem]);
 
   const handleChange: SelectProps['onChange'] = (_, option): void => {
@@ -155,7 +155,7 @@ const GenericRefListDropDown = <TValue = unknown>(props: IGenericRefListDropDown
     disabled: disabled ?? false,
     filterOption: filterOption,
     size: size,
-    ...(variant ? { variant } : {}),
+    ...(isNotNullOrWhiteSpace(variant) ? { variant } : {}),
     ...(!isNullOrWhiteSpace(className) ? { className } : {}),
     ...(!isNullOrWhiteSpace(popupClassName) ? { classNames: { popup: { root: popupClassName } } } : {}),
     onChange: handleChange,
@@ -168,11 +168,11 @@ const GenericRefListDropDown = <TValue = unknown>(props: IGenericRefListDropDown
         ref={selectRef}
         {...commonSelectProps}
         popupMatchSelectWidth={false}
-        {...(style ? { style } : {})}
+        {...(isDefined(style) ? { style } : {})}
         placeholder={placeholder}
         labelRender={(props) => {
           const option = options.find((o) => o.value === props.value);
-          return option
+          return isDefined(option)
             ? (
               <ReflistTag
                 key={option.value}
@@ -200,7 +200,7 @@ const GenericRefListDropDown = <TValue = unknown>(props: IGenericRefListDropDown
       {...commonSelectProps}
       style={{ ...style }}
       showSearch
-      {...(mode ? { mode } : {})}
+      {...(isNotNullOrWhiteSpace(mode) ? { mode } : {})}
       placeholder={placeholder}
       {...(displayStyle === 'tags' ? {
         /* Single-select renders the selection through `labelRender`; multi-select renders each

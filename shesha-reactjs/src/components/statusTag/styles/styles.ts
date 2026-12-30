@@ -6,7 +6,7 @@ export const useStyles = createStyles(({ css, cx }, { readOnly }: { readOnly?: b
     text-transform: uppercase;
     text-align: center;
     align-self: center;
-    margin: ${readOnly ? '0 ' + sheshaStyles.paddingLG + 'px' : '0'} !important;
+    margin: ${readOnly === true ? '0 ' + sheshaStyles.paddingLG + 'px' : '0'} !important;
   `);
   return {
     shaStatusTag,

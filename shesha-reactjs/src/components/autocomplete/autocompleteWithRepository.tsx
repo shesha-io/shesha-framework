@@ -283,13 +283,13 @@ export const AutocompleteWithRepository = <TValue = unknown>(props: Autocomplete
     if (allowFreeText)
       setAutocompleteText(searchText);
     debouncedSearch(searchText);
-    if (props.onSearch)
+    if (isDefined(props.onSearch))
       props.onSearch(searchText);
   };
 
   const handleSelect = (): void => {
     // blurring after each pick in multiple mode blocks further selections
-    if (props.mode !== 'multiple' && selectRef.current)
+    if (props.mode !== 'multiple' && isDefined(selectRef.current))
       selectRef.current.blur();
   };
 

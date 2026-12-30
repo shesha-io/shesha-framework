@@ -1,6 +1,8 @@
 import { createStyles } from '@/styles';
 import { CSSProperties } from 'react';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type StylesArgs = Pick<CSSProperties, "fontWeight" | "fontFamily" | "textAlign" | "color" | "fontSize"> & {
   striped: boolean;
   hoverHighlight: boolean;
@@ -39,10 +41,10 @@ export const useStyles = createStyles<StylesArgs, StylesResponse>(({ css, cx, to
       }
       /* React Table specific row styling */
       .sha-react-table .sha-table .tr.tr-body {
-        ${rowBackgroundColor ? `background-color: ${rowBackgroundColor} !important;` : ''}
+        ${isNotNullOrWhiteSpace(rowBackgroundColor) ? `background-color: ${rowBackgroundColor} !important;` : ''}
       }
 
-      ${striped && rowAlternateBackgroundColor ? `
+      ${striped && isNotNullOrWhiteSpace(rowAlternateBackgroundColor) ? `
         .sha-react-table .sha-table .tr.tr-body.tr-odd {
           background-color: ${rowAlternateBackgroundColor} !important;
         }
@@ -52,7 +54,7 @@ export const useStyles = createStyles<StylesArgs, StylesResponse>(({ css, cx, to
         }
       ` : ''}
 
-      ${hoverHighlight && rowHoverBackgroundColor ? `
+      ${hoverHighlight && isNotNullOrWhiteSpace(rowHoverBackgroundColor) ? `
         .sha-react-table .sha-table .tbody .tr.tr-body:hover {
           background-color: ${rowHoverBackgroundColor} !important;
         }
@@ -62,7 +64,7 @@ export const useStyles = createStyles<StylesArgs, StylesResponse>(({ css, cx, to
         }
       ` : ''}
 
-      ${rowSelectedBackgroundColor ? `
+      ${isNotNullOrWhiteSpace(rowSelectedBackgroundColor) ? `
         .sha-react-table .sha-table .tr.tr-body.sha-tr-selected {
           background-color: ${rowSelectedBackgroundColor} !important;
         }

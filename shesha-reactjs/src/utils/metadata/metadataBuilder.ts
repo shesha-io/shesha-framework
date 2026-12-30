@@ -14,6 +14,7 @@ import { IEntityTypeIdentifier } from "@/providers/sheshaApplication/publicApi/e
 import { getEntityTypeIdentifier } from "@/providers/metadataDispatcher/entities/utils";
 import { isDefined } from "../nullables";
 
+
 export interface IObjectMetadataBuilder extends IPublicObjectMetadataBuilder {
   // internal methods
   addCustom(path: string, label: string, typeDefinitionLoader: TypeDefinitionLoader, isNullable?: boolean): this;
@@ -61,7 +62,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
       path,
       label,
     };
-    const property = init ? init(baseProps) : baseProps as T;
+    const property = isDefined(init) ? init(baseProps) : baseProps as T;
 
     if (this.metadata.properties === null) {
       this.metadata.properties = [];
@@ -122,7 +123,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
   addObject(path: string, label: string | undefined, propertiesBuilder: PropertiesBuilder<this> | undefined): this {
     this._createProperty<IObjectProperty>(DataTypes.object, path, label, (p) => {
       const property = p as IObjectProperty;
-      if (propertiesBuilder) {
+      if (isDefined(propertiesBuilder)) {
         const builder = new ObjectMetadataBuilder(this.#metadataBuilder, path) as this;
         propertiesBuilder(builder);
         property.properties = builder.metadata.properties;
@@ -166,7 +167,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
         ? undefined
         : item.name;
       const descriptor = this.#metadataBuilder.standardProperties.get(key);
-      if (descriptor)
+      if (isDefined(descriptor))
         descriptor.buildAction(this, name);
     });
     return this;
@@ -174,7 +175,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
 
   addAllStandard(exclusions?: string[]): this {
     this.#metadataBuilder.standardProperties.forEach((item, key) => {
-      if (exclusions?.includes(key) || !item.includeByDefault)
+      if (exclusions?.includes(key) === true || !item.includeByDefault)
         return;
 
       item.buildAction(this, undefined);
@@ -190,7 +191,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
   }
 
   setPropertiesLoader(loader: PropertiesLoader): this {
-    if (this.metadata.properties)
+    if (isDefined(this.metadata.properties))
       throw new Error("Properties loader can be set only once");
 
     this.metadata.properties = loader;
@@ -198,7 +199,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
   }
 
   setProperties(properties: IPropertyMetadata[]): this {
-    if (this.metadata.properties)
+    if (isDefined(this.metadata.properties))
       throw new Error("Properties can be set only once");
 
     this.metadata.properties = [...properties];
@@ -206,7 +207,7 @@ class ObjectMetadataBuilder implements IObjectMetadataBuilder {
   }
 
   setMethods(methods: IMethodMetadata[]): this {
-    if (this.metadata.methods)
+    if (isDefined(this.metadata.methods))
       throw new Error("Methods can be set only once");
 
     this.metadata.methods = [...methods];

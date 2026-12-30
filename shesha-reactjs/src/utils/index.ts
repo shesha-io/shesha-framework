@@ -6,6 +6,8 @@ import { isNavigationActionConfiguration } from '@/providers/shaRouting';
 import { ConfigurableItemFullName, isConfigurableItemFullName } from '@/interfaces';
 import { isNullOrWhiteSpace } from './nullables';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export type NumberOrString = number | string;
 
 export const getDynamicPath = (formId: ConfigurableItemFullName): string => `/dynamic/${formId.module}/${formId.name}`;
@@ -14,12 +16,12 @@ export const getSelectedKeys = (path: string, menuItems: ISidebarMenuItem[]): st
   // Strip query parameters and hash from the path before normalizing
   const pathWithoutQuery = path.split('?')[0]?.split('#')[0];
   const normalizedPath = normalizeUrl(pathWithoutQuery);
-  if (!normalizedPath) return [];
+  if (!isNotNullOrWhiteSpace(normalizedPath)) return [];
 
   const findSelectedItem = (items: ISidebarMenuItem[], parentIds: string[] = []): string[] => {
     for (const item of items) {
       // First, check children recursively (important: do this before checking the item itself)
-      if (isSidebarGroup(item) && item.childItems && item.childItems.length > 0) {
+      if (isSidebarGroup(item) && isDefined(item.childItems) && item.childItems.length > 0) {
         const result = findSelectedItem(item.childItems, [...parentIds, item.id]);
         if (result.length > 0) {
           return result;
@@ -48,7 +50,7 @@ export const getSelectedKeys = (path: string, menuItems: ISidebarMenuItem[]): st
       // Strip query parameters and hash from item URL before normalizing
       const itemUrlWithoutQuery = itemUrl?.split('?')[0]?.split('#')[0];
       const normalizedItemUrl = normalizeUrl(itemUrlWithoutQuery);
-      if (normalizedItemUrl && normalizedItemUrl === normalizedPath) {
+      if (isNotNullOrWhiteSpace(normalizedItemUrl) && normalizedItemUrl === normalizedPath) {
         // Return all parent IDs plus this item's ID
         return [...parentIds, item.id];
       }
@@ -83,7 +85,7 @@ export const compareValues = (firstVal: NumberOrString, secondVal: NumberOrStrin
 export const extractDigitsFromString = (value: string): string => {
   const extracted = typeof value === 'string' && !!value.trim() ? value.match(/\d+/g) : '';
 
-  return extracted ? extracted.join('') : '';
+  return Array.isArray(extracted) ? extracted.join('') : '';
 };
 
 /**
@@ -161,13 +163,13 @@ export const executeFunction = <TResult = unknown>(expression: string, args: { [
 export const getUrlKeyParam = (url: string = ''): '?' | '&' => (url.includes('?') ? '&' : '?');
 
 export const removeEmptyArrayValues = <TItem = unknown>(list: TItem[]): TItem[] =>
-  Array.isArray(list) && list.length ? list.filter((item) => !!item) : [];
+  Array.isArray(list) && list.length ? list.filter((item) => Boolean(item)) : [];
 
 export const getToolboxComponentsVisibility = (props: IPersistedFormProps, configs: FormFullName[]): boolean =>
   configs.some(({ name: n, module: m }) => props.module === m && props.name === n);
 
 export const convertJsonToCss = (style: CSSProperties | undefined): string | undefined => {
-  const css = Object.entries(style || {})
+  const css = Object.entries(style ?? ({}))
     .map(([k, v]) => [k.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`), v])
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
@@ -176,7 +178,7 @@ export const convertJsonToCss = (style: CSSProperties | undefined): string | und
 };
 
 export const convertJsonToCssWithImportant = (style: CSSProperties | undefined): string | undefined => {
-  const css = Object.entries(style || {})
+  const css = Object.entries(style ?? ({}))
     .map(([k, v]) => [k.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`), v])
     .map(([k, v]) => `${k}:${v} !important`)
     .join(';');
@@ -190,3 +192,4 @@ export * from './datatable';
 export * from './url';
 export { isEntityReferenceId } from './entity';
 export * from './nullables';
+export * from './array';

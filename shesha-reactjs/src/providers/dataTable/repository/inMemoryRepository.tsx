@@ -7,7 +7,7 @@ import { FC, PropsWithChildren, useCallback, useMemo } from "react";
 import { DataTableColumnDto, IGetListDataPayload, ITableDataInternalResponse, ITableRowData } from "../interfaces";
 import { DataTableProviderWithRepository, IDataTableProviderWithRepositoryProps } from "../provider";
 import { IRepository, RowsReorderPayload, SupportsReorderingArgs } from "./interfaces";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import hash from 'object-hash';
 
 interface IWithInMemoryRepositoryArgs {
@@ -103,7 +103,7 @@ const createRepository = (args: IWithInMemoryRepositoryArgs): IRepository => {
         };
         if (isJsonEntityMetadata(metadata) || isObjectMetadata(metadata)) {
           const propertyMeta = await metadataDispatcher.getPropertyFromMetadata({ metadata, propertyPath: col.propertyName });
-          if (propertyMeta) {
+          if (isDefined(propertyMeta)) {
             convertedDataCol.dataType = propertyMeta.dataType;
             convertedDataCol.dataFormat = propertyMeta.dataFormat ?? null;
             convertedDataCol.metadata = propertyMeta;

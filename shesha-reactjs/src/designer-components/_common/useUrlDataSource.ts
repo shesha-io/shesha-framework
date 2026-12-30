@@ -49,7 +49,7 @@ export const useUrlDataSource = (model: IUrlDataSource, enabled: boolean = true)
   // Unwrap the payload: a bare array, `{ items }`, or either of those inside an ajax envelope
   // (including the `configuration.items` shape returned by ConfigurationItem endpoints).
   const fetchedData = useMemo<RawOptionsPayload | undefined>(() => {
-    if (!data) return undefined;
+    if (!isDefined(data)) return undefined;
     if (Array.isArray(data)) return data;
     if (typeof data === 'object' && 'success' in data) {
       const response = data as IAjaxResponse<RawOptionsPayload>;
@@ -58,7 +58,7 @@ export const useUrlDataSource = (model: IUrlDataSource, enabled: boolean = true)
       const result = response.result;
       if (isDefined(result) && !Array.isArray(result) && typeof result === 'object' && 'configuration' in result) {
         const config = (result as { configuration?: { items?: ILabelValue<unknown>[] } }).configuration;
-        if (config?.items && Array.isArray(config.items)) return config.items;
+        if (isDefined(config?.items) && Array.isArray(config.items)) return config.items;
       }
       return result;
     }
@@ -69,7 +69,7 @@ export const useUrlDataSource = (model: IUrlDataSource, enabled: boolean = true)
   }, [data]);
 
   return useMemo<ILabelValue[] | undefined>(() => {
-    if (!fetchedData) return undefined;
+    if (!isDefined(fetchedData)) return undefined;
 
     const list = Array.isArray(fetchedData)
       ? fetchedData

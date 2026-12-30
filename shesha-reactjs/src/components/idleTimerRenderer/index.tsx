@@ -20,6 +20,8 @@ import { extractAjaxResponse } from '@/interfaces/ajaxResponse';
 import { URLS } from '@/providers/auth/models';
 import { useDynamicModalsOrUndefined } from '@/providers/dynamicModal';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface ISecuritySettings {
   autoLogoffTimeout: number;
   useAutoLogoff: boolean;
@@ -152,7 +154,7 @@ class IdleHandler implements IIdleHandler {
   private broadcastLogout = (): void => {
     try {
       const storage = getLocalStorage();
-      if (storage) {
+      if (isDefined(storage)) {
         storage.setItem(STORAGE_KEYS.IDLE_TIMER_LOGOUT, Date.now().toString());
       }
     } catch (err) {
@@ -163,7 +165,7 @@ class IdleHandler implements IIdleHandler {
   private broadcastWarningState = (isVisible: boolean): void => {
     try {
       const storage = getLocalStorage();
-      if (storage) {
+      if (isDefined(storage)) {
         storage.setItem(
           STORAGE_KEYS.IDLE_TIMER_WARNING_STATE,
           JSON.stringify({ isVisible, timestamp: Date.now() }),
@@ -177,7 +179,7 @@ class IdleHandler implements IIdleHandler {
   private broadcastTokenRefresh = (expireOn?: string): void => {
     try {
       const storage = getLocalStorage();
-      if (storage) {
+      if (isDefined(storage)) {
         storage.setItem(
           STORAGE_KEYS.IDLE_TIMER_TOKEN_REFRESH,
           JSON.stringify({ expireOn, timestamp: Date.now() }),
@@ -215,7 +217,7 @@ class IdleHandler implements IIdleHandler {
   };
 
   refreshToken = (): Promise<boolean> => {
-    if (this.refreshPromise) {
+    if (isDefined(this.refreshPromise)) {
       return this.refreshPromise;
     }
 
@@ -224,7 +226,7 @@ class IdleHandler implements IIdleHandler {
     this.refreshPromise = this.httpClient.post<RefreshTokenResultModelAjaxResponse>(URLS.REFRESH_TOKEN)
       .then(({ data: response }) => {
         const result = extractAjaxResponse(response);
-        if (!result.accessToken) {
+        if (!isNotNullOrWhiteSpace(result.accessToken)) {
           throw new Error('Token refresh response is missing accessToken');
         }
         saveUserToken(
@@ -236,7 +238,7 @@ class IdleHandler implements IIdleHandler {
           DEFAULT_ACCESS_TOKEN_NAME,
         );
 
-        if (result.expireOn) {
+        if (isNotNullOrWhiteSpace(result.expireOn)) {
           this.authenticator.updateTokenExpiration(result.expireOn);
         }
         this.authenticator.refreshAuthHeaders();
@@ -303,7 +305,7 @@ class IdleHandler implements IIdleHandler {
       this.logout();
     }
 
-    if (e.key === STORAGE_KEYS.IDLE_TIMER_WARNING_STATE && e.newValue && this.autoLogoffActive) {
+    if (e.key === STORAGE_KEYS.IDLE_TIMER_WARNING_STATE && isNotNullOrWhiteSpace(e.newValue) && this.autoLogoffActive) {
       try {
         const parsed: unknown = JSON.parse(e.newValue);
         if (!isWarningState(parsed)) {
@@ -329,7 +331,7 @@ class IdleHandler implements IIdleHandler {
       }
     }
 
-    if (e.key === STORAGE_KEYS.IDLE_TIMER_TOKEN_REFRESH && e.newValue) {
+    if (e.key === STORAGE_KEYS.IDLE_TIMER_TOKEN_REFRESH && isNotNullOrWhiteSpace(e.newValue)) {
       try {
         const parsed: unknown = JSON.parse(e.newValue);
         if (!isTokenRefreshData(parsed)) {
@@ -338,7 +340,7 @@ class IdleHandler implements IIdleHandler {
         }
 
         const refreshData = parsed;
-        if (refreshData.expireOn) {
+        if (isNotNullOrWhiteSpace(refreshData.expireOn)) {
           this.authenticator.updateTokenExpiration(refreshData.expireOn);
         }
         this.authenticator.refreshAuthHeaders();
@@ -375,10 +377,10 @@ export const IdleTimerRenderer: FC<PropsWithChildren<IIdleTimerRendererProps>> =
   );
 
   const isAutoLogoffActive =
-    !!securitySettings?.useAutoLogoff &&
+    !!(securitySettings?.useAutoLogoff === true) &&
     autoLogoffTimeout !== undefined &&
     autoLogoffTimeout > WARNING_DURATION &&
-    !!loginInfo;
+    !!isDefined(loginInfo);
 
   // When auto-logoff is disabled, use a 24-hour timeout so the timer still runs
   // for activity-based token refresh without ever reaching the logout threshold.
@@ -402,7 +404,7 @@ export const IdleTimerRenderer: FC<PropsWithChildren<IIdleTimerRendererProps>> =
     onAction: idleHandler.onAction,
     stopOnIdle: false,
     startOnMount: true,
-    disabled: !loginInfo,
+    disabled: !isDefined(loginInfo),
   });
 
   useEffect(() => {

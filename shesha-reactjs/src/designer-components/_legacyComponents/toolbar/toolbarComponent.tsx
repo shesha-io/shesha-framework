@@ -5,6 +5,7 @@ import { migrateV1toV2 } from './migrations/migrate-v2';
 import { IToolbarProps } from './migrations/models';
 import { migratePropertyName } from '@/designer-components/_common-migrations/migrateSettings';
 import { migrateToButtonGroup, ToolbarButtonGroupProps } from './migrations/migrate-to-buttonGroup';
+import { isDefined } from '@/utils/nullables';
 
 /**
  * NOTE: toolbar component is obsolete and was replaced with the `buttonGroup` component
@@ -21,7 +22,7 @@ const ToolbarComponent: IToolboxComponent<ToolbarButtonGroupProps> = {
   migrator: (m) =>
     m
       .add<IToolbarPropsV0>(0, (prev) => {
-        const items = "items" in prev && prev.items && Array.isArray(prev.items) ? prev.items as IToolbarPropsV0["items"] : [];
+        const items = "items" in prev && isDefined(prev.items) && Array.isArray(prev.items) ? prev.items as IToolbarPropsV0["items"] : [];
         return { ...prev, items: items };
       })
       .add<IToolbarProps>(1, migrateV0toV1)

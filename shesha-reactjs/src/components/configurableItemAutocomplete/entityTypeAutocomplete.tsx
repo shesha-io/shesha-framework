@@ -6,7 +6,7 @@ import { AbpWrappedResponse } from '@/interfaces/gql';
 import { useDebouncedCallback } from 'use-debounce';
 import { SizeType } from 'antd/es/config-provider/SizeContext';
 import { getEntityTypeName, isEntityTypeIdEqual } from '@/providers/metadataDispatcher/entities/utils';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ItemLabel } from './itemLabel';
 
 interface IMetadataAutocompleteDto
@@ -75,12 +75,12 @@ const getListFetcherQueryParams = (
     term: term,
     selectedValue: typeof value === 'string'
       ? value
-      : value?.name
+      : isNotNullOrWhiteSpace(value?.name)
         ? getEntityIdentifier(value)
         : undefined,
     baseModel: typeof baseModel === 'string'
       ? baseModel
-      : baseModel?.name
+      : isNotNullOrWhiteSpace(baseModel?.name)
         ? getEntityIdentifier(baseModel)
         : undefined,
   };
@@ -125,7 +125,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
     if (isDefined(value) && (!isDefined(selectedItem.value) || !isEntityTypeIdEqual(value, selectedItem.value))) {
       // try to find in the fetched items
       const foundItem = fetchedItems?.find((item) => isEntityByEntityId(item, value));
-      if (foundItem) {
+      if (isDefined(foundItem)) {
         // set the selected item
         setSelectedItem({ value: value, key: getDisplayText(foundItem) ?? "", item: foundItem });
       } else {
@@ -147,7 +147,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
     if (isDefined(value) && (!isDefined(selectedItem.value) || !isEntityTypeIdEqual(value, selectedItem.value))) {
       // try to find in the fetched items
       const foundItem = fetchedItems?.find((item) => isEntityByEntityId(item, value));
-      if (foundItem) {
+      if (isDefined(foundItem)) {
         // set the selected item
         setSelectedItem({ value: value, key: getDisplayText(foundItem), item: foundItem });
       }
@@ -164,7 +164,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
     if (!isDefined(onChange)) return;
     if (Array.isArray(option)) return;
     const selectedValue = isDefined(option) ? option.rawValue : undefined;
-    if (selectedValue && option?.optionData) {
+    if (isDefined(selectedValue) && isDefined(option?.optionData)) {
       setSelectedItem({
         value: selectedValue,
         key: getDisplayText(option.optionData),
@@ -176,7 +176,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
 
   const onClear = (): void => {
     setSelectedItem({});
-    if (props.onChange) {
+    if (isDefined(props.onChange)) {
       props.onChange(null);
     }
   };
@@ -187,7 +187,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
   };
 
   const fetchedOptions = useMemo<IOption[]>(() => {
-    if (fetchedItems) {
+    if (isDefined(fetchedItems)) {
       const result: IOption[] = [];
       fetchedItems.forEach((item) => {
         const module = item.module ?? '[no-module]';
@@ -208,7 +208,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
           },
         };
         let group = result.find((g) => g.value === module);
-        if (!group) {
+        if (!isDefined(group)) {
           group = {
             label: module,
             value: module,
@@ -228,7 +228,7 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
   }, [fetchedItems]);
 
   const loading = listFetcher.loading;
-  const loadingInitialItem = loading && Boolean(value) && !selectedItem.key;
+  const loadingInitialItem = loading && Boolean(value) && !isNotNullOrWhiteSpace(selectedItem.key);
 
   return (
     <Select<string, IOption>
@@ -245,13 +245,13 @@ const EntityTypeAutocomplete: FC<IEntityTypeAutocompleteProps> = (props) => {
       value={selectedItem.key ??
         (typeof value === 'string'
           ? value
-          : (value ? getEntityIdentifier(value) ?? null : null))}
+          : (isDefined(value) ? getEntityIdentifier(value) ?? null : null))}
       size={size}
 
       optionRender={(option) => {
         const { data, value } = option;
         const optionData = data.optionData;
-        return optionData
+        return isDefined(optionData)
           ? (
             <ItemLabel
               name={optionData.name}

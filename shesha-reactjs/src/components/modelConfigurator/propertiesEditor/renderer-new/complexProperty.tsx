@@ -9,6 +9,8 @@ import { useStyles } from '@/designer-components/_common/styles/listConfigurator
 import { MetadataSourceType } from '@/interfaces/metadata';
 import { ItemChangeDetails } from '@/components/listEditor';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 interface IContainerRenderArgs {
   index?: number[] | undefined;
   items: IModelItem[];
@@ -31,21 +33,21 @@ export const ComplexProperty: FC<IProps> = ({ data, index, containerRendering, o
 
   return (
     <div>
-      {data.suppress && <span><EyeInvisibleOutlined /> </span>}
-      {icon && <ShaIcon iconName={icon} />}
+      {data.suppress === true ? (<span><EyeInvisibleOutlined /> </span>) : data.suppress}
+      {isNotEmpty(icon) ? (<ShaIcon iconName={icon} />) : icon}
       <span className={styles.shaToolbarItemName}>{data.name}</span>
-      {data.description && (
+      {isNotEmpty(data.description) ? ((
         <Tooltip title={data.description}>
           <QuestionCircleOutlined className={styles.shaHelpIcon} />
         </Tooltip>
-      )}
+      )) : data.description}
       <div className={styles.shaToolbarItemControls}>
         {data.source === MetadataSourceType.ApplicationCode && (<Tag>APP</Tag>)}
       </div>
       <div className={styles.shaToolbarGroupContainer}>
         {containerRendering({
           index: index,
-          items: data.properties || [],
+          items: data.properties ?? ([]),
           onChange: (newItems, changeDetails) => {
             onChange({ ...data, properties: [...newItems] }, changeDetails);
           },

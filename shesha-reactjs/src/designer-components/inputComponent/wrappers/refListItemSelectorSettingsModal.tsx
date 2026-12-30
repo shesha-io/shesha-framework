@@ -2,6 +2,8 @@ import RefListItemSelectorSettingsModal from '@/components/refListSelectorDispla
 import { IRefListItemSelectorSettingsModalProps } from '@/designer-components/settingsInput/interfaces';
 import { FCUnwrapped } from '@/providers/form/models';
 
+import { isDefined } from '@/utils/nullables';
+
 export const RefListItemSelectorSettingsModalWrapper: FCUnwrapped<IRefListItemSelectorSettingsModalProps> = (props) => {
   const { referenceList, value, onChange } = props;
   return (
@@ -9,7 +11,7 @@ export const RefListItemSelectorSettingsModalWrapper: FCUnwrapped<IRefListItemSe
       {...props}
       value={value}
       onChange={(e) => onChange?.(e)}
-      referenceList={referenceList ? { name: referenceList.name, module: referenceList.module ?? null } : undefined}
+      referenceList={isDefined(referenceList) ? { name: referenceList.name, module: referenceList.module ?? null } : undefined}
       readOnly={false}
     />
   );

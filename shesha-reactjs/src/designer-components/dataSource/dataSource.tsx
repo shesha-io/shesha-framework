@@ -15,7 +15,7 @@ import { useDataSource } from '@/providers/dataSourcesProvider';
 import { useDeepCompareEffect } from 'react-use';
 import { useShaFormDataUpdate } from '@/providers/form/providers/shaFormProvider';
 import { getEntityTypeName, isEntityTypeId, isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { throwError } from '@/utils/errors';
 import { useDataContextManagerActionsOrUndefined } from '@/providers/dataContextManager/hooks';
 
@@ -84,7 +84,7 @@ const DataSourceInner: FC<IDataSourceComponentProps> = (props) => {
   const { formMode } = useForm();
   const isDesignMode = formMode === 'designer';
 
-  if (isDesignMode && ((sourceType === 'Entity' && isEntityTypeIdEmpty(entityType)) || (sourceType === 'Url' && !endpoint)))
+  if (isDesignMode && ((sourceType === 'Entity' && isEntityTypeIdEmpty(entityType)) || (sourceType === 'Url' && !isNotNullOrWhiteSpace(endpoint))))
     return (
       <Alert
         className="sha-designer-warning"

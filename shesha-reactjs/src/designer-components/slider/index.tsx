@@ -8,7 +8,7 @@ import { getSettings } from './settingsForm';
 import { useStyles } from './styles';
 import { DataTypes } from '@/interfaces';
 import { NumberFormats } from '@/interfaces/dataTypes';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 const SliderComponent: SliderComponentDefinition = {
   themeGroup: 'input',
@@ -35,8 +35,8 @@ const SliderComponent: SliderComponentDefinition = {
               {...(isDefined(model.max) ? { max: model.max } : {})}
               onChange={(newValue) => onChange(newValue)}
               {...(isDefined(value) ? { value } : {})}
-              style={{ ...(!model.enableStyleOnReadonly && model.readOnly
-                ? {} : getStyle(model.style, formData)), ...(model.readOnly
+              style={{ ...(!(model.enableStyleOnReadonly === true) && model.readOnly === true
+                ? {} : getStyle(model.style, formData)), ...(model.readOnly === true
                 ? { pointerEvents: 'none' } : {}) }}
             />
           )}
@@ -57,8 +57,8 @@ const SliderComponent: SliderComponentDefinition = {
     m.add<ISliderComponentPropsV0>(0, (prev) => ({ ...prev }))
       .add<ISliderComponentProps>(1, (prev) => ({
         ...prev,
-        min: prev.min && prev.min !== '' ? parseInt(prev.min, 10) : undefined,
-        max: prev.max && prev.max !== '' ? parseInt(prev.max, 10) : undefined,
+        min: isNotNullOrWhiteSpace(prev.min) && prev.min !== '' ? parseInt(prev.min, 10) : undefined,
+        max: isNotNullOrWhiteSpace(prev.max) && prev.max !== '' ? parseInt(prev.max, 10) : undefined,
       })),
 };
 

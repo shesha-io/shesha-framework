@@ -73,7 +73,7 @@ export const GroupDefaultsPreview: FC<IGroupDefaultsPreviewProps> = ({ group, th
       : { markup: { components: models, formSettings } as FormMarkup, previewValues };
   }, [components, group, formSettings]);
 
-  if (!preview)
+  if (!isDefined(preview))
     return null;
 
   const groupTitle = group.charAt(0).toUpperCase() + group.slice(1);

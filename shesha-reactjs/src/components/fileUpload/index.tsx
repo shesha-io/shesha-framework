@@ -82,7 +82,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
     uploadFile,
   } = useFileUpload();
   const fileInfo = useFileUploadState();
-  const uploadFileModel = useMemo<UploadFile | undefined>(() => fileInfo ? storedFileModel2UploadFile(fileInfo) : undefined, [fileInfo]);
+  const uploadFileModel = useMemo<UploadFile | undefined>(() => isDefined(fileInfo) ? storedFileModel2UploadFile(fileInfo) : undefined, [fileInfo]);
 
   const { styles } = useStyles({
     style: stylesProp,
@@ -133,7 +133,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
       });
       blobUrlsMap.clear();
 
-      if (pendingFileBlob.current) {
+      if (isDefined(pendingFileBlob.current)) {
         URL.revokeObjectURL(pendingFileBlob.current.blobUrl);
         pendingFileBlob.current = null;
       }
@@ -155,7 +155,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
   useEffect(() => {
     const isUploading = fileInfo?.status === 'uploading';
 
-    if (isUploading && pendingFileBlob.current) {
+    if (isUploading && isDefined(pendingFileBlob.current)) {
       const { file, blobUrl } = pendingFileBlob.current;
       uploadedFileBlobUrls.current.set(fileBlobKey(file), blobUrl);
       pendingFileBlob.current = null;
@@ -260,7 +260,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
         onSuccess?.(null);
       }).catch((error: unknown) => {
         // Clean up pending blob URL if upload failed
-        if (pendingFileBlob.current) {
+        if (isDefined(pendingFileBlob.current)) {
           URL.revokeObjectURL(pendingFileBlob.current.blobUrl);
           pendingFileBlob.current = null;
         }
@@ -277,11 +277,11 @@ export const FileUpload: FC<IFileUploadProps> = ({
     e.preventDefault();
     e.stopPropagation();
     if (!isDragger) {
-      if (hiddenUploadInputRef.current) {
+      if (isDefined(hiddenUploadInputRef.current)) {
         hiddenUploadInputRef.current.click();
       }
     } else {
-      if (uploadDraggerSpanRef.current) {
+      if (isDefined(uploadDraggerSpanRef.current)) {
         uploadDraggerSpanRef.current.click();
       }
     }
@@ -310,7 +310,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
   };
 
   const onPreview = (): void => {
-    if (!fileInfo)
+    if (!isDefined(fileInfo))
       return;
 
     // For a freshly uploaded file we already have a local blob URL of the original image,
@@ -406,14 +406,14 @@ export const FileUpload: FC<IFileUploadProps> = ({
   };
 
   const styledfileControls = (): ReactNode =>
-    fileInfo && (
+    isDefined(fileInfo) ? ((
       <div className={styles.styledFileControls}>
         {iconRender(fileInfo)}
         <div className={styles.overlayThumbnailControls} style={{ fontSize: '15px' }}>
           {fileControls('#fff')}
         </div>
       </div>
-    );
+    )) : fileInfo;
 
   const renderFileItem = (file: UploadFile & { id?: string }): React.JSX.Element => {
     const showThumbnailControls = listType === 'thumbnail';
@@ -486,7 +486,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
   const uploadButton = (
     allowUpload && (
       <Button
-        icon={!fileInfo || fileInfo.status === 'error' ? <UploadOutlined /> : <PictureOutlined />}
+        icon={!isDefined(fileInfo) || fileInfo.status === 'error' ? <UploadOutlined /> : <PictureOutlined />}
         type="link"
         disabled={!showUploadButton}
       >
@@ -531,7 +531,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
     return (
       <div>
         <Upload {...fileProps} listType={antListType}>
-          {(!fileInfo || fileInfo.status === 'error') && uploadButton}
+          {(!isDefined(fileInfo) || fileInfo.status === 'error') && uploadButton}
         </Upload>
       </div>
     );
@@ -539,7 +539,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
 
   // When read-only with no file (and not in the designer stub), render nothing at all so the
   // configured border/background/placeholder of an empty component isn't shown on read-only views.
-  const isEmptyReadonly = !isStub && !allowUpload && (!fileInfo || fileInfo.status === 'error');
+  const isEmptyReadonly = !isStub && !allowUpload && (!isDefined(fileInfo) || fileInfo.status === 'error');
   if (isEmptyReadonly)
     return null;
 
@@ -583,7 +583,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
         ref={hiddenUploadInputRef}
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) {
+          if (isDefined(file)) {
             if (!isFileTypeAllowed(file.name, allowedFileTypes)) {
               message.error(`File type not allowed. Only ${allowedFileTypes.join(', ')} files are accepted.`);
               e.target.value = '';
@@ -603,7 +603,7 @@ export const FileUpload: FC<IFileUploadProps> = ({
               callback?.();
             }).catch((error: unknown) => {
               // Clean up pending blob URL if upload failed
-              if (pendingFileBlob.current) {
+              if (isDefined(pendingFileBlob.current)) {
                 URL.revokeObjectURL(pendingFileBlob.current.blobUrl);
                 pendingFileBlob.current = null;
               }

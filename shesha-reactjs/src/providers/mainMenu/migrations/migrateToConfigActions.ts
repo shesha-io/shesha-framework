@@ -72,7 +72,7 @@ export const migrateToConfigActions = (prev: ISideBarMenuProps): ISideBarMenuPro
   if (isDefined(items)) {
     items.forEach((item) => {
       const newItem = migrateItem(item);
-      if (newItem)
+      if (isDefined(newItem))
         newItems.push(newItem);
     });
   }

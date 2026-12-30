@@ -3,25 +3,27 @@ import { EOL, TypeAndLocation } from "./models";
 import { trimSuffix } from "../string";
 import { TypeImport } from "@/interfaces/metadata";
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const DTS_EXTENSION = '.d.ts';
 
 export class TypesImporter {
   readonly #imports: Map<string, Set<string>> = new Map<string, Set<string>>();
 
   import(type: TypeAndLocation): void {
-    if (!type.filePath)
+    if (!isNotNullOrWhiteSpace(type.filePath))
       return;
 
     const fileImport = this.#imports.get(type.filePath);
 
-    if (!fileImport)
+    if (!isDefined(fileImport))
       this.#imports.set(type.filePath, new Set([type.typeName]));
     else
       fileImport.add(type.typeName);
   }
 
   importAll(types?: TypeImport[]): void {
-    if (types)
+    if (isDefined(types))
       types.forEach((type) => this.import(type));
   }
 

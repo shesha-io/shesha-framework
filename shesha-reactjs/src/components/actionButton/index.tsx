@@ -4,6 +4,8 @@ import * as React from 'react';
 import { IErrorInfo } from '@/interfaces/errorInfo';
 import { ButtonShape, ButtonType } from 'antd/es/button/buttonHelpers';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IActionButtonProps {
   type?: ButtonType | undefined;
   shape?: ButtonShape | undefined;
@@ -26,7 +28,7 @@ const ActionButton: FC<IActionButtonProps> = ({
   type = 'link',
   shape = 'circle',
 }) => {
-  const mustConfirm = Boolean(confirmationText);
+  const mustConfirm = isNotNullOrWhiteSpace(confirmationText);
   const button = (
     <Button
       type={type}
@@ -45,7 +47,7 @@ const ActionButton: FC<IActionButtonProps> = ({
     />
   );
 
-  const withConfirmation = confirmationText ? (
+  const withConfirmation = isNotNullOrWhiteSpace(confirmationText) ? (
     <Popconfirm title={confirmationText} onConfirm={() => executer()}>
       {button}
     </Popconfirm>
@@ -53,7 +55,7 @@ const ActionButton: FC<IActionButtonProps> = ({
     button
   );
 
-  return error ? (
+  return isDefined(error) ? (
     <Popover title={error.message} content={<>{error.details}</>} trigger="hover" placement="topLeft">
       {withConfirmation}
     </Popover>

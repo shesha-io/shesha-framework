@@ -60,7 +60,7 @@ export interface IDataColumnsProps extends IConfigurableColumnsProps, IEditableC
 }
 
 export const isDataColumn = (column: IConfigurableColumnsProps): column is IDataColumnsProps => {
-  return Boolean(column) && column.columnType === 'data';
+  return isDefined(column) && column.columnType === 'data';
 };
 
 export type ICrudOperationsColumnProps = IConfigurableColumnsProps;

@@ -9,6 +9,8 @@ import { useFormData, useGlobalState } from '@/providers';
 import { getLayoutStyle } from '@/providers/form/utils';
 import { migrateFormApi } from '../../_common-migrations/migrateFormApi1';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IDividerProps extends IConfigurableFormComponent {
   dividerType?: 'horizontal' | 'vertical';
   dashed?: boolean;
@@ -30,7 +32,7 @@ export const DividerComponent: IToolboxComponent<IDividerProps> = {
     const props: DividerProps = {
       dashed: model.dashed ?? false,
     };
-    if (model.dividerType)
+    if (isNotNullOrWhiteSpace(model.dividerType))
       props.orientation = model.dividerType;
 
     return (

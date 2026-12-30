@@ -5,7 +5,7 @@ import { IModelMetadata } from "@/interfaces";
 import { isNonEmptyArray, undefinedIfEmptyArray } from "@/utils/array";
 import { getIdOrUndefined } from "@/utils/entity";
 import { extractErrorInfo } from "@/utils/errors";
-import { isDefined, isNullOrWhiteSpace, undefinedIfNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace, undefinedIfNullOrWhiteSpace } from '@/utils/nullables';
 import { jsonSafeParse } from "@/utils/object";
 import { SubscribeFunc, SubscriptionManager } from "@/utils/subscriptions/subscriptionManager";
 import { isEqual, sortBy } from 'lodash';
@@ -85,7 +85,7 @@ export class DatasetInstance implements IDatasetInstance {
     if (this.waitForColumnsBeforeFetch) {
       //
     }
-    if (this.#metadata) {
+    if (isDefined(this.#metadata)) {
       //
     }
   };
@@ -312,7 +312,7 @@ export class DatasetInstance implements IDatasetInstance {
 
     const rowIndex = rows.findIndex((row) => row.id === selectedId);
     const row = rows[rowIndex];
-    return row
+    return isDefined(row)
       ? {
         row: row,
         id: selectedId,
@@ -327,11 +327,11 @@ export class DatasetInstance implements IDatasetInstance {
       ? getTableDataColumns(state.columns)
       : [];
 
-    const groupingSupported = repository.supportsGrouping ? repository.supportsGrouping({ sortMode: state.sortMode }) : false;
+    const groupingSupported = isDefined(repository.supportsGrouping) ? repository.supportsGrouping({ sortMode: state.sortMode }) : false;
 
     if (dataColumns.length > 0 && groupingSupported && state.groupingColumns.length > 0) {
       state.groupingColumns.forEach((groupColumn) => {
-        if (!dataColumns.find((column) => column.propertyName === groupColumn.propertyName)) {
+        if (!isDefined(dataColumns.find((column) => column.propertyName === groupColumn.propertyName))) {
           dataColumns.push(groupColumn);
         }
       });
@@ -339,7 +339,7 @@ export class DatasetInstance implements IDatasetInstance {
     const filter = this.getFilter(state);
 
     if (state.sortMode === 'strict' && !isNullOrWhiteSpace(state.strictSortBy)) {
-      if (!dataColumns.find((column) => column.propertyName === state.strictSortBy))
+      if (!isDefined(dataColumns.find((column) => column.propertyName === state.strictSortBy)))
         dataColumns.push({
           id: state.strictSortBy,
           propertyName: state.strictSortBy,
@@ -425,10 +425,10 @@ export class DatasetInstance implements IDatasetInstance {
       const currentFilter = this.getDirtyFilter();
       const filter = columnIds.map<ITableFilter>((id) => {
         const existingFilter = currentFilter.find((f) => f.columnId === id);
-        if (existingFilter) return existingFilter;
+        if (isDefined(existingFilter)) return existingFilter;
 
         const column = getTableDataColumn(this.state.columns, id);
-        const filterOptions = column && !isNullOrWhiteSpace(column.dataType)
+        const filterOptions = isDefined(column) && !isNullOrWhiteSpace(column.dataType)
           ? getFilterOptions(column.dataType)
           : [];
         return {
@@ -694,7 +694,7 @@ export class DatasetInstance implements IDatasetInstance {
   setSelectedRow = (index: number, row: ITableRowData): void => {
     this.updateState((state) => {
       const rowId = row.id;
-      const selectedRow = state.selectedRow && state.selectedRow.id === rowId
+      const selectedRow = isDefined(state.selectedRow) && state.selectedRow.id === rowId
         ? undefined
         : {
           index: index,
@@ -783,7 +783,7 @@ export class DatasetInstance implements IDatasetInstance {
       if (isDefined(userConfig.columns)) {
         widths.forEach((wc) => {
           const userColumn = userConfig.columns?.find((c) => c.id === wc.id);
-          if (userColumn)
+          if (isDefined(userColumn))
             userColumn.width = wc.width;
         });
       }

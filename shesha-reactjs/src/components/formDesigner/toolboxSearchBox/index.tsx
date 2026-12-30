@@ -6,6 +6,8 @@ import { createStyles } from 'antd-style';
 import { useStyles } from '../styles/styles';
 import { SizeType } from 'antd/es/config-provider/SizeContext';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 // Local so the icon stays themed wherever the search box is reused,
 // not only inside the designer toolbox.
 const useSearchBoxStyles = createStyles(({ css, token }) => ({
@@ -30,7 +32,7 @@ export const SearchBox: FC<ISearchBoxProps> = (props) => {
 
   return (
     <Input
-      size={props.size || 'small'}
+      size={undefinedIfEmpty(props.size) ?? ('small')}
       className={styles.shaComponentSearch}
       placeholder={props.placeholder}
       allowClear={true}

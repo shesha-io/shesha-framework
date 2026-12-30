@@ -29,14 +29,14 @@ const FileVersionsPopup: FC<IProps> = ({ fileId, popupClassName }) => {
   if (isNullOrWhiteSpace(fileId)) return null;
 
   const handleVisibleChange = (open: boolean): void => {
-    if (open && !serverData)
+    if (open && !isDefined(serverData))
       fetchHistory().catch((error) => {
         console.error('Failed to fetch history', error);
         throw error;
       });
   };
 
-  const uploads = serverData && isAjaxSuccessResponse(serverData) ? serverData.result : undefined;
+  const uploads = isDefined(serverData) && isAjaxSuccessResponse(serverData) ? serverData.result : undefined;
 
   const handleVersionDownloadClick = (fileVersion: StoredFileVersionInfoDto): void => {
     downloadFile({ fileId, versionNo: fileVersion.versionNo, fileName: fileVersion.fileName ?? "" }).catch((error) => {
@@ -48,17 +48,16 @@ const FileVersionsPopup: FC<IProps> = ({ fileId, popupClassName }) => {
   const content = (
     <Skeleton loading={loading}>
       <ul>
-        {uploads &&
-          uploads.map((item, i) => (
-            <li key={i}>
-              <strong>Version {i + 1}</strong> Uploaded {isNotNullOrWhiteSpace(item.dateUploaded) && <DateDisplay>{item.dateUploaded}</DateDisplay>}{' '}
-              by {item.uploadedBy}
-              <br />
-              <Button type="link" onClick={() => handleVersionDownloadClick(item)}>
-                {item.fileName} {isDefined(item.size) && <>({filesize(item.size)})</>}
-              </Button>
-            </li>
-          ))}
+        {isDefined(uploads) ? (uploads.map((item, i) => (
+          <li key={i}>
+            <strong>Version {i + 1}</strong> Uploaded {isNotNullOrWhiteSpace(item.dateUploaded) && <DateDisplay>{item.dateUploaded}</DateDisplay>}{' '}
+            by {item.uploadedBy}
+            <br />
+            <Button type="link" onClick={() => handleVersionDownloadClick(item)}>
+              {item.fileName} {isDefined(item.size) && <>({filesize(item.size)})</>}
+            </Button>
+          </li>
+        ))) : uploads}
       </ul>
     </Skeleton>
   );

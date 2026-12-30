@@ -8,6 +8,8 @@ import { BaseGenerationLogic } from "../baseGenerationLogic";
 import { IConfigurableColumnsProps, standardCellComponentTypes } from "@/providers/datatableColumnsConfigurator/models";
 import { isNullOrWhiteSpace } from "@/utils";
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Implements generation logic for table views.
  * This class processes the template markup, adds header components, and configures table columns.
@@ -72,7 +74,7 @@ export class TableViewGenerationLogic extends BaseGenerationLogic {
       }],
     });
 
-    if (titleContainer[0]) {
+    if (isDefined(titleContainer[0])) {
       titleContainer[0].components.push(...builder.toJson());
     }
   }
@@ -136,7 +138,7 @@ export class TableViewGenerationLogic extends BaseGenerationLogic {
       }),
     });
 
-    if (tableContainer[0]) {
+    if (isDefined(tableContainer[0])) {
       tableContainer[0].components = builder.toJson();
     }
   }

@@ -3,6 +3,8 @@ import { useStyles as useComponentStyles } from '@/components/fileUpload/styles/
 import { useStyles as useFieldStyles } from '../styles';
 import { IFileUploadProps } from '../interfaces';
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * The configured Font colour reaches the upload prompt through the field's own class, which restates
  * it on `.ant-btn-link` because antd colours the button itself. The renderer inside also had a say on
@@ -19,7 +21,7 @@ describe('upload prompt colour', () => {
     const field = renderHook(() => useFieldStyles({
       listType: 'text',
       font: { type: 'Segoe UI', size: 14, weight: '400', align: 'left', color: FONT_COLOUR },
-      ...(styleCss ? { styleCss } : {}),
+      ...(isDefined(styleCss) ? { styleCss } : {}),
     } as IFileUploadProps)).result.current.styles;
 
     const component = renderHook(() => useComponentStyles({

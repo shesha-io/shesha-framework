@@ -2,7 +2,7 @@ import { IApiContext, IToolboxComponent } from "@/interfaces";
 import { IComponentModelProps, IConfigurableFormComponent, UnwrapCodeEvaluators } from "@/providers";
 import { memo, FC, useMemo } from "react";
 import { useStyles } from "../styles/styles";
-import { isDefined } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { isPropertySettings } from "@/designer-components/_settings/utils/utils";
 import classNames from "classnames";
 import { isNonEmptyArray } from "@/utils/array";
@@ -46,7 +46,7 @@ const DesignerFormComponentInner: FC<IDesignerFormComponentProps> = ({
   // Memoize component lookup to prevent unnecessary re-renders
   const component = useMemo(() => getToolboxComponent(componentModel.type), [getToolboxComponent, componentModel.type]);
   const selectedComponentId = useFormDesignerSelectedComponentId();
-  const isSelected = Boolean(componentModel.id) && selectedComponentId === componentModel.id;
+  const isSelected = isNotNullOrWhiteSpace(componentModel.id) && selectedComponentId === componentModel.id;
   const { resolvedTheme } = useThemeState();
 
   // Note: sourceComponentModel is intentionally NOT in dependencies to prevent focus loss
@@ -55,7 +55,7 @@ const DesignerFormComponentInner: FC<IDesignerFormComponentProps> = ({
   const settingsEditor = useMemo(() => {
     const renderRequired = isSelected && isDefined(settingsPanelElement);
 
-    if (!renderRequired || !component)
+    if (!renderRequired || !isDefined(component))
       return null;
 
     const result = createPortal((

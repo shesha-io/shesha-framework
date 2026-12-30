@@ -1,4 +1,4 @@
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { useCallback, useState } from 'react';
 
 export function useWebStorage<T>(
@@ -16,7 +16,7 @@ export function useWebStorage<T>(
         ? window[storage].getItem(key)
         : undefined;
       // Parse stored json or if none return initialValue
-      return item ? JSON.parse(item) : initialValue;
+      return isNotNullOrWhiteSpace(item) ? JSON.parse(item) : initialValue;
     } catch {
       // If error also return initialValue
       return initialValue;

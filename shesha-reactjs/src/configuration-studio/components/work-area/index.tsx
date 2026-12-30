@@ -92,7 +92,7 @@ export const WorkArea: FC = () => {
   // Update tab positions when tabs change
   useEffect(() => {
     const tabBar = tabBarRef.current;
-    if (tabBar) {
+    if (isDefined(tabBar)) {
       const tabElements = tabBar.querySelectorAll('.ant-tabs-tab');
       const positions = Array.from(tabElements).map((tab) => {
         const rect = tab.getBoundingClientRect();
@@ -157,7 +157,7 @@ export const WorkArea: FC = () => {
       style={{ flex: 1, position: 'relative' }}
     >
       {/* Visual gap placeholder */}
-      {placeholderStyle && (
+      {isDefined(placeholderStyle) ? ((
         <div
           style={{
             position: 'absolute',
@@ -173,7 +173,7 @@ export const WorkArea: FC = () => {
             pointerEvents: 'none',
           }}
         />
-      )}
+      )) : placeholderStyle}
 
       <DefaultTabBar
         {...props}
@@ -212,7 +212,7 @@ export const WorkArea: FC = () => {
         destroyOnHidden={false}
         renderTabBar={renderTabBar}
       />
-      {contextMenuState && (
+      {isDefined(contextMenuState) ? ((
         <Dropdown
           open={contextMenuState.isVisible}
           onOpenChange={(visible) => setContextMenuState({ ...contextMenuState, isVisible: visible })}
@@ -232,7 +232,7 @@ export const WorkArea: FC = () => {
             }}
           />
         </Dropdown>
-      )}
+      )) : contextMenuState}
     </div>
   );
 };

@@ -7,6 +7,8 @@
 import * as React from 'react';
 import { getToolboxComponents } from "@/providers/form/defaults/toolboxComponents";
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IMenuItem {
   key: string;
   title: string;
@@ -39,7 +41,7 @@ const buildComponentItems = (): IMenuItem[] => {
 };
 
 export const getMenuItems = (): IMenuItem[] => {
-  if (!cachedMenuItems) {
+  if (!isDefined(cachedMenuItems)) {
     cachedMenuItems = buildComponentItems();
   }
   return cachedMenuItems;
@@ -52,9 +54,9 @@ export const findComponentNode = (key: string, items?: IMenuItem[]): IMenuItem |
   const searchItems = items ?? getMenuItems();
   for (const node of searchItems) {
     if (node.key === key) return node;
-    if (node.children) {
+    if (isDefined(node.children)) {
       const found = findComponentNode(key, node.children);
-      if (found) return found;
+      if (isDefined(found)) return found;
     }
   }
   return null;

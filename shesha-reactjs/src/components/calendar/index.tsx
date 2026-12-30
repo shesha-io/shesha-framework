@@ -19,7 +19,7 @@ import { useConfigurableActionDispatcher } from '@/providers/configurableActions
 import { useTheme } from '@/providers/theme';
 import { useCanvas } from '@/providers/canvas';
 import { useFormState } from '@/providers/form';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 
 type CalendarExposedData = {
@@ -89,10 +89,10 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
   const localizer = useMemo(() => momentLocalizer(moment), [localeLoaded]);
 
   const dummyEvent: ICalendarEvent | null =
-    startDate
+    isNotNullOrWhiteSpace(startDate)
       ? (() => {
         const s = new Date(startDate);
-        const e = new Date(endDate || startDate);
+        const e = new Date(undefinedIfEmpty(endDate) ?? (startDate));
         if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return null;
 
         // Check if this is an all-day event (both dates are at start of day with no time component)
@@ -111,7 +111,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
           title: '',
           start: s,
           end: adjustedEnd,
-          color: dummyEventColor || primaryColor,
+          color: undefinedIfEmpty(dummyEventColor) ?? (primaryColor),
         };
         return dummy;
       })()
@@ -120,7 +120,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
   const updatedEvents = useMemo<ICalendarEvent[]>(() =>
     events.map<ICalendarEvent>((event) => ({
       ...event,
-      title: evaluateString(event.titleTemplate || event.title, event),
+      title: evaluateString(undefinedIfEmpty(event.titleTemplate) ?? (event.title), event),
     })),
   [events]);
 
@@ -140,7 +140,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
 
   // Ensure default view is valid
   useEffect(() => {
-    if (displayPeriod?.length && defaultView && !displayPeriod.includes(defaultView)) {
+    if (isNotEmpty(displayPeriod?.length) && isNotNullOrWhiteSpace(defaultView) && !displayPeriod.includes(defaultView)) {
       setDefaultView(displayPeriod[0]);
     }
   }, [displayPeriod, defaultView]);
@@ -153,7 +153,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
   // Cleanup timeouts on unmount
   useEffect(() => {
     return () => {
-      if (clickTimeoutRef.current) {
+      if (isNotEmpty(clickTimeoutRef.current)) {
         window.clearTimeout(clickTimeoutRef.current);
       }
     };
@@ -173,7 +173,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
     lastClickedEventRef.current = event;
 
     // Clear any existing timeout
-    if (clickTimeoutRef.current) {
+    if (isNotEmpty(clickTimeoutRef.current)) {
       window.clearTimeout(clickTimeoutRef.current);
     }
 
@@ -204,7 +204,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
     }
 
     // Clear the single click timeout to prevent it from executing
-    if (clickTimeoutRef.current) {
+    if (isNotEmpty(clickTimeoutRef.current)) {
       window.clearTimeout(clickTimeoutRef.current);
       clickTimeoutRef.current = null;
     }
@@ -290,14 +290,14 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
   const renderLegend = (): React.JSX.Element => (
     <div className={calendarStyles.calendarLegendContainer}>
       {items?.map((layer) =>
-        layer.showLegend ? (
+        layer.showLegend === true ? (
           <div key={layer.id} className={calendarStyles.calendarLegendItem}>
             <div
               className={calendarStyles.calendarLegendColor}
               style={{
                 width: '12px',
                 height: '12px',
-                backgroundColor: (layer.color) || primaryColor,
+                backgroundColor: undefinedIfEmpty((layer.color)) ?? (primaryColor),
                 borderRadius: '2px',
                 display: 'inline-block',
                 flexShrink: 0,
@@ -332,7 +332,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
   } satisfies CalendarExposedData), [updatedEvents, defaultView, startDate, endDate, defaultVisibleLayers]);
 
   const calendarContent = (): React.JSX.Element => {
-    if (!displayPeriod?.length) {
+    if (!isNotEmpty(displayPeriod?.length)) {
       return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No Selected Calendar Views!" />;
     }
 
@@ -366,7 +366,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
           onDoubleClickEvent={handleCustomDoubleClick}
           onSelectSlot={handleSlotClick}
           eventPropGetter={(event) => ({
-            style: { backgroundColor: event.color || primaryColor },
+            style: { backgroundColor: undefinedIfEmpty(event.color) ?? (primaryColor) },
           })}
           components={{
             event: EventComponent,
@@ -377,7 +377,7 @@ const CalendarControl: FC<ICalendarProps> = (props) => {
     );
   };
 
-  if (componentName) {
+  if (isNotNullOrWhiteSpace(componentName)) {
     return (
       <DataContextProvider
         id={id}

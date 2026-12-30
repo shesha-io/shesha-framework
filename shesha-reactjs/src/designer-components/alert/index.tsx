@@ -12,7 +12,7 @@ import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import Marquee from 'react-fast-marquee';
 import parse from 'html-react-parser';
 import DOMPurify from 'dompurify';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getStringPropertyOrUndefined } from '@/utils/object';
 import { useStyles } from './styles';
 import { migratePermissionsToVisiblePermissions } from '../_common-migrations/migratePermissionsToVisiblePermissions';
@@ -43,7 +43,7 @@ const setElementStyle = <P extends PropsWithStyle>(
   newStyle: CSSProperties,
   newClassName?: string,
 ): React.ReactElement<P> => {
-  const existingStyle = element.props.style || {};
+  const existingStyle = element.props.style ?? ({});
   const mergedStyle = { ...existingStyle, ...newStyle };
   return React.cloneElement(element, { style: mergedStyle, className: newClassName } as Partial<P>);
 };
@@ -91,7 +91,7 @@ const AlertComponent: AlertComponentDefinition = {
         const contentStr = isDefined(content) ? content.replaceAll('\n', '<br>') : '';
         const hasHtmlTags = contentStr.match(/<\/?[a-z][\s\S]*>/i);
 
-        if (hasHtmlTags) {
+        if (isDefined(hasHtmlTags)) {
           const sanitizedContent = DOMPurify.sanitize(contentStr, { USE_PROFILES: { html: true } });
           const parsedContent = parse(sanitizedContent);
           // If parsed content is a React element, apply our styles
@@ -125,7 +125,7 @@ const AlertComponent: AlertComponentDefinition = {
         className={styles.shaAlert}
         title={model.marquee === true ? <Marquee pauseOnHover gradient={false}>{messageContent}</Marquee> : messageContent}
         description={descriptionContent}
-        {...(alertType ? { type: alertType } : {})}
+        {...(isNotNullOrWhiteSpace(alertType) ? { type: alertType } : {})}
         {...(isDefined(closable) ? { closable } : {})}
         showIcon={showIcon ?? false}
         icon={!isNullOrWhiteSpace(icon) ? <ShaIcon iconName={icon} /> : null}

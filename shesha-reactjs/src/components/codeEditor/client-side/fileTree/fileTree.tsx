@@ -9,6 +9,8 @@ import { useSourcesTreeNodes } from './hooks';
 import { FileTreeNode } from './models';
 import { getNodeIcon } from './icons';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const { DirectoryTree } = Tree;
 
 type DirectoryTreeProps = GetProps<typeof Tree.DirectoryTree<FileTreeNode>>;
@@ -24,24 +26,24 @@ export const FileTree: FC<IFileTreeProps> = (props) => {
   const treeNodes = useSourcesTreeNodes(monaco);
 
   const onSelect: DirectoryTreeProps['onSelect'] = (_keys, info) => {
-    if (props.onSelect) {
+    if (isDefined(props.onSelect)) {
       props.onSelect(info.node.uri);
     }
   };
   const getParentNodes = (uri: UriComponents): React.Key[] => {
     const result: React.Key[] = [];
     const node = treeNodes.map[uri.toString()];
-    if (!node)
+    if (!isDefined(node))
       return result;
 
     const getParentNode = (node: FileTreeNode): FileTreeNode | undefined => {
-      return node.parentId
+      return isNotNullOrWhiteSpace(node.parentId)
         ? treeNodes.map[node.parentId]
         : undefined;
     };
 
     let currentNode = getParentNode(node);
-    while (currentNode) {
+    while (isDefined(currentNode)) {
       result.push(currentNode.key);
       currentNode = getParentNode(currentNode);
     }
@@ -55,7 +57,7 @@ export const FileTree: FC<IFileTreeProps> = (props) => {
         blockNode={true}
         onSelect={onSelect}
         treeData={treeNodes.nodes}
-        {...(props.defaultSelection
+        {...(isDefined(props.defaultSelection)
           ? {
             defaultSelectedKeys: [props.defaultSelection.toString()],
             defaultExpandedKeys: getParentNodes(props.defaultSelection),

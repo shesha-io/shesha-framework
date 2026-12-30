@@ -5,7 +5,7 @@ import { QuestionCircleOutlined } from '@ant-design/icons';
 import { IConfigurableActionConfiguration, useDynamicActionsDispatcher } from '@/providers';
 import { useStyles } from '@/components/listEditor/styles/styles';
 import { useActualContextData } from '@/hooks';
-import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { RenderButton } from '@/designer-components/button/buttonGroup/renderButton';
 import { IToolboxComponent } from '@/interfaces';
 
@@ -17,7 +17,7 @@ const DynamicGroupDetails: FC<IDynamicItem> = (props) => {
     ? getProviders()[props.dynamicItemsConfiguration.providerUid]
     : null;
 
-  return <Text type="secondary">{`Dynamic Item(s): ${provider ? provider.contextValue.name : "(not selected)"}`}</Text>;
+  return <Text type="secondary">{`Dynamic Item(s): ${isDefined(provider) ? provider.contextValue.name : "(not selected)"}`}</Text>;
 };
 
 export interface IButtonGroupItemProps {

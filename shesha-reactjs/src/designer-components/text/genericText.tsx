@@ -57,7 +57,7 @@ export const GenericText: FC<PropsWithChildren<ITextComponentProps & { additiona
     delete: model.delete ?? false,
     underline: model.underline ?? false,
     italic: model.italic ?? false,
-    ...(chosenType ? { type: chosenType } : {}),
+    ...(isNotNullOrWhiteSpace(chosenType) ? { type: chosenType } : {}),
     style: model.styleCss,
   }), [model.copyable, model.delete, model.underline, model.italic, model.styleCss, chosenType]);
 

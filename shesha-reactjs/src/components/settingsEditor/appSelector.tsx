@@ -4,6 +4,8 @@ import { useSettingsEditor } from './provider';
 import { DefaultOptionType } from 'antd/es/select';
 import { useStyles } from './styles/styles';
 
+import { isDefined } from '@/utils/nullables';
+
 const GENERAL_VALUE = '-';
 // Application keys are prefixed so none can be mistaken for General, whatever the key is.
 const APP_VALUE_PREFIX = 'app:';
@@ -21,7 +23,7 @@ const AppSelector: FC = () => {
   };
 
   // The selector has no label, so it always shows what is selected: General when no application is.
-  const value = selectedApplication ? toAppValue(selectedApplication.appKey) : GENERAL_VALUE;
+  const value = isDefined(selectedApplication) ? toAppValue(selectedApplication.appKey) : GENERAL_VALUE;
 
   const options: DefaultOptionType[] = [
     { label: "General", value: GENERAL_VALUE },

@@ -11,7 +11,7 @@ import { useDeepCompareMemo, useLocalStorage } from '@/hooks';
 import { useStyles } from './styles/styles';
 import classNames from 'classnames';
 import { useMainMenu } from '@/providers/mainMenu';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 
 export interface ISidebarMenuProps {
@@ -86,7 +86,7 @@ const SidebarMenu: FC<ISidebarMenuProps> = ({ theme = 'dark' }) => {
       onOpenChange={setOpenedKeys}
       theme={theme}
       items={menuItems}
-      {...(keys ? { defaultOpenKeys: keys } : {})}
+      {...(isDefined(keys) ? { defaultOpenKeys: keys } : {})}
       {...(!isNullOrWhiteSpace(selectedKey) ? { selectedKeys: [selectedKey] } : {})}
     />
   );

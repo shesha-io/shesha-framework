@@ -7,7 +7,7 @@ import classNames from 'classnames';
 import { getColumnAnchored } from '@/utils/datatable';
 import { getAnchoredCellStyleAccessor } from '../dataTable/utils';
 import { useActualContextExecutionExecutor } from '@/hooks';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 
 export interface IRowCellProps<TData extends ITableRowData = ITableRowData, TValue = unknown> {
@@ -50,12 +50,12 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
 
   const anchoredCellStyle = isFixed && isDefined(rowIndex) ? getAnchoredCellStyleAccessor(row, cell, rowIndex) : undefined;
 
-  if (isFixed && !cellStyle?.backgroundColor) {
+  if (isFixed && !isDefined(cellStyle?.backgroundColor)) {
     cellStyle = { ...cellStyle, background: anchoredCellStyle?.backgroundColor };
   }
 
   const findOverflowElement = (root: HTMLElement | null): HTMLElement | null => {
-    if (!root) return null;
+    if (!isDefined(root)) return null;
     if (
       root.childNodes.length === 1 &&
       root.childNodes[0]?.nodeType === Node.TEXT_NODE
@@ -64,7 +64,7 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
     }
 
     const richText = root.querySelector<HTMLElement>('.acss-o0dn82');
-    if (richText) return richText;
+    if (isDefined(richText)) return richText;
 
     let node: HTMLElement = root;
     while (
@@ -78,9 +78,9 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
 
 
   const checkOverflow = useCallback((): boolean => {
-    if (!cellRef.current) return false;
+    if (!isDefined(cellRef.current)) return false;
     const overflowEl = findOverflowElement(cellRef.current);
-    if (!overflowEl) return false;
+    if (!isDefined(overflowEl)) return false;
     return overflowEl.scrollWidth > overflowEl.clientWidth;
   }, []);
 
@@ -88,8 +88,8 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
   // this overrides the flex and puts it back when we no longer need inline-block
   useEffect(() => {
     const overflowEl = findOverflowElement(cellRef.current);
-    if (!cellRef.current || !overflowEl) return;
-    if (!showExpandedView) {
+    if (!isDefined(cellRef.current) || !isDefined(overflowEl)) return;
+    if (!(showExpandedView === true)) {
       overflowEl.classList.remove("ellipsis");
       overflowEl.style.textOverflow = "initial";
       overflowEl.style.setProperty('display', 'flex', 'important');
@@ -113,13 +113,13 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
     }
   }, [cell.column, checkOverflow, showExpandedView]);
 
-  const hasStyles = (style && Object.keys(style).length > 0) || (cellStyle && Object.keys(cellStyle).length > 0);
-  const mergedStyle = hasStyles
+  const hasStyles = ((isDefined(style) ? (Object.keys(style).length > 0) : style) ?? false) || ((isDefined(cellStyle) ? (Object.keys(cellStyle).length > 0) : cellStyle));
+  const mergedStyle = hasStyles === true
     ? {
       ...anchoredCellStyle,
       ...style,
       ...cellStyle,
-      height: cellHeight || '100%',
+      height: undefinedIfEmpty(cellHeight) ?? ('100%'),
       cursor: 'auto',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
@@ -143,10 +143,10 @@ export const RowCell = <TData extends ITableRowData = ITableRowData>({ cell, pre
       {preContent}
       <div
         ref={cellRef}
-        className={showExpandedView && (cell.column as unknown as { columnType: string }).columnType === 'data' && (typeof cell.value === 'string' || typeof cell.value === 'object') ? styles.shaCellParent : styles.shaCellParentFW}
+        className={showExpandedView === true && (cell.column as unknown as { columnType: string }).columnType === 'data' && (typeof cell.value === 'string' || typeof cell.value === 'object') ? styles.shaCellParent : styles.shaCellParentFW}
         onMouseOver={() => {
           if (isDefined(getCellRef)) {
-            if (showExpandedView)
+            if (showExpandedView === true)
               getCellRef(cellRef, checkOverflow());
             else
               getCellRef(undefined, false);

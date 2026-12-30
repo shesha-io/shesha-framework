@@ -1,5 +1,7 @@
 import { Reducer, useCallback, useRef, useState } from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * @function Thunk
  * @param {Dispatch} dispatch
@@ -32,7 +34,7 @@ function useThunkReducer<S, A>(
   initialArg: S,
   init?: (s: S) => S,
 ): [S, ThunkDispatch<S, A>] {
-  const [hookState, setHookState] = useState(() => (init ? init(initialArg) : initialArg));
+  const [hookState, setHookState] = useState(() => (isDefined(init) ? init(initialArg) : initialArg));
 
   // State management.
   const state = useRef(hookState);

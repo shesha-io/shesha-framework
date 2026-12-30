@@ -1,6 +1,8 @@
 import { ITableComponentProps } from "../models";
 import { SettingsMigrationContext } from "@/interfaces";
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 export const migrateV12toV13 = (props: ITableComponentProps, _context: SettingsMigrationContext): ITableComponentProps => {
   // Convert old useMultiselect boolean to new selectionMode property
   const hasUseMultiselect = 'useMultiselect' in props;
@@ -28,6 +30,6 @@ export const migrateV12toV13 = (props: ITableComponentProps, _context: SettingsM
   // ensure selectionMode has a default value
   return {
     ...props,
-    selectionMode: props.selectionMode || 'single',
+    selectionMode: undefinedIfEmpty(props.selectionMode) ?? ('single'),
   };
 };

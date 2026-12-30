@@ -14,7 +14,7 @@ import { Show } from '@/components/show';
 import { useSourcesFolderOrUndefined } from '@/providers/sourceFileManager/sourcesFolderProvider';
 import { useStyles } from './styles';
 import classNames from 'classnames';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export const CodeEditor: FC<ICodeEditorProps> = ({
   mode = 'inline',
@@ -34,7 +34,7 @@ export const CodeEditor: FC<ICodeEditorProps> = ({
   const onChange = (_value: string | null): void => {
     switch (mode) {
       case 'inline': {
-        if (props.onChange) props.onChange(_value);
+        if (isDefined(props.onChange)) props.onChange(_value);
         break;
       }
       case 'dialog': {
@@ -58,14 +58,14 @@ export const CodeEditor: FC<ICodeEditorProps> = ({
         onOk() {
           setInternalValue(null);
           setShowDialog(false);
-          if (props.onChange) props.onChange(null);
+          if (isDefined(props.onChange)) props.onChange(null);
         },
       });
     }
   };
 
   const onDialogSave = (): void => {
-    if (props.onChange) props.onChange(internalValue);
+    if (isDefined(props.onChange)) props.onChange(internalValue);
     setShowDialog(false);
   };
 
@@ -112,7 +112,7 @@ export const CodeEditor: FC<ICodeEditorProps> = ({
     />
   );
 
-  if (props.hidden) return null;
+  if (props.hidden === true) return null;
   if (mode === 'inline')
     return renderCodeEditor();
 
@@ -160,7 +160,7 @@ export const CodeEditor: FC<ICodeEditorProps> = ({
               ),
             ]}
           >
-            <Show when={Boolean(props.description)}>
+            <Show when={!isNullOrWhiteSpace(props.description)}>
               <Alert title={props.description} />
               <br />
             </Show>

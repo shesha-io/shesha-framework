@@ -7,7 +7,7 @@ type CheckBoxProps = Partial<TableToggleRowsSelectedProps> & { ref?: React.RefOb
 
 export const IndeterminateCheckbox: FC<CheckBoxProps> = ({ indeterminate, ref, ...rest }) => {
   useEffect(() => {
-    if (ref && ref.current && isDefined(indeterminate))
+    if (isDefined(ref) && isDefined(ref.current) && indeterminate === true)
       ref.current.indeterminate = indeterminate;
   }, [ref, indeterminate]);
 

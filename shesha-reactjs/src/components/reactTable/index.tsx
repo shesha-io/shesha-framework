@@ -47,7 +47,7 @@ import { EmptyState } from '..';
 import { ErrorDetails } from '@/utils/configurationFramework/actions';
 import { useCanvasStateOrUndefined } from '@/providers/canvas';
 import { makeErrorWithMessage, RowReorderValidationError } from '@/utils/errors';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 interface IReactTableState<T extends ITableRowData = ITableRowData> {
   allRows: T[];
@@ -221,7 +221,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
     // Create context with the clicked row data
     // If overrideSelectedRow is provided, use it as selectedRow in the context
-    const context = overrideSelectedRow
+    const context = isDefined(overrideSelectedRow)
       ? { ...allData, row: rowData, rowIndex, selectedRow: overrideSelectedRow }
       : { ...allData, row: rowData, rowIndex };
 
@@ -244,7 +244,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
     const typedEvent = e as ChangeEvent<HTMLInputElement>;
 
-    if (onMultiRowSelect) {
+    if (isDefined(onMultiRowSelect)) {
       const isSelected = typedEvent.target.checked;
       let selectedRows: Row<TData>[] | Row<TData>;
 
@@ -320,11 +320,11 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
   const getColumnAccessor = useCallback((cid: string): string => {
     const column = columns.find((c) => c.id === cid);
-    return column && column.accessor ? column.accessor.toString() : '';
+    return isDefined(column) && isDefined(column.accessor) ? column.accessor.toString() : '';
   }, [columns]);
 
   const initialSorting = useMemo(() => {
-    const result = defaultSorting.map((s) => ({ ...s, id: getColumnAccessor(s.id) })).filter((s) => Boolean(s.id));
+    const result = defaultSorting.map((s) => ({ ...s, id: getColumnAccessor(s.id) })).filter((s) => !isNullOrWhiteSpace(s.id));
     return result;
   }, [defaultSorting, getColumnAccessor]);
 
@@ -388,7 +388,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
           if (Array.isArray(localHeaderGroups)) {
             // fix the parent group of the selection button to not be resizable
             const selectionGroupHeader = localHeaderGroups[0]?.headers[0];
-            if (selectionGroupHeader) {
+            if (isDefined(selectionGroupHeader)) {
               selectionGroupHeader.canResize = false;
             }
           }
@@ -411,7 +411,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
   }, [mode, previousMode, toggleAllRowsSelected]);
 
   useEffect(() => {
-    if (onSort && !_.isEqual(_.sortBy(previousSortBy), _.sortBy(sortBy))) {
+    if (isDefined(onSort) && !_.isEqual(_.sortBy(previousSortBy), _.sortBy(sortBy))) {
       onSort(sortBy);
     }
   }, [onSort, previousSortBy, sortBy]);
@@ -420,7 +420,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
     if (multiSelect && isDefined(selectedRowIds) && typeof onSelectedIdsChanged === 'function') {
       const arrays: string[] = allRows
         .map(({ id }, index) => {
-          if (selectedRowIds[index]) {
+          if (selectedRowIds[index] === true) {
             return id;
           }
 
@@ -433,7 +433,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
   }, [selectedRowIds, multiSelect, onSelectedIdsChanged, allRows]);
 
   const onSetList = (newState: (ItemInterface & Row<TData>)[]): void => {
-    if (!onRowsReordered) {
+    if (!isDefined(onRowsReordered)) {
       console.error('Datatable: re-ordering logic is not specified');
       return;
     }
@@ -446,7 +446,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
         const typedRow = item;
         return typedRow.original !== rows[index]?.original;
       });
-      if (changedIndex) {
+      if (isDefined(changedIndex)) {
         const oldRows = rows.map((row) => row.original);
         const newRows = newState.map((row) => row.original);
 
@@ -493,7 +493,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
   // Listen for changes in pagination and use the state to fetch our new data
   useEffect(() => {
-    if (onFetchData) {
+    if (isDefined(onFetchData)) {
       // onFetchData();
     }
   }, [onFetchData, pageIndex, pageSize, sortBy]);
@@ -502,7 +502,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
   const handleSelectRow = (rowIndex: number) => (row: Row<TData>): void => {
     if (mode === 'none') return;
-    if (!omitClick) {
+    if (!(omitClick === true)) {
       // In multiple selection mode, toggle the checkbox selection
       if (mode === 'multiple' && row.id) {
         const isCurrentlySelected = row.isSelected;
@@ -511,7 +511,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
         toggleRowSelected(row.id, willBeSelected);
 
         // Sync with store - same format as checkbox behavior
-        if (onMultiRowSelect) {
+        if (isDefined(onMultiRowSelect)) {
           const selectedRow = {
             ...getPlainValue(row),
             isSelected: willBeSelected,
@@ -521,20 +521,20 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
       }
 
       // Call the onSelectRow callback
-      if (onSelectRow) {
+      if (isDefined(onSelectRow)) {
         onSelectRow(rowIndex, row.original);
       }
     }
   };
 
   useEffect(() => {
-    if (onResizedChange) {
+    if (isDefined(onResizedChange)) {
       onResizedChange(tableColumns, state.columnResizing);
     }
   }, [onResizedChange, state.columnResizing, tableColumns]);
 
   const performOnRowDoubleClick = useMemo(() => {
-    if (!onRowDoubleClick)
+    if (!isDefined(onRowDoubleClick))
       return () => {
         /* noop */
       };
@@ -580,12 +580,12 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
   const containerStyleFinal = useMemo<CSSProperties>(() => {
     const result = { ...containerStyle };
-    if (minHeight) result.minHeight = `${minHeight}px`;
-    if (maxHeight) result.maxHeight = `${maxHeight}px`;
+    if (isNotEmpty(minHeight)) result.minHeight = `${minHeight}px`;
+    if (isNotEmpty(maxHeight)) result.maxHeight = `${maxHeight}px`;
 
     // to allow the table to overflow the container on y-axis
-    if (freezeHeaders) {
-      if (!result.maxHeight) {
+    if (freezeHeaders === true) {
+      if (!isDefined(result.maxHeight)) {
         result.maxHeight = '80vh';
       }
       // Ensure overflow is set for sticky headers to work
@@ -599,7 +599,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
     const cellRect = cellRef?.current?.getBoundingClientRect();
 
     const getSmartPosition = (): { top: number; left: number } => {
-      if (!cellRect) return { top: 0, left: 0 };
+      if (!isDefined(cellRect)) return { top: 0, left: 0 };
 
       // Get the canvas zoom level (default to 100 if not available)
       const zoomLevel = shaForm?.formMode === "designer" ? canvasState?.zoom ?? 100 : 100;
@@ -664,7 +664,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
           visibility: allowExpandedView && isCellContentOverflowing ? 'visible' : 'hidden',
           position: 'fixed',
           minWidth: 160,
-          maxWidth: Math.min(cellRect?.width || 200, window.innerWidth - 40),
+          maxWidth: Math.min(undefinedIfEmpty(cellRect?.width) ?? (200), window.innerWidth - 40),
           width: cellRect?.width,
           borderRadius: 8,
           padding: isDefined(activeCell) && allowExpandedView ? 10 : undefined,
@@ -705,12 +705,12 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
         onClick={handleSelectRow(rowIndex)}
         onDoubleClick={() => handleDoubleClickRow(row, rowIndex)}
         onRowClick={() => {
-          if (onRowClick) onRowClick(rowIndex, row.original);
+          if (isDefined(onRowClick)) onRowClick(rowIndex, row.original);
           const currentSelectedRow = { index: rowIndex, row: row.original, id: row.original.id };
           dispatchRowEvent(onRowClickAction, row.original, rowIndex, currentSelectedRow);
         }}
         onRowHover={() => {
-          if (onRowHover) onRowHover(rowIndex, row.original);
+          if (isDefined(onRowHover)) onRowHover(rowIndex, row.original);
           const currentSelectedRow = { index: rowIndex, row: row.original, id: row.original.id };
           dispatchRowEvent(onRowHoverAction, row.original, rowIndex, currentSelectedRow);
         }}
@@ -719,9 +719,9 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
         index={rowIndex}
         selectedRowIndex={selectedRowIndex}
         allowEdit={canEditInline}
-        updater={updateAction ? (rowData) => updateAction(rowIndex, rowData) : undefined}
+        updater={isDefined(updateAction) ? (rowData) => updateAction(rowIndex, rowData) : undefined}
         allowDelete={canDeleteInline}
-        deleter={deleteAction ? () => deleteAction(rowIndex, row.original).then() : undefined}
+        deleter={isDefined(deleteAction) ? () => deleteAction(rowIndex, row.original).then() : undefined}
         allowChangeEditMode={inlineEditMode === 'one-by-one'}
         editMode={canEditInline && inlineEditMode === 'all-at-once' ? 'edit' : undefined}
         inlineSaveMode={inlineSaveMode}
@@ -731,7 +731,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
         onMouseOver={(activeCell, isContentOverflowing) => {
           setIsCellContentOverflowing(isContentOverflowing === true && !isNullOrWhiteSpace(activeCell?.current?.innerText));
           setActiveCell(activeCell);
-          if (activeCell && isContentOverflowing) {
+          if (isDefined(activeCell) && isContentOverflowing === true) {
             setAllowExpandedView(true);
           }
         }}
@@ -745,13 +745,13 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
   };
 
   const renderRows = (): ReactElement | ReactElement[] => {
-    return onRowsRendering
+    return isDefined(onRowsRendering)
       ? onRowsRendering({ rows: rows, defaultRender: renderRow })
       : rows.map((row, rowIndex) => renderRow(row, rowIndex));
   };
 
-  const fixedHeadersStyle: CSSProperties | null = freezeHeaders
-    ? { position: 'sticky', top: 0, zIndex: 15, background: headerBackgroundColor || 'white', opacity: 1 }
+  const fixedHeadersStyle: CSSProperties | null = freezeHeaders === true
+    ? { position: 'sticky', top: 0, zIndex: 15, background: undefinedIfEmpty(headerBackgroundColor) ?? ('white'), opacity: 1 }
     : null;
 
   return (
@@ -807,11 +807,11 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
 
                     const direction = anchored.direction === 'left' ? 'left' : 'right';
 
-                    const shiftedBy = leftColumn.shift || rightColumn.shift;
+                    const shiftedBy = undefinedIfEmpty(leftColumn.shift) ?? (rightColumn.shift);
 
                     const { key, ...headerProps } = { ...column.getHeaderProps(column.getSortByToggleProps()) };
 
-                    const numOfFixed = leftColumn.shadowPosition || rightColumn.shadowPosition;
+                    const numOfFixed = undefinedIfEmpty(leftColumn.shadowPosition) ?? (rightColumn.shadowPosition);
 
                     const hasShadow = numOfFixed === index && anchored.isFixed;
 
@@ -820,8 +820,8 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
                         key={key}
                         {...headerProps}
                         className={classNames(styles.th, {
-                          [styles.sortedAsc]: !column.disableSortBy && column.isSorted && column.isSortedDesc,
-                          [styles.sortedDesc]: !column.disableSortBy && column.isSorted && !column.isSortedDesc,
+                          [styles.sortedAsc]: !(column.disableSortBy === true) && column.isSorted && column.isSortedDesc,
+                          [styles.sortedDesc]: !(column.disableSortBy === true) && column.isSorted && !(column.isSortedDesc === true),
                           [anchored.isFixed ? styles.fixedColumn : styles.relativeColumn]: true,
                           [anchored.direction === 'right' ? styles.boxShadowRight : styles.boxShadowLeft]: hasShadow,
                         })}
@@ -845,11 +845,11 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
                         }}
                       >
                         {column.render('Header')}
-                        {column.columnType === 'data' && column.description && (
+                        {(column.columnType === 'data' && isNotEmpty(column.description) ? ((
                           <Tooltip title={column.description}>
                             <QuestionCircleOutlined className={styles.shaTooltipIcon} />
                           </Tooltip>
-                        )}
+                        )) : column.description)}
 
                         {/* Use column.getResizerProps to hook up the events correctly */}
                         {column.canResize && (
@@ -870,8 +870,8 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
           <div
             className={styles.tbody}
             style={{
-              height: (scrollBodyHorizontally && !freezeHeaders) ? height || 250 : 'unset',
-              overflowY: (scrollBodyHorizontally && !freezeHeaders) ? 'auto' : 'unset',
+              height: (scrollBodyHorizontally && !(freezeHeaders === true)) ? height || 250 : 'unset',
+              overflowY: (scrollBodyHorizontally && !(freezeHeaders === true)) ? 'auto' : 'unset',
               overflowX: 'unset',
             }}
             {...getTableBodyProps()}

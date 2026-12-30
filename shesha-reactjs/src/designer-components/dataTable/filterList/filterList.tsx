@@ -5,6 +5,8 @@ import { Button, Tag } from 'antd';
 import { FC, useEffect, useRef } from 'react';
 import { useStyles } from './style';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IFilterListProps {
   filters: ITableFilter[];
   clearFilters?: () => void;
@@ -19,7 +21,7 @@ export const FilterList: FC<IFilterListProps> = ({ filters, clearFilters, remove
   const { styles } = useStyles();
 
   const manageArrows = (): void => {
-    if (!filtersRef.current) return;
+    if (!isDefined(filtersRef.current)) return;
 
     const maxScrollDistance = filtersRef.current.scrollWidth - filtersRef.current.clientWidth - 30;
 
@@ -41,14 +43,14 @@ export const FilterList: FC<IFilterListProps> = ({ filters, clearFilters, remove
   };
 
   const scrollRight = (): void => {
-    if (filtersRef.current) {
+    if (isDefined(filtersRef.current)) {
       filtersRef.current.scrollLeft += 100;
       manageArrows();
     }
   };
 
   const scrollLeft = (): void => {
-    if (filtersRef.current) {
+    if (isDefined(filtersRef.current)) {
       manageArrows();
       filtersRef.current.scrollLeft -= filtersRef.current.scrollLeft === 0 ? 200 : 100;
     }
@@ -62,13 +64,13 @@ export const FilterList: FC<IFilterListProps> = ({ filters, clearFilters, remove
     };
 
     const filtersRefCurrent = filtersRef.current;
-    if (filtersRefCurrent) {
+    if (isDefined(filtersRefCurrent)) {
       manageArrows();
       filtersRefCurrent.addEventListener('scroll', handleScroll);
     }
 
     return () => {
-      if (filtersRefCurrent) {
+      if (isDefined(filtersRefCurrent)) {
         filtersRefCurrent.removeEventListener('scroll', handleScroll);
       }
     };

@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils/nullables';
 /**
  * Mustache only recognises double-brace tags (`{{ }}`). Older Shesha form configs used
  * single-brace accessors (e.g. `{data.id}`) for values such as a File/Notes `ownerId`, which
@@ -22,5 +23,5 @@ export const normalizeSingleBraceAccessor = (template: string): string => {
     return template;
 
   const match = template.match(SINGLE_BRACE_ACCESSOR_REGEX);
-  return match ? `{{${match[1]}}}` : template;
+  return isDefined(match) ? `{{${match[1]}}}` : template;
 };

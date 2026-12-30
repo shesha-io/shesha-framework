@@ -17,6 +17,8 @@ import { getSettings } from './formSettings';
 import { IRichTextEditorProps } from './interfaces';
 import { defaultStyles } from './utils';
 
+import { isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 type PartialRichTextEditorConfig = Partial<IJoditEditorProps['config']>;
 
 // Works around a Jodit bug where it saves the mode as a number but its own restore-on-init logic only accepts a string, so it can never restore a mode it saved itself.
@@ -27,7 +29,7 @@ const readPersistedJoditMode = (editorId: string): number | undefined => {
   try {
     const rootKey = `Jodit_${editorId}`;
     const raw = window.localStorage.getItem(rootKey);
-    if (!raw) return undefined;
+    if (!isNotNullOrWhiteSpace(raw)) return undefined;
     const stored = JSON.parse(raw) as Record<string, unknown>;
     const value = stored[joditCamelCase(`${rootKey}jodit_default_mode`)];
     return typeof value === 'number' ? value : undefined;
@@ -53,16 +55,16 @@ const RichTextEditorComponent: IToolboxComponent<IRichTextEditorProps> = {
     const editorId = `sha-rte-${model.id}`;
 
     const config = useDeepCompareMemoKeepReference<PartialRichTextEditorConfig>(() => {
-      const persistedMode = model.saveModeInStorage ? readPersistedJoditMode(editorId) : undefined;
+      const persistedMode = model.saveModeInStorage === true ? readPersistedJoditMode(editorId) : undefined;
       const typedConfig: PartialRichTextEditorConfig = {
         toolbar: model.toolbar ?? false,
-        ...(model.preset ? { preset: model.preset } : {}),
+        ...(isNotNullOrWhiteSpace(model.preset) ? { preset: model.preset } : {}),
         textIcons: model.textIcons ?? false,
-        ...(model.toolbarButtonSize ? { toolbarButtonSize: model.toolbarButtonSize } : {}),
+        ...(isNotNullOrWhiteSpace(model.toolbarButtonSize) ? { toolbarButtonSize: model.toolbarButtonSize } : {}),
         theme: typeof model.theme === 'string' ? model.theme : 'default',
         iframe: model.iframe ?? false,
-        ...(model.direction ? { direction: model.direction } : {}),
-        disablePlugins: (model.disablePlugins || []).join(','),
+        ...(isNotNullOrWhiteSpace(model.direction) ? { direction: model.direction } : {}),
+        disablePlugins: (model.disablePlugins ?? ([])).join(','),
         spellcheck: model.spellcheck ?? false,
         placeholder: model.placeholder ?? '',
         readonly: model.readOnly ?? false,
@@ -70,12 +72,12 @@ const RichTextEditorComponent: IToolboxComponent<IRichTextEditorProps> = {
         defaultActionOnPaste: 'insert_as_html',
         enter: model.enter ?? 'br',
         editHTMLDocumentMode: false,
-        ...(!model.autoHeight && { height: height ?? "", minHeight: minHeight ?? "", maxHeight: maxHeight ?? "" }),
-        ...(!model.autoWidth && { width: width ?? "", minWidth: minWidth ?? "", maxWidth: maxWidth ?? "" }),
+        ...(!(model.autoHeight === true) && { height: height ?? "", minHeight: minHeight ?? "", maxHeight: maxHeight ?? "" }),
+        ...(!(model.autoWidth === true) && { width: width ?? "", minWidth: minWidth ?? "", maxWidth: maxWidth ?? "" }),
         enterBlock: 'div',
         colorPickerDefaultTab: 'color',
-        allowResizeX: model.allowResizeX === true && !model.autoWidth,
-        allowResizeY: model.allowResizeY === true && !model.autoHeight,
+        allowResizeX: model.allowResizeX === true && !(model.autoWidth === true),
+        allowResizeY: model.allowResizeY === true && !(model.autoHeight === true),
         askBeforePasteHTML: model.askBeforePasteHTML ?? false,
         askBeforePasteFromWord: model.askBeforePasteFromWord ?? false,
         saveModeInStorage: model.saveModeInStorage ?? false,
@@ -88,7 +90,7 @@ const RichTextEditorComponent: IToolboxComponent<IRichTextEditorProps> = {
       return typedConfig;
     }, [model, formData, formMode]);
 
-    const rerenderKey = `${model.placeholder || ''}-${model.placeholder || false}`;
+    const rerenderKey = `${undefinedIfEmpty(model.placeholder) ?? ('')}-${undefinedIfEmpty(model.placeholder) ?? (false)}`;
 
     return (
       <ConfigurableFormItem<string> model={model} autoAlignLabel={false} key={rerenderKey}>
@@ -103,8 +105,8 @@ const RichTextEditorComponent: IToolboxComponent<IRichTextEditorProps> = {
             allowBase64Images={model.insertImageAsBase64URI ?? false}
             style={{
               // Only min/max here - Jodit's own inner container already applies height/width itself, and this wrapper shrink-wraps to it via CSS.
-              ...(!model.autoHeight && { minHeight, maxHeight }),
-              ...(!model.autoWidth && { minWidth, maxWidth }),
+              ...(!(model.autoHeight === true) && { minHeight, maxHeight }),
+              ...(!(model.autoWidth === true) && { minWidth, maxWidth }),
             }}
           />
         )}

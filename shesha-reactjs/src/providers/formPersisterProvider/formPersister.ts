@@ -9,6 +9,8 @@ import { IConfigurationLoader } from "../configurationItemsLoader/configurationL
 import { isNullOrWhiteSpace } from "@/utils";
 import { isValidEntityType } from "../metadataDispatcher/entities/utils";
 
+import { isDefined } from '@/utils/nullables';
+
 type ForceUpdateTrigger = () => void;
 
 type FormPersisterArguments = {
@@ -115,7 +117,7 @@ export class FormPersister implements IFormPersisterActionsContext {
   };
 
   updateFormSettings = (settings: IFormSettings): void => {
-    if (this.state.formProps) {
+    if (isDefined(this.state.formProps)) {
       const formProps = { ...this.state.formProps, settings };
       this.setState((s) => ({ ...s, formProps }));
     }

@@ -2,7 +2,7 @@ import { IReferenceListIdentifier } from '@/interfaces';
 import { isNullOrWhiteSpace } from './nullables';
 
 const getNameWithNamespace = (namespace: string | null | undefined, name: string): string => {
-  return Boolean(namespace) ? `${namespace}.${name}` : name;
+  return !isNullOrWhiteSpace(namespace) ? `${namespace}.${name}` : name;
 };
 
 export const getLegacyReferenceListIdentifier = (

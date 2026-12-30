@@ -15,6 +15,8 @@ import { dataContextRequired } from '../requiredParent';
 import { DEFAULT_DESIGNER_PADDING } from '@/components/formDesigner/utils/stylingUtils';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
 
+import { isDefined } from '@/utils/nullables';
+
 const outsideContextValidationError = validationError('Table Filter');
 
 const AdvancedFilterButtonComponent: IToolboxComponent<IAdvancedFilterButtonComponentProps> = {
@@ -29,12 +31,12 @@ const AdvancedFilterButtonComponent: IToolboxComponent<IAdvancedFilterButtonComp
   getWrapperStyle: () => ({ designerStyle: DEFAULT_DESIGNER_PADDING }),
   Factory: ({ model }) => {
     const store = useDataTableStoreOrUndefined();
-    useComponentValidation(() => !store ? outsideContextValidationError : undefined, [store]);
+    useComponentValidation(() => !isDefined(store) ? outsideContextValidationError : undefined, [store]);
     const { styles } = useStyles();
 
     if (model.hidden === true) return null;
 
-    return !store ? (
+    return !isDefined(store) ? (
       <div className={styles.hintContainer}>
         <div className={styles.disabledComponentWrapper}>
           <div className={styles.filterButtonMockup}>

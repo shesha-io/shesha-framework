@@ -79,7 +79,7 @@ const PermissionsControlInner = (props: IPermissionsControlProps): ReactElement 
             <Button
               hidden={props.readOnly}
               className={`${styles.jsSwitch} inlineJS`}
-              style={props.jsSetting ? { marginRight: '22px' } : undefined}
+              style={props.jsSetting === true ? { marginRight: '22px' } : undefined}
               type="text"
               danger={valueExists}
               size="small"

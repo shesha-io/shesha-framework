@@ -4,7 +4,7 @@ import { PlusOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { Button, Divider, Input, Select, SelectProps, Space, Tooltip } from 'antd';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { IDropdownOption } from '@/designer-components/_settings/utils/background/interfaces';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface CustomDropdownProps {
   value: string;
@@ -78,7 +78,7 @@ const CustomDropdown: FC<CustomDropdownProps> = ({
           type="text"
           icon={<PlusOutlined />}
           onClick={addCustomOption}
-          disabled={readOnly || !customOption}
+          disabled={(readOnly ?? false) || (!customOption)}
           style={{ width: 70, padding: '0 8px' }}
         >
           Apply {label}
@@ -89,9 +89,9 @@ const CustomDropdown: FC<CustomDropdownProps> = ({
 
   const optionalProps: Partial<SelectProps> = {
   };
-  if (labelRender)
+  if (isDefined(labelRender))
     optionalProps.labelRender = labelRender;
-  if (style)
+  if (isDefined(style))
     optionalProps.style = style;
 
   return (

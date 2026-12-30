@@ -58,7 +58,7 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
   const constantsEvaluator = useConstantsEvaluator({ availableConstantsExpression: props.editorConfig?.availableConstantsExpression });
   const [evaluatedConstants, setEvaluatedConstants] = useState<IObjectMetadata | undefined>(undefined);
   useEffect(() => {
-    if (!constantsEvaluator) return undefined;
+    if (!isDefined(constantsEvaluator)) return undefined;
     let cancelled = false;
     constantsEvaluator()
       .then((meta) => {
@@ -69,11 +69,11 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
       cancelled = true;
     };
   }, [constantsEvaluator]);
-  const customConstants = constantsEvaluator ? evaluatedConstants : undefined;
+  const customConstants = isDefined(constantsEvaluator) ? evaluatedConstants : undefined;
   const availableConstants = customConstants ?? standardConstants;
 
   const formValues = useMemo<IActionFormModel | null>(() => {
-    if (!value)
+    if (!isDefined(value))
       return null;
 
     const { actionName, actionOwner, ...restProps } = value;
@@ -99,7 +99,7 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
       form.setFieldValue(FORM_ARGUMENTS_FIELD, undefined);
     }
 
-    if (onChange) {
+    if (isDefined(onChange)) {
       const { actionFullName, actionArguments, ...restProps } = values;
       const actionId = parseActionFullName(actionFullName);
 
@@ -123,12 +123,12 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
   }, [actionName, actionOwner, getConfigurableActionOrNull]);
 
   const availableActions = useMemo<IConfigurableActionGroupDictionary>(() => {
-    if (!props.allowedActions)
+    if (!isDefined(props.allowedActions))
       return actions;
 
     const result: IConfigurableActionGroupDictionary = {};
     for (const action in actions) {
-      if (actions.hasOwnProperty(action) && actions[action] && props.allowedActions.includes(action)) {
+      if (actions.hasOwnProperty(action) && isDefined(actions[action]) && props.allowedActions.includes(action)) {
         result[action] = actions[action];
       }
     }
@@ -140,11 +140,11 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
       <Form<IActionFormModel>
         component={false}
         form={form}
-        {...(formSettings ? { layout: formLayout.layout, ...(formLayout.colon !== undefined ? { colon: formLayout.colon } : {}) } : {})}
+        {...(isDefined(formSettings) ? { layout: formLayout.layout, ...(formLayout.colon !== undefined ? { colon: formLayout.colon } : {}) } : {})}
         labelCol={{ span: 24 }}
         wrapperCol={{ span: 24 }}
         onValuesChange={onValuesChange}
-        {...(formValues ? { initialValues: formValues } : {})}
+        {...(isDefined(formValues) ? { initialValues: formValues } : {})}
       >
         {props.level === 0 ? (
           <Form.Item name={ACTION_FULL_NAME_FIELD}>
@@ -155,12 +155,12 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
             <ActionSelect actions={availableActions} readOnly={readOnly}></ActionSelect>
           </FormItem>
         )}
-        {selectedAction && selectedAction.hasArguments && (
+        {isDefined(selectedAction) && selectedAction.hasArguments && (
           <SourceFilesFolderProvider folder={`action-${props.level}`}>
             <Form.Item name={FORM_ARGUMENTS_FIELD} label={null}>
               {/* the editor memoizes its constants on mount, remount once the custom set is resolved */}
               <ActionArgumentsEditor
-                key={customConstants ? 'custom' : 'standard'}
+                key={isDefined(customConstants) ? 'custom' : 'standard'}
                 action={selectedAction}
                 readOnly={readOnly}
                 availableConstants={availableConstants}
@@ -168,7 +168,7 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
             </Form.Item>
           </SourceFilesFolderProvider>
         )}
-        {selectedAction && (
+        {isDefined(selectedAction) ? ((
           <>
             <SettingInput propertyName="handleSuccess" label="Handle Success" type="switch" id={nanoid()} />
             {
@@ -195,7 +195,7 @@ export const ConfigurableActionConfigurator: FC<IConfigurableActionConfiguratorP
               )
             }
           </>
-        )}
+        )) : selectedAction}
       </Form>
     </div>
   );

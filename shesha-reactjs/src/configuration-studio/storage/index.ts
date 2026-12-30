@@ -1,5 +1,6 @@
 import { isDefined } from "../../utils/nullables";
 
+
 type StorageValue = string | number | boolean | object | null;
 
 export interface IAsyncStorage {
@@ -19,7 +20,7 @@ class AsyncLocalStorage implements IAsyncStorage {
   }
 
   public static getInstance(): IAsyncStorage {
-    if (!AsyncLocalStorage.instance) {
+    if (!isDefined(AsyncLocalStorage.instance)) {
       AsyncLocalStorage.instance = new AsyncLocalStorage();
     }
     return AsyncLocalStorage.instance;

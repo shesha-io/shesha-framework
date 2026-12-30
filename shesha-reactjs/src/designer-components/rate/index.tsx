@@ -12,7 +12,7 @@ import { IConfigurableFormComponent } from '@/providers';
 import { ShaIcon } from '@/components/shaIcon';
 import { migrateFormApi } from '../_common-migrations/migrateFormApi1';
 import { ConfigurableFormItem } from '@/components/formDesigner/components/formItem';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 interface IRateProps extends IConfigurableFormComponent {
   value?: number;
@@ -37,7 +37,7 @@ const RateComponent: IToolboxComponent<IRateProps> = {
     const { allowClear, icon, count, tooltips, className, readOnly } = model;
     const localCount = !_.isNaN(count) ? count : 5;
 
-    return model.hidden
+    return model.hidden === true
       ? null
       : (
         <ConfigurableFormItem<number> model={model}>
@@ -45,7 +45,7 @@ const RateComponent: IToolboxComponent<IRateProps> = {
             return (
               <Rate
                 allowClear={allowClear ?? false}
-                character={icon ? <ShaIcon iconName={icon as IconType} /> : <StarFilled />}
+                character={isNotNullOrWhiteSpace(icon) ? <ShaIcon iconName={icon as IconType} /> : <StarFilled />}
                 disabled={readOnly ?? false}
                 count={localCount ?? 5}
                 {...(isDefined(tooltips) ? { tooltips } : {})}
@@ -74,7 +74,7 @@ const RateComponent: IToolboxComponent<IRateProps> = {
     .add<IRateProps>(3, (prev) => ({ ...migrateFormApi.eventsAndProperties(prev) }))
     .add<IRateProps>(4, (prev) => {
       prev.hideLabel = true;
-      if (!prev.icon) prev.icon = 'StarFilled';
+      if (!isNotNullOrWhiteSpace(prev.icon)) prev.icon = 'StarFilled';
       return prev;
     }),
 };

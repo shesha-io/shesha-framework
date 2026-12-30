@@ -12,7 +12,7 @@ import { FormMetadataHelper } from "./formMetadataHelper";
 import pluralize from 'pluralize';
 import { EditMode, IComponentsContainer, IConfigurableFormComponent, IPropertyMetadata, isComponentsContainer, isConfigurableFormComponent } from "@/interfaces";
 import { FormBuilderFactory } from "@/form-factory/interfaces";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 function findContainersWithPlaceholderRecursive(
   token: unknown,
@@ -281,7 +281,7 @@ export function addDetailsPanel(
     });
   }
 
-  if (detailsPanelContainer[0]) {
+  if (isDefined(detailsPanelContainer[0])) {
     detailsPanelContainer[0].components.push(...builder.toJson());
   }
 }

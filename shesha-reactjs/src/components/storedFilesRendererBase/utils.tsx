@@ -56,7 +56,7 @@ export const PLACEHOLDER_FILE: StoredFileModel = {
 export const getListTypeAndLayout = (
   type: ListType | undefined, isDragger: boolean,
 ): 'text' | 'picture' | 'picture-card' => {
-  return type === 'text' || !type || isDragger ? 'text' : 'picture-card';
+  return type === 'text' || !isNotNullOrWhiteSpace(type) || isDragger ? 'text' : 'picture-card';
 };
 
 /** Default thumbnail dimension (px) used when no concrete size is configured. */

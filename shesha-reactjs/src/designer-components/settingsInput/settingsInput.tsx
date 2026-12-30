@@ -9,6 +9,7 @@ import { IToolboxComponent } from '@/interfaces/formDesigner';
 import { isDefined } from '@/utils';
 import { addPx } from '@/utils/style';
 
+
 export type ISettingsComponent = IToolboxComponent & {
   component?: ComponentType<UnwrapCodeEvaluators<Omit<ISettingsInputProps, 'type' | 'propertyName' | 'label' | 'value'>>>;
 };
@@ -79,7 +80,7 @@ export const SettingInput: FCUnwrapped<ISettingsInputProps> = (props) => {
             readOnly={readOnly}
             availableConstantsExpression={availableConstantsExpression}
           >
-            {CustomComponent
+            {isDefined(CustomComponent)
               ? <CustomComponent {...rest} />
               : (value, onChange): React.ReactElement => <InputComponent {...nestedProps} value={value} onChange={onChange} />}
           </FormItem>

@@ -20,6 +20,8 @@ import { isNonEmptyArray } from "@/utils/array";
 import { throwError } from "@/utils/errors";
 import { isDefined } from "@/utils";
 
+import { isNotEmpty } from '@/utils/nullables';
+
 // Helper to check if a width value is effectively zero
 const isZeroWidth = (width: string | number | undefined): boolean => {
   if (!isDefined(width)) return true;
@@ -28,41 +30,41 @@ const isZeroWidth = (width: string | number | undefined): boolean => {
 };
 
 export const getBorderStyle = (input: IBorderValue | undefined, _jsStyle: React.CSSProperties = {}, theme?: IConfigurableTheme): React.CSSProperties => {
-  if (!input) return {};
+  if (!isDefined(input)) return {};
 
   const style: React.CSSProperties & IAnyObject = {};
-  const border = input.border || {};
+  const border = input.border ?? ({});
   const { all = {}, top = {}, right = {}, bottom = {}, left = {} } = border;
 
   const handleBorderPart = (part: BorderStyle | undefined, prefix: string, theme?: IConfigurableTheme): void => {
     // Hide border if: no color, no width, width is "0px", or style is explicitly "none"
     const hideBorder = !isDefined(part?.color) || !isDefined(part.width) || isZeroWidth(part.width) ||
-      (input.borderType && input.borderType !== "custom" && input.border?.[input.borderType]?.style === 'none');
+      (isNotEmpty(input.borderType) ? (input.borderType !== "custom" && (input.border?.[input.borderType]?.style === 'none')) : input.borderType);
     if (isDefined(part?.width)) style[`${prefix}Width`] = addPx(isDefined(part.width) ? part.width : all.width);
     if (isDefined(part?.style)) style[`${prefix}Style`] = hideBorder === true ? 'none' : part.style ?? all.style;
     if (isDefined(part?.color)) style[`${prefix}Color`] = hideBorder === true ? 'transparent' : part.color || all.color;
 
-    if (theme && isDefined(readThemeColor(theme)[`${input.border?.all?.color}`])) {
+    if (isDefined(theme) && isDefined(readThemeColor(theme)[`${input.border?.all?.color}`])) {
       style[`borderColor`] = readThemeColor(theme)[`${input.border?.all?.color}`];
       style[`borderWidth`] = input.border?.all?.width;
       style[`borderStyle`] = input.border?.all?.style;
     } else {
-      if (theme && isDefined(readThemeColor(theme)[`${input.border?.bottom?.color}`])) {
+      if (isDefined(theme) && isDefined(readThemeColor(theme)[`${input.border?.bottom?.color}`])) {
         style[`borderBottomColor`] = readThemeColor(theme)[`${input.border?.bottom?.color}`];
         style[`borderBottomWidth`] = input.border?.bottom?.width;
         style[`borderBottomStyle`] = input.border?.bottom?.style;
       }
-      if (theme && isDefined(readThemeColor(theme)[`${input.border?.left?.color}`])) {
+      if (isDefined(theme) && isDefined(readThemeColor(theme)[`${input.border?.left?.color}`])) {
         style[`borderLeftColor`] = readThemeColor(theme)[`${input.border?.left?.color}`];
         style[`borderLeftWidth`] = input.border?.left?.width;
         style[`borderLeftStyle`] = input.border?.left?.style;
       }
-      if (theme && isDefined(readThemeColor(theme)[`${input.border?.right?.color}`])) {
+      if (isDefined(theme) && isDefined(readThemeColor(theme)[`${input.border?.right?.color}`])) {
         style[`borderRightColor`] = readThemeColor(theme)[`${input.border?.right?.color}`];
         style[`borderRightWidth`] = input.border?.right?.width;
         style[`borderRightStyle`] = input.border?.right?.style;
       }
-      if (theme && isDefined(readThemeColor(theme)[`${input.border?.top?.color}`])) {
+      if (isDefined(theme) && isDefined(readThemeColor(theme)[`${input.border?.top?.color}`])) {
         style[`borderTopColor`] = readThemeColor(theme)[`${input.border?.top?.color}`];
         style[`borderTopWidth`] = input.border?.top?.width;
         style[`borderTopStyle`] = input.border?.top?.style;
@@ -79,7 +81,7 @@ export const getBorderStyle = (input: IBorderValue | undefined, _jsStyle: React.
     handleBorderPart(left, 'borderLeft', theme);
   }
 
-  if (input.radius) {
+  if (isDefined(input.radius)) {
     const { all = 0, topLeft = 0, topRight = 0, bottomLeft = 0, bottomRight = 0 } = input.radius;
     if (input.radiusType === 'all') {
       style.borderTopRightRadius = addPx(all);

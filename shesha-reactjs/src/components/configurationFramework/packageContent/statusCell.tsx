@@ -5,6 +5,8 @@ import { AntdIconProps } from '@ant-design/icons/lib/components/AntdIcon';
 import { Popover } from 'antd';
 import { useTheme } from 'antd-style';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IStatusCellProps {
   row: PackageItemDto;
 }
@@ -33,7 +35,7 @@ export const StatusCell: FC<IStatusCellProps> = ({ row }) => {
 
   const description = row.statusDescription ?? getStatusText(row.status);
 
-  return Icon
+  return isDefined(Icon)
     ? (
       <div>
         <Popover content={description}>

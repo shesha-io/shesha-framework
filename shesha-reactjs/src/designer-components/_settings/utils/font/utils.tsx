@@ -63,7 +63,7 @@ export const definedFontParts = (font: IFontValue | undefined, except?: IFontVal
 };
 
 export const getFontStyle = (input?: IFontValue): CSSProperties => {
-  if (!input) return {};
+  if (!isDefined(input)) return {};
 
   const style: CSSProperties = {};
 

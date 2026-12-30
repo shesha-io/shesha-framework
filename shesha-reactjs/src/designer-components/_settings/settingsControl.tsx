@@ -11,7 +11,7 @@ import { CodeOutlined, CodeFilled } from '@ant-design/icons';
 import { IPropertySetting, PropertySettingMode } from '@/providers/form/models';
 import { CodeEditor } from '../codeEditor/codeEditor';
 import { useDeepCompareMemo } from '@/hooks';
-import { isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export type SettingsControlChildrenFunc<T = unknown> = (value: T | undefined, onChange: (val: T) => void, propertyName?: string | undefined) => ReactElement;
 export type SettingsControlChildrenType<T = unknown> = SettingsControlChildrenFunc<T> | ReactElement;
@@ -92,7 +92,7 @@ export const SettingsControl = <Value = unknown>(props: ISettingsControlProps<Va
     hidden: isNullOrWhiteSpace(setting._code) && props.readOnly,
   };
 
-  const editor = constantsEvaluator
+  const editor = isDefined(constantsEvaluator)
     ? <CodeEditor {...codeEditorProps} availableConstants={constantsEvaluator} resultType={resultType} />
     : <CodeEditorWithStandardConstants {...codeEditorProps} resultType={resultType} makeComponentsNullable={true} />;
 

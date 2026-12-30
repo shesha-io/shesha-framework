@@ -72,7 +72,7 @@ export const SidebarContainer: FC<ISidebarContainerProps> = ({
     const sidebarProps = side === 'left' ? leftSidebarProps : rightSidebarProps;
     const hideFullCollapse = allowFullCollapse && sidebarProps?.open !== true;
 
-    return sidebarProps && !hideFullCollapse ? (
+    return isDefined(sidebarProps) && !hideFullCollapse ? (
       <SidebarPanel
         {...sidebarProps}
         allowFullCollapse={allowFullCollapse}
@@ -111,8 +111,8 @@ export const SidebarContainer: FC<ISidebarContainerProps> = ({
             { 'both-open': leftSidebarProps?.open === true && rightSidebarProps?.open === true },
             { 'left-only-open': leftSidebarProps?.open === true && rightSidebarProps?.open !== true },
             { 'right-only-open': rightSidebarProps?.open === true && leftSidebarProps?.open !== true },
-            { 'no-left-panel': !leftSidebarProps },
-            { 'no-right-panel': !rightSidebarProps },
+            { 'no-left-panel': !isDefined(leftSidebarProps) },
+            { 'no-right-panel': !isDefined(rightSidebarProps) },
             { 'no-padding': noPadding },
             { 'allow-full-collapse': allowFullCollapse },
           )}

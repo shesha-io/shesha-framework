@@ -12,7 +12,7 @@ const SearchableTabs: SearchableTabsDefinition = {
   name: 'SearchableTabs',
   icon: <FolderOutlined />,
   Factory: ({ model }) => {
-    return model.hidden ? null : (
+    return model.hidden === true ? null : (
       <SearchableTabsComponent model={model} />
     );
   },

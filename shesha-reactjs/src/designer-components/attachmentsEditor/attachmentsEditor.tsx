@@ -106,7 +106,7 @@ const migrateContainerProperties = (
           ? existingContainer.style
           : defaultContainer.style,
     dimensions: {
-      ...(existingContainer.dimensions || defaultContainer.dimensions),
+      ...(existingContainer.dimensions ?? (defaultContainer.dimensions)),
       width: isNotNullOrWhiteSpace(props.width)
         ? props.width
         : isDefined(existingContainer.dimensions?.width)
@@ -535,7 +535,7 @@ const AttachmentsEditor: AttachmentsEditorComponentDefinition = {
 
       // Apply migrations to all device types without clobbering existing overrides
       DEVICE_TYPES.forEach((device: DeviceType) => {
-        if (!result[device]) {
+        if (!isDefined(result[device])) {
           result[device] = { ...defaultStylesCache };
         }
 

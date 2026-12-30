@@ -1,4 +1,4 @@
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getLocalStorage } from './storage';
 
 const TENANT_KEY = 'TENANT';
@@ -30,7 +30,7 @@ const isJsonParseable = (value: string): boolean => {
 export const getCustomHeaders = (): Array<[string, unknown]> => {
   const value = getLocalStorage()?.getItem(CUSTOM_HEADERS_KEY);
 
-  if (value && !isNullOrWhiteSpace(value) && isJsonParseable(value)) {
+  if (isNotNullOrWhiteSpace(value) && !isNullOrWhiteSpace(value) && isJsonParseable(value)) {
     const result = JSON.parse(value) as object;
 
     if (isDefined(result) && typeof result === 'object') {

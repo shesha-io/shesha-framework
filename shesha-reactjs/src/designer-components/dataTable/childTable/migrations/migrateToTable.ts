@@ -6,7 +6,7 @@ import { migrateFunctionToProp } from '@/designer-components/_common-migrations/
 import { IFlatComponentsStructure, isConfigurableFormComponent } from '@/interfaces';
 import { Collapse } from 'antd';
 import { ComponentProps } from 'react';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ITableContextComponentProps } from '../../tableContext/models';
 
 type ExpandIconPlacement = ComponentProps<typeof Collapse>['expandIconPlacement'];
@@ -33,13 +33,13 @@ export interface IPanelComponentProps extends IConfigurableFormComponent {
 
 const getClosestComponent = (flatStructure: IFlatComponentsStructure, id: string, predicate: (component: IConfigurableFormComponent) => boolean): IConfigurableFormComponent | undefined => {
   const current = flatStructure.allComponents[id];
-  if (!current || !isConfigurableFormComponent(current))
+  if (!isDefined(current) || !isConfigurableFormComponent(current))
     return undefined;
 
   if (predicate(current))
     return current;
 
-  return current.parentId
+  return isNotNullOrWhiteSpace(current.parentId)
     ? getClosestComponent(flatStructure, current.parentId, predicate)
     : undefined;
 };
@@ -53,7 +53,7 @@ export const migrateToTable = (
   const headerComponents: CustomConfigurableFormComponent[] = [];
   const headerId = nanoid();
 
-  if (props.allowQuickSearch) {
+  if (props.allowQuickSearch === true) {
     headerComponents.push({
       id: nanoid(),
       type: 'datatable.quickSearch',
@@ -97,10 +97,10 @@ export const migrateToTable = (
   context.flatStructure.componentRelations[panelContent.id] = [];
   panelContent.components = props.components?.map((x) => {
     const component = context.flatStructure.allComponents[x.id];
-    if (component)
+    if (isDefined(component))
       component.parentId = panelContent.id;
     const relations = context.flatStructure.componentRelations[panelContent.id];
-    if (relations)
+    if (isDefined(relations))
       relations.push(x.id);
     return { ...x, parentId: panelContent.id };
   }) ?? [];
@@ -124,13 +124,13 @@ export const migrateToTable = (
   const result = migrateFunctionToProp(panel, 'hidden', 'customVisibility', undefined, true);
 
   // migrate filter
-  const selectedFilter = props.defaultSelectedFilterId
+  const selectedFilter = isNotNullOrWhiteSpace(props.defaultSelectedFilterId)
     ? (props.filters ?? []).find((f) => f.id === props.defaultSelectedFilterId)
     : undefined;
-  if (selectedFilter && selectedFilter.expression && isDefined(context.flatStructure)) {
+  if (isDefined(selectedFilter) && isDefined(selectedFilter.expression) && isDefined(context.flatStructure)) {
     // search closest datatable context
     const dataTableContext = getClosestComponent(context.flatStructure, props.id, (cmp) => cmp.type === 'datatableContext') as ITableContextComponentProps | undefined;
-    if (dataTableContext) {
+    if (isDefined(dataTableContext)) {
       dataTableContext.permanentFilter = selectedFilter.expression;
     }
   }

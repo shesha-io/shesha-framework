@@ -8,6 +8,8 @@ import { IMetadataEditorProps } from './interfaces';
 import { ListEditorRenderer } from '@/components/listEditorRenderer';
 import { useStyles } from '@/components/listEditorRenderer/styles/styles';
 
+import { isDefined } from '@/utils/nullables';
+
 type ItemType = IModelItem;
 
 export type IMetadataEditorModalProps = IMetadataEditorProps;
@@ -21,7 +23,7 @@ export const MetadataEditorModal: FC<IMetadataEditorModalProps> = ({ value, onCh
   };
 
   const onItemUpdate = (newValues: ItemType): void => {
-    if (!selectedItem || selectedItem.id !== newValues.id) return;
+    if (!isDefined(selectedItem) || selectedItem.id !== newValues.id) return;
 
     Object.assign(selectedItem, newValues);
     onChange([...value]);

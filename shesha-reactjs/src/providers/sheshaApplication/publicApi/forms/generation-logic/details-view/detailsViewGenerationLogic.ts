@@ -9,7 +9,7 @@ import { DetailsViewExtensionJson } from "../../models/DetailsViewExtensionJson"
 import { ROW_COUNT } from "../../constants";
 import { BaseGenerationLogic } from "../baseGenerationLogic";
 import { IEntityTypeIdentifier } from "../../../entities/models";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isTextComponent } from "@/designer-components/text/models";
 import { isValidEntityType } from "@/providers/metadataDispatcher/entities/utils";
 import { DEFAULT_FONT_TYPE } from '@/designer-components/_settings/utils/font/utils';
@@ -73,7 +73,7 @@ export class DetailsViewGenerationLogic extends BaseGenerationLogic {
       const property = metadata.find((prop) =>
         prop.path.toLowerCase() === displayName.toLowerCase(),
       );
-      if (property) {
+      if (isDefined(property)) {
         return property.path;
       }
     }
@@ -182,7 +182,7 @@ export class DetailsViewGenerationLogic extends BaseGenerationLogic {
           }),
         });
 
-        if (keyInfoBarContainer[0]) {
+        if (isDefined(keyInfoBarContainer[0])) {
           keyInfoBarContainer[0].components.push(...keyInfoBarBuilder.toJson());
         }
       }
@@ -204,7 +204,7 @@ export class DetailsViewGenerationLogic extends BaseGenerationLogic {
     const componentConfigs = tempBuilder.toJson();
 
     const component = componentConfigs[0];
-    if (!component) {
+    if (!isDefined(component)) {
       return { type: 'textField' };
     }
 
@@ -402,7 +402,7 @@ export class DetailsViewGenerationLogic extends BaseGenerationLogic {
         })),
       });
 
-      if (childTableContainer[0]) {
+      if (isDefined(childTableContainer[0])) {
         childTableContainer[0].components.push(...builder.toJson());
       }
     }

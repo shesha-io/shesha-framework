@@ -110,7 +110,7 @@ describe('RefList item configurator', () => {
       await Promise.resolve();
     });
 
-    expect(handle?.items.map((i) => i.hidden)).toEqual([undefined, undefined]);
+    expect(handle?.items.map((i) => i.hidden === true)).toEqual([false, false]);
 
     // the designer saves "Hide" on the second step
     await act(async () => {
@@ -118,7 +118,7 @@ describe('RefList item configurator', () => {
       await Promise.resolve();
     });
 
-    expect(handle?.items.map((i) => i.hidden)).toEqual([undefined, true]);
+    expect(handle?.items.map((i) => i.hidden === true)).toEqual([false, true]);
     // the display data still comes from the reference list
     expect(handle?.items[1]).toMatchObject({ item: 'Female', itemValue: 2 });
   });

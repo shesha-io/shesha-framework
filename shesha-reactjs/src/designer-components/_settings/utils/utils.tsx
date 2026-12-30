@@ -1,7 +1,7 @@
 import { IConfigurableFormComponent, IPropertySetting, IToolboxComponents } from '@/interfaces';
 import { useStyles } from '../styles/styles';
 import { getNestedPropertyValue } from '@/utils/dotnotation';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 
 /**
@@ -18,7 +18,7 @@ export const isPropertySettings = <Value = unknown>(data: unknown): data is IPro
 };
 
 export const getPropertySettingsFromData = (data: unknown, propName: string): IPropertySetting => {
-  if (!propName || !data) return { _mode: 'value', _code: undefined, _value: undefined };
+  if (isNullOrWhiteSpace(propName) || !Boolean(data)) return { _mode: 'value', _code: undefined, _value: undefined };
 
   const val = getNestedPropertyValue(data, propName);
 
@@ -68,12 +68,12 @@ export const updateJsSettingsForComponents = (
       ...component,
       jsSetting: component.jsSetting === 'lazy'
         ? 'lazy'
-        : (componentRegistration?.canBeJsSetting && component.jsSetting !== false) || component.jsSetting === true,
+        : ((componentRegistration?.canBeJsSetting === true ? (component.jsSetting !== false) : componentRegistration?.canBeJsSetting) ?? false) || (component.jsSetting === true),
     };
 
     // Check all child containers
     // custom containers
-    const customContainerNames = (componentRegistration?.customContainerNames || []) as (keyof TComponent) [];
+    const customContainerNames = (componentRegistration?.customContainerNames ?? ([])) as (keyof TComponent) [];
     customContainerNames.forEach((subContainer) => {
       const container = component[subContainer];
       const componentsKey = STANDARD_COMPONENTS_CONTAINER as keyof typeof container;
@@ -82,7 +82,7 @@ export const updateJsSettingsForComponents = (
         : undefined;
 
       if (Array.isArray(containerComponents) && isNonEmptyArray(containerComponents))
-        if (newComponent[subContainer] && typeof (newComponent[subContainer]) === "object") {
+        if (isDefined(newComponent[subContainer]) && typeof (newComponent[subContainer]) === "object") {
           (newComponent[subContainer] as Record<string, unknown>)[STANDARD_COMPONENTS_CONTAINER] = containerComponents.map((c) => {
             return processComponent(c);
           });

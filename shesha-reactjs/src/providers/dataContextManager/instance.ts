@@ -2,7 +2,7 @@ import { ConfigurableFormInstance } from "../form/contexts";
 import { DataContextTopLevels, RootContexts } from "./index";
 import { DataContextType, IDataContextFull } from "../dataContextProvider/contexts";
 import { IRegisterDataContextPayload, IDataContextDescriptor, IDataContextDictionary, IDataContextManagerFullInstance, SHESHA_ROOT_DATA_CONTEXT_MANAGER, IDataContextsData } from "./models";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isEqual } from "lodash";
 
 export class DataContextManagerInstance implements IDataContextManagerFullInstance {
@@ -52,7 +52,7 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
   };
 
   registerDataManagerOnce = (payload: IDataContextManagerFullInstance): void => {
-    if (!this.managers.find((x) => x.id === payload.id)) {
+    if (!isDefined(this.managers.find((x) => x.id === payload.id))) {
       this.managers.push(payload);
       // this.forceUpdate?.();
     }
@@ -60,14 +60,14 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
 
   unregisterDataManager = (payload: IDataContextManagerFullInstance): void => {
     const manager = this.managers.find((x) => x.id === payload.id);
-    if (manager) {
+    if (isDefined(manager)) {
       this.managers.splice(this.managers.indexOf(manager), 1);
       this.forceUpdate?.(`Unregister DataManager ${payload.id}`);
     }
   };
 
   registerDataContextOnce = (payload: IRegisterDataContextPayload): void => {
-    if (!this.contexts[payload.id]) {
+    if (!isDefined(this.contexts[payload.id])) {
       const ctx = { ...payload };
       delete ctx.initialData;
       this.contexts[payload.id] = { ...ctx };
@@ -79,7 +79,7 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
   };
 
   unregisterDataContext = (payload: IRegisterDataContextPayload): void => {
-    if (!!this.contexts[payload.id])
+    if (!!isDefined(this.contexts[payload.id]))
       delete this.contexts[payload.id];
 
     this.forceUpdate?.(`Unregister DataContext ${payload.id}: ${payload.name}`);
@@ -118,7 +118,7 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
       ctxs.push(c);
       const { parentUid } = c;
       c = dataContexts.find((x) => x.uid === parentUid);
-      if (c && c.uid === c.parentUid) {
+      if (isDefined(c) && c.uid === c.parentUid) {
         console.error(`The hierarchy of this.contexts is broken, id === parentId: ${c.id} {${c.name}: ${c.description}}`);
         c = undefined;
       }
@@ -163,7 +163,7 @@ export class DataContextManagerInstance implements IDataContextManagerFullInstan
       return undefined;
 
     const dc = this.getLocalDataContexts('all').find((x) => x.uid === contextId || x.id === contextId);
-    return dc ? dc : this.parent?.getDataContext(contextId);
+    return isDefined(dc) ? dc : this.parent?.getDataContext(contextId);
   };
 
   getDataContextData = (contextId: string): IDataContextFull | undefined => {

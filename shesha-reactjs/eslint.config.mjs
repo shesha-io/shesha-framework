@@ -111,7 +111,7 @@ const typescriptOverrides = {
     "@typescript-eslint/no-unsafe-assignment": "error",
     "@typescript-eslint/no-non-null-asserted-nullish-coalescing": "error",
     "@typescript-eslint/no-unnecessary-condition": "error",
-    "@typescript-eslint/strict-boolean-expressions": "warn", /* TODO: change to error once code fixed */
+    "@typescript-eslint/strict-boolean-expressions": "error",
 };
 
 const baseTsConfig = {

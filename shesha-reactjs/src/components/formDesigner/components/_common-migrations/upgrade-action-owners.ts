@@ -34,7 +34,7 @@ const getActionOwner = (value: string, context: SettingsMigrationContext): strin
 };
 
 export const upgradeActionConfig = (config: IConfigurableActionConfiguration | undefined, context: SettingsMigrationContext): IConfigurableActionConfiguration | undefined => {
-  if (!config)
+  if (!isDefined(config))
     return config;
 
   const newOwner = getActionOwner(config.actionOwner, context);

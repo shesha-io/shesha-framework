@@ -202,7 +202,7 @@ export const Dropdown: FC<IDropdownProps> = ({
           referenceListId={referenceListId}
           value={value}
           variant="borderless"
-          {...(selectedMode ? { mode: selectedMode } : {})}
+          {...(isNotNullOrWhiteSpace(selectedMode) ? { mode: selectedMode } : {})}
           disabledValues={disableItemValue ? disabledValues : []}
           filters={ignoredValues}
           placeholder={placeholder}
@@ -295,18 +295,18 @@ export const Dropdown: FC<IDropdownProps> = ({
         className={selectClassName}
         {...(isDefined(popupClassName) ? { classNames: { popup: { root: popupClassName } } } : {})}
         allowClear={allowClear}
-        {...(onChange ? { onChange } : {})}
+        {...(isDefined(onChange) ? { onChange } : {})}
         value={selectedValue ?? null}
         variant="borderless"
         disabled={disabled === true}
-        {...(selectedMode ? { mode: selectedMode } : {})}
+        {...(isNotNullOrWhiteSpace(selectedMode) ? { mode: selectedMode } : {})}
         placeholder={placeholder}
         size={size}
         popupMatchSelectWidth={false}
-        {...(style ? { style } : {})}
+        {...(isDefined(style) ? { style } : {})}
         labelRender={(props) => {
           const option = options.find((o) => o.value === props.value);
-          return option
+          return isDefined(option)
             ? (
               <ReflistTag
                 key={option.value}
@@ -335,21 +335,21 @@ export const Dropdown: FC<IDropdownProps> = ({
       className={selectClassName}
       {...(isDefined(popupClassName) ? { classNames: { popup: { root: popupClassName } } } : {})}
       allowClear={allowClear}
-      {...(onChange ? { onChange } : {})}
+      {...(isDefined(onChange) ? { onChange } : {})}
       value={selectedValue ?? null}
       variant="borderless"
       disabled={disabled === true}
-      {...(selectedMode ? { mode: selectedMode } : {})}
+      {...(isNotNullOrWhiteSpace(selectedMode) ? { mode: selectedMode } : {})}
       placeholder={placeholder}
       size={size}
-      {...(style ? { style } : {})}
+      {...(isDefined(style) ? { style } : {})}
       {...(displayStyle === 'tags' ? {
         /* Single-select renders the selection through `labelRender`; multi-select renders each
            selected item through `tagRender` instead. Supplying only `labelRender` left multi-select
            on antd's default tag, which shows the remove icon but none of the item's label or icon. */
         labelRender: (props) => {
           const option = options.find((o) => o.value === props.value);
-          return option
+          return isDefined(option)
             ? (
               <ReflistTag
                 value={option.value}

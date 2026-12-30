@@ -11,6 +11,8 @@ import { useFormViaFactory } from '@/form-factory/hooks';
 import { buildUrl } from '@/utils';
 import { getStringPropertyOrUndefined } from '@/utils/object';
 
+import { isDefined } from '@/utils/nullables';
+
 type ArrayOrObjectWithItems<T> = T[] | {
   items: T[];
 };
@@ -24,7 +26,7 @@ const useUrlActions: DynamicItemsEvaluationHook<IDataSourceArguments> = ({ item,
 
   useEffect(() => {
     const templateState = getUrlTemplateState();
-    if (templateState) {
+    if (isDefined(templateState)) {
       const url = buildUrl(templateState.path, templateState.queryParams);
       httpClient.get<IAjaxResponse<FetchResponse>>(url).then((response) => {
         const responseData = extractAjaxResponse(response.data);
@@ -41,7 +43,7 @@ const useUrlActions: DynamicItemsEvaluationHook<IDataSourceArguments> = ({ item,
   }, [getUrlTemplateState, httpClient]);
 
   const operations = useMemo<ButtonGroupItemProps[]>(() => {
-    if (!data) return [];
+    if (!isDefined(data)) return [];
     const result = data.map<ButtonGroupItemProps>((p) => ({
       id: p.id,
       name: p.name,

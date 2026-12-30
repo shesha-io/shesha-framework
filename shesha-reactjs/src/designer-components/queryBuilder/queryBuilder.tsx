@@ -5,10 +5,12 @@ import { QueryBuilderWithModelType } from './queryBuilderWithModelType';
 import { useQueryBuilderOrUndefined } from '@/providers';
 import { isEntityTypeIdEmpty } from '@/providers/metadataDispatcher/entities/utils';
 
+import { isDefined } from '@/utils/nullables';
+
 export const QueryBuilder: FC<IQueryBuilderComponentPropsUnwrapped> = (props) => {
   const queryBuilder = useQueryBuilderOrUndefined();
 
-  return isEntityTypeIdEmpty(props.modelType) && queryBuilder ? (
+  return isEntityTypeIdEmpty(props.modelType) && isDefined(queryBuilder) ? (
     <QueryBuilderRenderer {...props} />
   ) : (
     <QueryBuilderWithModelType modelType={props.modelType}>

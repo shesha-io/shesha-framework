@@ -5,8 +5,8 @@ import { IDataCellProps } from '../interfaces';
 type INumberCellProps<D extends object = object> = IDataCellProps<D, unknown>;
 
 const NumberCell = <D extends object = object>(props: INumberCellProps<D>): ReactNode => {
-  const displayValue = props.value
-    ? numberToFormattedString(props.value.toString(), props.propertyMeta?.dataFormat ?? undefined)
+  const displayValue = Boolean(props.value)
+    ? numberToFormattedString(String(props.value), props.propertyMeta?.dataFormat ?? undefined)
     : null;
 
   return <>{displayValue}</>;

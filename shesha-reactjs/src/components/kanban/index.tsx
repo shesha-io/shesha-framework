@@ -19,7 +19,7 @@ import { ConfigurableForm } from '../configurableForm';
 import { IAnyObject, isEntityMetadata } from '@/interfaces';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
 
 const KanbanReactComponent: FCUnwrapped<IKanbanProps> = (props) => {
@@ -92,7 +92,7 @@ const KanbanReactComponent: FCUnwrapped<IKanbanProps> = (props) => {
 
   useEffect(() => {
     let stale = false;
-    const canMutate = !isInDesigner && !!modelType && !!groupingProperty;
+    const canMutate = !isInDesigner && !!isDefined(modelType) && !!isNotNullOrWhiteSpace(groupingProperty);
 
     // Drop the previous entity's endpoints until the new metadata resolves.
     setUrls((prev) => (prev.updateUrl === "" && prev.deleteUrl === "" && prev.postUrl === "")
@@ -122,7 +122,7 @@ const KanbanReactComponent: FCUnwrapped<IKanbanProps> = (props) => {
   }, [isInDesigner, modelType, groupingProperty, getMetadata]);
 
   useEffect(() => {
-    if (modelType && groupingProperty) {
+    if (isDefined(modelType) && isNotNullOrWhiteSpace(groupingProperty)) {
       // isDefined rather than truthiness: itemValue 0 is a valid column (e.g. "None").
       setTasks(tableData.filter((item) => isDefined(getGroupingValue(item))));
     }
@@ -227,7 +227,7 @@ const KanbanReactComponent: FCUnwrapped<IKanbanProps> = (props) => {
     return columns.map((column) => ({
       column,
       tasks: tasks.filter((task) => getGroupingValue(task) === column.itemValue),
-      isCollapsed: settings[column.itemValue] || false, // Default to false if not set
+      isCollapsed: Boolean(settings[column.itemValue]), // Default to false if not set
     }));
   }, [columns, tasks, settings, getGroupingValue]);
 
@@ -260,17 +260,17 @@ const KanbanReactComponent: FCUnwrapped<IKanbanProps> = (props) => {
       )}
       <Modal
         afterClose={closeModal}
-        title={selectedItem ? 'Edit Item' : 'New Item'}
+        title={isDefined(selectedItem) ? 'Edit Item' : 'New Item'}
         open={isModalVisible}
         onOk={() =>
-          selectedItem
+          isDefined(selectedItem)
             ? editForm.validateFields().then(handleEdit)
             : form.validateFields().then(handleCreate)}
         onCancel={closeModal}
         width={1000}
       >
-        {selectedItem
-          ? editFormId && (
+        {isDefined(selectedItem)
+          ? isNotEmpty(editFormId) ? ((
             <ConfigurableForm
               key={selectedItem.id}
               initialValues={selectedItem}
@@ -278,9 +278,9 @@ const KanbanReactComponent: FCUnwrapped<IKanbanProps> = (props) => {
               formId={editFormId}
               mode="edit"
             />
-          )
+          )) : editFormId
           : (
-            createFormId && <ConfigurableForm key="new-item" form={form} formId={createFormId} mode="edit" />
+            isNotEmpty(createFormId) ? (<ConfigurableForm key="new-item" form={form} formId={createFormId} mode="edit" />) : createFormId
           )}
       </Modal>
     </>

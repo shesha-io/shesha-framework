@@ -7,6 +7,8 @@ import { deepCopyViaJson } from '@/utils/object';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 import DefaultModelProvider from '@/designer-components/_settings/defaultModelProvider/defaultModelProvider';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IToolbarSettingsModal {
   readOnly: boolean;
   value?: ButtonGroupItemProps[] | undefined;
@@ -33,10 +35,10 @@ export const ButtonGroupConfigurator: FC<IButtonGroupConfiguratorProps> = ({
   const isSmall = useMedia('(max-width: 480px)');
   const [showModal, setShowModal] = useState(false);
 
-  const [localValue, setLocalValue] = useState<ButtonGroupItemProps[]>(value ? deepCopyViaJson(value) : []);
+  const [localValue, setLocalValue] = useState<ButtonGroupItemProps[]>(isDefined(value) ? deepCopyViaJson(value) : []);
 
   const openModal = (): void => {
-    setLocalValue(value ? deepCopyViaJson(value) : []);
+    setLocalValue(isDefined(value) ? deepCopyViaJson(value) : []);
     setShowModal(true);
   };
 

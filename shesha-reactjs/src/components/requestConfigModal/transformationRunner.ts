@@ -1,3 +1,4 @@
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
 /**
  * Execution of a user-authored response-transformation script.
  *
@@ -41,7 +42,7 @@ export const validateTransformationScript = (script: string): string | null => {
  */
 export const executeResponseTransformation = async (script: string, context: object): Promise<ITransformationResult> => {
   const validationError = validateTransformationScript(script);
-  if (validationError) {
+  if (isNotNullOrWhiteSpace(validationError)) {
     return { success: false, error: validationError };
   }
 

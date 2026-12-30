@@ -1,7 +1,7 @@
 import { BasicConfig, NumberWidget, SelectFieldSettings } from '@react-awesome-query-builder/antd';
 import { CustomFieldSettings } from '@/providers/queryBuilder/models';
 import { RefListSimpleDropdown } from './simpleDropdown';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 type RefListDropdownWidgetType = NumberWidget & SelectFieldSettings;
 const RefListDropdownWidget: RefListDropdownWidgetType = {
@@ -21,7 +21,7 @@ const RefListDropdownWidget: RefListDropdownWidgetType = {
           referenceListId={{ module: customSettings.referenceListModule, name: customSettings.referenceListName }}
           style={{ minWidth: '150px' }}
           size="small"
-          value={value && !Array.isArray(value) ? value : undefined}
+          value={isDefined(value) && !Array.isArray(value) ? value : undefined}
           readOnly={readonly}
         />
       )

@@ -104,7 +104,7 @@ const ComponentWrapperInner: FC<ComponentWrapperInnerProps> = (props) => {
 
     const adapter = getEditorAdapter(component);
 
-    if (component.linkToModelMetadata && propertyMeta && adapter?.propertiesFilter) {
+    if (isDefined(component.linkToModelMetadata) && isDefined(propertyMeta) && isDefined(adapter?.propertiesFilter)) {
       editorModel = updateModelExcludeFiltered(editorModel, component.linkToModelMetadata({
         type: editorModel.type,
         id: editorModel.id,
@@ -134,7 +134,7 @@ const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
   const component = toolboxComponents[customComponent.type];
 
   const model = useMemo<IConfigurableFormComponent | undefined>(() => {
-    return customComponent.settings && component
+    return isDefined(customComponent.settings) && isDefined(component)
       ? upgradeComponent(
         customComponent.settings,
         component,
@@ -144,7 +144,7 @@ const ComponentWrapper: FC<IComponentWrapperProps> = React.memo((props) => {
       : undefined;
   }, [customComponent.settings, component]);
 
-  return component && model && !isNullOrWhiteSpace(columnConfig.columnId) && !isNullOrWhiteSpace(columnConfig.propertyName)
+  return isDefined(component) && isDefined(model) && !isNullOrWhiteSpace(columnConfig.columnId) && !isNullOrWhiteSpace(columnConfig.propertyName)
     ? (
       <ComponentWrapperInner
         component={component}

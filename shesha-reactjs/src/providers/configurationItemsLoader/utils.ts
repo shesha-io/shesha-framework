@@ -3,6 +3,8 @@ import { getFormFullName } from '@/utils/form';
 import { FormIdentifier } from '../form/models';
 import { FormConfigurationDto } from './models';
 
+import { isDefined } from '@/utils/nullables';
+
 export const getConfigurationNotFoundMessage = (configurationType: string, configurationId: ConfigurableItemIdentifier | undefined): string => {
   if (isConfigurableItemRawId(configurationId)) return `${configurationType} with id='${configurationId}' not found`;
 
@@ -51,7 +53,7 @@ export const convertFormConfigurationDto2FormDto = (dto: FormConfigurationDto, r
     readOnly: readOnly,
   };
 
-  if (result.settings) {
+  if (isDefined(result.settings)) {
     // there can be string for some old forms
     const rawAccess = result.settings.access ?? dto.access;
     let normalizedAccess: number;

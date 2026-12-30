@@ -14,6 +14,8 @@ import { createNamedContext } from '@/utils/react';
 import { useFormBuilderFactory } from '@/form-factory/hooks';
 import { useDataContextManagerActionsOrUndefined } from '@/providers/dataContextManager/hooks';
 
+import { isDefined } from '@/utils/nullables';
+
 export interface ApplicationPluginRegistration {
   name: string;
   buildMetadata: (apiBuilder: IObjectMetadataBuilder, metadataBuilder: IMetadataBuilder) => void;
@@ -52,7 +54,7 @@ export const ApplicationDataProvider: FC<PropsWithChildren> = ({ children }) => 
 
   const { loginInfo } = useAuthOrUndefined() ?? {};
   useEffect(() => {
-    const profile: IUserProfileInfo | undefined = loginInfo
+    const profile: IUserProfileInfo | undefined = isDefined(loginInfo)
       ? {
         id: loginInfo.id.toString(),
         userName: loginInfo.userName,

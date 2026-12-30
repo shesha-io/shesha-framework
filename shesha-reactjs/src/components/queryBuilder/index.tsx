@@ -26,7 +26,7 @@ const QueryBuilder: FC<IQueryBuilderProps> = (props) => {
     if (!isDefined(value))
       return [];
     const vars = extractVars(value);
-    const result = vars.filter((v) => !fields.find((f) => f.propertyName === v));
+    const result = vars.filter((v) => !isDefined(fields.find((f) => f.propertyName === v)));
     return result;
   }, [value, fields]);
 
@@ -117,7 +117,7 @@ const QueryBuilder: FC<IQueryBuilderProps> = (props) => {
         const subfields: Fields = {};
         childProps.forEach((p) => {
           const converted = convertField(p);
-          if (converted)
+          if (isDefined(converted))
             subfields[p.propertyName] = converted;
         });
         return {
@@ -142,7 +142,7 @@ const QueryBuilder: FC<IQueryBuilderProps> = (props) => {
         ? property.toQueryBuilderField(() => convertField(property))
         : convertField(property);
 
-      if (converted)
+      if (isDefined(converted))
         confFields[property.propertyName] = converted;
     });
     return confFields;
@@ -155,7 +155,7 @@ const QueryBuilder: FC<IQueryBuilderProps> = (props) => {
       settings: qbSettings,
       fields: convertFields(fields),
     };
-    if (props.readOnly) {
+    if (props.readOnly === true) {
       conf.settings.immutableGroupsMode = true;
       conf.settings.immutableFieldsMode = true;
       conf.settings.immutableOpsMode = true;

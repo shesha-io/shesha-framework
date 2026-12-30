@@ -1,6 +1,8 @@
 import { FC } from 'react';
 import { useStyles } from './styles/index.style';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 export interface ICharCounterProps {
   count: number;
   maxLength?: number | undefined;
@@ -13,8 +15,8 @@ export const CharCounter: FC<ICharCounterProps> = ({ count, maxLength, error }) 
   return (
     <div className={styles.charCounter}>
       {count}
-      {maxLength ? `/${maxLength}` : ''}
-      {error && <span className={styles.errorText}>{error}</span>}
+      {isNotEmpty(maxLength) ? `/${maxLength}` : ''}
+      {isNotEmpty(error) ? (<span className={styles.errorText}>{error}</span>) : error}
     </div>
   );
 };

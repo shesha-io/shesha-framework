@@ -7,6 +7,8 @@ import { SettingsMigrationContext } from '@/interfaces';
 import { IShowModalActionArgumentsV0 } from '@/providers/dynamicModal/migrations/ver0';
 import { IKeyValue } from '@/interfaces/keyValue';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const makeAction = (props: Pick<IConfigurableActionConfiguration, 'actionName' | 'actionOwner' | 'actionArguments' | 'onSuccess'>): IConfigurableActionConfiguration => {
   return {
     _type: undefined,
@@ -30,7 +32,7 @@ const getNavigateActionConfig = (oldColumn: IConfigurableActionColumnsPropsV0): 
 };
 
 const wrapInConfirmationIfRequired = (actionConfig: IConfigurableActionConfiguration, oldColumn: IConfigurableActionColumnsPropsV0): IConfigurableActionConfiguration => {
-  if (oldColumn.showConfirmDialogBeforeSubmit) {
+  if (oldColumn.showConfirmDialogBeforeSubmit === true) {
     return makeAction({
       actionOwner: 'Common',
       actionName: 'Show Confirmation Dialog',
@@ -101,7 +103,7 @@ const getShowDialogActionConfig = (oldColumn: IConfigurableActionColumnsPropsV0)
   };
   actionConfiguration.actionArguments = modalArguments;
 
-  if (convertedProps.onSuccessRedirectUrl) {
+  if (isNotNullOrWhiteSpace(convertedProps.onSuccessRedirectUrl)) {
     actionConfiguration.handleSuccess = true;
     actionConfiguration.onSuccess = makeAction({
       actionOwner: 'Common',
@@ -181,7 +183,7 @@ export const migrateV0toV1 = (props: ITableComponentProps, context: SettingsMigr
       const col = item as IConfigurableColumnsProps;
       if (col.columnType === "action") {
         const actonColumn = col as IConfigurableActionColumnsProps;
-        if (!actonColumn.actionConfiguration) {
+        if (!isDefined(actonColumn.actionConfiguration)) {
           const oldColumn = actonColumn as IConfigurableActionColumnsPropsV0;
           switch (oldColumn.action) {
             case "navigate": {

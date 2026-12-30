@@ -64,7 +64,7 @@ const MainMenuEditorComponent: IToolboxComponent<IMainMenuEditorComponentProps> 
     }, [saveStatus]);
 
     useEffect(() => {
-      if (form.formData && menuProps === undefined) {
+      if (isDefined(form.formData) && menuProps === undefined) {
         updateMenu(form.formData);
       }
       // TODO: V1: review
@@ -107,7 +107,7 @@ const MainMenuEditorComponent: IToolboxComponent<IMainMenuEditorComponentProps> 
           changeMainMenu(data);
         })
         .then(async () => {
-          if (saveSetting) {
+          if (isDefined(saveSetting)) {
             await saveSetting();
           }
         })

@@ -3,6 +3,8 @@ import * as React from 'react';
 import { ValueMutator } from './interfaces';
 import { IListEditorActionsContext, IListEditorStateContext, ListItemFactory } from './models';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IGenericListEditorProviderProps<TItem extends object> {
   initialState: IListEditorStateContext<TItem>;
   stateContext: Context<IListEditorStateContext<TItem> | undefined>;
@@ -30,7 +32,7 @@ const GenericListEditorProvider = <TItem extends object>({
 
   const setSelectedItem = (item: TItem | undefined): void => {
     insernalSetSelectedItem(item);
-    if (onSelectionChange)
+    if (isDefined(onSelectionChange))
       onSelectionChange(item);
   };
 
@@ -48,7 +50,7 @@ const GenericListEditorProvider = <TItem extends object>({
   };
 
   const addItem = (factory?: ListItemFactory<TItem>): void => {
-    const factoryToUse = factory || initNewItem;
+    const factoryToUse = factory ?? (initNewItem);
     const newItem = factoryToUse(state.value);
     const newValue = [...state.value];
     newValue.push(newItem);
@@ -70,7 +72,7 @@ const GenericListEditorProvider = <TItem extends object>({
     const newValue = [...state.value];
     const deletedItem = newValue.splice(index, 1);
 
-    if (selectedItem && selectedItem === deletedItem[0]) {
+    if (isDefined(selectedItem) && selectedItem === deletedItem[0]) {
       setSelectedItem(undefined);
     }
     onChange(newValue);

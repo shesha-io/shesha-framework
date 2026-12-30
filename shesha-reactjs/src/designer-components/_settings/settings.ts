@@ -1,6 +1,8 @@
 import { SettingsFormMarkupFactory } from '@/interfaces';
 import { getStringPropertyOrUndefined } from '@/utils/object';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
   return fbf()
     .addCollapsiblePanel({
@@ -57,10 +59,10 @@ export const getSettings: SettingsFormMarkupFactory = ({ fbf }) => {
             availableConstantsExpression: async ({ metadataBuilder, data }) => {
               const modelType = getStringPropertyOrUndefined(data, "modelType");
               const result = metadataBuilder.object("constants");
-              const isEntity = modelType
+              const isEntity = isNotNullOrWhiteSpace(modelType)
                 ? await metadataBuilder.isEntityAsync(modelType)
                 : false;
-              if (modelType && isEntity) {
+              if (isNotNullOrWhiteSpace(modelType) && isEntity) {
                 await result.addEntityAsync("data", "Form data", modelType);
               } else {
                 result.addObject("data", "Form data");

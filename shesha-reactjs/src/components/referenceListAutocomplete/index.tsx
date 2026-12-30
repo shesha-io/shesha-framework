@@ -100,7 +100,7 @@ const getListFetcherQueryParams = (term: string, maxResultCount: number | undefi
   };
 };
 const getSelectedValueQueryParams = (value: IReferenceListIdentifier | null): IGenericGetAllPayload | null => {
-  if (!value)
+  if (!isDefined(value))
     return null;
 
   const filters = [
@@ -133,11 +133,11 @@ interface IResponseItem {
 };
 
 const getDisplayText = (item: IResponseItem | undefined): string => {
-  if (!item)
+  if (!isDefined(item))
     return "";
   const fullName = item.name;
 
-  return item.module
+  return isDefined(item.module)
     ? `${item.module.name}:${fullName}`
     : fullName;
 };
@@ -167,7 +167,7 @@ const ReferenceListAutocomplete: FC<IReferenceListAutocompleteRuntimeProps> = (p
   const [valueItems, setValueItems] = useDataWithLoadingState<IResponseItem[]>();
 
   const fetchedItems = useMemo<IResponseItem[] | undefined>(() => {
-    return listItems.data
+    return isDefined(listItems.data)
       ? listItems.data
       : valueItems.data;
   }, [listItems, valueItems]);
@@ -175,7 +175,7 @@ const ReferenceListAutocomplete: FC<IReferenceListAutocompleteRuntimeProps> = (p
   useDeepCompareEffect(() => {
     // fetch data if required
     const valueFetchParams = getSelectedValueQueryParams(props.value ?? null);
-    if (valueFetchParams) {
+    if (isDefined(valueFetchParams)) {
       const selectedFromList = isDefined(selectedValue.current) && selectedValue.current === props.value;
       if (!selectedFromList) {
         const fetchValueAsync = async (): Promise<void> => {
@@ -209,7 +209,7 @@ const ReferenceListAutocomplete: FC<IReferenceListAutocompleteRuntimeProps> = (p
 
   const options = useMemo<IOption[]>(() => {
     const result: IOption[] = [];
-    if (fetchedItems) {
+    if (isDefined(fetchedItems)) {
       fetchedItems.forEach((item) => {
         const moduleDto = item.module ?? { name: LEGACY_REFERENCE_LISTS_MODULE_NAME, id: '-' };
 
@@ -228,7 +228,7 @@ const ReferenceListAutocomplete: FC<IReferenceListAutocompleteRuntimeProps> = (p
           },
         };
         let group = result.find((g) => g.value === moduleDto.id);
-        if (!group) {
+        if (!isDefined(group)) {
           group = {
             label: moduleDto.name,
             value: moduleDto.id,
@@ -275,14 +275,14 @@ const ReferenceListAutocomplete: FC<IReferenceListAutocompleteRuntimeProps> = (p
   const onSelect: OnSelectHandler = (_value, option) => {
     const listId = (option as IOption).data;
     selectedValue.current = listId;
-    if (props.onChange) {
+    if (isDefined(props.onChange)) {
       props.onChange(listId);
     }
   };
 
   const onClear = (): void => {
     selectedValue.current = null;
-    if (props.onChange) {
+    if (isDefined(props.onChange)) {
       props.onChange(null);
     }
   };

@@ -273,7 +273,7 @@ const StatusTagComponent: StatusTagComponentDefinition = {
       const migrated: IStatusTagComponentProps = {
         ...rest,
         /* Keeps a reference list on its own source; `values` for a form with neither. */
-        dataSourceType: prevV0.referenceListId ? 'referenceList' : 'values',
+        dataSourceType: isDefined(prevV0.referenceListId) ? 'referenceList' : 'values',
         showItemName: prevV0.showItemName ?? true,
         showIcon: prevV0.showIcon ?? true,
         tagVariant: prevV0.tagVariant ?? 'solid',

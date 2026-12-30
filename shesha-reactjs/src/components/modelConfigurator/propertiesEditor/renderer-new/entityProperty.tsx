@@ -7,6 +7,8 @@ import { ShaIcon } from '@/components/shaIcon';
 import { useStyles } from '@/designer-components/_common/styles/listConfiguratorStyles';
 import { getEntityTypeName } from '@/providers/metadataDispatcher/entities/utils';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 export interface IProps extends IModelItem {
   index: number[];
 }
@@ -18,14 +20,14 @@ export const EntityProperty: FC<IProps> = (props) => {
 
   return (
     <div>
-      {props.suppress && <span><EyeInvisibleOutlined /> </span>}
-      {icon && <ShaIcon iconName={icon} />}
-      <span className={styles.shaToolbarItemName}>{props.name} {props.label && <>({props.label})</>}: <i>{getEntityTypeName(props.entityType) ?? 'undefined'}</i></span>
-      {props.description && (
+      {props.suppress === true ? (<span><EyeInvisibleOutlined /> </span>) : props.suppress}
+      {isNotEmpty(icon) ? (<ShaIcon iconName={icon} />) : icon}
+      <span className={styles.shaToolbarItemName}>{props.name} {isNotEmpty(props.label) ? (<>({props.label})</>) : props.label}: <i>{getEntityTypeName(props.entityType) ?? 'undefined'}</i></span>
+      {isNotEmpty(props.description) ? ((
         <Tooltip title={props.description}>
           <QuestionCircleOutlined className={styles.shaHelpIcon} />
         </Tooltip>
-      )}
+      )) : props.description}
       <div className={styles.shaToolbarItemControls}>
         <Tag>App</Tag>
       </div>

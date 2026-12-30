@@ -2,6 +2,8 @@ import { DATE_TIME_FORMATS } from "@/constants/formats";
 import moment from "moment";
 import { isNullOrWhiteSpace } from "./nullables";
 
+import { isDefined } from '@/utils/nullables';
+
 // Common date formats to support
 const SUPPORTED_DATE_FORMATS = [
   'YYYY-MM-DD', // 2004-12-01
@@ -31,7 +33,7 @@ const parseDate = (dateString: string): moment.Moment | null => {
 
 const formatDate = (dateText: string, targetFormat: string): string => {
   const parsed = parseDate(dateText);
-  if (parsed) {
+  if (isDefined(parsed)) {
     return parsed.format(targetFormat);
   }
   return dateText; // Return original text if parsing fails

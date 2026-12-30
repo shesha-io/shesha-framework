@@ -19,6 +19,8 @@ import { useDeepCompareEffect } from '@/hooks/useDeepCompareEffect';
 import { getStyleBoxValue } from '@/designer-components/styleBox/utils';
 import { getGroupStyleForComponent } from '@/utils/style';
 
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
+
 interface IProps<TModel extends IConfigurableFormComponent> {
   readOnly: boolean;
   model: TModel;
@@ -50,7 +52,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
 
   const defaultModel = useDefaultModelActionsOrUndefined<TModel>();
   const dcm = useDataContextManager();
-  const designerDevice = ((dcm.getDataContextData('canvasContext') as ICanvasStateContext | undefined)?.designerDevice || 'desktop');
+  const designerDevice = (undefinedIfEmpty((dcm.getDataContextData('canvasContext') as ICanvasStateContext | undefined)?.designerDevice) ?? ('desktop'));
   const currentDevice = useRef<DeviceTypes>('desktop');
 
   useDeepCompareEffect(() => {
@@ -101,7 +103,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
     const newModel = linkComponentToModelMetadata(toolboxComponent, currentModel, metadata);
 
     const setData = (values: object): void => {
-      if (settingsForm)
+      if (isDefined(settingsForm))
         settingsForm.setFormData({ values: values, mergeValues: true });
       else
         form.setFieldsValue(values);
@@ -109,7 +111,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
 
     setData(newModel);
 
-    if (toolboxComponent.initModelFromMetadata) {
+    if (isDefined(toolboxComponent.initModelFromMetadata)) {
       toolboxComponent.initModelFromMetadata(currentModel, newModel, metadata)
         .then((r) => {
           if (isMounted.current) setData(r);
@@ -125,7 +127,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
   const getMergedOrValue = (payload: ISetFormDataPayload<TModel>, _instance: IShaFormInstance<TModel>): TModel => {
     const { values, mergeValues } = payload;
     const data = defaultModel?.getModel();
-    return mergeValues && data
+    return mergeValues && isDefined(data)
       ? deepMergeValues({ ...data, stylingBox: getStyleBoxValue((data as IStyleValue).stylingBox as string) }, values)
       : values;
   };
@@ -134,7 +136,7 @@ function GenericSettingsForm<TModel extends IConfigurableFormComponent>({
     console.error('onFinishFailed', errorInfo);
   };
 
-  if (formRef)
+  if (isDefined(formRef))
     formRef.current = {
       submit: () => form.submit(),
       reset: () => form.resetFields(),

@@ -52,7 +52,7 @@ export const filterDynamicComponents = (components: IConfigurableFormComponent[]
 
     // Handle collapsiblePanel
     if (isCollapsiblePanel(c)) {
-      const contentComponents = filterDynamicComponents(c.content?.components || [], query);
+      const contentComponents = filterDynamicComponents(c.content?.components ?? ([]), query);
       const hasVisibleChildren = contentComponents.length > 0;
 
       return {
@@ -75,7 +75,7 @@ export const filterDynamicComponents = (components: IConfigurableFormComponent[]
         matchesQuery(input.label) ||
         matchesQuery(input.propertyName) ||
         (isDefined(input.propertyName) && matchesQuery(input.propertyName.split('.').join(' '))),
-      ) || [];
+      ) ?? ([]);
 
       // A row is only meaningful when it has at least one matching input.
       // The row's own label/propertyName must not surface an empty row, so

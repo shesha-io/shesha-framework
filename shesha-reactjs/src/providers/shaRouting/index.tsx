@@ -81,7 +81,7 @@ const isNavigationActionConfiguration = (actionConfig: IConfigurableActionConfig
 };
 
 const tryExtractNavigationValidForm = (actionConfig: IConfigurableActionConfiguration | undefined): FormFullName | undefined => {
-  return isNavigationActionConfiguration(actionConfig) && actionConfig.actionArguments && actionConfig.actionArguments.navigationType === 'form' && isValidFormFullName(actionConfig.actionArguments.formId)
+  return isNavigationActionConfiguration(actionConfig) && isDefined(actionConfig.actionArguments) && actionConfig.actionArguments.navigationType === 'form' && isValidFormFullName(actionConfig.actionArguments.formId)
     ? actionConfig.actionArguments.formId
     : undefined;
 };

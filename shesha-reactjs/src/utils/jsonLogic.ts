@@ -5,6 +5,8 @@ import { isDefined, isNullOrWhiteSpace } from './nullables';
 import { JsonLogicFilter } from '@/interfaces/jsonLogic';
 import { isNonEmptyArray } from './array';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type EvaluationType = 'mustache' | 'javascript';
 interface IEvaluateNodeArgs {
   expression: string;
@@ -142,12 +144,12 @@ const evaluateMustacheAsync = async (evaluationNode: IEvaluateNode, allArgs: unk
   );
 
   let convertedResult: ExpressionNodeValue = result;
-  if (success && options.getVariableDataType) {
+  if (success && isDefined(options.getVariableDataType)) {
     let dataType: string | null = null;
     for (const arg of allArgs) {
       if (isVarNode(arg)) {
         const varDataType = await options.getVariableDataType(arg.var);
-        if (dataType && dataType !== varDataType) {
+        if (isNotNullOrWhiteSpace(dataType) && dataType !== varDataType) {
         // data types of arguments are different, we can't convert it them automatically
           dataType = null;
           break;
@@ -158,7 +160,7 @@ const evaluateMustacheAsync = async (evaluationNode: IEvaluateNode, allArgs: unk
     switch (dataType) {
       case DataTypes.number:
       case DataTypes.referenceListItem: {
-        convertedResult = convertedResult
+        convertedResult = Boolean(convertedResult)
           ? typeof (convertedResult) === 'string'
             ? parseInt(convertedResult, 10)
             : typeof (convertedResult) === 'number'
@@ -176,7 +178,7 @@ const evaluateMustacheAsync = async (evaluationNode: IEvaluateNode, allArgs: unk
     }
   }
 
-  if (onEvaluation)
+  if (isDefined(onEvaluation))
     onEvaluation({
       expression: evaluationNode.evaluate.expression,
       result: convertedResult,
@@ -185,7 +187,7 @@ const evaluateMustacheAsync = async (evaluationNode: IEvaluateNode, allArgs: unk
     });
 
   return {
-    hasOptionalNonEvaluatedExpressions: (convertedResult === '' || convertedResult === null) && !evaluationNode.evaluate.required,
+    hasOptionalNonEvaluatedExpressions: (convertedResult === '' || convertedResult === null) && !(evaluationNode.evaluate.required === true),
     value: convertedResult,
   };
 };
@@ -202,12 +204,12 @@ const evaluateMustacheSync = (evaluationNode: IEvaluateNode, allArgs: unknown[],
   );
 
   let convertedResult: ExpressionNodeValue = result;
-  if (success && options.getVariableDataType) {
+  if (success && isDefined(options.getVariableDataType)) {
     let dataType: string | null = null;
     for (const arg of allArgs) {
       if (isVarNode(arg)) {
         const varDataType = options.getVariableDataType(arg.var);
-        if (dataType && dataType !== varDataType) {
+        if (isNotNullOrWhiteSpace(dataType) && dataType !== varDataType) {
         // data types of arguments are different, we can't convert it them automatically
           dataType = null;
           break;
@@ -218,7 +220,7 @@ const evaluateMustacheSync = (evaluationNode: IEvaluateNode, allArgs: unknown[],
     switch (dataType) {
       case DataTypes.number:
       case DataTypes.referenceListItem: {
-        convertedResult = convertedResult
+        convertedResult = Boolean(convertedResult)
           ? typeof (convertedResult) === 'string'
             ? parseInt(convertedResult, 10)
             : typeof (convertedResult) === 'number'
@@ -236,7 +238,7 @@ const evaluateMustacheSync = (evaluationNode: IEvaluateNode, allArgs: unknown[],
     }
   }
 
-  if (onEvaluation)
+  if (isDefined(onEvaluation))
     onEvaluation({
       expression: evaluationNode.evaluate.expression,
       result: convertedResult,
@@ -245,7 +247,7 @@ const evaluateMustacheSync = (evaluationNode: IEvaluateNode, allArgs: unknown[],
     });
 
   return {
-    hasOptionalNonEvaluatedExpressions: (convertedResult === '' || convertedResult === null) && !evaluationNode.evaluate.required,
+    hasOptionalNonEvaluatedExpressions: (convertedResult === '' || convertedResult === null) && !(evaluationNode.evaluate.required === true),
     value: convertedResult,
   };
 };
@@ -280,7 +282,7 @@ export const convertJsonLogicNode = async (
   ): Promise<NestedNodeParsingResult> => {
     // special handling for evaluation nodes
     const evaluationNode = getEvaluationNodeFromJsonLogicNode(node);
-    if (evaluationNode) {
+    if (isDefined(evaluationNode)) {
       if (evaluationNode.evaluate.type === 'mustache')
         return await evaluateMustacheAsync(evaluationNode, allArgs, options);
 
@@ -338,7 +340,7 @@ export const convertJsonLogicNode = async (
         ? Array.isArray(convertedArgs) && convertedArgs.filter((a) => isDefined(a)).length > 0
         : true;
       if (argumentsAreValid) {
-        if (!result)
+        if (!isDefined(result))
           result = {};
         result[operatorName] = convertedArgs;
       }
@@ -362,7 +364,7 @@ export const convertJsonLogicNodeSync = (
   ): NestedNodeParsingResult => {
     // special handling for evaluation nodes
     const evaluationNode = getEvaluationNodeFromJsonLogicNode(node);
-    if (evaluationNode) {
+    if (isDefined(evaluationNode)) {
       if (evaluationNode.evaluate.type === 'mustache')
         return evaluateMustacheSync(evaluationNode, allArgs, options);
 
@@ -418,7 +420,7 @@ export const convertJsonLogicNodeSync = (
         ? Array.isArray(convertedArgs) && convertedArgs.filter((a) => isDefined(a)).length > 0
         : true;
       if (argumentsAreValid) {
-        if (!result)
+        if (!isDefined(result))
           result = {};
         result[operatorName] = convertedArgs;
       }

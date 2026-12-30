@@ -6,6 +6,8 @@ import { buildCreateNewMenu, MenuItemType } from '@/configuration-studio/menu-ut
 import { useConfigurationStudio } from '@/configuration-studio/cs/contexts';
 import { useCsSubscription } from '@/configuration-studio/cs/hooks';
 
+;
+
 const { useToken } = theme;
 
 export const NewButton: FC = () => {

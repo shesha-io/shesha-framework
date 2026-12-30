@@ -5,6 +5,8 @@ import { wrapDisplayName } from "@/utils/react";
 import { Skeleton } from "antd";
 import { ComponentType, FC } from "react";
 
+import { isDefined } from '@/utils/nullables';
+
 type ResultMetadata = IMetadata | IObjectMetadata;
 
 type WithEnvironment<T> = Omit<T, 'availableConstants' | 'resultType'> & {
@@ -24,7 +26,7 @@ interface EnvironmentMetadataState {
 };
 
 const evaluatePromise = <TResult extends IMetadata>(value: TResult | (() => Promise<TResult>) | undefined): Promise<TResult | undefined> => {
-  const result: Promise<TResult | undefined> = value
+  const result: Promise<TResult | undefined> = isDefined(value)
     ? typeof (value) === 'function'
       ? value()
       : Promise.resolve(value)
@@ -51,7 +53,7 @@ export function withEnvironment<WrappedProps>(WrappedComponent: ComponentType<Wi
       });
     }, [availableConstants], { constants: undefined, resultType: undefined, state: 'loading' });
 
-    return state && state.state === 'ready'
+    return isDefined(state) && state.state === 'ready'
       ? (
         <WrappedComponent
           {...props}

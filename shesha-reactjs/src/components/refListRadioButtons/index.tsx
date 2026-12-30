@@ -6,6 +6,8 @@ import { useReferenceList } from '@/providers/referenceListDispatcher';
 import { getLegacyReferenceListIdentifier } from '@/utils/referenceList';
 import { useStyles } from './styles/styles';
 
+import { isDefined } from '@/utils/nullables';
+
 const RadioButton = Radio.Button;
 
 export interface IRefListRadioButtonsProps extends Omit<RadioGroupProps, "orientation"> {
@@ -53,7 +55,7 @@ const RefListRadioButtons: FC<IRefListRadioButtonsProps> = ({
 
   const options = filters.length ? refList?.items.filter(filter) : refList?.items;
 
-  const radioProps = { ...rest, value: options ? numericValue : null };
+  const radioProps = { ...rest, value: isDefined(options) ? numericValue : null };
 
   const RadioType = optionType === 'button' ? RadioButton : Radio;
 
@@ -61,11 +63,11 @@ const RefListRadioButtons: FC<IRefListRadioButtonsProps> = ({
     orientation === 'vertical' ? { display: 'block', height: '30px', lineHeight: '30px' } : {};
 
   const handleChange = (event: RadioChangeEvent): void => {
-    if (onSelectionChange) {
+    if (isDefined(onSelectionChange)) {
       onSelectionChange(event.target.value as number, event);
     }
 
-    if (onChange) {
+    if (isDefined(onChange)) {
       onChange(event);
     }
   };

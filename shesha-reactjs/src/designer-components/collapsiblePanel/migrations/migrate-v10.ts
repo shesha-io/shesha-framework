@@ -6,7 +6,7 @@ import { ITextComponentPropsV0 } from "@/designer-components/text/models";
 import { ICollapsiblePanelComponentProps } from "../interfaces";
 import { defaultStyles as containerDefaultStyles } from "@/designer-components/container/data";
 import { isNonEmptyArray } from "@/utils/array";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 
 export const migrateV9toV10 = (prev: ICollapsiblePanelComponentProps, context: SettingsMigrationContext): ICollapsiblePanelComponentProps => {
   const model = { ...prev };
@@ -40,7 +40,7 @@ export const migrateV9toV10 = (prev: ICollapsiblePanelComponentProps, context: S
     const headerLayout = header?.components?.find(
       (c) => c.type === "container" && c.componentName === "headerLayout",
     );
-    if (headerLayout && !(isDefined((headerLayout.desktop as { display?: string } | undefined)?.display))) {
+    if (isDefined(headerLayout) && !(isDefined((headerLayout.desktop as { display?: string } | undefined)?.display))) {
       headerLayout.desktop = { ...defaultHeaderStyles, ...headerLayout.desktop };
       headerLayout.tablet = { ...defaultHeaderStyles, ...headerLayout.tablet };
       headerLayout.mobile = { ...defaultHeaderStyles, ...headerLayout.mobile };
@@ -51,7 +51,7 @@ export const migrateV9toV10 = (prev: ICollapsiblePanelComponentProps, context: S
   }
 
   // Case 1: hasCustomHeader=true -> preserve customHeader content as the header
-  if ((hasCustomHeader ?? false) && customHeader) {
+  if ((hasCustomHeader ?? false) && isDefined(customHeader)) {
     // Remove previous header subtree from flat structure
     if (isDefined(header?.id)) {
       const removeSubtree = (rootId: string): void => {

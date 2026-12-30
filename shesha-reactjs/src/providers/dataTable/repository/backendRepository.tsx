@@ -15,7 +15,7 @@ import { isNonEmptyArray } from "@/utils/array";
 import { getIdOrUndefined } from "@/utils/entity";
 import { extractErrorInfo } from "@/utils/errors";
 import { callApiEndpoint } from "@/utils/fetchers";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { camelcaseDotNotation, getNumberOrUndefined } from "@/utils/string";
 import FileSaver from "file-saver";
 import { FC, PropsWithChildren, useMemo } from "react";
@@ -105,7 +105,7 @@ const createRepository = (args: ICreateBackendRepositoryArgs): IBackendRepositor
       quickSearch: payload.quickSearch,
       sorting: isNonEmptyArray(payload.sorting)
         ? payload.sorting
-          .filter((s) => Boolean(s.id))
+          .filter((s) => !isNullOrWhiteSpace(s.id))
           .map((s) => camelcaseDotNotation(s.id) + ((s.desc ?? false) ? ' desc' : ''))
           .join(',')
         : undefined,
@@ -141,7 +141,7 @@ const createRepository = (args: ICreateBackendRepositoryArgs): IBackendRepositor
       const dataCol = col.columnType === 'data'
         ? col as IDataColumnsProps
         : null;
-      if (dataCol && dataCol.propertyName)
+      if (isDefined(dataCol) && dataCol.propertyName)
         result.push(dataCol.propertyName);
     });
     return result;
@@ -164,7 +164,7 @@ const createRepository = (args: ICreateBackendRepositoryArgs): IBackendRepositor
             name: p,
           };
           const propMeta = response[p];
-          if (!propMeta)
+          if (!isDefined(propMeta))
             return baseProps;
 
           const fullProps: DataTableColumnDto = {

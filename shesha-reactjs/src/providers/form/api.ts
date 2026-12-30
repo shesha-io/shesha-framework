@@ -9,6 +9,7 @@ import {
 } from './models';
 import { isDefined, isNullOrWhiteSpace } from '@/utils';
 
+
 /**
  * Form configuration DTO
  */
@@ -105,7 +106,7 @@ export const gqlFieldsToString = (fields: IFieldData[]): string => {
   const resf = (items: IFieldData[]): string => {
     let s = '';
     items.forEach((item) => {
-      if (!(item.property ||
+      if (!(isDefined(item.property) ||
         item.name === 'id' ||
         item.name === '_className' ||
         item.name === '_displayName'

@@ -9,7 +9,7 @@ import { useForm, useFormData } from '@/providers';
 import { Alert } from 'antd';
 import { migrateCustomFunctions, migratePropertyName } from '@/designer-components/_common-migrations/migrateSettings';
 import { useConfigurableFormSectionsOrUndefined } from '@/providers/form/sections';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 
 type ISectionProps = IConfigurableFormComponent;
 
@@ -35,7 +35,7 @@ const SectionComponent: IToolboxComponent<ISectionProps> = {
       ? sections[model.propertyName]
       : undefined;
 
-    if (section) {
+    if (isDefined(section)) {
       return <Fragment>{section(formData)}</Fragment>;
     }
 

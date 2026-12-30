@@ -5,7 +5,7 @@ import { BorderType, IBorderType } from "../_settings/utils/border/interfaces";
 import { IGradientValue } from "../_settings/utils/background/interfaces";
 import { getGradientColors } from "../_settings/utils/background/utils";
 import { getNumberOrUndefined } from "@/utils/string";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { ICommonContainerPropsV0 } from "../container/interfaces";
 
 type ExtendedType = IInputStyles & Omit<IConfigurableFormComponent, 'type' | 'id'> & { block?: boolean | undefined; type?: string | undefined };
@@ -32,7 +32,7 @@ const migrateGradient = (gradient: IGradientValue | undefined): IGradientValue =
 const inputTypes = ['textField', 'numberField', 'passwordCombo', 'dropdown', 'autocomplete', 'timePicker', 'dateField', 'button', 'entityPicker'];
 const isInputField = (prev: ExtendedType): boolean => !isNullOrWhiteSpace(prev.type) && inputTypes.includes(prev.type);
 export const migrateStyles = <T extends ExtendedType>(prev: T, defaults?: Omit<ICommonContainerPropsV0, 'style' | 'id' | 'label'>, screen?: 'desktop' | 'tablet' | 'mobile'): IStyleValue => {
-  const prevStyles: IInputStyles = screen && prev[screen] ? prev[screen] : prev;
+  const prevStyles: IInputStyles = isNotNullOrWhiteSpace(screen) && isDefined(prev[screen]) ? prev[screen] : prev;
 
   const border = (side: BorderType): BorderCssProps => ({
     ...defaults?.border?.border?.[side],
@@ -55,8 +55,8 @@ export const migrateStyles = <T extends ExtendedType>(prev: T, defaults?: Omit<I
   const backgroundBase64 = isDefined(prevStyles.backgroundBase64) ? prevStyles.backgroundBase64 : prev.backgroundBase64;
   const backgroundStoredFileId = isDefined(prevStyles.backgroundStoredFileId) ? prevStyles.backgroundStoredFileId : prev.backgroundStoredFileId;
   const backgroundColor = isDefined(prevStyles.backgroundColor) ? prevStyles.backgroundColor : prev.backgroundColor;
-  const backgroundRepeat = prevStyles.backgroundRepeat || prev.backgroundRepeat;
-  const backgroundCover = prevStyles.backgroundCover || prev.backgroundCover;
+  const backgroundRepeat = undefinedIfEmpty(prevStyles.backgroundRepeat) ?? (prev.backgroundRepeat);
+  const backgroundCover = undefinedIfEmpty(prevStyles.backgroundCover) ?? (prev.backgroundCover);
 
   return {
     size: prevStyles.size ?? prev.size,
@@ -113,7 +113,7 @@ export const migrateStyles = <T extends ExtendedType>(prev: T, defaults?: Omit<I
       spreadRadius: prevStyles.shadow?.spreadRadius ?? prev.shadow?.spreadRadius ?? defaults?.shadow?.spreadRadius ?? 0,
     },
     overflow: prevStyles.overflow ?? prev.overflow ?? defaults?.overflow,
-    ...(defaults?.display && { display: defaults.display ?? 'block' }),
+    ...(isNotEmpty(defaults?.display) ? ({ display: defaults.display ?? 'block' }) : defaults?.display),
     stylingBox: prevStyles.stylingBox ?? prev.stylingBox ?? defaults?.stylingBox ?? '{}',
   };
 };

@@ -6,11 +6,13 @@ import { Alert } from 'antd';
 import { getFirstNonEmptyStringPropertyOrUndefined, getStringPropertyOrUndefined } from '@/utils/object';
 import { ListItemWithId } from '@/components/listEditor/models';
 
+import { isDefined } from '@/utils/nullables';
+
 const EMPTY_VALUE: ListItemWithId[] = [];
 
 export const ItemListConfiguratorModalWrapper: FCUnwrapped<IItemListConfiguratorModalSettingsInputProps> = (props) => {
   const { value, onChange, readOnly, size, onAddNewItem, listItemSettingsMarkup, buttonText, buttonTextReadOnly, modalSettings, modalReadonlySettings } = props;
-  const activeModalSettings = readOnly ? modalReadonlySettings : modalSettings;
+  const activeModalSettings = readOnly === true ? modalReadonlySettings : modalSettings;
   const settingsMarkupFactory = useCallback((): FormMarkup => ({
     components: listItemSettingsMarkup ?? [],
     formSettings: {
@@ -33,10 +35,10 @@ export const ItemListConfiguratorModalWrapper: FCUnwrapped<IItemListConfigurator
         label: getFirstNonEmptyStringPropertyOrUndefined(item, ["title", "label", "name"]) ?? "",
         description: getStringPropertyOrUndefined(item, "tooltip"),
       })}
-      buttonText={readOnly ? buttonTextReadOnly : buttonText}
+      buttonText={readOnly === true ? buttonTextReadOnly : buttonText}
       modalSettings={{
         title: activeModalSettings?.title,
-        header: activeModalSettings ? <Alert title={activeModalSettings.header} /> : undefined,
+        header: isDefined(activeModalSettings) ? <Alert title={activeModalSettings.header} /> : undefined,
       }}
     />
   );

@@ -4,6 +4,8 @@ import * as React from 'react';
 import Icon from '../icon/Icon';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IIconRadioGroupValueDefinition {
   value: unknown;
   icon: string | React.ReactNode;
@@ -28,14 +30,14 @@ const IconRadioGroup: FC<IIconRadioGroupProps> = (props) => {
       onChange={(e) => props.onChange?.(e.target.value as boolean | undefined)}
       size={props.size}
       disabled={props.readOnly ?? false}
-      {...(props.className ? { className: props.className } : {})}
+      {...(isNotNullOrWhiteSpace(props.className) ? { className: props.className } : {})}
     >
       {props.valueDefinitions.map((v, i) => {
         return (
           <Radio.Button
             key={i}
             value={v.value}
-            {...(v.style ? { style: v.style } : {})}
+            {...(isDefined(v.style) ? { style: v.style } : {})}
           >
             <Icon icon={v.icon} hint={v.hint} />
           </Radio.Button>

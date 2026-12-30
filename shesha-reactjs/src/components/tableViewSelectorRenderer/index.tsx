@@ -8,7 +8,7 @@ import { nanoid } from '@/utils/uuid';
 import { useStyles } from './styles/styles';
 import { useShaFormInstance } from '@/providers/form/providers/shaFormProvider';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -45,15 +45,15 @@ const TableViewSelectorRenderer: FC<ITableViewSelectorRendererProps> = ({
     if (!isNonEmptyArray(filters))
       return null;
 
-    return selectedFilterId ? filters.find(({ id }) => id === selectedFilterId) ?? null : filters[0];
+    return isNotNullOrWhiteSpace(selectedFilterId) ? filters.find(({ id }) => id === selectedFilterId) ?? null : filters[0];
   };
 
   const selectedFilter = getSelectedFilter();
 
-  const { unevaluatedExpressions } = selectedFilter || {};
+  const { unevaluatedExpressions } = selectedFilter ?? ({});
 
   const getPopoverHintContent = (): ReactNode => {
-    if (unevaluatedExpressions) {
+    if (isDefined(unevaluatedExpressions)) {
       return (
         <div style={{ width: 450 }}>
           <div>
@@ -107,7 +107,7 @@ const TableViewSelectorRenderer: FC<ITableViewSelectorRendererProps> = ({
           <div className={styles.titleContent}>
             <span className={styles.titleLabel}>View:</span>
             <span className={styles.titleName}>
-              {selectedFilter?.name || 'Default'}
+              {undefinedIfEmpty(selectedFilter?.name) ?? ('Default')}
             </span>
           </div>
           {hasFilters && <DownOutlined className={styles.dropdownIcon} />}
@@ -121,7 +121,7 @@ const TableViewSelectorRenderer: FC<ITableViewSelectorRendererProps> = ({
 
   return (
     <div className={styles.tableViewSelector}>
-      <Show when={!hidden}>
+      <Show when={!(hidden === true)}>
         {hasMultipleFilters ? (
           <Dropdown
             menu={{

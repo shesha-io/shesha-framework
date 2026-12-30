@@ -6,6 +6,8 @@ import { getLatestInstance } from './utils';
 import { createReducer } from '@reduxjs/toolkit';
 import { unwrapDraft } from '@/utils/object';
 
+import { isDefined } from '@/utils/nullables';
+
 export const reducer = createReducer(DYNAMIC_MODAL_CONTEXT_INITIAL_STATE, (builder) => {
   builder
     .addCase(openAction, (state, { payload }) => {
@@ -15,7 +17,7 @@ export const reducer = createReducer(DYNAMIC_MODAL_CONTEXT_INITIAL_STATE, (build
         id: nanoid(),
         props: payload,
         isVisible: true,
-        index: latest ? latest.index + 1 : 0,
+        index: isDefined(latest) ? latest.index + 1 : 0,
       };
 
       return {
@@ -31,7 +33,7 @@ export const reducer = createReducer(DYNAMIC_MODAL_CONTEXT_INITIAL_STATE, (build
         id: payload.modalProps.id,
         props: payload.modalProps,
         isVisible: payload.modalProps.isVisible,
-        index: latest ? latest.index + 1 : 0,
+        index: isDefined(latest) ? latest.index + 1 : 0,
         onClose: payload.modalProps.onClose,
       };
 

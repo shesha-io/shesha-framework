@@ -22,7 +22,7 @@ const getFormsFromMenuItems = (items: ISidebarMenuItem[]): FormFullName[] => {
   const forms: FormFullName[] = [];
   items.forEach((x) => {
     const formId = tryExtractNavigationValidForm(x.actionConfiguration);
-    if (formId)
+    if (isDefined(formId))
       forms.push(formId);
   });
 
@@ -32,13 +32,13 @@ const getFormsFromMenuItems = (items: ISidebarMenuItem[]): FormFullName[] => {
 const getItemsWithFormNavigation = (items: ISidebarMenuItem[]): ISidebarMenuItem[] => {
   const itemsToCheck: ISidebarMenuItem[] = [];
   items.forEach((item) => {
-    if (isSidebarGroup(item) && item.childItems && item.childItems.length > 0) {
+    if (isSidebarGroup(item) && isDefined(item.childItems) && item.childItems.length > 0) {
       itemsToCheck.concat(getItemsWithFormNavigation(item.childItems));
       return;
     }
 
     const formId = tryExtractNavigationValidForm(item.actionConfiguration);
-    if (formId)
+    if (isDefined(formId))
       itemsToCheck.push(item);
   });
 
@@ -67,10 +67,10 @@ const MainMenuProvider: FC<PropsWithChildren<MainMenuProviderProps>> = ({ childr
   const getActualItemsModel = useCallback((items: ISidebarMenuItem[]): ISidebarMenuItem[] => {
     const actualItems = items.map((item) => {
       var actualItem = getActualModel('', item, allData);
-      if (isSidebarGroup(actualItem) && actualItem.childItems && actualItem.childItems.length > 0) {
+      if (isSidebarGroup(actualItem) && isDefined(actualItem.childItems) && actualItem.childItems.length > 0) {
         actualItem.childItems = getActualItemsModel(actualItem.childItems);
       }
-      if (actualItem.requiredPermissions && actualItem.requiredPermissions.length > 0)
+      if (isDefined(actualItem.requiredPermissions) && actualItem.requiredPermissions.length > 0)
         if (anyOfPermissionsGranted(actualItem.requiredPermissions))
           return actualItem;
         else
@@ -83,7 +83,7 @@ const MainMenuProvider: FC<PropsWithChildren<MainMenuProviderProps>> = ({ childr
 
   const getNewHiddenOrUndefined = useCallback((item: ISidebarMenuItem, formsPermission: FormPermissionsDto[]): boolean | undefined => {
     const formId = tryExtractNavigationValidForm(item.actionConfiguration);
-    if (formId) {
+    if (isDefined(formId)) {
       // form navigation, check form permissions
       const form = formsPermission.find((x) =>
         x.module === formId.module &&
@@ -106,7 +106,7 @@ const MainMenuProvider: FC<PropsWithChildren<MainMenuProviderProps>> = ({ childr
             const newHidden = getNewHiddenOrUndefined(item, data);
             if (newHidden !== undefined) {
               const originalItem = itemsMap.get(item.id);
-              if (originalItem)
+              if (isDefined(originalItem))
                 originalItem.hidden = newHidden;
             }
           });

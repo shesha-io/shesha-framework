@@ -5,6 +5,8 @@ import { PackageItemDto } from '../itemsImport/models';
 import { Popover, Typography } from 'antd';
 import { useTheme } from 'antd-style';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 const { Text } = Typography;
 
 export interface IStatusCellProps {
@@ -18,12 +20,12 @@ const ItemCard = ({ row }: IStatusCellProps): React.JSX.Element => {
         <Text type="secondary">Label: </Text>
         {row.label}
       </div>
-      {row.description && (
+      {isNotEmpty(row.description) ? ((
         <div>
           <Text type="secondary">Descriprion: </Text>
           {row.description}
         </div>
-      )}
+      )) : row.description}
     </div>
   );
 };

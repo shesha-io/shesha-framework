@@ -4,7 +4,7 @@ import { DEFAULT_ACCESS_TOKEN_NAME } from '@/providers/sheshaApplication/context
 import { requestHeaders } from './requestHeaders';
 import { buildUrl } from './url';
 import { HttpClientApi, HttpResponse } from '@/publicJsApis/apis/httpClient';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { Key } from 'react';
 import { IApiEndpoint } from '@/interfaces';
 
@@ -12,10 +12,10 @@ export function constructUrl<TQueryParams extends object = object>(base: string 
   let normalizedBase = !isNullOrWhiteSpace(base) ? base : '';
   normalizedBase = normalizedBase.endsWith('/') ? normalizedBase : `${normalizedBase}/`;
 
-  let trimmedPath = Boolean(path) ? path : '';
+  let trimmedPath = isNotNullOrWhiteSpace(path) ? path : '';
   trimmedPath = trimmedPath.startsWith('/') ? trimmedPath.slice(1) : trimmedPath;
 
-  const encodedPathWithParams = Object.keys(queryParams || {}).length
+  const encodedPathWithParams = Object.keys(queryParams ?? ({})).length
     ? buildUrl(trimmedPath, queryParams)
     : trimmedPath;
 
@@ -62,7 +62,7 @@ export const get = <
   const url = constructUrl(props.base, path, typeof (queryParams) === 'object' ? queryParams as object : undefined);
   const headers = {
     'content-type': 'application/json',
-    ...(props.headers || {}),
+    ...(props.headers ?? ({})),
   };
 
   return fetch(url, {
@@ -112,7 +112,7 @@ export const mutate = <
 
   const headers = {
     'content-type': 'application/json',
-    ...(props.headers || {}),
+    ...(props.headers ?? ({})),
   };
 
   const { signal } = props;
@@ -126,14 +126,14 @@ export const mutate = <
 };
 
 const getFileNameFromContentDisposition = (disposition: string | null | undefined): string | undefined => {
-  if (!disposition)
+  if (!isNotNullOrWhiteSpace(disposition))
     return undefined;
   const utf8FilenameRegex = /filename\*=UTF-8''([\w%\-\.]+)(?:; ?|$)/i;
   const asciiFilenameRegex = /^filename=(["']?)(.*?[^\\])\1(?:; ?|$)/i;
 
   if (utf8FilenameRegex.test(disposition)) {
     const matches = utf8FilenameRegex.exec(disposition);
-    if (matches != null && matches[1])
+    if (matches != null && isNotNullOrWhiteSpace(matches[1]))
       return decodeURIComponent(matches[1]);
   } else {
     // prevent ReDos attacks by anchoring the ascii regex to string start and
@@ -142,7 +142,7 @@ const getFileNameFromContentDisposition = (disposition: string | null | undefine
     if (filenameStart >= 0) {
       const partialDisposition = disposition.slice(filenameStart);
       const matches = asciiFilenameRegex.exec(partialDisposition);
-      if (matches != null && matches[2]) {
+      if (matches != null && isNotNullOrWhiteSpace(matches[2])) {
         return matches[2];
       }
     }
@@ -164,7 +164,7 @@ export const unwrapAbpResponse = <TData extends object, TResponse extends TData 
 export const axiosHttp = (baseURL: string, tokenName?: string): AxiosInstance =>
   axios.create({
     baseURL,
-    headers: requestHeaders(tokenName || DEFAULT_ACCESS_TOKEN_NAME, { addCustomHeaders: true }),
+    headers: requestHeaders(undefinedIfEmpty(tokenName) ?? (DEFAULT_ACCESS_TOKEN_NAME), { addCustomHeaders: true }),
   });
 
 

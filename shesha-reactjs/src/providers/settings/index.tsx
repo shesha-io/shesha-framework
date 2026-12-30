@@ -87,7 +87,7 @@ class SettingsClient implements ISettingsClientContext {
     const key = this.makeFormLoadingKey(settingId);
 
     const loadedValue = this.#settings[key];
-    if (loadedValue) return loadedValue as Promise<TValue>;
+    if (isDefined(loadedValue)) return loadedValue as Promise<TValue>;
 
     const url = buildUrl(SETTINGS_URLS.GET_VALUE, { name: settingId.name, module: settingId.module });
     const settingPromise = this.#httpClient.get<IAjaxResponse<TValue>>(url).then((response) => {
@@ -113,7 +113,7 @@ class SettingsClient implements ISettingsClientContext {
   subscribe = (settingId: ISettingIdentifier, listener: SettingChangeListener): (() => void) => {
     const key = this.makeFormLoadingKey(settingId);
     let listeners = this.#listeners.get(key);
-    if (!listeners) {
+    if (!isDefined(listeners)) {
       listeners = new Set();
       this.#listeners.set(key, listeners);
     }
@@ -121,7 +121,7 @@ class SettingsClient implements ISettingsClientContext {
 
     return () => {
       const current = this.#listeners.get(key);
-      if (!current) return;
+      if (!isDefined(current)) return;
       current.delete(listener);
       if (current.size === 0)
         this.#listeners.delete(key);
@@ -135,7 +135,7 @@ class SettingsClient implements ISettingsClientContext {
     if (e.key !== SETTINGS_INVALIDATION_STORAGE_KEY || isNullOrWhiteSpace(e.newValue)) return;
 
     const settingId = decodeInvalidationMessage(e.newValue);
-    if (!settingId) return;
+    if (!isDefined(settingId)) return;
 
     this.#invalidateLocal(settingId);
   };
@@ -145,7 +145,7 @@ class SettingsClient implements ISettingsClientContext {
     delete this.#settings[key];
 
     const listeners = this.#listeners.get(key);
-    if (!listeners) return;
+    if (!isDefined(listeners)) return;
     // copy to allow listeners to unsubscribe while iterating
     [...listeners].forEach((listener) => {
       try {

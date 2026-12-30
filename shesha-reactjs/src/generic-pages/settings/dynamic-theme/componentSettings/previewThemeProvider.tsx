@@ -7,6 +7,8 @@ import { ensureWebFontLoaded } from '@/designer-components/_settings/utils/font/
 import { getApplicationColorTokens } from '@/providers/theme/tokens';
 import { getThemeGroupStyle } from '@/providers/theme/defaults';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IPreviewThemeProviderProps {
   /** The theme being edited, unsaved changes included. */
   theme: IConfigurableTheme;
@@ -27,7 +29,7 @@ export const PreviewThemeProvider: FC<PropsWithChildren<IPreviewThemeProviderPro
 
   const getComponentStyle = useCallback((componentName: string) => theme.components?.[componentName] ?? {}, [theme.components]);
   const getComponentGroupStyle = useCallback(
-    (group: ThemeComponentGroup | undefined) => (group ? getThemeGroupStyle(theme, group) ?? {} : {}),
+    (group: ThemeComponentGroup | undefined) => (isNotNullOrWhiteSpace(group) ? getThemeGroupStyle(theme, group) ?? {} : {}),
     [theme],
   );
   const actions = useMemo<IThemeActionsContext>(
@@ -62,7 +64,7 @@ export const PreviewThemeProvider: FC<PropsWithChildren<IPreviewThemeProviderPro
     popupContainerRef.current = null;
   }, []);
   const getPopupContainer = useCallback((): HTMLElement => {
-    if (!popupContainerRef.current) {
+    if (!isDefined(popupContainerRef.current)) {
       const container = document.createElement('div');
       container.className = 'sha-theme-preview-popups';
       container.style.setProperty(THEME_FONT_VAR, fontFamilyRef.current);

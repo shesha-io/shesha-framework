@@ -7,6 +7,8 @@ import { usePropertiesEditor } from '../provider';
 import { IPropertiesEditorProps } from '..';
 import { useStyles } from '@/designer-components/_common/styles/listConfiguratorStyles';
 
+import { isDefined } from '@/utils/nullables';
+
 export const PropertiesEditorRenderer: FC<IPropertiesEditorProps> = ({
   allowAdd = false,
 }) => {
@@ -16,7 +18,7 @@ export const PropertiesEditorRenderer: FC<IPropertiesEditorProps> = ({
   const onAddClick = (): void => {
     addItem().then((_item) => {
       const element = selectedItemRef?.current;
-      if (element) {
+      if (isDefined(element)) {
         const offset = 0;
 
         // get how much pixels left to scrolling our ReactElement

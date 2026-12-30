@@ -7,6 +7,8 @@ import { StringSubtype } from "@/interfaces/utilityTypes";
 import { getStringEnumOrDefault } from "@/utils/object";
 import { SizeType } from "antd/es/config-provider/SizeContext";
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 const VALID_PLACEMENTS = ["bottomLeft", "bottomRight", "topLeft", "topRight"] as const;
 type Placements = StringSubtype<typeof VALID_PLACEMENTS>;
 
@@ -19,26 +21,26 @@ export const FuncSelect: FactoryWithContext<FieldProps> = (props) => {
     config, customProps, items: allItems, placeholder,
     selectedKey, selectedLabel, selectedAltLabel, selectedFullLabel, readonly = false,
   } = props;
-  const { showSearch } = customProps || {};
+  const { showSearch } = customProps ?? ({});
 
   const items = useMemo<FieldItem[]>(() => {
     // workaround to filter out evaluation from the LHS
-    const evaluates = allItems.filter((item) => item.key && item.key.startsWith('EVALUATE_'));
+    const evaluates = allItems.filter((item) => isNotNullOrWhiteSpace(item.key) && item.key.startsWith('EVALUATE_'));
 
     return evaluates.length > 1
       ? allItems.filter((item) => !item.key || !item.key.startsWith('EVALUATE_'))
       : allItems;
   }, [allItems]);
 
-  const selectText = selectedLabel || placeholder;
+  const selectText = undefinedIfEmpty(selectedLabel) ?? (placeholder);
   const selectWidth = calcTextWidth(selectText ?? "");
-  const isFieldSelected = !!selectedKey;
+  const isFieldSelected = !!isNotNullOrWhiteSpace(selectedKey);
 
   const dropdownPlacement = getStringEnumOrDefault<Placements>(config?.settings ?? {}, "dropdownPlacement", VALID_PLACEMENTS);
   const size: SizeType | undefined = config?.settings.renderSize === 'medium' ? 'middle' : config?.settings.renderSize;
 
-  const width = isFieldSelected && !showSearch ? null : selectWidth + SELECT_WIDTH_OFFSET_RIGHT;
-  let tooltipText = selectedAltLabel || selectedFullLabel;
+  const width = isFieldSelected && !Boolean(showSearch) ? null : selectWidth + SELECT_WIDTH_OFFSET_RIGHT;
+  let tooltipText = undefinedIfEmpty(selectedAltLabel) ?? (selectedFullLabel);
   if (tooltipText === selectedLabel)
     tooltipText = null;
 
@@ -47,17 +49,17 @@ export const FuncSelect: FactoryWithContext<FieldProps> = (props) => {
       const { items, key, path, label, altLabel, tooltip, grouplabel, disabled } = field;
       const groupPrefix = level > 0 ? "\u00A0\u00A0".repeat(level) : "";
       const prefix = level > 1 ? "\u00A0\u00A0".repeat(level - 1) : "";
-      const pathKey = path || key;
-      if (items) {
-        const simpleItems = items.filter((it) => !it.items);
-        const complexItems = items.filter((it) => !!it.items);
+      const pathKey = undefinedIfEmpty(path) ?? (key);
+      if (isDefined(items)) {
+        const simpleItems = items.filter((it) => !isDefined(it.items));
+        const complexItems = items.filter((it) => !!isDefined(it.items));
         const gr = simpleItems.length
           ? [<OptGroup key={pathKey} label={groupPrefix + label}>{renderSelectItems(simpleItems, level + 1)}</OptGroup>]
           : [];
         const list = complexItems.length ? renderSelectItems(complexItems, level + 1) : [];
         return [...gr, ...list];
       } else {
-        const option = tooltip ? <Tooltip title={tooltip}>{prefix + label}</Tooltip> : prefix + label;
+        const option = isNotNullOrWhiteSpace(tooltip) ? <Tooltip title={tooltip}>{prefix + label}</Tooltip> : prefix + label;
         return (
           <Option
             key={pathKey}
@@ -78,18 +80,18 @@ export const FuncSelect: FactoryWithContext<FieldProps> = (props) => {
 
   return (
     <Select
-      {...(dropdownPlacement ? { placement: dropdownPlacement } : {})}
+      {...(isNotNullOrWhiteSpace(dropdownPlacement) ? { placement: dropdownPlacement } : {})}
       popupMatchSelectWidth={false}
-      {...(width ? { style: { width } } : {})}
+      {...(isNotEmpty(width) ? { style: { width } } : {})}
       placeholder={placeholder}
       size={size}
       onChange={onChange}
-      value={selectedKey || undefined}
+      value={undefinedIfEmpty(selectedKey) ?? (undefined)}
       showSearch={{ filterOption: (input, option) => {
         const dataForFilter = option;
         const keysForFilter = ["title", "value", "grouplabel", "label"];
         const valueForFilter = keysForFilter
-          .map((k) => (dataForFilter && typeof dataForFilter[k] === "string" ? dataForFilter[k] : ""))
+          .map((k) => (isDefined(dataForFilter) && typeof dataForFilter[k] === "string" ? dataForFilter[k] : ""))
           .join("\0");
         return valueForFilter.toLowerCase().indexOf(input.toLowerCase()) >= 0;
       } }}

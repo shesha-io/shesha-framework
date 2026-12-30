@@ -18,7 +18,7 @@ export const EventComponent: FC<IEventComponentProps> = ({ event }) => {
         padding: '2px 4px',
       }}
     >
-      {event.showIcon && (
+      {event.showIcon === true ? ((
         <span style={{ fontSize: '14px' }}>
           <ShaIcon
             readOnly={true}
@@ -26,7 +26,7 @@ export const EventComponent: FC<IEventComponentProps> = ({ event }) => {
             style={{ color: event.iconColor }}
           />
         </span>
-      )}
+      )) : event.showIcon}
       <span style={{ fontSize: '14px', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {event.title}
       </span>

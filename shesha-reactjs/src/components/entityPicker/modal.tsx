@@ -21,7 +21,7 @@ import { TablePager } from '../tablePager';
 import { DataTable } from '../dataTable';
 import DataTableProvider from '@/providers/dataTable';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
-import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { withFontFallback } from '@/designer-components/_settings/utils/font/utils';
 import { isNonEmptyArray } from '@/utils/array';
 import { IEntityReferenceDto } from '@/interfaces';
@@ -88,11 +88,11 @@ const EntityPickerModalInternal = (props: IEntityPickerModalProps): React.JSX.El
   const isMultiple = mode === 'multiple';
 
   const onDblClick = (row: ITableRowData): void => {
-    if (onSelect) {
+    if (isDefined(onSelect)) {
       onSelect(row);
     } else {
       if (isMultiple) {
-        const values = !!valueId ? (Array.isArray(valueId) ? valueId : [valueId]) : [];
+        const values = !!isDefined(valueId) ? (Array.isArray(valueId) ? valueId : [valueId]) : [];
         if (!values.includes(row.id)) {
           const vs = isDefined(value)
             ? (Array.isArray(value) ? value : [value])
@@ -120,7 +120,7 @@ const EntityPickerModalInternal = (props: IEntityPickerModalProps): React.JSX.El
       buttons: addNewRecordsProps.buttons,
       footerButtons: addNewRecordsProps.footerButtons,
       onSubmitted: (localValue) => {
-        if (localValue)
+        if (isDefined(localValue))
           onDblClick(localValue);
       },
     } satisfies IModalProps<ITableRowData>
@@ -189,19 +189,19 @@ const EntityPickerModalInternal = (props: IEntityPickerModalProps): React.JSX.El
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.showModal]);
 
-  if (!entityType) {
+  if (!isDefined(entityType)) {
     throw SheshaError.throwPropertyError('entityType');
   }
 
   const onAddNew = (): void => {
-    if (addNewRecordsProps && addNewRecordsProps.modalFormId) {
+    if (isDefined(addNewRecordsProps) && isDefined(addNewRecordsProps.modalFormId)) {
       hidePickerDialog();
       dynamicModal.open();
     } else console.warn('Modal Form is not specified');
   };
 
   const onModalOk = (): void => {
-    if (onSelect && state.selectedRow) {
+    if (isDefined(onSelect) && isDefined(state.selectedRow)) {
       onSelect(state.selectedRow);
     }
     hidePickerDialog();
@@ -216,7 +216,7 @@ const EntityPickerModalInternal = (props: IEntityPickerModalProps): React.JSX.El
   const footer = (
     <>
       <div>
-        {canAddNew && (
+        {Boolean(canAddNew) && (
           <Button type="primary" onClick={onAddNew} size={size}>
             Add New
           </Button>
@@ -236,7 +236,7 @@ const EntityPickerModalInternal = (props: IEntityPickerModalProps): React.JSX.El
       open={state.showModal}
       onOk={onModalOk}
       onCancel={handleCancel}
-      {...(modalWidth ? { width: modalWidth } : {})}
+      {...(isNotEmpty(modalWidth) ? { width: modalWidth } : {})}
       okText="Select"
       footer={footer}
     >

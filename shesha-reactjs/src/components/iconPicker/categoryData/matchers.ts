@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils/nullables';
 // Finds the shared name prefix within a family (e.g. all Material Design icons start with "Md").
 export const computeCommonPrefix = (names: string[]): string => {
   if (names.length === 0) return '';
@@ -28,7 +29,7 @@ const buildReverseIndex = (categories: Record<string, string[]>): Map<string, st
 let materialDesignIndex: Map<string, string> | undefined;
 let materialDesignIndexPromise: Promise<Map<string, string>> | undefined;
 export const ensureMaterialDesignIndexLoaded = (): Promise<Map<string, string>> => {
-  if (!materialDesignIndexPromise) {
+  if (!isDefined(materialDesignIndexPromise)) {
     materialDesignIndexPromise = import('./materialDesignCategories').then((mod) => {
       materialDesignIndex = buildReverseIndex(mod.MATERIAL_DESIGN_CATEGORIES);
       return materialDesignIndex;
@@ -43,7 +44,7 @@ export const ensureMaterialDesignIndexLoaded = (): Promise<Map<string, string>> 
 let fontAwesome6Index: Map<string, string> | undefined;
 let fontAwesome6IndexPromise: Promise<Map<string, string>> | undefined;
 export const ensureFontAwesome6IndexLoaded = (): Promise<Map<string, string>> => {
-  if (!fontAwesome6IndexPromise) {
+  if (!isDefined(fontAwesome6IndexPromise)) {
     fontAwesome6IndexPromise = import('./fontAwesome6Categories').then((mod) => {
       fontAwesome6Index = buildReverseIndex(mod.FONT_AWESOME_6_CATEGORIES);
       return fontAwesome6Index;
@@ -57,7 +58,7 @@ export const ensureFontAwesome6IndexLoaded = (): Promise<Map<string, string>> =>
 
 // Synchronous: callers must await `ensureMaterialDesignIndexLoaded()` first; returns undefined otherwise.
 export const materialDesignCategoryFor = (exportName: string, commonPrefix: string): string | undefined => {
-  if (!materialDesignIndex) return undefined;
+  if (!isDefined(materialDesignIndex)) return undefined;
   const rest = exportName.slice(commonPrefix.length);
   const isOutline = rest.startsWith('Outline');
   const base = isOutline ? rest.slice('Outline'.length) : rest;
@@ -66,7 +67,7 @@ export const materialDesignCategoryFor = (exportName: string, commonPrefix: stri
 };
 
 export const fontAwesome6CategoryFor = (exportName: string, commonPrefix: string): string | undefined => {
-  if (!fontAwesome6Index) return undefined;
+  if (!isDefined(fontAwesome6Index)) return undefined;
   const rest = exportName.slice(commonPrefix.length);
   const kebabName = pascalToKebabCase(rest);
   return fontAwesome6Index.get(kebabName);

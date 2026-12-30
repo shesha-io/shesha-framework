@@ -3,6 +3,8 @@ import { useConfigurableAction } from '@/providers/configurableActionsDispatcher
 import { SheshaActionOwners } from '../../configurableActionsDispatcher/models';
 import { isLoginFormData } from '@/interfaces/loginForm';
 
+import { isDefined } from '@/utils/nullables';
+
 export const useExecuteSignIn = (): void => {
   const { backendUrl, httpHeaders } = useSheshaApplication();
 
@@ -16,11 +18,11 @@ export const useExecuteSignIn = (): void => {
       sortOrder: 8,
       hasArguments: false,
       executer: async (_, actionContext) => {
-        if (!auth)
+        if (!isDefined(auth))
           throw new Error("Authentication is not available");
 
         const formInstance = actionContext.form?.formInstance;
-        if (formInstance)
+        if (isDefined(formInstance))
           await formInstance.validateFields();
 
         if (isLoginFormData(actionContext.form?.data))

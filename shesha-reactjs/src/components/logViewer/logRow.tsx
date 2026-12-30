@@ -18,7 +18,7 @@ export const LogRow = ({ index, style, data, searchMatches, onClick, onToggleExp
   if (!isDefined(log))
     return null;
 
-  const matches = searchMatches[log.originalIndex!] || [];
+  const matches = searchMatches[log.originalIndex!] ?? ([]);
 
   return (
     <LogLineComponent

@@ -11,6 +11,8 @@ import { GenericToolbar } from "./toolbar";
 import { useConfigurationStudio } from "@/configuration-studio/cs/contexts";
 import { FileUnknownOutlined } from "@ant-design/icons";
 
+import { isDefined } from '@/utils/nullables';
+
 export interface DummyEditorProps {
   icon?: ReactNode;
   formId?: FormFullName;
@@ -52,12 +54,12 @@ export const getUnknownDocumentDefinition = (itemType: string, icon?: ReactNode)
 export const getGenericDefinition = (itemType: string, editorProps?: DummyEditorProps): DocumentDefinition => {
   const formId = editorProps?.formId;
   // No edit form: fall back to the read-only definition, but keep the caller's icon.
-  if (!formId)
+  if (!isDefined(formId))
     return getUnknownDocumentDefinition(itemType, editorProps?.icon);
 
   const definition: DocumentDefinition = {
     documentType: itemType,
-    icon: editorProps.icon,
+    icon: editorProps?.icon,
 
     Provider: (props: ProviderRendererProps): ReactNode => {
       const { children, doc } = props;

@@ -13,7 +13,7 @@ import { UpToDateForm } from '@/providers/formManager/interfaces';
 import { useResolvedFormLayout } from '@/providers/form/useResolvedFormLayout';
 import { IResolvedFormLayout } from '@/providers/form/models';
 import ParentProvider from '@/providers/parentProvider/index';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { LoadingOutlined } from '@ant-design/icons';
 import { Result } from 'antd';
 import axios from 'axios';
@@ -46,7 +46,7 @@ const getFormLoadingErorr = (formId: FormIdentifier, error: unknown): React.Reac
 
 
 const FormCellRender: FC<FormCellRenderProps> = ({ formId, children }) => {
-  if (!formId)
+  if (!Boolean(formId))
     throw new Error('FormId is required');
 
   const formLoading = useFormById({ formId: formId, skipCache: false });
@@ -85,7 +85,7 @@ const ReadFormCell = <D extends object = object, V = number>(props: IFormCellPro
 
   fillFormIdAttribute(attributes, props.columnConfig.displayFormId);
 
-  return !props.columnConfig.displayFormId
+  return !isDefined(props.columnConfig.displayFormId)
     ? undefined
     : (
       <FormCellRender formId={props.columnConfig.displayFormId}>
@@ -124,13 +124,13 @@ export const CreateFormCell = (props: ICreateFormCellProps): ReactNode => {
     'data-sha-parent-form-name': `${props.parentFormName}`,
   };
 
-  if (props.parentFormId)
+  if (isNotNullOrWhiteSpace(props.parentFormId))
     attributes['data-sha-parent-form-id'] = props.parentFormId;
 
   const { createFormId } = props.columnConfig;
   fillFormIdAttribute(attributes, createFormId);
 
-  return !props.columnConfig.createFormId
+  return !isDefined(props.columnConfig.createFormId)
     ? undefined
     : (
       <FormCellRender formId={props.columnConfig.createFormId}>
@@ -169,7 +169,7 @@ const EditFormCell = <D extends object = object, V = number>(props: IFormCellPro
 
   fillFormIdAttribute(attributes, props.columnConfig.editFormId);
 
-  return !props.columnConfig.editFormId
+  return !isDefined(props.columnConfig.editFormId)
     ? <ReadFormCell {...props} />
     : (
       <FormCellRender formId={props.columnConfig.editFormId}>

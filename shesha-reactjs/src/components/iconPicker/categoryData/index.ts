@@ -1,6 +1,8 @@
 import { ensureFontAwesome6IndexLoaded, ensureMaterialDesignIndexLoaded, fontAwesome6CategoryFor, materialDesignCategoryFor } from './matchers';
 import { heuristicCategoryFor } from './heuristicCategorizer';
 
+import { isDefined } from '@/utils/nullables';
+
 export { computeCommonPrefix } from './matchers';
 
 const UNCATEGORIZED = 'Uncategorized';
@@ -31,13 +33,13 @@ export const getFamilyCategories = (familyKey: string, names: string[], commonPr
   for (const name of names) {
     const category = resolveCategory(name, commonPrefix) ?? UNCATEGORIZED;
     const bucket = buckets.get(category);
-    if (bucket) bucket.push(name);
+    if (isDefined(bucket)) bucket.push(name);
     else buckets.set(category, [name]);
   }
 
   // Keep insertion order stable except for pushing Uncategorized to the end.
   const uncategorized = buckets.get(UNCATEGORIZED);
-  if (uncategorized) {
+  if (isDefined(uncategorized)) {
     buckets.delete(UNCATEGORIZED);
     buckets.set(UNCATEGORIZED, uncategorized);
   }

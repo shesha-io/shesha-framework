@@ -90,7 +90,7 @@ const MultiCheckbox: FC<ICheckboxGroupProps> = (model) => {
         className={styles.checkboxGroup}
         disabled={isDisabled}
         value={selectedValues}
-        {...(onChange ? { onChange } : {})}
+        {...(isDefined(onChange) ? { onChange } : {})}
         style={checkboxGroupStyle}
         options={options}
       />

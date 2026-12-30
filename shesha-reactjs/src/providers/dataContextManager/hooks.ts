@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { DataContextManagerActionsContext, DataContextManagerStateContext } from "./index";
 import { IDataContextManagerActions, IDataContextManagerFullInstance, IDataContextManagerState, IRegisterDataContextPayload } from "./models";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { useEffectOnce } from "@/hooks/useEffectOnce";
 
 const useDataContextManagerActionsOrUndefined = (): IDataContextManagerActions | undefined => {
@@ -31,7 +31,7 @@ const useDataContextManagerOrUndefined = (): IDataContextManagerFullInstance | u
 const useDataContextManager = (): IDataContextManagerFullInstance => {
   const context = useDataContextManagerOrUndefined();
 
-  if (!context)
+  if (!isDefined(context))
     throw new Error('useDataContextManager must be used within a DataContextManager');
 
   return context;

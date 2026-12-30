@@ -11,7 +11,7 @@ import { DeleteFilled, PlusOutlined } from '@ant-design/icons';
 import { EntityViewConfigurationDto } from '@/apis/modelConfigurations';
 import { FormFullName } from '@/providers/form/models';
 import { ConfigurableItemFullName } from '@/interfaces';
-import { isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 interface IViewsEditorProps {
   value?: EntityViewConfigurationDto[];
@@ -21,11 +21,11 @@ interface IViewsEditorProps {
 const ViewsEditor: FC<IViewsEditorProps> = (props) => {
   const { value: propsValue = [] } = props;
   const onDeleteClick = (type: string): void => {
-    if (props.onChange) props.onChange(propsValue.filter((x) => x.type !== type));
+    if (isDefined(props.onChange)) props.onChange(propsValue.filter((x) => x.type !== type));
   };
 
   const onAddClick = (): void => {
-    if (props.onChange) {
+    if (isDefined(props.onChange)) {
       const items = [...propsValue];
       items.push({ isStandard: false, type: '', formId: undefined });
       props.onChange(items);
@@ -34,16 +34,16 @@ const ViewsEditor: FC<IViewsEditorProps> = (props) => {
 
   const onChangeType = (item: EntityViewConfigurationDto, value: string | null): void => {
     item.type = value;
-    if (props.onChange) props.onChange([...propsValue]);
+    if (isDefined(props.onChange)) props.onChange([...propsValue]);
   };
 
   const onChangeForm = (item: EntityViewConfigurationDto, value: ConfigurableItemFullName | undefined): void => {
     item.formId = value;
-    if (props.onChange) props.onChange([...propsValue]);
+    if (isDefined(props.onChange)) props.onChange([...propsValue]);
   };
 
   const allowAdd = useMemo(() => {
-    return !propsValue.find((v) => !v.type);
+    return !isDefined(propsValue.find((v) => !isNotNullOrWhiteSpace(v.type)));
   }, [propsValue]);
 
   return (
@@ -52,7 +52,7 @@ const ViewsEditor: FC<IViewsEditorProps> = (props) => {
         <Row className="ant-form-item-row" key={index}>
           <Col span={6} style={{ textAlign: 'right' }}>
             <div className="ant-form-item-label">
-              {item.isStandard
+              {item.isStandard === true
                 ? <label>{item.type}</label>
                 : (
                   <Input
@@ -69,13 +69,13 @@ const ViewsEditor: FC<IViewsEditorProps> = (props) => {
             <Row>
               <Col span={22}>
                 <FormAutocomplete
-                  value={item.formId && item.formId.name ? item.formId as FormFullName : undefined}
+                  value={isDefined(item.formId) && isNotNullOrWhiteSpace(item.formId.name) ? item.formId as FormFullName : undefined}
                   onChange={(e) => onChangeForm(item, e ?? undefined)}
                 />
               </Col>
               <Col span={2} style={{ textAlign: 'center' }}>
                 {
-                  !item.isStandard && (
+                  !(item.isStandard === true) && (
                     <Button
                       icon={<DeleteFilled color="red" />}
                       onClick={() => {

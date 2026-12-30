@@ -7,7 +7,7 @@ import { NestedPropertyMetadatAccessor } from "@/providers/metadataDispatcher/co
 import { ILayerWithMetadata } from "./interfaces";
 import { getEntityTypeIdentifierQueryParams, isEntityTypeIdEmpty } from "@/providers/metadataDispatcher/entities/utils";
 import { IMatchData } from "@/providers/form/utils";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { getDatePropertyOrUndefined } from "@/utils/object";
 import { getIdOrUndefined } from "@/utils/entity";
 import { buildUrl } from "@/utils";
@@ -63,29 +63,29 @@ const getLayerEventItems = (
 
 export const getLayerEventsData = (layers: ICalendarLayersProps[], layerData: Array<IAnyObject[] | null>): ICalendarLayersProps[] =>
   layers.map((item, index): ICalendarLayersProps => {
-    const layerDataItem = layerData[index] || [];
+    const layerDataItem = layerData[index] ?? ([]);
 
     return getLayerEventItems(item, layerDataItem);
   });
 
 export const getLayerOptions = (layers: ICalendarLayersProps[] | undefined): Array<{ label: string; value: string; disabled: boolean }> =>
   (layers ?? [])
-    .filter((item) => item.visible)
+    .filter((item) => item.visible === true)
     .map((i) => ({
       label: i.label,
       value: i.id,
-      disabled: !i.allowChangeVisibility,
+      disabled: !(i.allowChangeVisibility === true),
     }));
 
 const getQueryProperties = ({ startTime, endTime, propertyList, title }: ICalendarLayersProps): string => {
   const properties = new Set<string>(['id']);
-  if (startTime?.trim()) {
+  if (isNotNullOrWhiteSpace(startTime?.trim())) {
     properties.add(startTime);
   }
-  if (endTime?.trim()) {
+  if (isNotNullOrWhiteSpace(endTime?.trim())) {
     properties.add(endTime);
   }
-  if (propertyList) {
+  if (isDefined(propertyList)) {
     propertyList.forEach((property) => {
       if (!isNullOrWhiteSpace(property)) {
         properties.add(property);
@@ -93,7 +93,7 @@ const getQueryProperties = ({ startTime, endTime, propertyList, title }: ICalend
     });
   }
   // Add 'title' property if it's used in the template
-  if (title && typeof title === 'string' && title.includes('{{title}}')) {
+  if (isNotNullOrWhiteSpace(title) && typeof title === 'string' && title.includes('{{title}}')) {
     properties.add('title');
   }
   return Array.from(properties).join(' ');
@@ -141,7 +141,7 @@ export const getCalendarDataUrl = (param: ICalendarLayersProps, filter: string):
 
   return buildUrl("/api/services/app/Entities/GetAll", {
     ...getEntityTypeIdentifierQueryParams(entityType),
-    properties: overfetch ? getQueryProperties(param) : null,
+    properties: overfetch === true ? getQueryProperties(param) : null,
     maxResultCount: 100,
     filter,
   });
@@ -170,12 +170,12 @@ export const getLayerEvents = (
 const evaluateFilterAsync = async (args: UseEvaluatedFilterArgs): Promise<string> => {
   const { filter, mappings, metadataAccessor } = args;
 
-  if (!filter) return '';
+  if (!isDefined(filter)) return '';
 
   const preparedMappings: IMatchData[] = [];
   mappings.forEach((item) => {
     const { prepare, ...restItemProps } = item;
-    const preparedData = item.prepare ? item.prepare(item.data) : item.data;
+    const preparedData = isDefined(item.prepare) ? item.prepare(item.data) : item.data;
     preparedMappings.push({ ...restItemProps, data: preparedData });
   });
 
@@ -188,7 +188,7 @@ const evaluateFilterAsync = async (args: UseEvaluatedFilterArgs): Promise<string
 
   // Return the evaluated filter expression or an empty string if it's not found
   const evaluated = response[0]?.expression;
-  if (!evaluated) return '';
+  if (!isDefined(evaluated)) return '';
   return typeof evaluated === 'string' ? evaluated : JSON.stringify(evaluated);
 };
 
@@ -224,13 +224,13 @@ export const isDateDisabled = (date: Date, minDate?: string, maxDate?: string): 
   // Reset time to start of day for accurate date comparison
   const dateToCheck = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-  if (minDate) {
+  if (isNotNullOrWhiteSpace(minDate)) {
     const minDateObj = new Date(minDate);
     const minDateReset = new Date(minDateObj.getFullYear(), minDateObj.getMonth(), minDateObj.getDate());
     if (dateToCheck < minDateReset) return true;
   }
 
-  if (maxDate) {
+  if (isNotNullOrWhiteSpace(maxDate)) {
     const maxDateObj = new Date(maxDate);
     const maxDateReset = new Date(maxDateObj.getFullYear(), maxDateObj.getMonth(), maxDateObj.getDate());
     if (dateToCheck > maxDateReset) return true;
@@ -241,10 +241,10 @@ export const isDateDisabled = (date: Date, minDate?: string, maxDate?: string): 
 
 export const getDayStyles = (newDate: Date, minDate?: string, maxDate?: string): { style?: { backgroundColor: string; color: string; cursor: string; opacity?: number } } => {
   const dateToCheck = new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate());
-  const minDateObj = minDate ? new Date(minDate) : null;
-  const maxDateObj = maxDate ? new Date(maxDate) : null;
+  const minDateObj = isNotNullOrWhiteSpace(minDate) ? new Date(minDate) : null;
+  const maxDateObj = isNotNullOrWhiteSpace(maxDate) ? new Date(maxDate) : null;
 
-  if (minDateObj) {
+  if (isDefined(minDateObj)) {
     const minDateReset = new Date(minDateObj.getFullYear(), minDateObj.getMonth(), minDateObj.getDate());
     if (dateToCheck < minDateReset) {
       return {
@@ -253,7 +253,7 @@ export const getDayStyles = (newDate: Date, minDate?: string, maxDate?: string):
     }
   }
 
-  if (maxDateObj) {
+  if (isDefined(maxDateObj)) {
     const maxDateReset = new Date(maxDateObj.getFullYear(), maxDateObj.getMonth(), maxDateObj.getDate());
     if (dateToCheck > maxDateReset) {
       return {

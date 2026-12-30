@@ -1,5 +1,5 @@
 import { isIRefListItemGroup, RefListGroupItemProps } from './models';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 export interface IItemPosition {
   ownerArray: RefListGroupItemProps[];
@@ -18,9 +18,9 @@ export const getItemPositionById = (items: RefListGroupItemProps[], id: string):
       };
 
     if (isIRefListItemGroup(item)) {
-      if (item.childItems) {
+      if (isDefined(item.childItems)) {
         const itemPosition = getItemPositionById(item.childItems, id);
-        if (itemPosition) return itemPosition;
+        if (isDefined(itemPosition)) return itemPosition;
       }
     }
   }
@@ -30,7 +30,7 @@ export const getItemPositionById = (items: RefListGroupItemProps[], id: string):
 
 export const getItemById = (items: RefListGroupItemProps[], id: string): RefListGroupItemProps | undefined => {
   const position = getItemPositionById(items, id);
-  return position ? position.ownerArray[position.index] : undefined;
+  return isDefined(position) ? position.ownerArray[position.index] : undefined;
 };
 
 export const getComponentModel = (item: RefListGroupItemProps): RefListGroupItemProps & { visible: boolean; allowChangeVisibility: boolean } => ({
@@ -43,7 +43,7 @@ export const getComponentModel = (item: RefListGroupItemProps): RefListGroupItem
 export function fadeColor(color: string | undefined, fadePercentage: number): string {
   // Helper function to parse RGB values from different formats
 
-  if (!color || typeof color !== 'string') {
+  if (!isNotNullOrWhiteSpace(color) || typeof color !== 'string') {
     return 'rgba(0, 0, 0, 0.3)'; // Default fallback
   }
 
@@ -102,7 +102,7 @@ export function fadeColor(color: string | undefined, fadePercentage: number): st
     // Handle rgb/rgba format
     if (color.startsWith('rgb')) {
       const matches = color.match(/\d+/g);
-      if (!matches || matches.length < 3) {
+      if (!isDefined(matches) || matches.length < 3) {
         return null;
       }
       return matches.slice(0, 3).map(Number) as [number, number, number];
@@ -110,7 +110,7 @@ export function fadeColor(color: string | undefined, fadePercentage: number): st
 
     if (color.startsWith('hsl')) {
       const matches = color.match(/-?\d+(\.\d+)?/g);
-      if (!matches || matches.length < 3 || !matches[1] || !matches[2]) {
+      if (!isDefined(matches) || matches.length < 3 || !isNotNullOrWhiteSpace(matches[1]) || !isNotNullOrWhiteSpace(matches[2])) {
         return null;
       }
       const h = parseFloat(matches[0]);
@@ -125,7 +125,7 @@ export function fadeColor(color: string | undefined, fadePercentage: number): st
   try {
     const rgbValues = getRGBValues(color);
 
-    if (rgbValues) {
+    if (isDefined(rgbValues)) {
       const [r, g, b] = rgbValues;
       const alpha = (100 - fadePercentage) / 100;
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;

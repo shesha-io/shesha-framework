@@ -222,7 +222,7 @@ export const StoredFilesRendererBase: FC<IStoredFilesRendererBaseProps> = ({
   // Handler for replacing a file
   const handleReplaceFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
-    if (file && fileToReplace) {
+    if (isDefined(file) && isDefined(fileToReplace)) {
       // A replaced file keeps the same uid/id, so any cached thumbnail/preview for it now shows the
       // old content. Invalidate those caches up front so the new version is re-fetched fresh (the
       // fingerprint guard below also covers this, but the backend may reuse the url for the file id).
@@ -259,7 +259,7 @@ export const StoredFilesRendererBase: FC<IStoredFilesRendererBaseProps> = ({
   const onReplaceClick = (file: StoredFileModel): void => {
     const fileId = isNotNullOrWhiteSpace(file.id) ? file.id : file.uid;
     setFileToReplace({ uid: file.uid, id: fileId });
-    if (hiddenUploadInputRef.current) {
+    if (isDefined(hiddenUploadInputRef.current)) {
       hiddenUploadInputRef.current.click();
     }
   };
@@ -1011,7 +1011,7 @@ export const StoredFilesRendererBase: FC<IStoredFilesRendererBaseProps> = ({
                     </Dragger>
                   )
                   : <Upload {...props} listType={listTypeAndLayout}>{renderUploadContent()}</Upload>)}
-          {previewImage && (
+          {isDefined(previewImage) ? ((
             <Image
               preview={{
                 /* The preview overlay is portalled to the body, so it takes its class through the
@@ -1035,7 +1035,7 @@ export const StoredFilesRendererBase: FC<IStoredFilesRendererBaseProps> = ({
               }}
               {...(isNotNullOrWhiteSpace(previewImage.url) ? { src: previewImage.url } : {})}
             />
-          )}
+          )) : previewImage}
 
           {fetchFilesAlert}
 

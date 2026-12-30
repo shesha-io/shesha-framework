@@ -10,6 +10,7 @@ import { Group, IssueTreeNode, TreeContext } from './models';
 import { ValidationNodeDisplay } from './validationNodeDisplay';
 import { isNonEmptyArray } from '@/utils/array';
 
+
 const segmentKey = (ref: ValidationNodeRef): string => {
   const {
     kind,
@@ -31,7 +32,7 @@ export function buildGroups(issues: FieldValidationError[]): Group {
       pathKey += `/${segmentKey(ref)}`;
 
       let next = node.children.get(pathKey);
-      if (!next) {
+      if (!isDefined(next)) {
         next = { key: pathKey, ref, issues: [], children: new Map() };
         node.children.set(pathKey, next);
       }
@@ -74,7 +75,7 @@ const GroupTitle: React.FC<{ nodeRef?: ValidationNodeRef | undefined; errors: nu
 }) => {
   return (
     <Space size={6}>
-      {nodeRef && <ValidationNodeDisplay nodeRef={nodeRef} />}
+      {isDefined(nodeRef) ? (<ValidationNodeDisplay nodeRef={nodeRef} />) : nodeRef}
       {errors > 0 && (
         <Tag color="error" style={{ marginInlineEnd: 0 }}>
           {errors}

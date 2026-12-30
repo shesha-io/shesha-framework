@@ -2,6 +2,8 @@ import { getAccessToken } from './auth';
 import { getLocalizationOrDefault } from './localization';
 import { getCustomHeaders, getTenantId } from './multitenancy';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface IOptions {
   addCustomHeaders?: boolean;
 }
@@ -13,9 +15,9 @@ export const requestHeaders = (tokenName: string, options: IOptions = {}): { [ke
 
   const tokenResult = getAccessToken(tokenName);
 
-  const token = tokenResult && tokenResult.accessToken;
+  const token = isDefined(tokenResult) ? (tokenResult.accessToken) : tokenResult;
 
-  if (token) {
+  if (isNotNullOrWhiteSpace(token)) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
@@ -23,15 +25,15 @@ export const requestHeaders = (tokenName: string, options: IOptions = {}): { [ke
 
   const tenantId = getTenantId();
 
-  if (tenantId) {
+  if (isNotEmpty(tenantId)) {
     headers['Abp.TenantId'] = tenantId.toString();
   }
 
-  if (options.addCustomHeaders) {
+  if (options.addCustomHeaders === true) {
     const additionalHeaders = getCustomHeaders();
 
     additionalHeaders.forEach(([key, value]) => {
-      if (key && value) {
+      if (isNotNullOrWhiteSpace(key) && isDefined(value)) {
         headers[key] = value.toString();
       }
     });

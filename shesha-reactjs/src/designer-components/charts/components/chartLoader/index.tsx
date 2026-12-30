@@ -4,6 +4,8 @@ import useStyles from '../../styles';
 import { TChartType } from '../../model';
 import { Button } from 'antd';
 
+import { isDefined } from '@/utils/nullables';
+
 const ChartLoader = ({ chartType, handleCancelClick }: { chartType: TChartType; handleCancelClick?: () => void }): React.JSX.Element => {
   const { styles, cx } = useStyles();
   const [windowSize, setWindowSize] = useState({
@@ -171,7 +173,7 @@ const ChartLoader = ({ chartType, handleCancelClick }: { chartType: TChartType; 
   return (
     <div className={cx(styles.chartLoaderWrapper)}>
       {renderLoader()}
-      {handleCancelClick && (
+      {isDefined(handleCancelClick) ? ((
         <Button
           color="danger"
           size="small"
@@ -179,7 +181,7 @@ const ChartLoader = ({ chartType, handleCancelClick }: { chartType: TChartType; 
         >
           Cancel
         </Button>
-      )}
+      )) : handleCancelClick}
     </div>
   );
 };

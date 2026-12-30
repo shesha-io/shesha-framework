@@ -16,6 +16,8 @@ import { useDataContextOrUndefined } from '@/providers/dataContextProvider/conte
 import { useStyles } from '../tableContext/styles';
 import { useDataContextManagerOrUndefined } from '@/providers/dataContextManager/hooks';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 type ITableViewSelectorProps = ITableViewSelectorComponentProps;
 
 export const TableViewSelector: FC<ITableViewSelectorProps> = ({
@@ -45,7 +47,7 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
   const propertyMetadataAccessor = useNestedPropertyMetadatAccessor(modelType);
 
   const selectedFilterId =
-    selectedStoredFilterIds && selectedStoredFilterIds.length > 0 ? selectedStoredFilterIds[0] : null;
+    isDefined(selectedStoredFilterIds) && selectedStoredFilterIds.length > 0 ? selectedStoredFilterIds[0] : null;
 
   const dataFetchDep = useDataFetchDependency(id);
 
@@ -57,10 +59,10 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
       { match: 'pageContext', data: { ...pageContext?.getFull() } },
     ];
 
-    if (dataContextManager)
+    if (isDefined(dataContextManager))
       match.push({ match: 'contexts', data: dataContextManager.getDataContextsData(dataContext?.id) });
 
-    const permissionedFilters = filters.filter((f) => !f.permissions || application.anyOfPermissionsGranted(f.permissions));
+    const permissionedFilters = filters.filter((f) => !isDefined(f.permissions) || application.anyOfPermissionsGranted(f.permissions));
 
     evaluateDynamicFilters(
       permissionedFilters,
@@ -82,14 +84,14 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
   //#endregion
 
   const changeSelectedFilter = (id: string | undefined): void => {
-    changeSelectedStoredFilterIds(id ? [id] : []);
+    changeSelectedStoredFilterIds(isNotNullOrWhiteSpace(id) ? [id] : []);
   };
 
-  const defaultTitle = predefinedFilters?.length ? predefinedFilters[0]?.name : null;
+  const defaultTitle = isNotEmpty(predefinedFilters?.length) ? predefinedFilters[0]?.name : null;
 
   const isDesignerMode = formMode === 'designer';
 
-  if (!defaultTitle) {
+  if (!isNotNullOrWhiteSpace(defaultTitle)) {
     if (isDesignerMode) {
       // WYSIWYG fallback when no filters are configured
       return (
@@ -106,8 +108,8 @@ export const TableViewSelector: FC<ITableViewSelectorProps> = ({
 
   return (
     <TableViewSelectorRenderer
-      hidden={hidden && !isDesignerMode}
-      filters={predefinedFilters || []}
+      hidden={!isDefined(hidden) || hidden === false ? hidden : (!isDesignerMode)}
+      filters={predefinedFilters ?? ([])}
       onSelectFilter={changeSelectedFilter}
       selectedFilterId={selectedFilterId ?? undefined}
       showIcon={showIcon}

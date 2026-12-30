@@ -14,6 +14,8 @@ import { useStyles } from './styles/styles';
 import { CreateFormCell, ICreateFormCellProps } from '../dataTable/cell/formCell/formCell';
 import { isFormFullName } from '@/providers/form/utils';
 
+import { isDefined, isNotEmpty, undefinedIfEmpty } from '@/utils/nullables';
+
 const cellProps: HeaderPropGetter<ITableRowData> = (props) => [
   props,
   {
@@ -67,17 +69,17 @@ export const NewRowCell = <D extends ITableRowData = ITableRowData>({ column, ro
 
   const direction = anchored.direction === 'left' ? 'left' : 'right';
 
-  const shiftedBy = leftColumn.shift || rightColumn.shift;
+  const shiftedBy = undefinedIfEmpty(leftColumn.shift) ?? (rightColumn.shift);
 
-  if (headerProps.style && "position" in headerProps.style)
+  if (isDefined(headerProps.style) && "position" in headerProps.style)
     delete headerProps.style.position;
 
   const fixedStyled: React.CSSProperties = {
-    [direction]: anchored.direction && shiftedBy,
+    [direction]: isNotEmpty(anchored.direction) ? (shiftedBy) : anchored.direction,
     height: '100%',
   };
 
-  const numOfFixed = leftColumn.shadowPosition || rightColumn.shadowPosition;
+  const numOfFixed = undefinedIfEmpty(leftColumn.shadowPosition) ?? (rightColumn.shadowPosition);
 
   const hasShadow = numOfFixed === index && anchored.isFixed;
 
@@ -98,15 +100,15 @@ export const NewRowCell = <D extends ITableRowData = ITableRowData>({ column, ro
         [styles.shaCrudCell]: columnConfig?.columnType === 'crud-operations',
       })}
     >
-      {columnConfig && columnConfig.columnType === 'data' && (
+      {isDefined(columnConfig) && columnConfig.columnType === 'data' && (
         <div className={styles.shaCellParentFW}>
           <CreateDataCell columnConfig={columnConfig} propertyMeta={propertyMeta} />
         </div>
       )}
-      {columnConfig && columnConfig.columnType === 'form' && (
+      {isDefined(columnConfig) && columnConfig.columnType === 'form' && (
         <CreateFormCell columnConfig={columnConfig} {...parentFormProps} />
       )}
-      {columnConfig && columnConfig.columnType === 'crud-operations' && (
+      {isDefined(columnConfig) && columnConfig.columnType === 'crud-operations' && (
         <CrudOperationsCell />
       )}
     </div>

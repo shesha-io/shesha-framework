@@ -6,6 +6,8 @@ import { IEntityMetadataFetcher } from './models';
 import { createNamedContext } from '@/utils/react';
 import { useConfigurationItemsLoader } from '@/providers/configurationItemsLoader';
 
+import { isDefined } from '@/utils/nullables';
+
 const EntityMetadataFetcherContext = createNamedContext<IEntityMetadataFetcher | undefined>(undefined, "EntityMetadataFetcherContext");
 
 export const EntityMetadataFetcherProvider: FC<PropsWithChildren> = ({ children }) => {
@@ -23,7 +25,7 @@ export const EntityMetadataFetcherProvider: FC<PropsWithChildren> = ({ children 
 
 export const useEntityMetadataFetcher = (): IEntityMetadataFetcher => {
   const context = useContext(EntityMetadataFetcherContext);
-  if (!context) {
+  if (!isDefined(context)) {
     throw new Error('useEntityMetadataFetcher must be used within a EntityMetadataFetcherProvider');
   }
 

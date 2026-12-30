@@ -8,6 +8,8 @@ import { IDocumentInstance, isCIDocument } from '@/configuration-studio/models';
 import { useStyles } from './styles';
 import { ProductOutlined } from '@ant-design/icons';
 
+import { isDefined } from '@/utils/nullables';
+
 const { Text } = Typography;
 
 interface IRevisionHistoryDrawerInnerProps {
@@ -36,7 +38,7 @@ const RevisionHistoryDrawerInner: FC<IRevisionHistoryDrawerInnerProps> = ({ doc 
       mask={{ closable: false }}
       size="large"
     >
-      {data && (
+      {isDefined(data) ? ((
         <List
           className={styles.csRevisionsList}
           bordered
@@ -54,14 +56,14 @@ const RevisionHistoryDrawerInner: FC<IRevisionHistoryDrawerInnerProps> = ({ doc 
               </List.Item>
             )}
         />
-      )}
+      )) : data}
     </Drawer>
   );
 };
 
 export const RevisionHistoryDrawer: FC = () => {
   const doc = useActiveDoc();
-  return doc && isCIDocument(doc) && doc.isHistoryVisible
+  return isDefined(doc) && isCIDocument(doc) && doc.isHistoryVisible
     ? <RevisionHistoryDrawerInner doc={doc} />
     : undefined;
 };

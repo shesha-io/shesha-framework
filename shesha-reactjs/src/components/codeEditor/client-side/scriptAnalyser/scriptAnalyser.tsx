@@ -7,6 +7,8 @@ import { DiagnosticSeverity, ScriptDiagnostic } from './models';
 import { markerToDiagnostic, sortDiagnostics, summariseDiagnostics } from './utils';
 import { useStyles } from './styles';
 
+import { isDefined } from '@/utils/nullables';
+
 interface IScriptAnalyserProps {
   monaco: Monaco;
   filePath: string;
@@ -49,7 +51,7 @@ export const ScriptAnalyser: FC<IScriptAnalyserProps> = ({ monaco, filePath, onN
 
   const onDiagnosticClick = (diagnostic: ScriptDiagnostic): void => {
     const model = monaco.editor.getModels().find((candidate) => matchesFile(candidate.uri));
-    if (model)
+    if (isDefined(model))
       onNavigate(model.uri, { lineNumber: diagnostic.lineNumber, column: diagnostic.column });
   };
 

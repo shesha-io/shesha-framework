@@ -6,6 +6,7 @@ import { isFormFullName, isFormRawId } from '@/providers/form/utils';
 import { isDefined, isNullOrWhiteSpace } from './nullables';
 import { DeviceTypes } from '@/providers/canvas/contexts';
 
+
 interface IDataWithFields {
   _formFields: string[];
   [key: string]: unknown;
@@ -40,7 +41,7 @@ export function addFormFieldsList<TData = object>(
 
   // call getFieldsValue to get a fileds list
   form.getFieldsValue(true, (meta) => {
-    if (meta)
+    if (isDefined(meta))
       formFields.push(meta.name.join('.'));
 
     return false;

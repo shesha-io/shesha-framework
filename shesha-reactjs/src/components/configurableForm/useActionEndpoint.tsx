@@ -6,6 +6,8 @@ import { useMetadataDispatcher } from '@/providers';
 import { useCallback, useMemo } from 'react';
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 
+import { isDefined } from '@/utils/nullables';
+
 interface GetDefaultActionUrlPayload {
   actionName: string;
   modelType: string | IEntityTypeIdentifier;
@@ -37,7 +39,7 @@ const getActionUrlFromFormSettings = (formSettings: IFormSettings, actionName: s
       break;
   }
 
-  if (!endpoint)
+  if (!isDefined(endpoint))
     return undefined;
 
   // cleanup the url
@@ -53,7 +55,7 @@ export const useModelApiHelper = (): IEntityEndpointsEvaluator => {
   const { getMetadata } = useMetadataDispatcher();
 
   const getDefaultActionUrl = useCallback((payload: GetDefaultActionUrlPayload): Promise<IApiEndpoint | undefined> => {
-    if (!payload.modelType)
+    if (!Boolean(payload.modelType))
       return Promise.reject('`modelType` is not provided');
     if (!payload.actionName)
       return Promise.reject('`name` is not provided');
@@ -71,14 +73,14 @@ export const useModelApiHelper = (): IEntityEndpointsEvaluator => {
     const { formSettings, actionName, mappings } = payload;
     const customEndpoint = getActionUrlFromFormSettings(formSettings, actionName);
 
-    if (customEndpoint) {
+    if (isDefined(customEndpoint)) {
       const evaluatedrl = evaluateComplexString(customEndpoint.url, mappings);
 
       // evaluate value if required
       return Promise.resolve({ ...customEndpoint, url: evaluatedrl });
     } else
       // return defualt endpoint from metadata
-      return formSettings.modelType
+      return isDefined(formSettings.modelType)
         ? getDefaultActionUrl({ modelType: formSettings.modelType, actionName: actionName })
         : Promise.resolve(undefined);
   }, [getDefaultActionUrl]);

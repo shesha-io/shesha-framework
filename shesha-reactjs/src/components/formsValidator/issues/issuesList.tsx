@@ -11,6 +11,8 @@ import { IssuePath } from './issuePath';
 import { getComponentIdFromPath } from './utils';
 import { useAntdToken } from "antd-style";
 
+import { isDefined } from '@/utils/nullables';
+
 export interface IssuesListProps {
   issues: FieldValidationError[];
   onSelect?: ((rootId: string, issue: FieldValidationError | undefined) => void) | undefined;
@@ -52,11 +54,11 @@ export const IssuesList: FC<IssuesListProps> = ({
             <List.Item
               key={key}
               onClick={() => {
-                if (onSelect)
+                if (isDefined(onSelect))
                   onSelect(componentId ?? "", issue);
               }}
               style={{
-                cursor: onSelect ? 'pointer' : 'default',
+                cursor: isDefined(onSelect) ? 'pointer' : 'default',
                 background: selected ? `${token.colorPrimaryBg}80` : undefined,
               }}
             >

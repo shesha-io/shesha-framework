@@ -6,6 +6,8 @@ import { INavigateActoinArguments as INavigateActionArguments, INavigateActoinAr
 import { getQueryString, getUrlWithoutQueryParams } from "@/utils/url";
 import { isNonEmptyArray } from "@/utils/array";
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 interface DynamicUrlParsingResponse {
   isDynamic: boolean;
   formId?: FormIdentifier | undefined;
@@ -15,7 +17,7 @@ interface DynamicUrlParsingResponse {
 const parseDynamicUrl = (url: string): DynamicUrlParsingResponse => {
   const urlWithoutQuery = getUrlWithoutQueryParams(url);
 
-  const urlParts = urlWithoutQuery.split('/').filter((e) => Boolean(e));
+  const urlParts = urlWithoutQuery.split('/').filter((e) => isNotNullOrWhiteSpace(e));
   const isDynamic = isNonEmptyArray(urlParts) && (urlParts.length === 2 || urlParts.length === 3) && urlParts[0].toLowerCase() === 'dynamic';
   const moduleName = isDynamic && urlParts.length === 3 ? urlParts[1] : undefined;
   const form = isDynamic
@@ -23,7 +25,7 @@ const parseDynamicUrl = (url: string): DynamicUrlParsingResponse => {
     : undefined;
 
   const query = getQueryString(url);
-  const queryParts = (query ? query.substring(1) : '').split('&').filter(Boolean);
+  const queryParts = (isNotNullOrWhiteSpace(query) ? query.substring(1) : '').split('&').filter(Boolean);
 
   const queryParams = queryParts.map<IKeyValue>((part) => {
     const keyValue = part.split('=');
@@ -33,7 +35,7 @@ const parseDynamicUrl = (url: string): DynamicUrlParsingResponse => {
 
   const result: DynamicUrlParsingResponse = {
     isDynamic: isDynamic,
-    formId: form ? { name: form, module: moduleName ?? null } : undefined,
+    formId: isNotNullOrWhiteSpace(form) ? { name: form, module: moduleName ?? null } : undefined,
     url: urlWithoutQuery,
     queryParams: queryParams,
   };
@@ -58,22 +60,22 @@ export const getNavigationActionArgumentsByUrl = (url: string): INavigateActionA
 };
 
 const migrateNavigateArgs = (args: INavigateActionArguments | undefined): INavigateActionArguments | undefined => {
-  if (args && "target" in args && typeof (args.target) === 'string') {
+  if (isDefined(args) && "target" in args && typeof (args.target) === 'string') {
     return getNavigationActionArgumentsByUrl(args.target);
   } else
     return { ...args, navigationType: "url" };
 };
 
 const updateActionRecursive = (prev: IConfigurableActionConfiguration | undefined, updater: (currentAction: IConfigurableActionConfiguration) => IConfigurableActionConfiguration): IConfigurableActionConfiguration | undefined => {
-  if (!prev)
+  if (!isDefined(prev))
     return prev;
 
   const updated = updater({ ...prev, _type: StandardNodeTypes.ConfigurableActionConfig });
 
   return {
     ...updated,
-    onFail: updated.onFail ? updateActionRecursive(updated.onFail, updater) : updated.onFail,
-    onSuccess: updated.onSuccess ? updateActionRecursive(updated.onSuccess, updater) : updated.onSuccess,
+    onFail: isDefined(updated.onFail) ? updateActionRecursive(updated.onFail, updater) : updated.onFail,
+    onSuccess: isDefined(updated.onSuccess) ? updateActionRecursive(updated.onSuccess, updater) : updated.onSuccess,
   };
 };
 

@@ -12,6 +12,8 @@ import { useConfigurableFormActionsOrUndefined } from '@/providers/form/actions'
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 import { DataTypes } from '@/interfaces';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+
 export interface IPropertyAutocompleteProps {
   value?: string | string[] | undefined;
   style?: CSSProperties | undefined;
@@ -38,7 +40,7 @@ interface IAutocompleteState {
 }
 
 const getFullPath = (path: string, prefix: string | undefined): string => {
-  return prefix ? `${prefix}.${camelcase(path)}` : camelcase(path);
+  return isNotNullOrWhiteSpace(prefix) ? `${prefix}.${camelcase(path)}` : camelcase(path);
 };
 
 const properties2options = (properties: IPropertyMetadata[], prefix: string): IOption[] => {
@@ -73,7 +75,7 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
   const { linkToModelMetadata } = useConfigurableFormActionsOrUndefined() ?? {};
 
   const containerPath = useMemo(() => {
-    if (!props.value || Array.isArray(props.value))
+    if (!isDefined(props.value) || Array.isArray(props.value))
       return undefined;
 
     const lastIdx = props.value.lastIndexOf('.');
@@ -101,7 +103,7 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
   useEffect(() => {
     let cancelled = false;
 
-    if (!props.propertyModelType) {
+    if (!isDefined(props.propertyModelType)) {
       setModelTypeHierarchy([]);
       return () => {
         cancelled = true;
@@ -112,9 +114,9 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
 
     const getParentAsync = async (entityType: string | IEntityTypeIdentifier): Promise<void> => {
       const entity = await getByEntityType(entityType);
-      if (!entity) return;
+      if (!isDefined(entity)) return;
       typeList.push({ name: entity.entityType, module: entity.entityModule } as IEntityTypeIdentifier);
-      if (isIHasEntityType(entity) && entity.inheritedFromEntityType) {
+      if (isIHasEntityType(entity) && isNotNullOrWhiteSpace(entity.inheritedFromEntityType)) {
         await getParentAsync({ name: entity.inheritedFromEntityType, module: entity.inheritedFromEntityModule } as IEntityTypeIdentifier);
       }
     };
@@ -142,7 +144,7 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
   //    modelType, properties[] (dot notation props list)
   useEffect(() => {
     const setProperties = (properties: IPropertyMetadata[], prefix: string): void => {
-      if (onPropertiesLoaded)
+      if (isDefined(onPropertiesLoaded))
         onPropertiesLoaded(properties, prefix);
       setState({
         properties: properties,
@@ -150,7 +152,7 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
       });
     };
 
-    if (!metadata) {
+    if (!isDefined(metadata)) {
       setProperties([], '');
     } else {
       const realContainerPath = containerPath ?? containerPathMultiple ?? "";
@@ -170,27 +172,27 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
   }, [metadata, modelTypeHierarchy, containerPath, containerPathMultiple, props.propertyModelType, getContainerProperties, onPropertiesLoaded]);
 
   const onSelect = (data: string = ""): void => {
-    if (props.onChange)
+    if (isDefined(props.onChange))
       props.onChange(data);
     const property = getProperty(data);
-    if (props.onSelect) {
+    if (isDefined(props.onSelect)) {
       props.onSelect(data, property);
     }
-    if (props.autoFillProps !== false && form && !readOnly && property && linkToModelMetadata) {
+    if (props.autoFillProps !== false && isDefined(form) && !readOnly && isDefined(property) && isDefined(linkToModelMetadata)) {
       linkToModelMetadata(property, form);
     }
   };
 
   const selectMultipleVlaue = (data: string): void => {
-    var list = props.value
+    var list = isDefined(props.value)
       ? Array.isArray(props.value) ? [...props.value] : []
       : [];
 
     list.push(data);
     setMultipleValue('');
 
-    if (props.onChange) props.onChange(list);
-    if (props.onSelect) {
+    if (isDefined(props.onChange)) props.onChange(list);
+    if (isDefined(props.onSelect)) {
       const property = getProperty(data);
       props.onSelect(list, property);
     }
@@ -223,7 +225,7 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
 
 
   const onSearch = (data: string): void => {
-    if (props.onChange) props.onChange(data);
+    if (isDefined(props.onChange)) props.onChange(data);
 
     const filteredOptions: IOption[] = [];
     state.properties.forEach((p) => {
@@ -242,8 +244,8 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
       disabled={readOnly}
       value={props.value}
       options={state.options}
-      {...(props.style ? { style: props.style } : {})}
-      {...(props.dropdownStyle ? { popup: { root: props.dropdownStyle } } : {})}
+      {...(isDefined(props.style) ? { style: props.style } : {})}
+      {...(isDefined(props.dropdownStyle) ? { popup: { root: props.dropdownStyle } } : {})}
       onSelect={onSelect}
       showSearch={{
         onSearch: onSearch,
@@ -281,13 +283,13 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
           onClose={(e) => {
             e.preventDefault();
             if (Array.isArray(props.value))
-              if (props.onChange) props.onChange(props.value.filter((item) => item !== tag));
+              if (isDefined(props.onChange)) props.onChange(props.value.filter((item) => item !== tag));
           }}
           onClick={(e) => {
             e.preventDefault();
             setMultipleValue(tag);
             if (Array.isArray(props.value))
-              if (props.onChange) props.onChange(props.value.filter((item) => item !== tag));
+              if (isDefined(props.onChange)) props.onChange(props.value.filter((item) => item !== tag));
           }}
         >
           {tag}
@@ -305,13 +307,13 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
 
   return (
     <>
-      <Space.Compact style={{ width: "100%", ...props.style, marginTop: tagChild?.length ? 4 : 0 }}>
+      <Space.Compact style={{ width: "100%", ...props.style, marginTop: isNotEmpty(tagChild?.length) ? 4 : 0 }}>
         <AutoComplete
           disabled={readOnly}
           value={multipleValue}
           options={state.options}
-          {...(props.style ? { style: props.style } : {})}
-          {...(props.dropdownStyle ? { styles: { popup: { root: props.dropdownStyle } } } : {})}
+          {...(isDefined(props.style) ? { style: props.style } : {})}
+          {...(isDefined(props.dropdownStyle) ? { styles: { popup: { root: props.dropdownStyle } } } : {})}
           onSelect={onSelectMultiple}
           showSearch={{
             onSearch: onSearchMultiple,
@@ -323,7 +325,7 @@ export const PropertyAutocomplete: FC<IPropertyAutocompleteProps> = ({ mode = 's
         <Button
           icon={<PlusOutlined />}
           onClick={onAddMultipleClick}
-          disabled={!Boolean(multipleValue)}
+          disabled={isNullOrWhiteSpace(multipleValue)}
           style={style}
           size={props.size}
         />

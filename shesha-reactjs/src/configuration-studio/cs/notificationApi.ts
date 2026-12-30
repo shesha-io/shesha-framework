@@ -2,6 +2,8 @@ import { App } from "antd";
 import { useRef } from "react";
 import { NotificationInstance } from "antd/lib/notification/interface";
 
+import { isDefined } from '@/utils/nullables';
+
 interface ArgsProps {
   message: React.ReactNode;
   description?: React.ReactNode;
@@ -57,7 +59,7 @@ export const useNotificationApi = (): INotificationApi => {
   const { notification } = App.useApp();
 
   const apiRef = useRef<INotificationApi>(undefined);
-  if (!apiRef.current) {
+  if (!isDefined(apiRef.current)) {
     const instance = new NotificationApi({
       antdApi: notification,
     });

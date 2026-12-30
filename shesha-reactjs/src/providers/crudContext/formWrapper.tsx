@@ -8,6 +8,8 @@ import { useDelayedUpdateOrUndefined } from '../delayedUpdateProvider/index';
 import { IDelayedUpdateGroup } from '../delayedUpdateProvider/models';
 import { removeUndefinedProperties } from '@/utils/array';
 
+import { isDefined } from '@/utils/nullables';
+
 interface FormWrapperProps<TData extends object = object> {
   initialValues: Partial<TData> | undefined;
   onValuesChange: FormProps<TData>['onValuesChange'];
@@ -17,7 +19,7 @@ interface FormWrapperProps<TData extends object = object> {
 }
 
 const extractantdFormPropertiesFromFormSettings = (formSettings: IFormSettings | undefined, theme: IConfigurableTheme): Partial<Pick<ComponentProps<typeof Form>, 'layout' | 'colon' | 'labelCol' | 'wrapperCol' | 'labelAlign' | 'size'>> => {
-  if (!formSettings) return {};
+  if (!isDefined(formSettings)) return {};
   // The form's own layout settings, falling back to (or inheriting) the theme's.
   const { size } = formSettings;
   const { layout, labelCol, wrapperCol, labelAlign, colon } = resolveFormLayout(formSettings, theme);
@@ -33,14 +35,14 @@ export const FormWrapper = <TData extends object = object>({ initialValues, onVa
   const { setFormData } = useForm();
   const { getPayload: getDelayedUpdate } = useDelayedUpdateOrUndefined() ?? {};
 
-  if (delayedUpdate && getDelayedUpdate)
+  if (isDefined(delayedUpdate) && isDefined(getDelayedUpdate))
     delayedUpdate.current = getDelayedUpdate();
 
   const onValuesChangeInternal: FormProps<TData>['onValuesChange'] = (changedValues, values) => {
     // recalculate components visibility
     setFormData({ values, mergeValues: true });
 
-    if (onValuesChange) onValuesChange(changedValues, values);
+    if (isDefined(onValuesChange)) onValuesChange(changedValues, values);
   };
 
   const { theme } = useThemeState();
@@ -51,7 +53,7 @@ export const FormWrapper = <TData extends object = object>({ initialValues, onVa
       form={form}
       onValuesChange={onValuesChangeInternal}
       {...formProps}
-      {...(initialValues ? { initialValues } : {})}
+      {...(isDefined(initialValues) ? { initialValues } : {})}
     >
       {children}
     </Form>

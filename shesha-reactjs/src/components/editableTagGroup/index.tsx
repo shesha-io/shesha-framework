@@ -3,7 +3,7 @@ import { Input, InputProps, Tag, type InputRef } from 'antd';
 import { FC, useEffect, useState } from 'react';
 import * as React from 'react';
 import { Show } from '@/components/show';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 
 export interface IEditableTagGroupProps extends Omit<InputProps, 'value' | 'onChange'> {
   value?: string[] | undefined;
@@ -23,7 +23,7 @@ export const EditableTagGroup: FC<IEditableTagGroupProps> = ({ value = [], onCha
   const handleClose = (removedTag: string): void => {
     const tags = value.filter((tag) => tag !== removedTag);
 
-    if (onChange) {
+    if (isDefined(onChange)) {
       onChange(tags);
     }
   };
@@ -33,7 +33,7 @@ export const EditableTagGroup: FC<IEditableTagGroupProps> = ({ value = [], onCha
   };
 
   useEffect(() => {
-    if (state.inputVisible) {
+    if (state.inputVisible === true) {
       inputRef.current?.focus({});
     }
   }, [state.inputVisible]);
@@ -47,10 +47,10 @@ export const EditableTagGroup: FC<IEditableTagGroupProps> = ({ value = [], onCha
 
     let localValue = value;
 
-    if (currentValue && localValue.indexOf(currentValue) === -1) {
+    if (isNotNullOrWhiteSpace(currentValue) && localValue.indexOf(currentValue) === -1) {
       localValue = [...localValue, currentValue];
 
-      if (onChange) {
+      if (isDefined(onChange)) {
         onChange(localValue);
       }
     }
@@ -70,7 +70,7 @@ export const EditableTagGroup: FC<IEditableTagGroupProps> = ({ value = [], onCha
       inputValue: tag,
     });
 
-    onChange?.(currentValue?.trim() ? [...newTags, currentValue] : newTags);
+    onChange?.(isNotNullOrWhiteSpace(currentValue?.trim()) ? [...newTags, currentValue] : newTags);
   };
 
   const forMap = (tag: string): React.JSX.Element => {
@@ -121,7 +121,7 @@ export const EditableTagGroup: FC<IEditableTagGroupProps> = ({ value = [], onCha
         />
       </Show>
 
-      <Show when={!inputVisible && !readOnly}>
+      <Show when={!(inputVisible === true) && !readOnly}>
         <Tag onClick={showInput} className="site-tag-plus">
           <PlusOutlined /> New Value
         </Tag>

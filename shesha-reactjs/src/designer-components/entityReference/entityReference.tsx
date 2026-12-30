@@ -76,7 +76,7 @@ const EntityReferenceWrapper: React.FC<{
 
   useEffect(() => {
     // Normalize the form value if it's an object: extract and store just the ID
-    if (onChange && isDefined(value) && typeof value === 'object' && 'id' in value) {
+    if (isDefined(onChange) && isDefined(value) && typeof value === 'object' && 'id' in value) {
       const idValue = value.id;
       const previousValue = previousValueRef.current;
 
@@ -195,7 +195,7 @@ const EntityReferenceComponent: EntityReferenceComponentDefinition = {
       .add<IEntityReferenceControlProps>(4, (prev) => migrateReadOnly(prev, 'editable'))
       .add<IEntityReferenceControlProps>(5, (prev, context) => ({
         ...prev,
-        footerButtons: context.isNew ? 'default' : (prev.footerButtons ?? prev.showModalFooter) ? 'default' : 'none',
+        footerButtons: context.isNew === true ? 'default' : (Boolean(prev.footerButtons ?? prev.showModalFooter)) ? 'default' : 'none',
       }))
       .add<IEntityReferenceControlProps>(6, (prev) => ({ ...migrateFormApi.eventsAndProperties(prev) }))
       .add<IEntityReferenceControlProps>(7, (prev) => ({ ...migratePrevStyles(prev, defaultStyles()) }))

@@ -6,6 +6,8 @@ import { IButtonItem } from "@/providers/buttonGroupConfigurator/models";
 import { getClosestTableId } from "@/providers/form/utils";
 import { IShowModalActionArgumentsV0 } from "@/providers/dynamicModal/migrations/ver0";
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const makeAction = (props: Pick<IConfigurableActionConfiguration, 'actionName' | 'actionOwner' | 'actionArguments' | 'onSuccess'>): IConfigurableActionConfiguration => {
   return {
     _type: undefined,
@@ -72,7 +74,7 @@ const getActionConfiguration = (buttonProps: IButtonGroupButtonV0, context: Sett
       };
       actionConfig.actionArguments = modalArguments;
 
-      if (propsWithModal.onSuccessRedirectUrl) {
+      if (isNotNullOrWhiteSpace(propsWithModal.onSuccessRedirectUrl)) {
         actionConfig.handleSuccess = true;
         actionConfig.onSuccess = makeAction({
           actionOwner: 'Common',
@@ -82,7 +84,7 @@ const getActionConfiguration = (buttonProps: IButtonGroupButtonV0, context: Sett
           },
         });
       }
-      if (propsWithModal.refreshTableOnSuccess) {
+      if (propsWithModal.refreshTableOnSuccess === true) {
         actionConfig.handleSuccess = true;
         actionConfig.onSuccess = makeAction({
           actionOwner: getClosestTableId(context) ?? "",

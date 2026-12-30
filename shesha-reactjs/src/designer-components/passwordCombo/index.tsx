@@ -16,6 +16,8 @@ import { defaultStyles as textFieldDefaultStyles } from '../textField/utils';
 import { SettingsMigrationContext } from '@/interfaces/formDesigner';
 import { nanoid } from '@/utils/uuid';
 
+import { isDefined, undefinedIfEmpty } from '@/utils/nullables';
+
 const CONFIRM_MATCH_VALIDATOR = `
   try {
     const formValues = form?.getFieldsValue() ?? {};
@@ -40,9 +42,9 @@ const migratePasswordComboToTextField = (
   const confirmComponent: ITextFieldComponentProps = {
     id: confirmId,
     type: 'textField',
-    propertyName: prev.repeatPropertyName || `${prev.propertyName}Confirm`,
-    label: prev.confirmLabel || 'Confirm Password',
-    placeholder: prev.confirmPlaceholder || 'Confirm password',
+    propertyName: undefinedIfEmpty(prev.repeatPropertyName) ?? (`${prev.propertyName}Confirm`),
+    label: undefinedIfEmpty(prev.confirmLabel) ?? ('Confirm Password'),
+    placeholder: undefinedIfEmpty(prev.confirmPlaceholder) ?? ('Confirm password'),
     description: prev.confirmDescription,
     textType: 'password',
     hidden: prev.hidden,
@@ -53,7 +55,7 @@ const migratePasswordComboToTextField = (
     validate: {
       required: prev.validate?.required,
       validator: CONFIRM_MATCH_VALIDATOR.replace('__PROPERTY_NAME__', prev.propertyName ?? ""),
-      message: prev.message || 'Passwords do not match',
+      message: undefinedIfEmpty(prev.message) ?? ('Passwords do not match'),
     },
     version: 6,
     ...textFieldDefaultStyles(),
@@ -61,9 +63,9 @@ const migratePasswordComboToTextField = (
 
   flatStructure.allComponents[confirmId] = confirmComponent;
 
-  const parentId = prev.parentId || 'root';
+  const parentId = undefinedIfEmpty(prev.parentId) ?? ('root');
   const siblings = flatStructure.componentRelations[parentId];
-  if (siblings) {
+  if (isDefined(siblings)) {
     const originalIndex = siblings.indexOf(prev.id);
     if (originalIndex !== -1) {
       siblings.splice(originalIndex + 1, 0, confirmId);

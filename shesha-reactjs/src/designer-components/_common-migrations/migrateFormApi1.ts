@@ -25,13 +25,13 @@ const events = <T extends IConfigurableFormComponent>(model: T): T => ({
 
 const properties = <T extends object>(model: T): T => {
   const migrateProp = (prop: unknown): unknown => {
-    if (!prop)
+    if (!isDefined(prop) || !Boolean(prop))
       return prop;
 
     if (isPropertySettings(prop)) {
       // migrate JS settings
       return { ...prop, _code: withoutFormData(prop._code) };
-    } else if (typeof (prop) === "object" && "_type" in prop && prop._type === StandardNodeTypes.ConfigurableActionConfig && "actionName" in prop && prop.actionName === 'Execute Script') {
+    } else if (typeof (prop) === "object" && isDefined(prop) && "_type" in prop && prop._type === StandardNodeTypes.ConfigurableActionConfig && "actionName" in prop && prop.actionName === 'Execute Script') {
       // migrate configurable actions
       const actionArguments = "actionArguments" in prop && typeof (prop.actionArguments) === "object" &&
         isDefined(prop.actionArguments) && "expression" in prop.actionArguments && typeof (prop.actionArguments.expression) === "string"
@@ -55,7 +55,7 @@ const properties = <T extends object>(model: T): T => {
   for (const propName in newModel) {
     if (newModel.hasOwnProperty(propName)) {
       const prop = newModel[propName];
-      if (prop && typeof prop === 'object') {
+      if (typeof prop === 'object') {
         // migrate properties
         newModel[propName as keyof T] = migrateProp(prop) as T[keyof T];
       }

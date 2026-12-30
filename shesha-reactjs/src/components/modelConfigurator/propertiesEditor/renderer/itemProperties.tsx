@@ -11,7 +11,7 @@ import { useFormBuilderFactory } from '@/form-factory/hooks';
 import { useModelConfigurator } from '@/providers/modelConfigurator';
 import { IModelItem } from '@/interfaces/modelConfigurator';
 import { OnFormValuesChangeHandler } from '@/components/configurableForm/models';
-import { isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 
 export const ToolbarItemProperties: FC = () => {
   const { selectedItemId, getItem, updateItem } = usePropertiesEditor();
@@ -34,7 +34,7 @@ export const ToolbarItemProperties: FC = () => {
   // update form values since the property data can be changed in the provider
   const currentItem: IModelItem | undefined = isNotNullOrWhiteSpace(selectedItemId) ? getItem(selectedItemId) : undefined;
   useDeepCompareEffect(() => {
-    if (currentItem)
+    if (isDefined(currentItem))
       formRef.current?.setFieldsValue(currentItem);
   }, [currentItem]);
 

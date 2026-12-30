@@ -1,6 +1,7 @@
 import { createGlobalStyle, createStyles, SerializedStyles } from "antd-style";
 import { ILayoutColor } from "./model";
 import { NamedExoticComponent } from "react";
+import { isNotNullOrWhiteSpace, isNullOrWhiteSpace } from "@/utils/nullables";
 
 interface IStyleProps {
   colors?: ILayoutColor | undefined;
@@ -28,6 +29,9 @@ interface IGlobalMenuProps {
 }
 
 const BLACK_CLR = "#000000e0";
+
+const orDefault = (value: string | null | undefined, defaultValue: string): string =>
+  isNullOrWhiteSpace(value) ? defaultValue : value;
 
 export type StyleResponse = {
   menuContainer: SerializedStyles;
@@ -108,8 +112,8 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
         border: none;
         width: ${isScrolling ? 'auto' : width};
         min-width: ${isScrolling ? '100%' : 'auto'};
-        ${colors?.itemBackground ? `background: ${colors.itemBackground};` : ''}
-        font-size: ${fontSize ? `${fontSize}px` : fontStyles?.fontSize};
+        ${isNotNullOrWhiteSpace(colors?.itemBackground) ? `background: ${colors.itemBackground};` : ''}
+        font-size: ${isNotNullOrWhiteSpace(fontSize) ? `${fontSize}px` : fontStyles?.fontSize};
         font-weight: ${fontStyles?.fontWeight};
         font-family: ${fontStyles?.fontFamily};
         overflow: visible !important;
@@ -129,25 +133,31 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
         }
 
         .${prefixCls}-menu-item {
-          ${itemStyle
-              ? `padding: ${padding?.y ? `${Math.max(0, padding.y - 1)}px` : '0'} ${padding?.x ? `${padding.x}px` : '3px'} !important;`
-              : `padding: ${padding?.y ? `${padding.y}px` : '0'} ${padding?.x ? `${padding.x}px` : '3px'} !important;`
+          ${isNotNullOrWhiteSpace(itemStyle)
+              ? `padding: ${(padding?.y ?? 0) !== 0 ? `${Math.max(0, (padding?.y ?? 0) - 1)}px` : '0'} ${(padding?.x ?? 0) !== 0 ? `${padding?.x ?? 0}px` : '3px'} !important;`
+              : `padding: ${(padding?.y ?? 0) !== 0 ? `${padding?.y ?? 0}px` : '0'} ${(padding?.x ?? 0) !== 0 ? `${padding?.x ?? 0}px` : '3px'} !important;`
           }
-          ${!itemStyle ? `color: ${colors?.itemColor ?? BLACK_CLR} !important;` : `color: ${colors?.itemColor ?? BLACK_CLR};`}
-          ${!itemStyle ? (colors?.itemBackground ? `background: ${colors.itemBackground} !important;` : 'background: transparent !important;') : (colors?.itemBackground ? `background: ${colors.itemBackground};` : 'background: transparent;')}
+          ${isNullOrWhiteSpace(itemStyle) ? `color: ${colors?.itemColor ?? BLACK_CLR} !important;` : `color: ${colors?.itemColor ?? BLACK_CLR};`}
+          ${isNullOrWhiteSpace(itemStyle)
+            ? (isNotNullOrWhiteSpace(colors?.itemBackground)
+              ? `background: ${colors.itemBackground} !important;`
+              : 'background: transparent !important;')
+            : (isNotNullOrWhiteSpace(colors?.itemBackground)
+              ? `background: ${colors.itemBackground};`
+              : 'background: transparent;')}
           margin-right: 0;
           margin-bottom: 0;
           font-family: ${fontStyles?.fontFamily};
-          font-size: ${fontSize ? `${fontSize}px` : fontStyles?.fontSize};
+          font-size: ${isNotNullOrWhiteSpace(fontSize) ? `${fontSize}px` : fontStyles?.fontSize};
           font-weight: ${fontStyles?.fontWeight};
           border-radius: 0;
           box-sizing: border-box;
-          ${menuItemStyle || ''}
-          ${itemStyle || ''}
+          ${isNullOrWhiteSpace(menuItemStyle) ? '' : menuItemStyle}
+          ${isNullOrWhiteSpace(itemStyle) ? '' : itemStyle}
 
           .anticon {
             margin-left: 10px;
-            color: ${itemStyle ? 'inherit' : 'currentColor'};
+            color: ${isNotNullOrWhiteSpace(itemStyle) ? 'inherit' : 'currentColor'};
           }
         }
 
@@ -160,21 +170,21 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
 
           > .${prefixCls}-menu-submenu-title {
             color: ${colors?.itemColor ?? BLACK_CLR};
-            ${colors?.itemBackground ? `background: ${colors.itemBackground};` : 'background: transparent;'}
+            ${isNotNullOrWhiteSpace(colors?.itemBackground) ? `background: ${colors.itemBackground};` : 'background: transparent;'}
             font-family: ${fontStyles?.fontFamily};
-            font-size: ${fontSize ? `${fontSize}px` : fontStyles?.fontSize};
+            font-size: ${isNotNullOrWhiteSpace(fontSize) ? `${fontSize}px` : fontStyles?.fontSize};
             font-weight: ${fontStyles?.fontWeight};
             display: flex !important;
             align-items: center !important;
-            ${itemStyle
-                ? `padding: ${padding?.y ? `${Math.max(0, padding.y - 1)}px` : '0'} ${padding?.x ? `${padding.x}px` : '3px'} !important;`
-                : `padding: ${padding?.y ? `${padding.y}px` : '0'} ${padding?.x ? `${padding.x}px` : '3px'} !important;`
+            ${isNotNullOrWhiteSpace(itemStyle)
+                ? `padding: ${(padding?.y ?? 0) !== 0 ? `${Math.max(0, (padding?.y ?? 0) - 1)}px` : '0'} ${(padding?.x ?? 0) !== 0 ? `${padding?.x ?? 0}px` : '3px'} !important;`
+                : `padding: ${(padding?.y ?? 0) !== 0 ? `${padding?.y ?? 0}px` : '0'} ${(padding?.x ?? 0) !== 0 ? `${padding?.x ?? 0}px` : '3px'} !important;`
             }
             margin-bottom: 0;
             border-radius: 0;
             box-sizing: border-box;
-            ${menuItemStyle || ''}
-            ${itemStyle || ''}
+            ${isNullOrWhiteSpace(menuItemStyle) ? '' : menuItemStyle}
+            ${isNullOrWhiteSpace(itemStyle) ? '' : itemStyle}
 
             .${prefixCls}-menu-title-content {
               flex: 1 !important;
@@ -183,19 +193,19 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
             }
 
             .${prefixCls}-icon {
-              font-size: ${fontSize ? `${fontSize}px` : fontStyles?.fontSize};
-              color: ${itemStyle ? 'inherit' : `${colors?.itemColor ?? BLACK_CLR}`};
+              font-size: ${isNotNullOrWhiteSpace(fontSize) ? `${fontSize}px` : fontStyles?.fontSize};
+              color: ${isNotNullOrWhiteSpace(itemStyle) ? 'inherit' : `${colors?.itemColor ?? BLACK_CLR}`};
               margin-left: 10px;
 
               &:hover {
-                ${styleOnHover || ''}
-                ${!styleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR};` : ''}
+                ${isNullOrWhiteSpace(styleOnHover) ? '' : styleOnHover}
+                ${isNullOrWhiteSpace(styleOnHover) ? `color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)};` : ''}
               }
             }
 
             .anticon {
               margin-left: 10px;
-              color: ${itemStyle ? 'inherit' : 'currentColor'};
+              color: ${isNotNullOrWhiteSpace(itemStyle) ? 'inherit' : 'currentColor'};
             }
 
             .${prefixCls}-menu-submenu-arrow {
@@ -205,7 +215,7 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
               display: inline-block !important;
               inset: unset !important;
               transform: none !important;
-              color: ${itemStyle ? 'inherit' : `${colors?.itemColor ?? BLACK_CLR}`} !important;
+              color: ${isNotNullOrWhiteSpace(itemStyle) ? 'inherit' : `${colors?.itemColor ?? BLACK_CLR}`} !important;
             }
           }
 
@@ -214,36 +224,36 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
         /* Apply hover styles specifically to top-level submenu title, not container */
         &.${prefixCls}-menu-horizontal > .${prefixCls}-menu-submenu:hover {
           > .${prefixCls}-menu-submenu-title {
-            color: ${colors?.hoverItemColor || BLACK_CLR};
-            background: ${colors?.hoverItemBackground || 'white'} !important;
-            ${styleOnHover || ''}
+            color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)};
+            background: ${orDefault(colors?.hoverItemBackground, 'white')} !important;
+            ${isNullOrWhiteSpace(styleOnHover) ? '' : styleOnHover}
 
             .${prefixCls}-icon,
             .anticon {
-              ${!styleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR};` : ''}
+              ${isNullOrWhiteSpace(styleOnHover) ? `color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)};` : ''}
             }
 
             .${prefixCls}-menu-submenu-arrow {
-              ${!styleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+              ${isNullOrWhiteSpace(styleOnHover) ? `color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
             }
           }
         }
 
         /* Apply hover styles to regular menu items */
         .${prefixCls}-menu-item:hover {
-          color: ${colors?.hoverItemColor || BLACK_CLR} !important;
-          background: ${colors?.hoverItemBackground || 'white'} !important;
-          ${styleOnHover || ''}
+          color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)} !important;
+          background: ${orDefault(colors?.hoverItemBackground, 'white')} !important;
+          ${isNullOrWhiteSpace(styleOnHover) ? '' : styleOnHover}
 
           .anticon {
-            ${!styleOnHover ? `color: ${colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+            ${isNullOrWhiteSpace(styleOnHover) ? `color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
           }
         }
 
         .${prefixCls}-menu-item-active {
-          color: ${colors?.hoverItemColor || BLACK_CLR};
-          background: ${colors?.hoverItemBackground || 'white'} !important;
-          ${styleOnHover || ''}
+          color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)};
+          background: ${orDefault(colors?.hoverItemBackground, 'white')} !important;
+          ${isNullOrWhiteSpace(styleOnHover) ? '' : styleOnHover}
         }
 
         .${prefixCls}-menu-submenu-active {
@@ -251,45 +261,45 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
         }
 
         &.${prefixCls}-menu-horizontal > .${prefixCls}-menu-submenu-active.${prefixCls}-menu-submenu-selected {
-          background: ${colors?.selectedItemBackground
+          background: ${isNotNullOrWhiteSpace(colors?.selectedItemBackground)
             ? `${colors.selectedItemBackground} !important`
             : "white"};
 
           > .${prefixCls}-menu-submenu-title {
-            color: ${colors?.selectedItemColor
+            color: ${isNotNullOrWhiteSpace(colors?.selectedItemColor)
               ? `${colors.selectedItemColor} !important`
               : BLACK_CLR};
             font-family: ${fontStyles?.fontFamily};
-            font-size: ${fontSize ? `${fontSize}px` : fontStyles?.fontSize};
+            font-size: ${isNotNullOrWhiteSpace(fontSize) ? `${fontSize}px` : fontStyles?.fontSize};
             font-weight: ${fontStyles?.fontWeight};
           }
-          ${styleOnSelected || ''}
+          ${isNullOrWhiteSpace(styleOnSelected) ? '' : styleOnSelected}
         }
 
         .${prefixCls}-menu-item-selected {
-          background: ${colors?.selectedItemBackground
+          background: ${isNotNullOrWhiteSpace(colors?.selectedItemBackground)
             ? `${colors.selectedItemBackground} !important`
             : "white"};
-          color: ${colors?.selectedItemColor
+          color: ${isNotNullOrWhiteSpace(colors?.selectedItemColor)
             ? `${colors.selectedItemColor} !important`
             : BLACK_CLR};
-          ${styleOnSelected || ''}
+          ${isNullOrWhiteSpace(styleOnSelected) ? '' : styleOnSelected}
         }
 
         &.${prefixCls}-menu-horizontal > .${prefixCls}-menu-submenu-selected {
-          background: ${colors?.selectedItemBackground
+          background: ${isNotNullOrWhiteSpace(colors?.selectedItemBackground)
             ? `${colors.selectedItemBackground} !important`
             : "white"};
 
           > .${prefixCls}-menu-submenu-title {
-            color: ${colors?.selectedItemColor
+            color: ${isNotNullOrWhiteSpace(colors?.selectedItemColor)
               ? `${colors.selectedItemColor} !important`
               : BLACK_CLR};
             font-family: ${fontStyles?.fontFamily};
-            font-size: ${fontSize ? `${fontSize}px` : fontStyles?.fontSize};
+            font-size: ${isNotNullOrWhiteSpace(fontSize) ? `${fontSize}px` : fontStyles?.fontSize};
             font-weight: ${fontStyles?.fontWeight};
           }
-          ${styleOnSelected || ''}
+          ${isNullOrWhiteSpace(styleOnSelected) ? '' : styleOnSelected}
         }
 
         ::-webkit-scrollbar {
@@ -310,7 +320,7 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
       width: 80px;
       display: flex;
       color: ${colors?.itemColor};
-      ${colors?.itemBackground ? `background: ${colors.itemBackground};` : ''}
+      ${isNotNullOrWhiteSpace(colors?.itemBackground) ? `background: ${colors.itemBackground};` : ''}
       flex-direction: row;
       justify-content: center;
       align-items: stretch;
@@ -330,10 +340,10 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
       align-items: center;
       justify-content: center;
       display: flex;
-      background: ${colors?.itemBackground || 'transparent'};
-      color: ${colors?.itemColor || BLACK_CLR};
-      ${menuItemStyle || ''}
-      ${itemStyle || ''}
+      background: ${orDefault(colors?.itemBackground, 'transparent')};
+      color: ${orDefault(colors?.itemColor, BLACK_CLR)};
+      ${isNullOrWhiteSpace(menuItemStyle) ? '' : menuItemStyle}
+      ${isNullOrWhiteSpace(itemStyle) ? '' : itemStyle}
       box-sizing: border-box;
 
       .anticon {
@@ -341,10 +351,10 @@ export const useStyles = createStyles<IStyleProps, StyleResponse>(
       }
 
       &:hover {
-        background: ${colors?.hoverItemBackground
+        background: ${isNotNullOrWhiteSpace(colors?.hoverItemBackground)
           ? `${colors.hoverItemBackground}`
           : "#e8e8e8"};
-        color: ${colors?.hoverItemColor || BLACK_CLR};
+        color: ${orDefault(colors?.hoverItemColor, BLACK_CLR)};
         z-index: 1;
 
         ${styleOnHover}
@@ -404,13 +414,13 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
     }
 
     .${(p) => p.theme.prefixCls}-menu-item {
-      color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR};
-      ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground};` : ''}
+      color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))};
+      ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground};` : ''}
       font-family: ${(p) => p.fontStyles?.fontFamily} !important;
       font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
       text-align: ${(p) => p.fontStyles?.textAlign} !important;
-      ${(p) => p.menuItemStyle || ''}
-      ${(p) => p.styleOnSubMenu || ''}
+      ${(p) => isNullOrWhiteSpace(p.menuItemStyle) ? '' : p.menuItemStyle}
+      ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu}
 
       .anticon {
         margin-right: 10px !important;
@@ -418,19 +428,19 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
       }
 
       &:hover {
-        color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR};
-        background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-        ${(p) => p.styleOnHover || ''}
+        color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+        background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
         .anticon {
-          ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+          ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
         }
       }
 
       &.${(p) => p.theme.prefixCls}-menu-item-selected {
-        color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-        background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-        ${(p) => p.styleOnSelected || ''}
+        color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+        background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+        ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected}
       }
     }
 
@@ -440,14 +450,14 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
       border-radius: 0 !important;
 
       .${(p) => p.theme.prefixCls}-menu-submenu-title {
-        color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR};
-        ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground};` : ''}
+        color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))};
+        ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground};` : ''}
         border-radius: 0 !important;
         font-family: ${(p) => p.fontStyles?.fontFamily} !important;
         font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
         text-align: ${(p) => p.fontStyles?.textAlign} !important;
-        ${(p) => p.menuItemStyle || ''}
-        ${(p) => p.styleOnSubMenu || ''}
+        ${(p) => isNullOrWhiteSpace(p.menuItemStyle) ? '' : p.menuItemStyle}
+        ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu}
         display: flex !important;
         align-items: center !important;
 
@@ -460,11 +470,11 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
         .anticon {
           margin-right: 10px !important;
           margin-left: 0 !important;
-          color: ${(p) => p.styleOnSubMenu ? 'inherit' : 'currentColor'};
+          color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : 'currentColor'};
         }
 
         .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-          color: ${(p) => p.styleOnSubMenu ? 'inherit' : (p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR)};
+          color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : (orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR)))};
           margin-left: auto !important;
           padding-left: 4px !important;
           position: static !important;
@@ -477,41 +487,41 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
       /* Apply hover styles to title */
       &:hover {
         .${(p) => p.theme.prefixCls}-menu-submenu-title {
-          color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR};
-          background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-          ${(p) => p.styleOnHover || ''}
+          color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+          background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+          ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
           .anticon {
-            ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+            ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
           }
 
           .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-            ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+            ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
           }
         }
       }
 
       &.${(p) => p.theme.prefixCls}-menu-submenu-selected {
         .${(p) => p.theme.prefixCls}-menu-submenu-title {
-          color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-          background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-          ${(p) => p.styleOnSelected || ''}
+          color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+          background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+          ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected}
         }
       }
     }
 
     .${(p) => p.theme.prefixCls}-menu-item-active {
-      ${(p) => p.styleOnHover || `
-        color: ${p.colors?.hoverItemColor || BLACK_CLR};
-        background: ${p.colors?.hoverItemBackground || 'white'};
-      `}
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `
+        color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+        background: ${orDefault(p.colors?.hoverItemBackground, 'white')};
+      ` : p.styleOnHover}
 
       .${(p) => p.theme.prefixCls}-menu-title-content {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
       }
 
       .anticon {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
       }
     }
 
@@ -521,9 +531,9 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
       /* When submenu has a selected child */
       &.${(p) => p.theme.prefixCls}-menu-submenu-selected {
         .${(p) => p.theme.prefixCls}-menu-submenu-title {
-          color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-          background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-          ${(p) => p.styleOnSelected || ''}
+          color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+          background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+          ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected}
         }
       }
     }
@@ -538,15 +548,15 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
 
   /* Top-level drawer menu items - apply itemStyle */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-drawer-body > .${(p) => p.theme.prefixCls}-menu.${(p) => p.theme.prefixCls}-menu-inline > .${(p) => p.theme.prefixCls}-menu-item {
-    padding: ${(p) => p.padding?.y ? `${p.padding.y}px` : '0'} ${(p) => p.padding?.x ? `${p.padding.x}px` : '3px'} !important;
+    padding: ${(p) => (p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p) => (p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;
     height: 40px !important;
     line-height: 40px !important;
-    color: ${(p) => p.colors?.itemColor || BLACK_CLR};
-    ${(p) => p.colors?.itemBackground ? `background: ${p.colors.itemBackground};` : ''}
-    ${(p) => p.itemStyle || ''}
+    color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.itemBackground) ? `background: ${p.colors.itemBackground};` : ''}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? '' : p.itemStyle}
 
     .anticon {
-      color: ${(p) => p.itemStyle ? 'inherit' : 'currentColor'};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : 'currentColor'};
     }
   }
 
@@ -556,79 +566,79 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
     > .${(p) => p.theme.prefixCls}-menu.${(p) => p.theme.prefixCls}-menu-inline
     > .${(p) => p.theme.prefixCls}-menu-submenu
     > .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    padding: ${(p) => p.padding?.y ? `${p.padding.y}px` : '0'} ${(p) => p.padding?.x ? `${p.padding.x}px` : '3px'} !important;
+    padding: ${(p) => (p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p) => (p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;
     height: 40px !important;
     line-height: 40px !important;
-    color: ${(p) => p.colors?.itemColor || BLACK_CLR};
-    ${(p) => p.colors?.itemBackground ? `background: ${p.colors.itemBackground};` : ''}
-    ${(p) => p.itemStyle || ''}
+    color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.itemBackground) ? `background: ${p.colors.itemBackground};` : ''}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? '' : p.itemStyle}
 
     .anticon {
-      color: ${(p) => p.itemStyle ? 'inherit' : 'currentColor'};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : 'currentColor'};
     }
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-      color: ${(p) => p.itemStyle ? 'inherit' : (p.colors?.itemColor || BLACK_CLR)};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : (orDefault(p.colors?.itemColor, BLACK_CLR))};
     }
   }
 
   /* Drawer submenu items - use subItem colors and reset itemStyle properties */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-item {
-    color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR} !important;
-    ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground} !important;` : ''}
+    color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))} !important;
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground} !important;` : ''}
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    ${(p) => p.styleOnSubMenu || ''};
+    ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu};
 
     .anticon {
-      color: ${(p) => p.styleOnSubMenu ? 'inherit' : `${p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR}`} !important;
+      color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : `${orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))}`} !important;
     }
 
     &:hover {
-      color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR} !important;
-      background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-      ${(p) => p.styleOnHover || ''};
+      color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;
+      background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover};
 
       .anticon {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
       }
     }
 
     &.${(p) => p.theme.prefixCls}-menu-item-selected {
-      color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-      background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-      ${(p) => p.styleOnSelected || ''};
+      color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+      background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+      ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected};
     }
   }
 
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR} !important;
-    ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground} !important;` : ''}
+    color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))} !important;
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground} !important;` : ''}
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    ${(p) => p.styleOnSubMenu || ''};
+    ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu};
 
     .anticon {
-      color: ${(p) => p.styleOnSubMenu ? 'inherit' : `${p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR}`} !important;
+      color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : `${orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))}`} !important;
     }
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-      color: ${(p) => p.styleOnSubMenu ? 'inherit' : `${p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR}`} !important;
+      color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : `${orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))}`} !important;
     }
 
     &:hover {
-      color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR} !important;
-      background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-      ${(p) => p.styleOnHover || ''};
+      color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;
+      background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover};
 
       .anticon {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
       }
 
       .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
       }
     }
   }
@@ -638,9 +648,9 @@ export const GlobalMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
     .${(p) => p.theme.prefixCls}-menu-submenu.${(p) =>
       p.theme.prefixCls}-menu-submenu-selected
     .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-    background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-    ${(p) => p.styleOnSelected || ''};
+    color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+    background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+    ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected};
   }
 `;
 
@@ -678,14 +688,14 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
     .${(p) => p.theme.prefixCls}-drawer-content {
     }
     .${(p) => p.theme.prefixCls}-drawer-header {
-      color: ${(p) => p.colors?.itemColor || BLACK_CLR};
+      color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
       font-family: ${(p) => p.fontStyles?.fontFamily} !important;
       font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
       text-align: ${(p) => p.fontStyles?.textAlign} !important;
       border-bottom: none !important;
 
       .${(p) => p.theme.prefixCls}-drawer-title {
-        color: ${(p) => p.colors?.itemColor || BLACK_CLR};
+        color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
         font-family: ${(p) => p.fontStyles?.fontFamily} !important;
         font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
         text-align: ${(p) => p.fontStyles?.textAlign} !important;
@@ -707,17 +717,17 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
 
   /* Override Ant Design's default grey background on inline submenus */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-inline .${(p) => p.theme.prefixCls}-menu-sub.${(p) => p.theme.prefixCls}-menu-inline {
-    background: ${(p) => p.colors?.subItemBackground || 'white'} !important;
+    background: ${(p) => orDefault(p.colors?.subItemBackground, 'white')} !important;
   }
 
   /* Hover styles for drawer leaf menu items (overflow=menu) */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-item:hover {
-    color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR} !important;
-    background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-    ${(p) => p.styleOnHover || ''}
+    color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;
+    background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+    ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
     .anticon {
-      ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
     }
   }
 
@@ -734,26 +744,26 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
      was meant to override it isn't winning the cascade in some configurations. */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-item:hover,
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-submenu > .${(p) => p.theme.prefixCls}-menu-submenu-title:hover {
-    color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR} !important;
-    background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-    ${(p) => p.styleOnHover || ''}
+    color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;
+    background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+    ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
   }
 
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-item:hover .anticon,
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-submenu-title:hover .anticon,
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-submenu-title:hover .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-    ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+    ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
   }
 
   /* Hover styles for drawer submenu titles (overflow=menu) */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-submenu > .${(p) => p.theme.prefixCls}-menu-submenu-title:hover {
-    color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR} !important;
-    background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-    ${(p) => p.styleOnHover || ''}
+    color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;
+    background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+    ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow,
     .anticon {
-      ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
     }
   }
 
@@ -807,20 +817,26 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
 
   /* Top-level horizontal menu items - apply itemStyle */
   .horizontal-menu-${(p) => p.menuId}.${(p) => p.theme.prefixCls}-menu-horizontal > .${(p) => p.theme.prefixCls}-menu-item {
-    ${(p) => !p.itemStyle ? `color: ${p.colors?.itemColor || BLACK_CLR} !important;` : `color: ${p.colors?.itemColor || BLACK_CLR};`}
-    ${(p) => !p.itemStyle ? (p.colors?.itemBackground ? `background: ${p.colors.itemBackground} !important;` : 'background: transparent !important;') : (p.colors?.itemBackground ? `background: ${p.colors.itemBackground};` : 'background: transparent;')}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? `color: ${orDefault(p.colors?.itemColor, BLACK_CLR)} !important;` : `color: ${orDefault(p.colors?.itemColor, BLACK_CLR)};`}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle)
+      ? (isNotNullOrWhiteSpace(p.colors?.itemBackground)
+        ? `background: ${p.colors.itemBackground} !important;`
+        : 'background: transparent !important;')
+      : (isNotNullOrWhiteSpace(p.colors?.itemBackground)
+        ? `background: ${p.colors.itemBackground};`
+        : 'background: transparent;')}
     font-family: ${(p) => p.fontStyles?.fontFamily} !important;
     font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
     text-align: ${(p) => p.fontStyles?.textAlign} !important;
-    ${(p) => p.itemStyle
-        ? `padding: ${p.padding?.y ? `${Math.max(0, p.padding.y - 1)}px` : '0'} ${p.padding?.x ? `${p.padding.x}px` : '3px'} !important;`
-        : `padding: ${p.padding?.y ? `${p.padding.y}px` : '0'} ${p.padding?.x ? `${p.padding.x}px` : '3px'} !important;`
+    ${(p) => isNotNullOrWhiteSpace(p.itemStyle)
+        ? `padding: ${(p.padding?.y ?? 0) !== 0 ? `${Math.max(0, (p.padding?.y ?? 0) - 1)}px` : '0'} ${(p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;`
+        : `padding: ${(p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;`
     }
     margin-bottom: 0;
     border-radius: 0;
     box-sizing: border-box;
-    ${(p) => p.menuItemStyle || ''}
-    ${(p) => p.itemStyle || ''}
+    ${(p) => isNullOrWhiteSpace(p.menuItemStyle) ? '' : p.menuItemStyle}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? '' : p.itemStyle}
 
     .anticon {
       margin-right: 10px !important;
@@ -828,20 +844,20 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
     }
 
     &:hover {
-      color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR};
-      background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-      ${(p) => p.styleOnHover || ''}
+      color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+      background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
       .anticon {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
       }
     }
 
     &.${(p) => p.theme.prefixCls}-menu-item-selected {
-      ${(p) => p.styleOnSelected || `
-        color: ${p.colors?.selectedItemColor || BLACK_CLR} !important;
-        background: ${p.colors?.selectedItemBackground || 'white'} !important;
-      `}
+      ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? `
+        color: ${orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+        background: ${orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+      ` : p.styleOnSelected}
     }
   }
 
@@ -855,45 +871,45 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
 
   /* Top-level horizontal menu submenu titles - apply itemStyle */
   .horizontal-menu-${(p) => p.menuId}.${(p) => p.theme.prefixCls}-menu-horizontal > .${(p) => p.theme.prefixCls}-menu-submenu > .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    color: ${(p) => p.colors?.itemColor || BLACK_CLR};
-    ${(p) => p.colors?.itemBackground ? `background: ${p.colors.itemBackground};` : 'background: transparent;'}
+    color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.itemBackground) ? `background: ${p.colors.itemBackground};` : 'background: transparent;'}
     font-family: ${(p) => p.fontStyles?.fontFamily} !important;
     font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
     text-align: ${(p) => p.fontStyles?.textAlign} !important;
-    ${(p) => p.itemStyle
-        ? `padding: ${p.padding?.y ? `${Math.max(0, p.padding.y - 1)}px` : '0'} ${p.padding?.x ? `${p.padding.x}px` : '3px'} !important;`
-        : `padding: ${p.padding?.y ? `${p.padding.y}px` : '0'} ${p.padding?.x ? `${p.padding.x}px` : '3px'} !important;`
+    ${(p) => isNotNullOrWhiteSpace(p.itemStyle)
+        ? `padding: ${(p.padding?.y ?? 0) !== 0 ? `${Math.max(0, (p.padding?.y ?? 0) - 1)}px` : '0'} ${(p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;`
+        : `padding: ${(p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;`
     }
     margin-bottom: 0;
     border-radius: 0;
     box-sizing: border-box;
-    ${(p) => p.menuItemStyle || ''}
-    ${(p) => p.itemStyle || ''}
+    ${(p) => isNullOrWhiteSpace(p.menuItemStyle) ? '' : p.menuItemStyle}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? '' : p.itemStyle}
 
     .anticon {
       margin-right: 10px !important;
       margin-left: 0 !important;
-      color: ${(p) => p.itemStyle ? 'inherit' : 'currentColor'};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : 'currentColor'};
     }
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-      color: ${(p) => p.itemStyle ? 'inherit' : (p.colors?.itemColor || BLACK_CLR)};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : (orDefault(p.colors?.itemColor, BLACK_CLR))};
     }
   }
 
   .horizontal-menu-${(p) => p.menuId}.${(p) => p.theme.prefixCls}-menu-horizontal > .${(p) => p.theme.prefixCls}-menu-submenu:hover > .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR};
-    background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-    ${(p) => p.styleOnHover || ''}
+    color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+    background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+    ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
     .anticon {
-      ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
     }
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
       ${(p) =>
-          !p.styleOnHover
-            ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};`
+          isNullOrWhiteSpace(p.styleOnHover)
+            ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};`
             : ''
       }
     }
@@ -902,9 +918,9 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
   .horizontal-menu-${(p) => p.menuId}.${(p) => p.theme.prefixCls}-menu-horizontal
     > .${(p) => p.theme.prefixCls}-menu-submenu.${(p) => p.theme.prefixCls}-menu-submenu-selected
     > .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-    background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-    ${(p) => p.styleOnSelected || ''}
+    color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+    background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+    ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected}
   }
 
   /* Dropdown submenu items - apply styleOnSubMenu */
@@ -912,13 +928,13 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
   .horizontal-menu-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-inline {
 
     .${(p) => p.theme.prefixCls}-menu-item {
-      color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR};
-      ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground};` : ''}
+      color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))};
+      ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground};` : ''}
       font-family: ${(p) => p.fontStyles?.fontFamily} !important;
       font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
       text-align: ${(p) => p.fontStyles?.textAlign} !important;
-      ${(p) => p.menuItemStyle || ''}
-      ${(p) => p.styleOnSubMenu || ''}
+      ${(p) => isNullOrWhiteSpace(p.menuItemStyle) ? '' : p.menuItemStyle}
+      ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu}
 
       .anticon {
         margin-right: 10px !important;
@@ -926,34 +942,34 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
       }
 
       &:hover {
-        color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR};
-        background: ${(p) => p.colors?.hoverItemBackground || 'white'} !important;
-        ${(p) => p.styleOnHover || ''}
+        color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+        background: ${(p) => orDefault(p.colors?.hoverItemBackground, 'white')} !important;
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
 
         .anticon {
-          ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+          ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
         }
       }
 
       &.${(p) => p.theme.prefixCls}-menu-item-selected {
-        ${(p) => p.styleOnSelected || `
-          color: ${p.colors?.selectedItemColor || BLACK_CLR} !important;
-          background: ${p.colors?.selectedItemBackground || 'white'} !important;
-        `}
+        ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? `
+          color: ${orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+          background: ${orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+        ` : p.styleOnSelected}
       }
     }
 
     /* Nested submenu titles in dropdowns - apply styleOnSubMenu */
     .${(p) => p.theme.prefixCls}-menu-submenu {
       .${(p) => p.theme.prefixCls}-menu-submenu-title {
-        color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR};
-        ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground};` : ''}
-        padding: ${(p) => p.padding?.y ? `${p.padding.y}px` : '0'} ${(p) => p.padding?.x ? `${p.padding.x}px` : '3px'} !important;
+        color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))};
+        ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground};` : ''}
+        padding: ${(p) => (p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p) => (p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;
         font-family: ${(p) => p.fontStyles?.fontFamily} !important;
         font-weight: ${(p) => p.fontStyles?.fontWeight} !important;
         text-align: ${(p) => p.fontStyles?.textAlign} !important;
-        ${(p) => p.menuItemStyle || ''}
-        ${(p) => p.styleOnSubMenu || ''}
+        ${(p) => isNullOrWhiteSpace(p.menuItemStyle) ? '' : p.menuItemStyle}
+        ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu}
         display: flex !important;
         align-items: center !important;
 
@@ -966,25 +982,25 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
         .anticon {
           margin-right: 10px !important;
           margin-left: 0 !important;
-          color: ${(p) => p.styleOnSubMenu ? 'inherit' : 'currentColor'};
+          color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : 'currentColor'};
         }
 
         &:hover {
-          color: ${(p) => p.colors?.hoverItemColor || BLACK_CLR};
-          ${(p) => p.styleOnHover || ''}
-          ${(p) => !p.styleOnHover ? `background: ${p.colors?.hoverItemBackground || 'white'} !important;` : ''}
+          color: ${(p) => orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+          ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? '' : p.styleOnHover}
+          ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `background: ${orDefault(p.colors?.hoverItemBackground, 'white')} !important;` : ''}
 
           .anticon {
-            ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+            ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
           }
 
           .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-            ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR} !important;` : ''}
+            ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)} !important;` : ''}
           }
         }
 
         .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-          color: ${(p) => p.styleOnSubMenu ? 'inherit' : (p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR)};
+          color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : (orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR)))};
           margin-left: auto !important;
           padding-left: 4px !important;
           position: static !important;
@@ -996,25 +1012,25 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
 
       &.${(p) => p.theme.prefixCls}-menu-submenu-selected {
         .${(p) => p.theme.prefixCls}-menu-submenu-title {
-          color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-          background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-          ${(p) => p.styleOnSelected || ''}
+          color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+          background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+          ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected}
         }
       }
     }
 
     .${(p) => p.theme.prefixCls}-menu-item-active {
-      ${(p) => p.styleOnHover || `
-        color: ${p.colors?.hoverItemColor || BLACK_CLR};
-        background: ${p.colors?.hoverItemBackground || 'white'};
-      `}
+      ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `
+        color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};
+        background: ${orDefault(p.colors?.hoverItemBackground, 'white')};
+      ` : p.styleOnHover}
 
       .${(p) => p.theme.prefixCls}-menu-title-content {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
       }
 
       .anticon {
-        ${(p) => !p.styleOnHover ? `color: ${p.colors?.hoverItemColor || BLACK_CLR};` : ''}
+        ${(p) => isNullOrWhiteSpace(p.styleOnHover) ? `color: ${orDefault(p.colors?.hoverItemColor, BLACK_CLR)};` : ''}
       }
     }
 
@@ -1024,9 +1040,9 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
       /* When submenu has a selected child */
       &.${(p) => p.theme.prefixCls}-menu-submenu-selected {
         .${(p) => p.theme.prefixCls}-menu-submenu-title {
-          color: ${(p) => p.colors?.selectedItemColor || BLACK_CLR} !important;
-          background: ${(p) => p.colors?.selectedItemBackground || 'white'} !important;
-          ${(p) => p.styleOnSelected || ''}
+          color: ${(p) => orDefault(p.colors?.selectedItemColor, BLACK_CLR)} !important;
+          background: ${(p) => orDefault(p.colors?.selectedItemBackground, 'white')} !important;
+          ${(p) => isNullOrWhiteSpace(p.styleOnSelected) ? '' : p.styleOnSelected}
         }
       }
     }
@@ -1041,15 +1057,15 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
 
   /* Top-level drawer menu items - apply itemStyle */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-drawer-body > .${(p) => p.theme.prefixCls}-menu.${(p) => p.theme.prefixCls}-menu-inline > .${(p) => p.theme.prefixCls}-menu-item {
-    padding: ${(p) => p.padding?.y ? `${p.padding.y}px` : '0'} ${(p) => p.padding?.x ? `${p.padding.x}px` : '3px'} !important;
+    padding: ${(p) => (p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p) => (p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;
     height: 40px !important;
     line-height: 40px !important;
-    color: ${(p) => p.colors?.itemColor || BLACK_CLR};
-    ${(p) => p.colors?.itemBackground ? `background: ${p.colors.itemBackground};` : ''}
-    ${(p) => p.itemStyle || ''}
+    color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.itemBackground) ? `background: ${p.colors.itemBackground};` : ''}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? '' : p.itemStyle}
 
     .anticon {
-      color: ${(p) => p.itemStyle ? 'inherit' : 'currentColor'};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : 'currentColor'};
     }
   }
 
@@ -1059,50 +1075,50 @@ export const ScopedMenuStyles: NamedExoticComponent<IGlobalMenuProps> = createGl
     > .${(p) => p.theme.prefixCls}-menu.${(p) => p.theme.prefixCls}-menu-inline
     > .${(p) => p.theme.prefixCls}-menu-submenu
     > .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    padding: ${(p) => p.padding?.y ? `${p.padding.y}px` : '0'} ${(p) => p.padding?.x ? `${p.padding.x}px` : '3px'} !important;
+    padding: ${(p) => (p.padding?.y ?? 0) !== 0 ? `${p.padding?.y ?? 0}px` : '0'} ${(p) => (p.padding?.x ?? 0) !== 0 ? `${p.padding?.x ?? 0}px` : '3px'} !important;
     height: 40px !important;
     line-height: 40px !important;
-    color: ${(p) => p.colors?.itemColor || BLACK_CLR};
-    ${(p) => p.colors?.itemBackground ? `background: ${p.colors.itemBackground};` : ''}
-    ${(p) => p.itemStyle || ''}
+    color: ${(p) => orDefault(p.colors?.itemColor, BLACK_CLR)};
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.itemBackground) ? `background: ${p.colors.itemBackground};` : ''}
+    ${(p) => isNullOrWhiteSpace(p.itemStyle) ? '' : p.itemStyle}
 
     .anticon {
-      color: ${(p) => p.itemStyle ? 'inherit' : 'currentColor'};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : 'currentColor'};
     }
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-      color: ${(p) => p.itemStyle ? 'inherit' : (p.colors?.itemColor || BLACK_CLR)};
+      color: ${(p) => isNotNullOrWhiteSpace(p.itemStyle) ? 'inherit' : (orDefault(p.colors?.itemColor, BLACK_CLR))};
     }
   }
 
   /* Drawer submenu items - use subItem colors and reset itemStyle properties */
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-item {
-    color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR} !important;
-    ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground} !important;` : ''}
+    color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))} !important;
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground} !important;` : ''}
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    ${(p) => p.styleOnSubMenu || ''};
+    ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu};
 
     .anticon {
-      color: ${(p) => p.styleOnSubMenu ? 'inherit' : `${p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR}`} !important;
+      color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : `${orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))}`} !important;
     }
   }
 
   .horizontal-menu-drawer-${(p) => p.menuId} .${(p) => p.theme.prefixCls}-menu-sub .${(p) => p.theme.prefixCls}-menu-submenu-title {
-    color: ${(p) => p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR} !important;
-    ${(p) => p.colors?.subItemBackground ? `background: ${p.colors.subItemBackground} !important;` : ''}
+    color: ${(p) => orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))} !important;
+    ${(p) => isNotNullOrWhiteSpace(p.colors?.subItemBackground) ? `background: ${p.colors.subItemBackground} !important;` : ''}
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    ${(p) => p.styleOnSubMenu || ''};
+    ${(p) => isNullOrWhiteSpace(p.styleOnSubMenu) ? '' : p.styleOnSubMenu};
 
     .anticon {
-      color: ${(p) => p.styleOnSubMenu ? 'inherit' : `${p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR}`} !important;
+      color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : `${orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))}`} !important;
     }
 
     .${(p) => p.theme.prefixCls}-menu-submenu-arrow {
-      color: ${(p) => p.styleOnSubMenu ? 'inherit' : `${p.colors?.subItemColor || p.colors?.itemColor || BLACK_CLR}`} !important;
+      color: ${(p) => isNotNullOrWhiteSpace(p.styleOnSubMenu) ? 'inherit' : `${orDefault(p.colors?.subItemColor, orDefault(p.colors?.itemColor, BLACK_CLR))}`} !important;
     }
   }
 `;

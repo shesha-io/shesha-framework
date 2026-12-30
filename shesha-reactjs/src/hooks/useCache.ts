@@ -3,6 +3,8 @@ import { ICache, ICacheProvider } from '@/providers/metadataDispatcher/entities/
 import localForage from 'localforage';
 import { useMemo, useRef, useState } from 'react';
 
+import { isDefined } from '@/utils/nullables';
+
 type LocalForage = ReturnType<typeof localForage.createInstance>;
 type StoragesDictionary = IDictionary<LocalForage>;
 
@@ -19,7 +21,7 @@ export const useCacheProvider = (): ICacheProvider => {
 
   const [provider] = useState<ICacheProvider>(() => {
     const getCache = (name: string): ICache => {
-      if (!storages.current[name]) {
+      if (!isDefined(storages.current[name])) {
         storages.current[name] = localForage.createInstance({ name: name });
       }
 

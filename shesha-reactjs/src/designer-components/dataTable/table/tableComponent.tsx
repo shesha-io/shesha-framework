@@ -104,7 +104,7 @@ const TableComponent: TableComponentDefinition = {
     const repositoryType = store?.getRepository().repositoryType;
     const isEntitySource = repositoryType === BackendRepositoryType;
     const configuredColumns = useMemo(() => flattenConfiguredColumns(model.items), [model.items]);
-    const metadataProperties = useMemo(() => (metadata && isPropertiesArray(metadata.metadata?.properties) ? metadata.metadata.properties : []), [metadata]);
+    const metadataProperties = useMemo(() => (isDefined(metadata) && isPropertiesArray(metadata.metadata?.properties) ? metadata.metadata.properties : []), [metadata]);
     const metadataPropertyNameSet = useMemo(() => new Set(collectMetadataPropertyPaths(metadataProperties)), [metadataProperties]);
     const dataColumns = useMemo(() => configuredColumns.filter((column) => column.columnType === 'data'), [configuredColumns]);
     const invalidDataColumns = useMemo(() =>
@@ -159,7 +159,7 @@ const TableComponent: TableComponentDefinition = {
       return undefined;
     }, [store, store?.fetchTableDataError, columnsMismatch]);
 
-    return model.hidden === true ? null : store
+    return model.hidden === true ? null : isDefined(store)
       ? <TableComponentFactory model={model} columnsMismatch={columnsMismatch} />
       : <StandaloneTable {...model} />;
   },
@@ -328,7 +328,7 @@ const TableComponent: TableComponentDefinition = {
     }))
     .add<ITableComponentProps>(24, (prev) => {
       // Migrate rowStylingBox to individual padding fields
-      if (prev.rowStylingBox?.padding) {
+      if (isDefined(prev.rowStylingBox?.padding)) {
         const { padding } = prev.rowStylingBox;
         return {
           ...prev,

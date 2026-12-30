@@ -14,7 +14,7 @@ import { ILabelValueEditorPropsBase } from './interfaces';
 import { ListEditor } from '@/components/listEditor';
 import { ItemChangeDetails } from '../listEditor';
 import { getStringPropertyOrUndefined } from '@/utils/object';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { ExpressionContext, ExpressionEditor } from '@/components/expressionEditor';
 import { useExpressionEditorContext } from '@/components/expressionEditor/useExpressionEditorContext';
 
@@ -80,7 +80,7 @@ const ExpressionValueCell = <TItem extends object>(props: ExpressionValueCellPro
         itemOnChange({ ...item, [propertyName]: newValue }, { isReorder: false });
       }}
       context={context}
-      placeholder={placeholder ? `${placeholder} or {{expression}}` : 'Value or {{expression}}'}
+      placeholder={isNotNullOrWhiteSpace(placeholder) ? `${placeholder} or {{expression}}` : 'Value or {{expression}}'}
       disabled={readOnly}
       focusRows={6}
     />
@@ -199,7 +199,7 @@ const LabelValueEditor: FC<ILabelValueEditorProps> = ({
             onCancel={toggleModal}
             cancelText={readOnly ? 'Close' : undefined}
           >
-            <Show when={!!description}>
+            <Show when={!!isNotNullOrWhiteSpace(description)}>
               <Alert type="info" title={description} />
               <br />
             </Show>

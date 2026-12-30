@@ -5,6 +5,7 @@ import { useConfigurationStudio, useConfigurationStudioIfAvailable } from "./con
 import { TreeProps } from "antd";
 import { isDefined } from "../../utils/nullables";
 
+
 type ExpandedKeys = TreeProps['expandedKeys'];
 type SeletcedKeys = TreeProps['selectedKeys'];
 type OnTreeExpand = Required<TreeProps<TreeNode>>['onExpand'];
@@ -85,7 +86,7 @@ const EMPTY_CS_TREE_DND_RESPONSE: UseCsTreeDndResponse = {
 export const useCsTreeDnd = (): UseCsTreeDndResponse => {
   const cs = useConfigurationStudioIfAvailable();
   useCsSubscription('tree-dnd');
-  return cs
+  return isDefined(cs)
     ? {
       isDragging: cs.isTreeDragging,
       setIsDragging: cs.setIsTreeDragging,

@@ -7,6 +7,8 @@ import { useStyles as useItemStyles } from './styles';
 import { ItemChangeDetails } from '@/components/listEditor';
 import { IStoredFilter } from '@/interfaces';
 
+import { isNotEmpty } from '@/utils/nullables';
+
 export interface IFilterItemProps {
   value: IStoredFilter;
   onChange: (newValue: IStoredFilter, changeDetails?: ItemChangeDetails) => void;
@@ -39,11 +41,11 @@ export const FilterItem: FC<IFilterItemProps> = ({ value, onChange, readOnly }) 
         <Space>
           {name}
 
-          {tooltip && (
+          {isNotEmpty(tooltip) ? ((
             <Tooltip title={tooltip} className={styles.helpIcon}>
               <QuestionCircleOutlined />
             </Tooltip>
-          )}
+          )) : tooltip}
         </Space>
         <div className={itemStyles.controls}>
           <Button type="link" icon={<SettingOutlined />} onClick={onEditBtnClick} size="small" />

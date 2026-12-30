@@ -16,6 +16,8 @@ import { useDataTableStoreOrUndefined } from '@/providers/dataTable/hooks';
 import { DEFAULT_DESIGNER_PADDING } from '@/components/formDesigner/utils/stylingUtils';
 import { migratePermissionsToVisiblePermissions } from '@/designer-components/_common-migrations/migratePermissionsToVisiblePermissions';
 
+import { isDefined } from '@/utils/nullables';
+
 const outsideContextValidationError = validationError('Quick Search');
 
 const QuickSearchComponent: QuickSearchComponentDefinition = {
@@ -35,11 +37,11 @@ const QuickSearchComponent: QuickSearchComponentDefinition = {
     const store = useDataTableStoreOrUndefined();
     const { styles } = useStyles();
 
-    useComponentValidation(() => !store ? outsideContextValidationError : undefined, [store]);
+    useComponentValidation(() => !isDefined(store) ? outsideContextValidationError : undefined, [store]);
 
     if (hidden === true) return null;
 
-    return store
+    return isDefined(store)
       ? <GlobalTableFilter searchProps={{ size: modelSize }} />
       : <div className={styles.quickSearchContainer}><Search size={modelSize} disabled /></div>;
   },

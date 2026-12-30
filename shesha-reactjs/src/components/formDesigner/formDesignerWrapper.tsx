@@ -99,7 +99,7 @@ const FormPersisterStateConsumer: FC<PropsWithChildren> = ({ children }) => {
     );
   }
 
-  if (formStore.loadError)
+  if (isDefined(formStore.loadError))
     return (
       <Result
         status={formStore.loadError.code as ResultStatusType}

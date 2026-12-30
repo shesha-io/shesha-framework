@@ -1,6 +1,6 @@
 import * as React from "react";
 import { IBackgroundValue, IDropdownOption, IRadioOption } from "./interfaces";
-import { isDefined } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 /**
  * Reads gradient colour stops as an ordered array.
@@ -16,7 +16,7 @@ export const getGradientColors = (colors: string[] | Record<string, string | und
 
 export const getBackgroundImageUrl = async (propertyName: IBackgroundValue | undefined, backendUrl: string, httpHeaders: object): Promise<string> => {
   return (
-    isDefined(propertyName) && propertyName.storedFile?.id && propertyName.type === 'storedFile'
+    isDefined(propertyName) && isNotNullOrWhiteSpace(propertyName.storedFile?.id) && propertyName.type === 'storedFile'
       ? await fetch(`${backendUrl}/api/StoredFile/Download?id=${propertyName.storedFile.id}`, {
         headers: { ...httpHeaders, 'Content-Type': 'application/octet-stream' },
       })
@@ -35,11 +35,11 @@ export const getBackgroundStyle = (input: IBackgroundValue | undefined, jsStyle:
   if (!isDefined(input))
     return style;
 
-  if (input.size) {
+  if (isNotNullOrWhiteSpace(input.size)) {
     style.backgroundSize = input.size;
   }
 
-  if (input.position) {
+  if (isNotNullOrWhiteSpace(input.position)) {
     style.backgroundPosition = input.position;
   }
 
@@ -47,7 +47,7 @@ export const getBackgroundStyle = (input: IBackgroundValue | undefined, jsStyle:
     style.backgroundRepeat = input.repeat;
   }
 
-  if (isDefined(jsStyle) && (jsStyle.background || jsStyle.backgroundColor || jsStyle.backgroundImage))
+  if (isDefined(jsStyle) && (isDefined(jsStyle.background) || isDefined(jsStyle.backgroundColor) || isDefined(jsStyle.backgroundImage)))
     return style;
 
   switch (input.type) {
@@ -63,7 +63,7 @@ export const getBackgroundStyle = (input: IBackgroundValue | undefined, jsStyle:
       if (colorsString) {
         style.backgroundImage = isRadial || isConic
           ? `${direction}-gradient(${colorsString})`
-          : `linear-gradient(${direction || 'to right'}, ${colorsString})`;
+          : `linear-gradient(${undefinedIfEmpty(direction) ?? ('to right')}, ${colorsString})`;
       }
       break;
     }
@@ -73,7 +73,7 @@ export const getBackgroundStyle = (input: IBackgroundValue | undefined, jsStyle:
     }
     case 'image': {
       const uploadFile = input.uploadFile;
-      style.backgroundImage = `url(${uploadFile?.url || uploadFile})`;
+      style.backgroundImage = `url(${undefinedIfEmpty(uploadFile?.url) ?? (uploadFile)})`;
       break;
     }
     case 'storedFile': {

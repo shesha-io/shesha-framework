@@ -3,6 +3,8 @@ import { SettingsManager } from "./manager";
 import { SettingsModuleAccessor } from "./moduleAccessor";
 import { createProxy } from "@/utils/proxy";
 
+import { isDefined } from '@/utils/nullables';
+
 /**
  * Settings API. Provides settings to the application settings groupped by modules.
  */
@@ -19,7 +21,7 @@ export class SettingsApi {
    */
   getModuleSettings(name: string): SettingsModuleAccessor {
     const existing = this._modules.get(name);
-    if (existing)
+    if (isDefined(existing))
       return existing;
 
     const moduleApi = new SettingsModuleAccessor(this._settingManager, name);

@@ -12,7 +12,7 @@ import { ISetSearchTextArguments } from './set-search-text-arguments';
 import { extractAjaxResponse, IAjaxResponse } from '@/interfaces/ajaxResponse';
 import { useAvailableConstantsData } from '@/providers/form/utils';
 import { ShaSpin } from '../shaSpin';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 import { buildUrl } from '@/utils';
 import { SetGroupingAction, SetSearchTextAction, UpdateItemAction } from './configurableActions';
 import { firstNonEmptyString } from '@/utils/string';
@@ -80,12 +80,12 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
   const findItem = (items: PermissionedObjectDto[], key: string): PermissionedObjectDto | undefined => {
     let res = undefined;
     let i = 0;
-    while (!res && i < items.length) {
+    while (!isDefined(res) && i < items.length) {
       const item = items[i];
-      res = item && item.object === key
+      res = isDefined(item) && item.object === key
         ? item
         : undefined;
-      if (!res && item && item.children) {
+      if (!isDefined(res) && isDefined(item) && isDefined(item.children)) {
         res = findItem(item.children, key);
       }
       i++;
@@ -100,7 +100,7 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
     owner: ownerFriendlyName,
     executer: (arg) => {
       const item = isDefined(arg.object) ? findItem(allItems, arg.object) : undefined;
-      if (item) {
+      if (isDefined(item)) {
         item.access = Number(arg.access);
         item.category = arg.category;
         item.description = arg.description ?? null;
@@ -129,7 +129,7 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
   });
 
   const onChangeAction = (selectedRow: PermissionedObjectDto): void => {
-    if (props.onSelectAction?.actionName) {
+    if (isNotNullOrWhiteSpace(props.onSelectAction?.actionName)) {
       void executeAction({
         actionConfiguration: props.onSelectAction,
         argumentsEvaluationContext: { ...allData, selectedRow },
@@ -140,12 +140,12 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
   const onChangeHandler = (item: PermissionedObjectDto): void => {
     setObjectId(item.id ?? "");
     onChangeAction(item);
-    if (props.onChange)
+    if (isDefined(props.onChange))
       props.onChange(item.id);
   };
 
   const renderTitle = (item: PermissionedObjectDto): React.ReactNode => {
-    const parent = item.parent ? allItems.find((x) => x.object === item.parent) : null;
+    const parent = isNotNullOrWhiteSpace(item.parent) ? allItems.find((x) => x.object === item.parent) : null;
     const access =
       item.access === 1 || (item.access === 2 && parent?.access === 1 /* Disabled*/)
         ? 1
@@ -155,7 +155,7 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
             ? 4
             : item.access === 5 || (item.access === 2 && parent?.access === 5 /* Allow anonymous*/)
               ? 5
-              : !props.defaultAccess
+              : !isNotEmpty(props.defaultAccess)
                 ? 5 // Allow anonymous
                 : props.defaultAccess;
     const name = item.hardcoded === true
@@ -168,8 +168,8 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
           className="sha-component-title"
           style={access === 1 ? { textDecoration: 'line-through', color: 'gray', paddingLeft: '10px' } : { paddingLeft: '10px' }}
         >
-          {item.description && <Tooltip title={item.description}>{name}</Tooltip>}
-          {!item.description && name}
+          {isNotEmpty(item.description) ? (<Tooltip title={item.description}>{name}</Tooltip>) : item.description}
+          {!isNotNullOrWhiteSpace(item.description) && name}
         </span>
         {access === 4 && <span style={{ color: 'green' }}> (permissioned)</span>}
         {access === 5 && <span style={{ color: 'red' }}> (unsecured)</span>}
@@ -183,7 +183,7 @@ const PermissionedObjectsTree: FC<IPermissionedObjectsTreeProps> = (props) => {
       <GrouppedObjectsTree<PermissionedObjectDto>
         items={allItems}
         openedKeys={openedKeys}
-        searchText={searchText || props.searchText || ''}
+        searchText={(undefinedIfEmpty(searchText) ?? undefinedIfEmpty(props.searchText) ?? (''))}
         groupBy={groupBy}
         defaultSelected={objectId}
         isMatch={(item, searchText) => (

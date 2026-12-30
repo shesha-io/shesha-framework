@@ -6,7 +6,7 @@ import { isEntityReferencePropertyMetadata } from "@/interfaces/metadata";
 import { useFieldWidget } from "../widgets/field/fieldWidgetContext";
 import { CustomFieldSettings } from "@/providers/queryBuilder/models";
 import { DataTypes } from "@/interfaces";
-import { isDefined } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
 
 type OnPropertySelect = IPropertySelectProps["onSelect"];
 
@@ -21,7 +21,7 @@ export const FieldAutocomplete: FactoryWithContext<FieldProps> = (props) => {
 
   const onChange = (key: string | null): void => {
     setText(key);
-    if (!key)
+    if (!isNotNullOrWhiteSpace(key))
       props.setField("");
   };
 
@@ -30,15 +30,15 @@ export const FieldAutocomplete: FactoryWithContext<FieldProps> = (props) => {
     selectedKey, selectedLabel, /* selectedOpts,*/ selectedAltLabel, selectedFullLabel, /* readonly,*/
   } = props;
 
-  const { showSearch } = customProps || {};
+  const { showSearch } = customProps ?? ({});
 
-  const selectText = (text || selectedLabel || placeholder) ?? "";
+  const selectText = (undefinedIfEmpty(text) ?? undefinedIfEmpty(selectedLabel) ?? (placeholder)) ?? "";
   const selectWidth = calcTextWidth(selectText);
-  const isFieldSelected = !!selectedKey;
+  const isFieldSelected = !!isNotNullOrWhiteSpace(selectedKey);
 
-  const width = isFieldSelected && !showSearch ? undefined : selectWidth + SELECT_WIDTH_OFFSET_RIGHT;
+  const width = isFieldSelected && !Boolean(showSearch) ? undefined : selectWidth + SELECT_WIDTH_OFFSET_RIGHT;
 
-  let tooltipText = selectedAltLabel || selectedFullLabel;
+  let tooltipText = undefinedIfEmpty(selectedAltLabel) ?? (selectedFullLabel);
   if (tooltipText === selectedLabel)
     tooltipText = null;
 
@@ -46,7 +46,7 @@ export const FieldAutocomplete: FactoryWithContext<FieldProps> = (props) => {
 
   const isPropertyVisible = (property: IPropertyItem): boolean => {
     const { propertyMetadata } = (fieldWidget?.fieldDefinition.fieldSettings ?? {}) as Partial<CustomFieldSettings>;
-    if (!propertyMetadata)
+    if (!isDefined(propertyMetadata))
       return true;
 
     return isPropertyMetadata(property) &&
@@ -55,7 +55,7 @@ export const FieldAutocomplete: FactoryWithContext<FieldProps> = (props) => {
 
   const isPropertySelectable = (property: IPropertyItem): boolean => {
     const { propertyMetadata } = (fieldWidget?.fieldDefinition.fieldSettings ?? {}) as Partial<CustomFieldSettings>;
-    if (!propertyMetadata)
+    if (!isDefined(propertyMetadata))
       return true;
 
     return isPropertyMetadata(property) &&
@@ -77,7 +77,7 @@ export const FieldAutocomplete: FactoryWithContext<FieldProps> = (props) => {
       value={text ?? ""}
       onChange={onChange}
       style={{ width }}
-      {...(size ? { size } : {})}
+      {...(isNotNullOrWhiteSpace(size) ? { size } : {})}
       onSelect={onSelect}
       isPropertyVisible={isPropertyVisible}
       isPropertySelectable={isPropertySelectable}

@@ -16,7 +16,7 @@ const PermissionAutocompleteComponent: PermissionAutocompleteComponentDefinition
   type: 'permissionAutocomplete',
   name: 'Permission Autocomplete',
   Factory: ({ model }) => {
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
     return (
       <ConfigurableFormItem<string[]> model={model}>
         {(value, onChange) => <PermissionAutocomplete value={value ?? undefined} onChange={onChange} readOnly={model.readOnly} />}

@@ -10,7 +10,7 @@ import { useFormExpression } from '@/hooks';
 import { useFormDesignerComponents } from '@/providers/form/hooks';
 import { useValidator } from '@/providers/validateProvider';
 import { useClosestModal, useDynamicModals } from '@/providers/dynamicModal';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { isNonEmptyArray } from '@/utils/array';
 import { ValidateErrorEntity } from '../..';
 import { Back, Cancel, Close, Done, Next, ResetSteps, Validate } from './configurableActions';
@@ -84,17 +84,17 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
     () =>
       tabs
         .filter(({ customVisibility, permissions }) => {
-          const granted = anyOfPermissionsGranted(permissions || []);
+          const granted = anyOfPermissionsGranted(permissions ?? ([]));
           const isVisibleByCondition = executeBooleanExpression(customVisibility, true);
 
           return !((!granted || !isVisibleByCondition) && formMode !== 'designer');
         })
         .map((step) => {
           // Get footer id - use existing or generate fallback
-          const footerId = step.stepFooter?.id ?? (step.hasCustomFooter ? `${step.id}_footer` : undefined);
+          const footerId = step.stepFooter?.id ?? (step.hasCustomFooter === true ? `${step.id}_footer` : undefined);
 
-          if (step.hasCustomFooter && footerId) {
-            const footerComponentIds = componentRelations[footerId] || [];
+          if (step.hasCustomFooter === true && isNotNullOrWhiteSpace(footerId)) {
+            const footerComponentIds = componentRelations[footerId] ?? ([]);
             const footerComponents = footerComponentIds
               .map((id) => allComponents[id])
               .filter(isConfigurableFormComponent);
@@ -117,13 +117,13 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
   const components = currentStep?.components;
 
   const collectFieldNames = useCallback((comps: IConfigurableFormComponent[] | undefined): string[][] => {
-    if (!comps) return [];
+    if (!isDefined(comps)) return [];
     const flat = componentsTreeToFlatStructure(toolbox, comps);
     const properties: string[][] = [];
     for (const comp in flat.allComponents)
       if (Object.hasOwn(flat.allComponents, comp)) {
         const component = flat.allComponents[comp];
-        if (isConfigurableFormComponent(component) && component.propertyName && !component.context)
+        if (isConfigurableFormComponent(component) && isNotNullOrWhiteSpace(component.propertyName) && !isNotNullOrWhiteSpace(component.context))
           properties.push(component.propertyName.split("."));
       }
     return properties;
@@ -133,9 +133,9 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
 
   // Resolve a step's custom-footer components from the flat markup (mirrors visibleSteps)
   const resolveFooterComponents = useCallback((step: IWizardStepProps): IConfigurableFormComponent[] => {
-    const footerId = step.stepFooter?.id ?? (step.hasCustomFooter ? `${step.id}_footer` : undefined);
-    if (!step.hasCustomFooter || !footerId) return [];
-    return (componentRelations[footerId] || [])
+    const footerId = step.stepFooter?.id ?? (step.hasCustomFooter === true ? `${step.id}_footer` : undefined);
+    if (!(step.hasCustomFooter === true) || !isNotNullOrWhiteSpace(footerId)) return [];
+    return (componentRelations[footerId] ?? ([]))
       .map((id) => allComponents[id])
       .filter(isConfigurableFormComponent);
   }, [componentRelations, allComponents]);
@@ -151,7 +151,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
 
   var formInstance = allData.form?.formInstance;
   useEffect(() => {
-    if (validator)
+    if (isDefined(validator))
       validator.registerValidator({
         id: model.id,
         validate: () => {
@@ -178,7 +178,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
   useEffect(() => {
     const actionConfiguration = currentStep?.onBeforeRenderActionConfiguration;
 
-    if (actionConfiguration) {
+    if (isDefined(actionConfiguration)) {
       executeActionViaPayload({
         actionConfiguration: actionConfiguration,
         argumentsEvaluationContext,
@@ -192,7 +192,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
     try {
       callback();
     } finally {
-      if (after) after();
+      if (isDefined(after)) after();
     }
   };
 
@@ -213,7 +213,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
     success?: (actionResponse: unknown) => void,
   ): void => {
     if (isNullOrWhiteSpace(formMode) || formMode === 'designer') {
-      if (success) success(null);
+      if (isDefined(success)) success(null);
       return;
     }
 
@@ -222,13 +222,13 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
     const successFunc = (response: unknown): void => {
       onAfterCallback(
         () => {
-          if (success) success(response);
+          if (isDefined(success)) success(response);
         },
         () => {
-          if (!currentStep)
+          if (!isDefined(currentStep))
             return;
           const afterAction = afterAccessor(currentStep);
-          if (afterAction)
+          if (isDefined(afterAction))
             executeActionViaPayload({
               actionConfiguration: afterAction,
               argumentsEvaluationContext,
@@ -237,7 +237,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
       );
     };
 
-    if (!beforeAction?.actionName) {
+    if (!isNotNullOrWhiteSpace(beforeAction?.actionName)) {
       successFunc(null);
       return;
     }
@@ -273,7 +273,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
   };
 
   const close = (): void => {
-    if (closestModal) {
+    if (isDefined(closestModal)) {
       closeModal(closestModal.id);
     }
   };
@@ -363,7 +363,7 @@ export const useWizard = (model: IWizardComponentProps): IWizardComponent => {
   useConfigurableActionImplementation<object, IValidatable>(actionsOwnerId, Validate, {
     owner: actionOwnerName,
     executer: (_, actionContext) => {
-      if (actionContext.validate) {
+      if (isDefined(actionContext.validate)) {
         return actionContext.validate();
       }
       return Promise.resolve();

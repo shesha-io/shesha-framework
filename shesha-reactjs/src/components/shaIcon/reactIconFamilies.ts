@@ -2,6 +2,8 @@ import * as React from 'react';
 import type { ComponentType, CSSProperties } from 'react';
 import { IconsManifest } from 'react-icons';
 
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 // A minimal shape covering both antd and react-icons components - callers here only ever pass style/className.
 export type ReactIconComponent = ComponentType<{ style?: CSSProperties | undefined; className?: string | undefined }>;
 
@@ -58,7 +60,7 @@ export const REACT_ICON_FAMILIES: IReactIconFamily[] = IconsManifest
 const familyModuleCache = new Map<string, Promise<FamilyModule>>();
 export function loadFamilyModule(family: string): Promise<FamilyModule> {
   let cached = familyModuleCache.get(family);
-  if (!cached) {
+  if (!isDefined(cached)) {
     cached = (FAMILY_IMPORTERS[family] ?? (() => Promise.resolve({} as FamilyModule)))().catch((error: unknown) => {
       familyModuleCache.delete(family);
       throw error;
@@ -73,7 +75,7 @@ const lazyIconCache = new Map<string, React.LazyExoticComponent<ReactIconCompone
 export function getReactIconComponent(family: string, exportName: string): React.LazyExoticComponent<ReactIconComponent> {
   const cacheKey = `${family}:${exportName}`;
   let Lazy = lazyIconCache.get(cacheKey);
-  if (!Lazy) {
+  if (!isDefined(Lazy)) {
     Lazy = React.lazy(async () => {
       const mod = await loadFamilyModule(family);
       return { default: (mod[exportName] as ReactIconComponent | undefined) ?? (() => null) };
@@ -96,11 +98,11 @@ export interface IParsedReactIconValue {
 }
 
 export function parseReactIconValue(value: string | null | undefined): IParsedReactIconValue | null {
-  if (!value) return null;
+  if (!isNotNullOrWhiteSpace(value)) return null;
   const parts = value.split(':');
   if (parts.length !== 3 || parts[0] !== REACT_ICON_MARKER) return null;
   const [, family, exportName] = parts;
-  return family && exportName ? { family, exportName } : null;
+  return isNotNullOrWhiteSpace(family) && isNotNullOrWhiteSpace(exportName) ? { family, exportName } : null;
 }
 
 export function buildReactIconValue(family: string, exportName: string): string {

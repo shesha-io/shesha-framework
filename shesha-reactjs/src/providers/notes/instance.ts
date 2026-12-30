@@ -4,7 +4,7 @@ import { isOwnerReferenceValid } from "@/utils/entity";
 import { buildUrl } from "@/utils";
 import { CreateNoteDto, GetNotesListPayload, NoteDto, NOTES_URLS } from "./api-models";
 import { getEntityTypeIdentifierQueryParams } from "../metadataDispatcher/entities/utils";
-import { isDefined, isNullOrWhiteSpace } from "@/utils/nullables";
+import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { extractAjaxResponse, IAjaxResponse } from "@/interfaces";
 import { noteDto2NoteModel, notesReferenceEqual } from "./utils";
 import { INotesEditorActions, INotesEditorState, NotesEventHandlers } from "./contexts";
@@ -109,7 +109,7 @@ export class NotesEditorInstance implements INotesEditorActions, INotesEditorSta
   };
 
   private getValidNoteReference(): NotesReference {
-    if (!this.#notesReference || !isOwnerReferenceValid(this.#notesReference))
+    if (!isDefined(this.#notesReference) || !isOwnerReferenceValid(this.#notesReference))
       throw new Error('Notes reference is not valid.');
     return this.#notesReference;
   }
@@ -148,7 +148,7 @@ export class NotesEditorInstance implements INotesEditorActions, INotesEditorSta
     if (!this.#canPostNotes) return;
 
     const note = this.#notes.find((n) => n.id === args.id);
-    if (!note)
+    if (!isDefined(note))
       throw new Error('Note not found.');
 
     const payload = { ...note, noteText: args.noteText };
@@ -176,7 +176,7 @@ export class NotesEditorInstance implements INotesEditorActions, INotesEditorSta
         const response = await this.#httpClient.delete<IAjaxResponse<void>>(url);
         extractAjaxResponse(response.data);
         this.updateNotes((notes) => notes.filter((n) => n.id !== args.id));
-        if (deletedNote)
+        if (isDefined(deletedNote))
           this.notifyEventHandler('onDeleted', () => this.#eventHandlers.onDeleted?.(deletedNote));
       } catch (error) {
         console.error(error);

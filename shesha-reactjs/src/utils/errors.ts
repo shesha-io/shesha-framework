@@ -3,6 +3,7 @@ import { isDefined, isNullOrWhiteSpace } from "./nullables";
 import axios from "axios";
 import { isAxiosResponse } from "@/interfaces/ajaxResponse";
 
+
 export type ISheshaErrorTypes = 'info' | 'warning' | 'error';
 
 interface IModelError {
@@ -70,7 +71,7 @@ export class SheshaError extends Error {
 
   /** Add model error, used in model validation function */
   static addModelError(errors: IModelValidation, propertyName: string, error: string): void {
-    if (!errors.errors)
+    if (!isDefined(errors.errors))
       errors.errors = [];
     errors.errors.push({ propertyName, error });
   }

@@ -8,6 +8,8 @@ import { IMarkdownComponentProps } from './interfaces';
 import { useStyles } from './styles';
 import classNames from 'classnames';
 
+import { isDefined } from '@/utils/nullables';
+
 const remarkGfmPromise = import('remark-gfm').then((mod) => mod.default);
 const darkPrismPromise = import('react-syntax-highlighter/dist/esm/styles/prism').then((mod) => mod.dark);
 
@@ -29,7 +31,7 @@ const MarkdownWithGfm: FC<MarkdownWithGfmProps> = ({ content/* , style*/ }) => {
         code(props) {
           const { className, children, ...rest } = props;
           const match = /language-(\w+)/.exec(className ?? '');
-          return match ? (
+          return isDefined(match) ? (
             <SyntaxHighlighter
               {...rest}
               style={dark}
@@ -61,7 +63,7 @@ const Markdown: FC<IMarkdownComponentProps> = (model) => {
   // Follow the application's colour scheme rather than the OS preference.
   const { resolvedTheme } = useThemeState();
 
-  const data = subFormData || formData;
+  const data = subFormData ?? (formData);
 
   const content = evaluateString(model.content, { data, globalState });
 

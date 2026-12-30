@@ -3,14 +3,16 @@ import { useTheme } from '@/providers';
 import { Col, Form, FormItemProps, Input } from 'antd';
 import { useStyles } from './styles/styles';
 
+import { isNotEmpty, isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 const InputStatesPreview: FC = () => {
   const { theme } = useTheme();
   const { styles } = useStyles();
 
   const commonProps: FormItemProps = {
-    ...(theme.layout ? { layout: theme.layout } : {}),
-    ...(theme.labelAlign ? { labelAlign: theme.labelAlign } : {}),
-    labelCol: theme.labelSpan ? { span: theme.labelSpan } : {},
+    ...(isNotNullOrWhiteSpace(theme.layout) ? { layout: theme.layout } : {}),
+    ...(isNotNullOrWhiteSpace(theme.labelAlign) ? { labelAlign: theme.labelAlign } : {}),
+    labelCol: isNotEmpty(theme.labelSpan) ? { span: theme.labelSpan } : {},
     className: styles.fullWidth,
   };
 

@@ -5,7 +5,7 @@ import { CsFolderIcon, CsFolderOpenIcon, CsHomeIcon, CsModuleIcon, CsSettingsIco
 
 import { TreeNodeProps } from "antd";
 import { CsTreeNode } from "./components/tree-node";
-import { isDefined } from "@/utils/nullables";
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { IConfigurationStudioEnvironment } from "./cs-environment/interfaces";
 import { CustomErrorBoundary } from "../components";
 import { FolderNameEditor } from "./components/folder-name-editor";
@@ -13,8 +13,8 @@ import { FolderNameEditor } from "./components/folder-name-editor";
 export const getIcon = (csEnvironment: IConfigurationStudioEnvironment, nodeType: TreeNodeType, itemType?: string, expanded?: boolean): ReactNode => {
   switch (nodeType) {
     case TreeNodeType.ConfigurationItem: {
-      const definition = itemType ? csEnvironment.getDocumentDefinition(itemType) : undefined;
-      return definition ? definition.icon : <FileUnknownOutlined />;
+      const definition = isNotNullOrWhiteSpace(itemType) ? csEnvironment.getDocumentDefinition(itemType) : undefined;
+      return isDefined(definition) ? definition.icon : <FileUnknownOutlined />;
     }
     case TreeNodeType.Folder:
       return expanded === true ? <CsFolderOpenIcon /> : <CsFolderIcon />;

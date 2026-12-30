@@ -17,6 +17,8 @@ import { getSettings } from "./settings";
 import { defaultStyles } from "./utils";
 import { withFontFallback } from '@/designer-components/_settings/utils/font/utils';
 
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 interface IMenuListProps extends IConfigurableFormComponent, ILayoutColor {
   items?: ItemType[];
   menuOverflow?: "dropdown" | "menu" | "scroll";
@@ -71,13 +73,13 @@ const MenuListComponent: IToolboxComponent<IMenuListProps> = {
       resetAllFlag: () => { /* do nothing */ },
     };
 
-    const fontSize = model.font?.size || model.fontSize || "14";
-    const gap = Number(model.gap || "12");
-    const height = Number(model.height || "6");
+    const fontSize = undefinedIfEmpty(model.font?.size) ?? undefinedIfEmpty(model.fontSize) ?? ("14");
+    const gap = Number(undefinedIfEmpty(model.gap) ?? ("12"));
+    const height = Number(undefinedIfEmpty(model.height) ?? ("6"));
     const dropdownPadding = `${gap}px`;
 
     // Normalize width: if no unit provided, append 'px'
-    const rawWidth = (model.dimensions?.width || model.width || "500px").toString().trim();
+    const rawWidth = (undefinedIfEmpty(model.dimensions?.width) ?? undefinedIfEmpty(model.width) ?? ("500px")).toString().trim();
     const width = /^\d+(\.\d+)?$/.test(rawWidth) ? `${rawWidth}px` : rawWidth;
 
     const colors: ILayoutColor = {
@@ -91,8 +93,8 @@ const MenuListComponent: IToolboxComponent<IMenuListProps> = {
         "subItemColor",
         "subItemBackground",
       ]),
-      itemBackground: model.itemBackground || 'white',
-      itemColor: model.itemColor || model.font?.color,
+      itemBackground: undefinedIfEmpty(model.itemBackground) ?? ('white'),
+      itemColor: undefinedIfEmpty(model.itemColor) ?? (model.font?.color),
     };
 
     const finalContainerStyle = useMemo(() => {
@@ -101,11 +103,11 @@ const MenuListComponent: IToolboxComponent<IMenuListProps> = {
         ...model.allStyles?.borderStyles,
         ...model.allStyles?.backgroundStyles,
         ...model.allStyles?.shadowStyles,
-        ...(model.containerStyle ? getStyle(model.containerStyle, data) : {}),
+        ...(isNotNullOrWhiteSpace(model.containerStyle) ? getStyle(model.containerStyle, data) : {}),
       };
 
       // Set default background color if not defined
-      if (!computedStyle.backgroundColor && !computedStyle.background) {
+      if (!isDefined(computedStyle.backgroundColor) && !isDefined(computedStyle.background)) {
         computedStyle.backgroundColor = 'transparent';
       }
 
@@ -113,7 +115,7 @@ const MenuListComponent: IToolboxComponent<IMenuListProps> = {
       computedStyle.overflow = 'visible';
 
       // Convert height to minHeight to allow container to grow for borders
-      if (computedStyle.height) {
+      if (isDefined(computedStyle.height)) {
         computedStyle.minHeight = computedStyle.height;
         delete computedStyle.height;
       }
@@ -123,12 +125,12 @@ const MenuListComponent: IToolboxComponent<IMenuListProps> = {
 
     const finalItemStyle = useMemo(() => {
       // Only use custom styles for items, not all computed styles
-      return model.style ? getStyle(model.style, data) : undefined;
+      return isNotNullOrWhiteSpace(model.style) ? getStyle(model.style, data) : undefined;
     }, [model.style, data]);
 
     const finalFontStyles = useMemo(() => {
       return {
-        fontSize: model.font?.size ? `${model.font.size}px` : `${fontSize}px`,
+        fontSize: isNotEmpty(model.font?.size) ? `${model.font.size}px` : `${fontSize}px`,
         fontFamily: withFontFallback(model.font?.type),
         fontWeight: model.font?.weight as CSSProperties['fontWeight'],
         color: model.font?.color,
@@ -136,7 +138,7 @@ const MenuListComponent: IToolboxComponent<IMenuListProps> = {
       };
     }, [model.font, fontSize]);
 
-    if (model.hidden) return null;
+    if (model.hidden === true) return null;
 
     return (
       <ConfigurableComponentRenderer

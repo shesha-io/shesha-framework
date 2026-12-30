@@ -14,7 +14,7 @@ import { ShaIcon } from '@/components/shaIcon';
 import { ConfigurableForm } from '@/components/configurableForm';
 import { IKanbanButton, IKanbanProps } from '../model';
 import { ITableRowData } from '@/providers/dataTable/interfaces';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotEmpty, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
 import { MenuItemType } from 'antd/es/menu/interface';
 import { Promisify } from '@/interfaces/utilityTypes';
 import { UnwrapCodeEvaluators } from '@/interfaces';
@@ -97,7 +97,7 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
   };
 
   const columnDropdownItems: MenuItemType[] = [
-    props.allowNewRecord
+    props.allowNewRecord === true
       ? {
         key: '1',
         label: 'Add',
@@ -105,7 +105,7 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
         icon: <PlusOutlined />,
       }
       : undefined,
-    props.collapsible
+    props.collapsible === true
       ? {
         key: '2',
         label: isCollapsed ? 'Uncollapse' : 'Collapse',
@@ -122,7 +122,7 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
         const draggedTask = dragged.dataset;
         const targetColumn = to.dataset.targetColumn;
 
-        if (!targetColumn.actionConfiguration?.actionName) {
+        if (!isNotNullOrWhiteSpace(targetColumn.actionConfiguration?.actionName)) {
           resolve(true); // Allow the drag and drop to proceed without action
           return;
         }
@@ -163,16 +163,16 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
     if (!isDefined(taskId))
       return;
     const draggedTask = tasks.find((task) => task.id === taskId);
-    if (!draggedTask)
+    if (!isDefined(draggedTask))
       return;
 
     const newColumnValueStr = (evt.to.firstChild as HTMLElement | null)?.dataset["value"];
     const newColumnValue = !isNullOrWhiteSpace(newColumnValueStr) ? parseFloat(newColumnValueStr) : undefined;
-    if (!newColumnValue)
+    if (!isNotEmpty(newColumnValue))
       return;
 
     const targetColumn = columns.find((x) => x.itemValue === newColumnValue);
-    if (!targetColumn)
+    if (!isDefined(targetColumn))
       return;
 
     const canUpdate = await onEnd(
@@ -205,7 +205,7 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
   const iconStyles = { ...fontStyles, margin: '0px 8px' };
   return (
     <>
-      {!column.hidden && (
+      {!(column.hidden === true) && (
         <div
           key={column.id}
           className={styles.combinedColumnStyle}
@@ -213,14 +213,14 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
           data-column-id={column.id}
         >
           <Flex
-            justify={props.kanbanReadonly || props.readOnly || !(props.allowNewRecord || props.collapsible)
+            justify={props.kanbanReadonly === true || props.readOnly === true || !(props.allowNewRecord === true || props.collapsible === true)
               ? 'center'
               : 'space-between'}
             align="center"
             className={styles.combinedHeaderStyle}
             style={typeof (props.headerStyles) === "object" ? props.headerStyles : {}}
           >
-            {props.showIcons && column.icon && <ShaIcon iconName={column.icon} readOnly style={iconStyles} />}
+            {props.showIcons === true ? isNotEmpty(column.icon) ? (<ShaIcon iconName={column.icon} readOnly style={iconStyles} />) : column.icon : props.showIcons}
             <span
               style={{
                 textWrap: 'nowrap',
@@ -231,7 +231,7 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
               {column.item} ({columnTasks.length})
             </span>
 
-            {props.kanbanReadonly || props.readOnly || !(props.allowNewRecord || props.collapsible) ? null : (
+            {props.kanbanReadonly === true || props.readOnly === true || !(props.allowNewRecord === true || props.collapsible === true) ? null : (
               <Dropdown trigger={['click']} menu={{ items: columnDropdownItems }} placement="bottomRight">
                 <Button type="text" icon={<SettingOutlined style={iconStyles} />} />
               </Dropdown>
@@ -253,7 +253,7 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
               emptyInsertThreshold={20}
               scroll={true}
               bubbleScroll={true}
-              disabled={props.kanbanReadonly || props.readOnly}
+              disabled={(props.kanbanReadonly ?? false) || (props.readOnly)}
               onEnd={handleUpdate}
               className={styles.container}
               style={{
@@ -270,14 +270,14 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
               ) : (
                 columnTasks.map((t) => {
                   const taskDropdownItems: MenuItemType[] = [
-                    props.allowEdit
+                    props.allowEdit === true
                       ? {
                         key: '1',
                         label: 'Edit',
                         onClick: () => handleEditClick(t),
                       }
                       : undefined,
-                    props.allowDelete
+                    props.allowDelete === true
                       ? {
                         key: '2',
                         label: (
@@ -297,14 +297,14 @@ const RenderColumn: React.FC<KanbanColumnProps> = ({
                     <div key={t.id} className={styles.taskContainer} data-id={t.id} data-value={column.itemValue}>
                       {isDefined(props.modalFormId) && (
                         <ConfigurableForm
-                          key={selectedItem ? selectedItem.id : 'new-item'}
+                          key={isDefined(selectedItem) ? selectedItem.id : 'new-item'}
                           initialValues={t}
                           formId={props.modalFormId}
                           mode="readonly"
                           className={styles.taskContainer}
                         />
                       )}
-                      {props.kanbanReadonly || props.readOnly || !(props.allowDelete || props.allowEdit) ? null : (
+                      {props.kanbanReadonly === true || props.readOnly === true || !(props.allowDelete === true || props.allowEdit === true) ? null : (
                         <Dropdown trigger={['click']} menu={{ items: taskDropdownItems }} placement="bottomRight">
                           <Button type="text" className={`${styles.threeDots} three-dots`} icon={<MoreOutlined />} />
                         </Dropdown>

@@ -24,7 +24,7 @@ import {
 import ConditionalWrap from "@/components/conditionalWrapper/index";
 import { useDeepCompareCallback, useDeepCompareEffect } from "@/hooks/useDeepCompareEffect";
 import { isEmpty } from "lodash";
-import { isDefined } from "@/utils/nullables";
+import { isDefined } from '@/utils/nullables';
 import { Path } from "@/utils/dotnotation";
 
 interface IDataContextBinderProps<TData extends object = object> {
@@ -85,38 +85,38 @@ const DataContextBinder = <TData extends object = object>(props: PropsWithChildr
   const metadata = props.metadata ?? state.metadata;
 
   const getFieldValue = useCallback((name: string) => {
-    if (propsGetFieldValue)
+    if (isDefined(propsGetFieldValue))
       return propsGetFieldValue(name);
 
-    if (dataRef.current)
+    if (isDefined(dataRef.current))
       return getValueByPropertyName(dataRef.current, name as Path<TData>);
     else
       return undefined;
   }, [propsGetFieldValue]);
 
   const getData = useDeepCompareCallback(() => {
-    if (props.getData)
+    if (isDefined(props.getData))
       return props.getData();
 
     return dataRef.current ?? {};
   }, [props.getData]);
 
   const setFieldValue = useDeepCompareCallback<ContextSetFieldValue<TData>>((name, value) => {
-    if (props.setFieldValue) {
+    if (isDefined(props.setFieldValue)) {
       props.setFieldValue(name, value, onChangeContextData);
     } else {
       const newData = setValueByPropertyName({ ...(dataRef.current ?? {} as TData) }, name.toString(), value, true);
       const changedData = setValueByPropertyName({}, name.toString(), value);
 
-      if (onChangeData)
+      if (isDefined(onChangeData))
         onChangeData(newData, changedData, onChangeContextData);
     }
   }, [props.setFieldValue, onChangeData]);
 
   const setData = useDeepCompareCallback<ContextSetData<TData>>((changedData, _refresh) => {
-    if (props.setData)
+    if (isDefined(props.setData))
       props.setData(changedData as TData, onChangeContextData);
-    else if (onChangeData)
+    else if (isDefined(onChangeData))
       onChangeData({ ...dataRef.current, ...changedData }, { ...changedData }, onChangeContextData);
   }, [props.setData, onChangeData]);
 

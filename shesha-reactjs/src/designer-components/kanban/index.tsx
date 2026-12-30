@@ -19,6 +19,8 @@ import { getStyle } from '@/providers/form/utils';
 import { useMetadataOrUndefined } from '@/providers/metadata';
 import { useEnsureFetchColumns } from '../dataTable/table/useEnsureFetchColumns';
 
+import { isDefined } from '@/utils/nullables';
+
 const EMPTY_ITEMS: IKanbanButton[] = [];
 const KanbanComponent: IToolboxComponent<IKanbanProps> = {
   type: 'kanban',
@@ -91,7 +93,7 @@ const KanbanComponent: IToolboxComponent<IKanbanProps> = {
       <div>
         <ConfigurableFormItem model={model}>
           {(_value) => {
-            return store ? (
+            return isDefined(store) ? (
               <RefListItemGroupConfiguratorProvider
                 items={model.items ?? EMPTY_ITEMS}
                 referenceList={model.referenceList}

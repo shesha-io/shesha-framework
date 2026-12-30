@@ -1,5 +1,7 @@
 import { BaseHistoryItem } from "./models";
 
+import { isDefined } from '@/utils/nullables';
+
 type StateWithDescription<T> = BaseHistoryItem & {
   state: T;
 };
@@ -85,7 +87,7 @@ export class UndoRedoManager<T> implements IUndoRedoManager<T> {
 
   getHistoryAt = (index: number): StateWithDescription<T> => {
     const result = this.history[index];
-    if (!result)
+    if (!isDefined(result))
       throw new Error('Index out of bounds');
     return result;
   };

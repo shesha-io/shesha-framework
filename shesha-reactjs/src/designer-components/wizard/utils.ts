@@ -5,22 +5,24 @@ import { IStyleValue } from "@/providers/form/models";
 import { CSSProperties } from 'react';
 import { DEFAULT_FONT_TYPE } from '@/designer-components/_settings/utils/font/utils';
 
+import { undefinedIfEmpty } from '@/utils/nullables';
+
 type StepDescriptionGetter = (description: string, index: number) => string;
 export const getStepDescritpion =
   (show: boolean, sequence: IWizardSequence | undefined, currentIndex: number): StepDescriptionGetter => (description: string, index: number): string => {
     if (show) {
       switch (true) {
         case index === currentIndex:
-          return sequence?.active || '';
+          return undefinedIfEmpty(sequence?.active) ?? ('');
 
         case index > currentIndex:
-          return sequence?.pending || '';
+          return undefinedIfEmpty(sequence?.pending) ?? ('');
 
         case index > currentIndex:
-          return sequence?.finished || '';
+          return undefinedIfEmpty(sequence?.finished) ?? ('');
 
         default:
-          return sequence?.finished || '';
+          return undefinedIfEmpty(sequence?.finished) ?? ('');
       }
     }
 

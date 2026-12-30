@@ -22,9 +22,9 @@ const findItemById = (items: IModelItem[], id: string): IModelItem | null => {
   for (const item of items) {
     if (item.id === id)
       return item;
-    if (item.properties && item.properties.length > 0) {
+    if (isDefined(item.properties) && item.properties.length > 0) {
       const nested = findItemById(item.properties, id);
-      if (nested)
+      if (isDefined(nested))
         return nested;
     }
   }
@@ -35,7 +35,7 @@ const findItemById = (items: IModelItem[], id: string): IModelItem | null => {
 function removeIdDeep(list: IModelItem[], idToRemove: string): IModelItem[] {
   const filtered = list.filter((entry) => entry.id !== idToRemove);
   return filtered.map((entry) => {
-    if (!entry.properties) return entry;
+    if (!isDefined(entry.properties)) return entry;
     return { ...entry, properties: removeIdDeep(entry.properties, idToRemove) };
   });
 }
@@ -103,7 +103,7 @@ const modelReducer = createReducer(PROPERTIES_EDITOR_CONTEXT_INITIAL_STATE, (bui
       // search for a parent item
       const lastArr = blockIndex.reduce((arr, i) => {
         const arrItem = arr[i];
-        if (!arrItem)
+        if (!isDefined(arrItem))
           return [];
 
         return arrItem.dataType === DataTypes.array && arrItem.dataFormat === DataTypes.object && isNonEmptyArray(arrItem.properties)
@@ -137,7 +137,7 @@ const modelReducer = createReducer(PROPERTIES_EDITOR_CONTEXT_INITIAL_STATE, (bui
       const newItems = deepCopyViaJson(state.items);
 
       const position = getItemPositionById(newItems, payload.id);
-      if (!position) return state;
+      if (!isDefined(position)) return state;
 
       const newArray = position.ownerArray;
       const prevItem = { ...newArray[position.index] };

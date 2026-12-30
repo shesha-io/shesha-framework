@@ -30,9 +30,9 @@ const TableViewSelectorComponent: TableViewSelectorComponentDefinition = {
     const store = useDataTableStoreOrUndefined();
     const { styles } = useStyles();
 
-    useComponentValidation(() => !store ? outsideContextValidationError : undefined, [store]);
+    useComponentValidation(() => !isDefined(store) ? outsideContextValidationError : undefined, [store]);
 
-    return store
+    return isDefined(store)
       ? <TableViewSelector {...model} />
       : <div className={styles.hintContainer}><div className={styles.viewSelectorMockup}>View: Default</div></div>;
   },

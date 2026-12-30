@@ -52,7 +52,7 @@ export const FilterItemSettingsEditor: FC<IFilterItemSettingsEditorProps> = ({ v
           {
             key: 'queryBuilderConfigureTab',
             label: 'Query builder',
-            children: metadata
+            children: isDefined(metadata)
               ? (
                 <QueryBuilderProvider metadata={metadata}>
                   <QueryBuilderPlainRenderer onChange={onChangeExpression} value={expressionObject} readOnly={readOnly} />

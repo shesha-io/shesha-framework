@@ -13,6 +13,7 @@ import { WebStorageType } from "./contexts/webStorageProxy";
 import { useDataContextManagerActions } from "../dataContextManager/hooks";
 import { isDefined, isNullOrWhiteSpace } from "@/utils";
 
+
 export interface IDataContextProviderProps<TData extends object> {
   id: string;
   name: string;
@@ -56,7 +57,7 @@ export const DataContextProvider = <TData extends object = object>(props: PropsW
   };
 
   const onChange: RefreshContext<TData> = (data?: Partial<TData>): void => {
-    if (onChangeData)
+    if (isDefined(onChangeData))
       onChangeData(data as TData, data as TData);
     onChangeAction(data);
     onChangeContextData(data);
@@ -67,7 +68,7 @@ export const DataContextProvider = <TData extends object = object>(props: PropsW
   const setFieldValue: ContextSetFieldValue<TData> = (name, value): void => {
     storage.setFieldValue(name, value, () => {
       const partial = setValueByPropertyName({} as TData, name.toString(), value, false) as Partial<TData>;
-      if (onChangeData)
+      if (isDefined(onChangeData))
         onChangeData(partial, partial);
       onChangeAction(partial);
       onChangeContextData(partial);
@@ -76,7 +77,7 @@ export const DataContextProvider = <TData extends object = object>(props: PropsW
 
   const setData = (changedData: TData): void => {
     storage.setData(changedData, () => {
-      if (onChangeData)
+      if (isDefined(onChangeData))
         onChangeData(storage.getData(), changedData);
       onChangeAction(changedData);
       onChangeContextData(changedData);
@@ -91,16 +92,16 @@ export const DataContextProvider = <TData extends object = object>(props: PropsW
     return storage as IShaDataWrapper<TData>;
   };
 
-  if (initialData && initialDataRef.current === undefined) {
+  if (isDefined(initialData) && initialDataRef.current === undefined) {
     initialDataRef.current = initialData;
     initialData
       .then((data) => {
         storage.setData(data, () => {
-          if (onChangeData)
+          if (isDefined(onChangeData))
             onChangeData(data, data);
           onChangeContextData(data);
         });
-        if (props.onInitAction) {
+        if (isDefined(props.onInitAction)) {
           void executeAction({
             actionConfiguration: props.onInitAction,
             argumentsEvaluationContext: { ...allData },

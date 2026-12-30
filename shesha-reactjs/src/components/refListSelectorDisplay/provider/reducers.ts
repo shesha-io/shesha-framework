@@ -5,7 +5,7 @@ import { IRefListGroupItemBase, isIRefListItemGroup, RefListGroupItemProps } fro
 import { getItemPositionById } from '@/components/refListSelectorDisplay/provider/utils';
 import { createReducer } from '@reduxjs/toolkit';
 import { setItems, selectItemAction, updateItemAction, updateChildItemsAction, storeSettingsAction, syncConfiguredItemsAction } from './actions';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotEmpty } from '@/utils/nullables';
 
 /**
  * The reference list defines a flat set of items, so a group's children are never carried over
@@ -98,7 +98,7 @@ const RefListItemGroupReducer = createReducer(REF_LIST_ITEM_GROUP_CONTEXT_INITIA
       const newItems = [...state.items];
 
       const position = getItemPositionById(newItems, payload.id);
-      if (!position) return state;
+      if (!isDefined(position)) return state;
 
       const newArray = position.ownerArray;
       newArray[position.index] = {
@@ -125,7 +125,7 @@ const RefListItemGroupReducer = createReducer(REF_LIST_ITEM_GROUP_CONTEXT_INITIA
       const blockIndex = [...index];
       // lastIndex - index of the current element in its' parent
       const lastIndex = blockIndex.pop();
-      if (!lastIndex) return state;
+      if (!isNotEmpty(lastIndex)) return state;
 
       // search for a parent item
       // const lastArr = blockIndex.reduce((arr, i) => (arr[i] as IRefListItemGroup).childItems, newItems);

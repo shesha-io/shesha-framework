@@ -41,11 +41,11 @@ addFileTypes(fileIcons, audioTypes, () => ({ color: '#8A4FFF', icon: MusicNoteOu
 addFileTypes(fileIcons, compressedTypes, () => ({ color: '#F9AA00', icon: FileZipOutlined }));
 
 export const getFileIcon = (type: string, fontSize?: string | number | undefined): React.JSX.Element => {
-  const fileIcon = fileIcons[type] || DEFAULT_ICON;
+  const fileIcon = fileIcons[type] ?? (DEFAULT_ICON);
   const Icon = fileIcon.icon;
   const style = { color: fileIcon.color, fontSize };
 
-  return fileIcon.fill
+  return fileIcon.fill === true
     ? <Icon fill={fileIcon.color} style={style} />
     : <Icon style={style} />;
 };

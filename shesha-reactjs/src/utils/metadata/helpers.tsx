@@ -9,6 +9,8 @@ import { ReactNode } from 'react';
 import * as React from 'react';
 import { ProductOutlined } from '@ant-design/icons';
 
+import { isNotNullOrWhiteSpace } from '@/utils/nullables';
+
 export const getIconTypeByDataType = (dataType: string): IconType | null => {
   switch (dataType) {
     case DataTypes.array:
@@ -47,7 +49,7 @@ export const getIconByDataType = (dataType: string, dataFormat: string | undefin
   if (dataType === DataTypes.object && dataFormat === ObjectFormats.interface) return <JsonOutlined />;
   if (dataType === DataTypes.entityReference && dataFormat === EntityFormats.genericEntity) return <GenericOutlined />;
   var iconType = getIconTypeByDataType(dataType);
-  if (iconType) return <ShaIcon iconName={iconType} />;
+  if (isNotNullOrWhiteSpace(iconType)) return <ShaIcon iconName={iconType} />;
   return null;
 };
 
@@ -57,7 +59,7 @@ export const getIconByPropertyMetadata = (metadata: IPropertyMetadata): ReactNod
 
 export const getFullPath = (property: IPropertyMetadata): string => {
   const name = camelcaseDotNotation(property.path);
-  const prefix = property.prefix ? camelcaseDotNotation(property.prefix) : null;
+  const prefix = isNotNullOrWhiteSpace(property.prefix) ? camelcaseDotNotation(property.prefix) : null;
 
   return (prefix ?? '') === '' ? camelcaseDotNotation(name) : `${prefix}.${name}`;
 };

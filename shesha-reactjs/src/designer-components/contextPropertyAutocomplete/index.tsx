@@ -201,7 +201,7 @@ const ContextPropertyAutocompleteComponent: ContextPropertyAutocompleteComponent
       const propertyMetadata = isPropertiesArray(meta?.properties)
         ? meta.properties.find((p) => toCamelCase(p.path) === propertyName)
         : null;
-      if (!propertyMetadata) {
+      if (!isDefined(propertyMetadata)) {
         defaultValue?.removeDefaultModel(metaName.current ?? '');
         return undefined;
       }
@@ -232,7 +232,7 @@ const ContextPropertyAutocompleteComponent: ContextPropertyAutocompleteComponent
       if (isDefined(formComponent) && (formComponent.allowInherit ?? false)) {
         // update default model
         const metadataConfig = setContextMetadata(values.propertyName ?? '', formComponent);
-        if (!metadataConfig) {
+        if (!isDefined(metadataConfig)) {
           // Property not found in metadata, just update the values
           calculatedModel.setFieldsValue?.(values);
           return;

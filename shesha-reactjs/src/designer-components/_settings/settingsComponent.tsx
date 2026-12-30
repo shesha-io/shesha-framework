@@ -68,7 +68,7 @@ const SettingsComponent: IToolboxComponent<ISettingsComponentProps> = {
     const childComponents = ShaForm.useChildComponents(model.id);
     const firstChild = isNonEmptyArray(childComponents) ? childComponents[0] : undefined;
 
-    return isDefined(firstChild) && !model.hidden && !isNullOrWhiteSpace(model.propertyName)
+    return isDefined(firstChild) && !(model.hidden === true) && !isNullOrWhiteSpace(model.propertyName)
       ? <SettingsComponentInner model={model} nestedComponent={firstChild} />
       : undefined;
   },

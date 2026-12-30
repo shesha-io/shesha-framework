@@ -9,7 +9,7 @@ export const useElementSizeTracking = <T extends HTMLElement = HTMLDivElement>(o
   useEffect(() => {
     // Get the DOM node from the ref
     const element = ref.current;
-    if (!element) return;
+    if (!isDefined(element)) return;
 
     // Create the observer
     const resizeObserver = new ResizeObserver((entries) => {

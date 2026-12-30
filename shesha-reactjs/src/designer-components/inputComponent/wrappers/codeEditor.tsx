@@ -9,9 +9,11 @@ import { getEditor } from '../utils';
 import { isObjectMetadata } from '@/interfaces/metadata';
 import { toCamelCase } from '@/utils/string';
 
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 export const CodeEditorWrapper: FCUnwrapped<ICodeEditorSettingsInputProps> = (props) => {
   const { mode, language, availableConstantsExpression, resultTypeExpression, value, readOnly, description, label, propertyName, onChange, templateSettings, wrapInTemplate } = props;
-  const functionName = `get${toCamelCase((typeof label === 'string' ? label : undefined) || propertyName, { pascalCase: true })}`;
+  const functionName = `get${toCamelCase(undefinedIfEmpty((typeof label === 'string' ? label : undefined)) ?? (propertyName), { pascalCase: true })}`;
 
   const codeEditorProps: ICodeEditorProps = {
     readOnly: readOnly,
@@ -29,7 +31,7 @@ export const CodeEditorWrapper: FCUnwrapped<ICodeEditorSettingsInputProps> = (pr
   const formData = formInstance.formData;
   const metadataBuilderFactory = useMetadataBuilderFactory();
   const constantsAccessor = useCallback((): Promise<IObjectMetadata> => {
-    if (!availableConstantsExpression?.trim())
+    if (!isNotNullOrWhiteSpace(availableConstantsExpression?.trim()))
       return Promise.reject("AvailableConstantsExpression is mandatory");
 
     const metadataBuilder = metadataBuilderFactory();
@@ -38,14 +40,14 @@ export const CodeEditorWrapper: FCUnwrapped<ICodeEditorSettingsInputProps> = (pr
   }, [availableConstantsExpression, metadataBuilderFactory, formData]);
 
   const resultTypeAccessor = useMemo((): (() => Promise<IObjectMetadata>) | undefined => {
-    if (!resultTypeExpression || (typeof resultTypeExpression === 'string' && !resultTypeExpression.trim()))
+    if (!isDefined(resultTypeExpression) || (typeof resultTypeExpression === 'string' && !resultTypeExpression.trim()))
       return undefined;
 
     const metadataBuilder = metadataBuilderFactory();
     if (typeof resultTypeExpression === 'string')
       return () => executeScript<IObjectMetadata>(resultTypeExpression, { data: formData, metadataBuilder });
     if (typeof resultTypeExpression === 'function')
-      return () => resultTypeExpression({ data: formData ? formData as Record<string, unknown> : {}, metadataBuilder, form: formInstance })
+      return () => resultTypeExpression({ data: isDefined(formData) ? formData as Record<string, unknown> : {}, metadataBuilder, form: formInstance })
         .then((meta) => {
           if (!isObjectMetadata(meta))
             throw new Error(`ResultTypeExpression must return IObjectMetadata`);

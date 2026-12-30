@@ -8,12 +8,14 @@ import { DynamicItemsEvaluationHook, IProvidersDictionary } from './models';
 import { IDynamicActionsContext } from '../dynamicActions/contexts';
 import { throwError } from '@/utils/errors';
 
+import { isDefined } from '@/utils/nullables';
+
 const DynamicActionsDispatcherProvider: FC<PropsWithChildren> = ({ children }) => {
   const providers = useRef<IProvidersDictionary>({});
 
   const registerProvider = <TSettings extends object = object>(payload: IRegisterProviderPayload<TSettings>): void => {
     const existingProvider = providers.current[payload.id];
-    if (!existingProvider) {
+    if (!isDefined(existingProvider)) {
       providers.current[payload.id] = {
         id: payload.id,
         contextValue: payload.contextValue,

@@ -9,6 +9,8 @@ import { BugOutlined, CheckCircleOutlined, CloseCircleOutlined, CodeOutlined, Fo
 import { purple } from '@ant-design/colors';
 import { isNonEmptyArray } from "@/utils/array";
 
+import { isDefined, isNotEmpty } from '@/utils/nullables';
+
 // Log line props
 export interface LogLineProps {
   log: LogLine;
@@ -112,14 +114,14 @@ const LogLineComponentRenderer: FC<LogLineProps> = ({
   };
 
   const handleClick = useCallback(() => {
-    if (onClick) {
+    if (isDefined(onClick)) {
       onClick(log, index);
     }
   }, [log, index, onClick]);
 
   const handleToggleExpand = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    if (onToggleExpand) {
+    if (isDefined(onToggleExpand)) {
       onToggleExpand(index);
     }
   }, [index, onToggleExpand]);
@@ -130,9 +132,9 @@ const LogLineComponentRenderer: FC<LogLineProps> = ({
     <div
       style={{
         ...style,
-        borderLeft: isTimeline ? `3px solid ${textColor}` : 'none',
-        paddingLeft: isTimeline ? '12px' : '15px',
-        cursor: onClick ? 'pointer' : 'default',
+        borderLeft: isTimeline === true ? `3px solid ${textColor}` : 'none',
+        paddingLeft: isTimeline === true ? '12px' : '15px',
+        cursor: isDefined(onClick) ? 'pointer' : 'default',
       }}
       className={getLineStyles()}
       data-level={level}
@@ -147,26 +149,26 @@ const LogLineComponentRenderer: FC<LogLineProps> = ({
         </div>
 
         {/* Timeline indicator for sections */}
-        {isTimeline && (
+        {isTimeline === true ? ((
           <TimelineIndicator
             level={level}
             isStart={message.includes('Starting:')}
             isEnd={message.includes('Finishing:')}
             duration={duration}
           />
-        )}
+        )) : isTimeline}
 
         {/* Expand/collapse button for groups */}
-        {hasChildren && (
+        {hasChildren === true ? ((
           <button
             className={styles.expandToggle}
             onClick={handleToggleExpand}
-            aria-label={collapsed ? 'Expand section' : 'Collapse section'}
+            aria-label={collapsed === true ? 'Expand section' : 'Collapse section'}
             type="button"
           >
-            {collapsed ? '▶' : '▼'}
+            {collapsed === true ? '▶' : '▼'}
           </button>
-        )}
+        )) : hasChildren}
 
         <div className={styles.logIcon} style={{ color: textColor }}>
           {getIcon()}
@@ -174,9 +176,9 @@ const LogLineComponentRenderer: FC<LogLineProps> = ({
 
         {/* Log message */}
         <div className={styles.logMessage} style={{ color: textColor }}>
-          {taskName && (
+          {isNotEmpty(taskName) ? ((
             <span className={styles.taskName}>{taskName}: </span>
-          )}
+          )) : taskName}
           <span className="message-text">{renderMessage()}</span>
 
           {duration !== undefined && (
@@ -188,7 +190,7 @@ const LogLineComponentRenderer: FC<LogLineProps> = ({
 
         {/* Timestamp */}
         <div className={styles.logTimestamp}>
-          {log.timeStamp ? log.timeStamp.format('HH:mm:ss') : '--:--:--'}
+          {isDefined(log.timeStamp) ? log.timeStamp.format('HH:mm:ss') : '--:--:--'}
         </div>
       </div>
     </div>

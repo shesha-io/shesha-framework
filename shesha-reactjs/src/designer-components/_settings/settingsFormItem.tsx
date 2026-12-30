@@ -3,7 +3,7 @@ import { IConfigurableFormItemProps } from '@/components/formDesigner/components
 import { GetAvailableConstantsFunc } from "@/designer-components/codeEditor/interfaces";
 import { getFieldNameFromExpression } from '@/providers/form/utils';
 import { isChangeEvent } from '@/utils/events';
-import { isDefined } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace } from '@/utils/nullables';
 import { getBooleanPropertyOrUndefined } from '@/utils/object';
 import { Form, FormItemProps } from 'antd';
 import { cloneElement, FC, ReactNode, useEffect } from 'react';
@@ -44,7 +44,7 @@ const SettingsFormComponent = <Value = unknown>(props: ISettingsFormItemProps): 
   const { model } = useSettingsForm();
   const { children } = props;
 
-  if (!props.name || !children)
+  if (!props.name || !isDefined(children))
     return null;
 
   const { _mode: mode = "value" } = getPropertySettingsFromData(model, props.name.toString());
@@ -52,15 +52,15 @@ const SettingsFormComponent = <Value = unknown>(props: ISettingsFormItemProps): 
   const formProps: FormItemProps = {
     name: getFieldNameFromExpression(props.name),
     label: props.label,
-    ...(props.style ? { style: props.style } : {}),
+    ...(isDefined(props.style) ? { style: props.style } : {}),
     required: props.required ?? false,
     tooltip: props.tooltip,
     hidden: props.hidden ?? false,
-    ...(props.valuePropName ? { valuePropName: props.valuePropName } : {}),
+    ...(isNotNullOrWhiteSpace(props.valuePropName) ? { valuePropName: props.valuePropName } : {}),
   };
 
   if (typeof children === 'function') {
-    if (!props.jsSetting) {
+    if (!Boolean(props.jsSetting)) {
       return (
         <ConfigurableFormItem
           model={{
@@ -88,7 +88,7 @@ const SettingsFormComponent = <Value = unknown>(props: ISettingsFormItemProps): 
     );
   }
 
-  if (!props.jsSetting) {
+  if (!Boolean(props.jsSetting)) {
     return <Form.Item {...formProps}>{children}</Form.Item>;
   }
 
@@ -154,7 +154,7 @@ const SettingsFormItem: FC<ISettingsFormItemProps> = (props) => {
   const settingsPanel = useSettingsPanel(false);
 
   useEffect(() => {
-    if (settingsPanel && props.name) {
+    if (isDefined(settingsPanel) && props.name) {
       settingsPanel.registerField(props.name.toString());
     }
   }, [settingsPanel, props.name]);

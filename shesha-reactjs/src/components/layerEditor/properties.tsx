@@ -10,6 +10,8 @@ import { ConfigurableForm } from '../configurableForm';
 import { LayerGroupItemProps } from '@/providers/layersProvider/models';
 import { OnFormValuesChangeHandler } from '../configurableForm/models';
 
+import { isDefined, isNotNullOrWhiteSpace, undefinedIfEmpty } from '@/utils/nullables';
+
 interface ILayerPropertiesProps {
   settings: FormMarkup;
 }
@@ -32,7 +34,7 @@ const LayerProperties: FC<ILayerPropertiesProps> = ({ settings }) => {
     // Using any type for parameters because useDebouncedCallback doesn't provide strict typing for form values
     (_changedValues, allValues) => {
       // Use ref to get the current selectedItemId, not the stale closure value
-      if (selectedItemIdRef.current)
+      if (isNotNullOrWhiteSpace(selectedItemIdRef.current))
         updateItem({ id: selectedItemIdRef.current, settings: allValues });
     },
     // delay in ms
@@ -42,7 +44,7 @@ const LayerProperties: FC<ILayerPropertiesProps> = ({ settings }) => {
   useEffect(() => {
     form.resetFields();
 
-    if (formRef.current) {
+    if (isDefined(formRef.current)) {
       const values = form.getFieldsValue();
 
       formRef.current.setFormData({ values, mergeValues: false });
@@ -51,10 +53,10 @@ const LayerProperties: FC<ILayerPropertiesProps> = ({ settings }) => {
 
   useEffect(() => {
     const getEditor = (): ReactNode => {
-      if (!selectedItemId) return null;
+      if (!isNotNullOrWhiteSpace(selectedItemId)) return null;
 
       const item = getItem(selectedItemId);
-      if (!item) return null;
+      if (!isDefined(item)) return null;
 
       const componentModel = getComponentModel(item);
 
@@ -67,7 +69,7 @@ const LayerProperties: FC<ILayerPropertiesProps> = ({ settings }) => {
             mode={readOnly ? 'readonly' : 'edit'}
             markup={settings}
             form={form}
-            initialValues={{ ...componentModel, dataSource: componentModel.dataSource || 'entity' }}
+            initialValues={{ ...componentModel, dataSource: undefinedIfEmpty(componentModel.dataSource) ?? ('entity') }}
             onValuesChange={debouncedSave}
             isSettingsForm={true}
             className="vertical-settings"
@@ -79,7 +81,7 @@ const LayerProperties: FC<ILayerPropertiesProps> = ({ settings }) => {
     setEditor(getEditor());
   }, [selectedItemId, readOnly, settings, getItem, form, debouncedSave]);
 
-  if (!selectedItemId) {
+  if (!isNotNullOrWhiteSpace(selectedItemId)) {
     return (
       <div>
         <Empty
