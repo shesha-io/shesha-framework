@@ -1,6 +1,7 @@
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import cleanDeep from "clean-deep";
-import { isPlainObject, mergeWith } from "lodash";
+import isPlainObject from "lodash/isPlainObject";
+import mergeWith from "lodash/mergeWith";
 import moment from "moment";
 import { Path, PathValue } from "./dotnotation";
 import { TouchableArrayProperty, TouchableProperty } from "@/providers/form/touchableProperty";

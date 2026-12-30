@@ -1,7 +1,6 @@
 import { FC, useState, useEffect, CSSProperties, useRef, useMemo } from 'react';
 import { Skeleton, Card, List, Empty, Input, Button, GetRef, Tooltip } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
-import _ from 'lodash';
 import classNames from 'classnames';
 import { useStyles } from './styles/index.style';
 import { CreateNoteArgs, DeleteNoteArgs, NoteModel, UpdateNoteArgs } from '@/providers/notes/models';

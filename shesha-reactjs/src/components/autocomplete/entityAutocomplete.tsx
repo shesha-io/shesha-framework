@@ -9,7 +9,8 @@ import { rowToOption } from './renderUtils';
 import { isNonEmptyArray } from '@/utils/array';
 import { isDefined } from '@/utils/nullables';
 import { unsafeGetValueByPropertyName } from '@/utils/object';
-import { isEqual, uniqWith } from 'lodash';
+import isEqual from 'lodash/isEqual';
+import uniqWith from 'lodash/uniqWith';
 import { Typography } from 'antd';
 import { PropertyRenderer } from '../propertyRenderer';
 

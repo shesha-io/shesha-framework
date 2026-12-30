@@ -156,8 +156,8 @@ export const FileVersionsButton: FC<IFileVersionsButtonProps> = ({ fileId, onDow
     <Skeleton loading={loading}>
       <ul>
         {uploads.length > 0 &&
-          uploads.map((item, i) => (
-            <li key={item.versionNo ?? `version-${i}`}>
+          uploads.map((item) => (
+            <li key={item.versionNo ?? `${item.fileName ?? ''}-${item.dateUploaded ?? ''}`}>
               <strong>Version {item.versionNo}</strong> Uploaded{' '}
               {isNotNullOrWhiteSpace(item.dateUploaded) && <DateDisplay>{item.dateUploaded}</DateDisplay>} by {item.uploadedBy}
               <br />

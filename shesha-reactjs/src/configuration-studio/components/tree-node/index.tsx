@@ -129,7 +129,10 @@ export const CsTreeNode: FC<ICsTreeNodeProps> = ({ node, children }) => {
     return isNonEmptyArray(items)
       ? (
         <div>
-          {items.map((item, index) => (isLabelValueItem(item) ? <LabelValue key={index} data={item} /> : <Fragment key={index}>{item}</Fragment>))}
+          {items.map((item) => {
+            const itemKey = isLabelValueItem(item) ? `label-${item.label}` : 'meta-info';
+            return isLabelValueItem(item) ? <LabelValue key={itemKey} data={item} /> : <Fragment key={itemKey}>{item}</Fragment>;
+          })}
         </div>
       )
       : undefined;

@@ -116,7 +116,7 @@ const ChartLoader = ({ chartType, handleCancelClick }: { chartType: TChartType; 
                 [responsiveDimensions.svgWidth, responsiveDimensions.svgHeight * 0.2],
               ].map((point, index) => (
                 <circle
-                  key={index}
+                  key={`${point[0]}-${point[1]}`}
                   className={cx(styles.dot)}
                   cx={point[0]}
                   cy={point[1]}
@@ -154,16 +154,19 @@ const ChartLoader = ({ chartType, handleCancelClick }: { chartType: TChartType; 
         return (
           <div className={cx(styles.loaderCard)}>
             <div className={cx(styles.barChartContainer)}>
-              {responsiveDimensions.barHeights.map((height, index) => (
-                <div
-                  key={index}
-                  className={cx(styles.bar)}
-                  style={{
-                    height: `${height}px`,
-                    backgroundColor: colors[index],
-                  }}
-                />
-              ))}
+              {responsiveDimensions.barHeights.map((height, index) => {
+                const occurrence = responsiveDimensions.barHeights.slice(0, index).filter((h) => h === height).length;
+                return (
+                  <div
+                    key={`${height}-${occurrence}`}
+                    className={cx(styles.bar)}
+                    style={{
+                      height: `${height}px`,
+                      backgroundColor: colors[index],
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
         );

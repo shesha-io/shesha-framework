@@ -45,7 +45,7 @@ import { ValueRenderer } from '../valueRenderer/index';
 import { IBorderValue } from '@/designer-components/_settings/utils/border/interfaces';
 import { IShadowValue } from '@/designer-components/_settings/utils/shadow/interfaces';
 import { withFontFallback } from '@/designer-components/_settings/utils/font/utils';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import { Collapse, Typography } from 'antd';
 import { RowsReorderPayload } from '@/providers/dataTable/repository/interfaces';
 import { adjustWidth } from './cell/utils';

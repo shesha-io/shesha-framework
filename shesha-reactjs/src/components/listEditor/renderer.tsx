@@ -7,7 +7,8 @@ import { ReactSortable } from 'react-sortablejs';
 import { useStyles } from './styles/styles';
 import { ListItemWrapper } from './listItemWrapper';
 import { isNonEmptyArray } from '@/utils/array';
-import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
+import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { nanoid } from '@/utils/uuid';
 
 export interface IListEditorRendererProps<TItem extends ListItem> {
   contextAccessor: () => IListEditorContext<TItem>;
@@ -84,6 +85,18 @@ export const ListEditorRenderer = <TItem extends ListItem>(props: IListEditorRen
     refresh,
   } = contextAccessor();
 
+  const itemKeys = useMemo(() => new WeakMap<TItem, string>(), []);
+  const getItemKey = (item: TItem): string => {
+    if (isNotNullOrWhiteSpace(item.id))
+      return item.id;
+    let key = itemKeys.get(item);
+    if (key === undefined) {
+      key = nanoid();
+      itemKeys.set(item, key);
+    }
+    return key;
+  };
+
   const onAddClick = (): void => {
     addItem();
   };
@@ -154,7 +167,7 @@ export const ListEditorRenderer = <TItem extends ListItem>(props: IListEditorRen
 
             return (
               <ListItemWrapper
-                key={index}
+                key={getItemKey(item)}
                 onDelete={() => {
                   deleteItem(index);
                 }}

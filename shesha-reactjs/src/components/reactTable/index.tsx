@@ -26,7 +26,8 @@ import {
 } from 'react-table';
 import { LoadingOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { App, Spin, Tooltip } from 'antd';
-import _ from 'lodash';
+import isEqual from 'lodash/isEqual';
+import lodashSortBy from 'lodash/sortBy';
 import { IReactTableProps, OnRowsReorderedArgs } from './interfaces';
 import { nanoid } from '@/utils/uuid';
 import { useDeepCompareEffect, usePrevious } from 'react-use';
@@ -411,7 +412,7 @@ export const ReactTable = <TData extends ITableRowData = ITableRowData>({
   }, [mode, previousMode, toggleAllRowsSelected]);
 
   useEffect(() => {
-    if (isDefined(onSort) && !_.isEqual(_.sortBy(previousSortBy), _.sortBy(sortBy))) {
+    if (isDefined(onSort) && !isEqual(lodashSortBy(previousSortBy), lodashSortBy(sortBy))) {
       onSort(sortBy);
     }
   }, [onSort, previousSortBy, sortBy]);

@@ -1,5 +1,5 @@
 import { ISidebarProps } from './models';
-import _ from 'lodash';
+import isObject from 'lodash/isObject';
 
 import { isDefined } from '@/utils/nullables';
 
@@ -24,7 +24,7 @@ function getPanelSizes(
     };
   }
 
-  if (!_.isObject(leftSidebarProps) && isDefined(rightSidebarProps)) {
+  if (!isObject(leftSidebarProps) && isDefined(rightSidebarProps)) {
     if (!rightOpen) {
       return {
         sizes: [99, 1],

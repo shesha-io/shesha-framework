@@ -1,7 +1,7 @@
 import { Path } from "@/utils/dotnotation";
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
 import { deepCopyViaJson, deepMergeSkipUndefinedFunc, deepMergeValues, getStringPropertyOrUndefined, getValueByPropertyName, setValueByPropertyName } from "@/utils/object";
-import { isEqual } from "lodash";
+import isEqual from "lodash/isEqual";
 import { ReactElement } from "react";
 
 type DefaultModelValueState = 'usedDefault' | 'usedModel' | 'onlyModel';

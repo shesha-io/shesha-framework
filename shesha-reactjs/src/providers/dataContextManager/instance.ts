@@ -3,7 +3,7 @@ import { DataContextTopLevels, RootContexts } from "./index";
 import { DataContextType, IDataContextFull } from "../dataContextProvider/contexts";
 import { IRegisterDataContextPayload, IDataContextDescriptor, IDataContextDictionary, IDataContextManagerFullInstance, SHESHA_ROOT_DATA_CONTEXT_MANAGER, IDataContextsData } from "./models";
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';
-import { isEqual } from "lodash";
+import isEqual from "lodash/isEqual";
 
 export class DataContextManagerInstance implements IDataContextManagerFullInstance {
   id: string;

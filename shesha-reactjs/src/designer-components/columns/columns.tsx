@@ -60,7 +60,7 @@ const ColumnsComponent: ColumnsComponentDefinition = {
         <Row gutter={[gutterX || 0, gutterY || 0]} style={{ marginLeft: 0, marginRight: 0 }}>
           <ParentProvider model={model} name={`Columns-${model.id}`}>
             {validatedColumns.map((col, index) => (
-              <Col key={index} md={col.flex} offset={col.offset} pull={col.pull} push={col.push}>
+              <Col key={col.id} md={col.flex} offset={col.offset} pull={col.pull} push={col.push}>
                 {
                   form.formMode === 'designer'
                     ? <div className={styles.shaColumnDesignerWrapper}><ComponentsContainer containerId={col.id} name={getContainerName(model, `Column ${index + 1}`)} dynamicComponents={model.isDynamic === true ? col.components : []} /></div>

@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import isNaN from 'lodash/isNaN';
 import classNames from 'classnames';
 import { getSettings } from './settingsForm';
 
@@ -35,7 +35,7 @@ const RateComponent: IToolboxComponent<IRateProps> = {
   preserveDimensionsInDesigner: true,
   Factory: ({ model }) => {
     const { allowClear, icon, count, tooltips, className, readOnly } = model;
-    const localCount = !_.isNaN(count) ? count : 5;
+    const localCount = !isNaN(count) ? count : 5;
 
     return model.hidden === true
       ? null

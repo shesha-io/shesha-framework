@@ -3,7 +3,6 @@ import { DateDisplay } from '@/components/dateDisplay';
 import { Input, Button, Typography, Popconfirm } from 'antd';
 import { Comment } from '@/components/antd';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import _ from 'lodash';
 import ShaDivider from '@/components/shaDivider';
 import { useStyles } from './styles/index.style';
 import { useAuth } from '@/providers';

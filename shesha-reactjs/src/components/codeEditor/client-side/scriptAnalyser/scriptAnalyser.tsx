@@ -2,7 +2,7 @@ import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { Monaco } from '@monaco-editor/react';
 import { IPosition, Uri, UriComponents } from 'monaco-editor';
 import { CaretDownOutlined, CaretRightOutlined, CloseCircleFilled, ExclamationCircleFilled, InfoCircleFilled } from '@ant-design/icons';
-import _ from 'lodash';
+import trimStart from 'lodash/trimStart';
 import { DiagnosticSeverity, ScriptDiagnostic } from './models';
 import { markerToDiagnostic, sortDiagnostics, summariseDiagnostics } from './utils';
 import { useStyles } from './styles';
@@ -27,9 +27,9 @@ export const ScriptAnalyser: FC<IScriptAnalyserProps> = ({ monaco, filePath, onN
   const { styles } = useStyles();
   const [expanded, setExpanded] = useState(false);
 
-  const normalisedPath = useMemo(() => _.trimStart(filePath, '/'), [filePath]);
+  const normalisedPath = useMemo(() => trimStart(filePath, '/'), [filePath]);
   const matchesFile = useCallback((resource: Uri): boolean => {
-    return _.trimStart(resource.path, '/') === normalisedPath;
+    return trimStart(resource.path, '/') === normalisedPath;
   }, [normalisedPath]);
 
   const collectDiagnostics = useCallback((): ScriptDiagnostic[] => {

@@ -73,8 +73,8 @@ const RadioGroup = (model: IRadioProps & { ref?: React.Ref<HTMLDivElement> }): R
           {...(isNotNullOrWhiteSpace(model.direction) ? { orientation: model.direction } : {})}
           style={{ margin: `${DEFAULT_MARGINS.vertical} ${DEFAULT_MARGINS.horizontal}` }}
         >
-          {options.map((checkItem, index) => (
-            <Radio key={index} value={`${checkItem.value}`} disabled={isDisabled}>
+          {options.map((checkItem) => (
+            <Radio key={`${checkItem.value}`} value={`${checkItem.value}`} disabled={isDisabled}>
               {checkItem.label}
             </Radio>
           ))}

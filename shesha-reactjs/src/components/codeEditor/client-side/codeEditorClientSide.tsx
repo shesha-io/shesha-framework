@@ -8,7 +8,7 @@ import { DataTypes } from "@/interfaces";
 import { IModelMetadata, ModelTypeIdentifier, asPropertiesArray } from "@/interfaces/metadata";
 import { CodeEditorMayHaveTemplate } from "./codeEditorMayHaveTemplate";
 import { nanoid } from "@/utils/uuid";
-import _ from 'lodash';
+import trimStart from 'lodash/trimStart';
 import { isPosition, isRange } from "./utils";
 import { useMetadataDispatcher } from "@/providers";
 import { CODE_TEMPLATE_DEFAULTS, ICodeEditorProps } from "../models";
@@ -78,7 +78,7 @@ const prefixPath = (path: string, prefix: string): string => {
 
   return path.startsWith(prefix)
     ? path
-    : prefix + "/" + _.trimStart(path, '/');
+    : prefix + "/" + trimStart(path, '/');
 };
 
 const prefixFilePath = (path: string): string => path;
@@ -108,10 +108,11 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
   } = props;
   const monacoInst = useRef<Monaco>(undefined);
   const editorRef = useRef<editor.IStandaloneCodeEditor>(undefined);
+  const [monacoInstance, setMonacoInstance] = useState<Monaco | undefined>(undefined);
+  const [currentUri, setCurrentUri] = useState<UriComponents | undefined>(undefined);
   const { styles } = useStyles();
   const [activePane, setActivePane] = useState<string | null>(null);
   const [internalReadOnly, setInternalReadOnly] = useState(false);
-  const [editorReady, setEditorReady] = useState(false);
   const isDevMode = useIsDevMode();
 
   const { getMetadata } = useMetadataDispatcher();
@@ -131,15 +132,14 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     };
   });
 
-  const fileUid = useRef<string>(null);
+  const [fallbackFileUid] = useState(() => nanoid());
   const fileNamesState = useMemo<EditorFileNamesState>(() => {
     const effectiveFileName = firstNonEmptyString(fileName, "index");
     let effectiveFolder = path;
     if (isNullOrWhiteSpace(effectiveFolder)) {
-      fileUid.current = fileUid.current ?? nanoid();
-      effectiveFolder = fileUid.current;
+      effectiveFolder = fallbackFileUid;
     }
-    effectiveFolder = _.trimStart(effectiveFolder, '/');
+    effectiveFolder = trimStart(effectiveFolder, '/');
 
     const result: EditorFileNamesState = {
       modelFilePath: prefixFilePath(`${effectiveFolder}/${effectiveFileName}.ts`),
@@ -147,7 +147,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     };
 
     return result;
-  }, [path, fileName]);
+  }, [path, fileName, fallbackFileUid]);
 
   const codeEditorEnvironment = useAsyncMemo(async () => {
     return await buildCodeEditorEnvironmentAsync({
@@ -171,14 +171,12 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     environment]);
 
   useEffect(() => {
-    if (!editorReady)
+    if (!isDefined(monacoInstance))
       return undefined;
-    const monaco = monacoInst.current;
-    if (!isDefined(monaco))
-      return undefined;
+    const monaco = monacoInstance;
 
     const matchesScriptFile = (candidate: editor.ITextModel): boolean =>
-      _.trimStart(candidate.uri.path, '/') === fileNamesState.modelFilePath;
+      trimStart(candidate.uri.path, '/') === fileNamesState.modelFilePath;
 
     let registration: IDisposable | null = null;
     const registerIfPresent = (): void => {
@@ -196,7 +194,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
       creationSubscription.dispose();
       registration?.dispose();
     };
-  }, [editorReady, fileNamesState.modelFilePath]);
+  }, [monacoInstance, fileNamesState.modelFilePath]);
 
   const addExtraLib = (monaco: Monaco, content: string, filePath: string): IDisposable | null => {
     const uri = monaco.Uri.parse(filePath);
@@ -253,7 +251,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     if (isNullOrWhiteSpace(path))
       return false;
 
-    const normalizedPath = _.trimStart(path, '/');
+    const normalizedPath = trimStart(path, '/');
     return fileNamesState.modelFilePath === normalizedPath;
   };
 
@@ -288,6 +286,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
 
     editorRef.current = editor;
     monacoInst.current = monaco;
+    setMonacoInstance(monaco);
 
     initDiagnosticsOptions(monaco);
 
@@ -331,6 +330,8 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
       editor.trigger(null, 'editor.fold', { selectionLines: [0] });
 
     const model = editor.getModel();
+    setCurrentUri(model?.uri);
+
     const applyDeprecatedDecorations = (): void => {
       if (!isDefined(model))
         return;
@@ -356,20 +357,17 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     if (isDefined(model))
       model.onDidChangeContent(() => setTimeout(applyDeprecatedDecorations, 100));
     setTimeout(applyDeprecatedDecorations, 500);
-
-    setEditorReady(true);
   };
 
   const onExplorerClick = (): void => {
+    if (activePane !== "explorer")
+      setCurrentUri(editorRef.current?.getModel()?.uri);
+
     setActivePane(activePane === "explorer" ? null : "explorer");
   };
 
   const onFileSelect = (fileUri?: UriComponents): void => {
     navigateToModel(fileUri);
-  };
-
-  const getCurrentUri = (): UriComponents | undefined => {
-    return editorRef.current?.getModel()?.uri;
   };
 
   const showTree = isDevMode && (props.language === 'typescript' || props.language === 'javascript');
@@ -395,10 +393,10 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
               template={codeEditorEnvironment.template}
             />
           </div>
-          {showAnalyser && editorReady && isDefined(monacoInst.current) && (
+          {showAnalyser && isDefined(monacoInstance) && (
             <ScriptAnalyser
               key={fileNamesState.modelFilePath}
-              monaco={monacoInst.current}
+              monaco={monacoInstance}
               filePath={fileNamesState.modelFilePath}
               onNavigate={navigateToModel}
             />
@@ -424,12 +422,12 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
         </div>
         <div className={styles.workspace}>
           <CodeWrapper
-            leftPane={activePane === "explorer" && isDefined(monacoInst.current)
+            leftPane={activePane === "explorer" && isDefined(monacoInstance)
               ? (
                 <FileTree
-                  monaco={monacoInst.current}
+                  monaco={monacoInstance}
                   onSelect={onFileSelect}
-                  defaultSelection={getCurrentUri()}
+                  defaultSelection={currentUri}
                 />
               )
               : undefined}

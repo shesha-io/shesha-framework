@@ -1,4 +1,4 @@
-import { isEqualWith } from "lodash";
+import isEqualWith from "lodash/isEqualWith";
 import { unproxyValue } from "@/utils/object";
 import { ProxyPropertiesAccessors, IProxyWithRefresh, ValueAccessor } from "./observableProxy";
 import { CreateTouchableProperty, IPropertyTouched } from "./touchableProperty";

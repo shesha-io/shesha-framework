@@ -23,7 +23,7 @@ import {
 } from "./contexts";
 import ConditionalWrap from "@/components/conditionalWrapper/index";
 import { useDeepCompareCallback, useDeepCompareEffect } from "@/hooks/useDeepCompareEffect";
-import { isEmpty } from "lodash";
+import isEmpty from "lodash/isEmpty";
 import { isDefined } from '@/utils/nullables';
 import { Path } from "@/utils/dotnotation";
 

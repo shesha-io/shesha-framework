@@ -16,7 +16,7 @@ export const InitializationErrorsModal: FC = () => {
           void storage.setItem('last_initialization', errorsInfo.lastInitialization);
           modal.error({
             title: 'Application initialized with critical errors: ',
-            content: <>{errorsInfo.errors.map((e, i) => <p key={i}>• {e}</p>)}</>,
+            content: <>{errorsInfo.errors.map((e) => <p key={e}>• {e}</p>)}</>,
           });
         }
       })

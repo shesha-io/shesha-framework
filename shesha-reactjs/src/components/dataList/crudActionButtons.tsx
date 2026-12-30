@@ -142,8 +142,8 @@ const CrudActionButtons = (): React.JSX.Element => {
 
   return (
     <div className={styles.shaDatalistComponentItemCheckbox}>
-      {buttons.map((btn, idx) => (
-        <ActionButton {...btn} key={idx} type="default" shape="circle" />
+      {buttons.map((btn) => (
+        <ActionButton {...btn} key={btn.title} type="default" shape="circle" />
       ))}
     </div>
   );

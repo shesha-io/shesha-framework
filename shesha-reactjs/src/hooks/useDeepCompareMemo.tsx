@@ -1,4 +1,4 @@
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import { DependencyList, useMemo, useRef } from 'react';
 import { useDeepCompareMemoize } from './useDeepCompareMemoize';
 

@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import { FC } from 'react';
 import TableViewSelectorRenderer from '@/components/tableViewSelectorRenderer';
 import { evaluateDynamicFilters } from '@/utils/datatable';

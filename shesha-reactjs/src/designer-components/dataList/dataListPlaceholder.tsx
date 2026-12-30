@@ -7,9 +7,9 @@ export const DataListPlaceholder: FC = () => {
 
   // Show preview items that look like actual list items
   const previewItems = [
-    { heading: 'Heading', subtext: 'Subtext' },
-    { heading: 'Heading', subtext: 'Subtext' },
-    { heading: 'Heading', subtext: 'Subtext' },
+    { id: 'preview-1', heading: 'Heading', subtext: 'Subtext' },
+    { id: 'preview-2', heading: 'Heading', subtext: 'Subtext' },
+    { id: 'preview-3', heading: 'Heading', subtext: 'Subtext' },
   ];
 
   return (
@@ -18,7 +18,7 @@ export const DataListPlaceholder: FC = () => {
       <div style={{ height: '100%', overflow: 'auto' }}>
         {previewItems.map((item, index) => (
           <div
-            key={index}
+            key={item.id}
             style={{
               display: 'flex',
               alignItems: 'center',

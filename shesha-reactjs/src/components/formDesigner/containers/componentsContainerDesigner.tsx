@@ -8,7 +8,6 @@ import { TOOLBOX_COMPONENT_DROPPABLE_KEY, TOOLBOX_DATA_ITEM_DROPPABLE_KEY } from
 import { ShaForm } from '@/providers/form';
 import { useFormDesigner, useFormDesignerIsDragged, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../styles/styles';
-import _ from 'lodash';
 import { isToolboxDroppableDataItem } from '../dataSourceTree';
 import { isToolboxDroppableComponent } from '../toolboxComponents';
 import { isDefined, isNullOrWhiteSpace } from '@/utils/nullables';

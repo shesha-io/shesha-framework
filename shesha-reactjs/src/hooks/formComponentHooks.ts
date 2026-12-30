@@ -23,7 +23,8 @@ import {
 } from "..";
 import { TouchableProxy, makeTouchableProxy } from "@/providers/form/touchableProxy";
 import { useParentOrUndefined } from "@/providers/parentProvider";
-import { isEqual, isEqualWith } from "lodash";
+import isEqual from "lodash/isEqual";
+import isEqualWith from "lodash/isEqualWith";
 
 /** value-equality that treats any two functions as equal (matches the previous JSON.stringify semantics, which dropped them) */
 const ignoreFunctionsCustomizer = (a: unknown, b: unknown): boolean | undefined =>

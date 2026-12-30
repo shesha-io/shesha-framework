@@ -92,17 +92,18 @@ const LogLineComponentRenderer: FC<LogLineProps> = ({
     let lastIndex = 0;
     const segments: React.ReactNode[] = [];
 
-    searchMatches.forEach((match, i) => {
+    searchMatches.forEach((match) => {
       if (match.index !== undefined && match.index > lastIndex) {
         segments.push(message.substring(lastIndex, match.index));
       }
       if (match.index !== undefined) {
+        const matchStart = match.index;
         segments.push(
-          <mark key={`${match.index}-${i}`} className={styles.searchHighlight}>
-            {message.substring(match.index, match.index + match[0].length)}
+          <mark key={matchStart} className={styles.searchHighlight}>
+            {message.substring(matchStart, matchStart + match[0].length)}
           </mark>,
         );
-        lastIndex = match.index + match[0].length;
+        lastIndex = matchStart + match[0].length;
       }
     });
 

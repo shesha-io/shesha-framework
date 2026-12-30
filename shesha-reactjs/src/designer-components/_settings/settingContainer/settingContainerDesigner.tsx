@@ -6,7 +6,6 @@ import { TOOLBOX_COMPONENT_DROPPABLE_KEY } from '@/providers/form/models';
 import { ShaForm } from '@/providers/form';
 import { useFormDesigner, useFormDesignerReadOnly } from '@/providers/formDesigner';
 import { useStyles } from '../../../components/formDesigner/styles/styles';
-import _ from 'lodash';
 import { getAlignmentStyle } from '@/components/formDesigner/containers/util';
 import { ISettingContainerProps } from './settingComponentContainer';
 import { isDefined } from '@/utils/nullables';

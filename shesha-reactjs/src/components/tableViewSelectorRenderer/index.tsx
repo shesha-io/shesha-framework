@@ -4,7 +4,6 @@ import { BulbTwoTone, DownOutlined, QuestionCircleOutlined, LayoutOutlined } fro
 import { Dropdown, MenuProps, Popover, Space, Tooltip, Badge } from 'antd';
 import { IStoredFilter } from '@/providers/dataTable/interfaces';
 import { Show } from '@/components/show';
-import { nanoid } from '@/utils/uuid';
 import { useStyles } from './styles/styles';
 import { useShaFormInstance } from '@/providers/form/providers/shaFormProvider';
 import { isNonEmptyArray } from '@/utils/array';
@@ -63,7 +62,7 @@ const TableViewSelectorRenderer: FC<ITableViewSelectorRendererProps> = ({
 
           <ul>
             {unevaluatedExpressions.map((item) => (
-              <li key={nanoid()}>{item}</li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
 

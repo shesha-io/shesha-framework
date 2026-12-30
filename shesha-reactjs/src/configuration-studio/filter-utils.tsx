@@ -15,22 +15,24 @@ const replaceWithHighLight = (str: string, searchStr: string, replacement: (valu
   const strLower = str.toLowerCase();
   const searchStrLower = searchStr.toLowerCase();
 
-  let index = -1;
+  let matchPos = -1;
   let startIndex = 0;
   const result: ReactNode[] = [];
 
-  while ((index = strLower.indexOf(searchStrLower, startIndex)) > -1) {
-    if (index > 0)
-      result.push(str.substring(startIndex, index));
+  // Parts are keyed by their offset in the source string, so keys stay stable
+  // for a given title regardless of list position.
+  while ((matchPos = strLower.indexOf(searchStrLower, startIndex)) > -1) {
+    if (matchPos > 0)
+      result.push(<Fragment key={`text-${startIndex}`}>{str.substring(startIndex, matchPos)}</Fragment>);
 
-    const occ = str.substring(index, index + searchStrLen);
+    const occ = str.substring(matchPos, matchPos + searchStrLen);
     const newContent = replacement(occ);
-    result.push(newContent);
+    result.push(<Fragment key={`match-${matchPos}`}>{newContent}</Fragment>);
 
-    startIndex = index + searchStrLen;
+    startIndex = matchPos + searchStrLen;
   }
   if (startIndex < str.length)
-    result.push(str.substring(startIndex));
+    result.push(<Fragment key={`text-${startIndex}`}>{str.substring(startIndex)}</Fragment>);
 
   return result;
 };
@@ -45,11 +47,5 @@ export const getTitleWithHighlight = (node: TreeNode, searchString?: string): Re
     return undefined;
 
   const parts = replaceWithHighLight(strTitle, searchString, (str) => (<Text type="success">{str}</Text>));
-  return (
-    <>
-      {parts.map((part, index) => (
-        <Fragment key={index}>{part}</Fragment>
-      ))}
-    </>
-  );
+  return <>{parts}</>;
 };

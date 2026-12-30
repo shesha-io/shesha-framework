@@ -1,4 +1,4 @@
-import { findLastIndex } from 'lodash';
+import findLastIndex from 'lodash/findLastIndex';
 import { nanoid } from '@/utils/uuid';
 import { IWizardSequence, IWizardStepProps } from './models';
 import { IStyleValue } from "@/providers/form/models";

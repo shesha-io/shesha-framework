@@ -41,7 +41,7 @@ const NewTableRowEditor = <TData extends ITableRowData = ITableRowData>(props: I
           {columns
             .filter((c) => c.isVisible === true)
             .map((column, index) => {
-              return <NewRowCell<TData> key={index} column={column} rowIndex={index} row={columns} parentFormId={parentFormId} />;
+              return <NewRowCell<TData> key={column.id} column={column} rowIndex={index} row={columns} parentFormId={parentFormId} />;
             })}
         </div>
       </CrudProvider>

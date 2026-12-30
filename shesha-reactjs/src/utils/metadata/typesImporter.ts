@@ -1,4 +1,3 @@
-import _ from "lodash";
 import { EOL, TypeAndLocation } from "./models";
 import { trimSuffix } from "../string";
 import { TypeImport } from "@/interfaces/metadata";

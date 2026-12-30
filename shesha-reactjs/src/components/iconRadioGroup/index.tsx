@@ -32,10 +32,10 @@ const IconRadioGroup: FC<IIconRadioGroupProps> = (props) => {
       disabled={props.readOnly ?? false}
       {...(isNotNullOrWhiteSpace(props.className) ? { className: props.className } : {})}
     >
-      {props.valueDefinitions.map((v, i) => {
+      {props.valueDefinitions.map((v) => {
         return (
           <Radio.Button
-            key={i}
+            key={String(v.value)}
             value={v.value}
             {...(isDefined(v.style) ? { style: v.style } : {})}
           >
