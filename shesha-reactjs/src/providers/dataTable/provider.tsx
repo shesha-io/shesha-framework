@@ -10,7 +10,7 @@ import { IObjectMetadata } from "@/interfaces/metadata";
 import { dataTableContextCode } from '@/publicJsApis/apis';
 import { DataTypes } from "@/interfaces/dataTypes";
 import { isDefined } from "@/utils/nullables";
-import { isEqual } from "lodash";
+import isEqual from "lodash/isEqual";
 import { ContextOnChangeData } from "../dataContextProvider/contexts";
 import { IDatasetInstance } from "./models";
 import { useComponentApiProvider } from "../componentApi/provider";

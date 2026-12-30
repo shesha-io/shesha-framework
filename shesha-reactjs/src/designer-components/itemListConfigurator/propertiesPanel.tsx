@@ -7,7 +7,7 @@ import { Form } from 'antd';
 import { useMemo, useRef } from 'react';
 import * as React from 'react';
 import { useDebouncedCallback } from 'use-debounce';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import { ItemSettingsMarkupFactory } from './interfaces';
 import { ConfigurableForm } from '@/components/configurableForm';
 

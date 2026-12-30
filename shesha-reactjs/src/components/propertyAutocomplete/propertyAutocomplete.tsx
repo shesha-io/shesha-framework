@@ -4,7 +4,7 @@ import { AutoComplete, Button, Select, Space, Tag } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useEntityMetadataFetcher, useFormOrUndefined, useMetadataOrUndefined, useMetadataDispatcher } from '@/providers';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
-import { camelCase } from 'lodash';
+import camelCase from 'lodash/camelCase';
 import { IPropertyMetadata, asPropertiesArray, isIHasEntityType } from '@/interfaces/metadata';
 import camelcase from 'camelcase';
 import { getIconByPropertyMetadata } from '@/utils/metadata';

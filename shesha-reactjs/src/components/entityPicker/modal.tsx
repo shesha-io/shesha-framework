@@ -7,7 +7,7 @@ import { Alert, Button, Modal } from 'antd';
 import { IEntityPickerProps, IEntityPickerState } from './models';
 import { nanoid } from '@/utils/uuid';
 import { IModalProps } from '@/providers/dynamicModal/models';
-import { isEmpty } from 'lodash';
+import isEmpty from 'lodash/isEmpty';
 import { hasDynamicFilter } from '@/providers/dataTable/utils';
 import { SheshaError } from '@/utils/errors';
 import { useShaFormDataUpdate, useShaFormInstance } from '@/providers/form/providers/shaFormProvider';

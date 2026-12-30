@@ -24,7 +24,7 @@ import { toCamelCase } from '@/utils/string';
 import { PlusOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Collapse, Divider, Radio, Typography } from 'antd';
 import classNames from 'classnames';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import moment from 'moment';
 
 import {

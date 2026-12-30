@@ -2,7 +2,7 @@ import { ConfigurableForm } from '@/components/configurableForm';
 import permissionSettingsMarkup from '../permissionSettings.json';
 import { FC } from 'react';
 import { Form } from 'antd';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import { PermissionDto } from '@/apis/permission';
 import { FormMarkup } from '@/providers';
 

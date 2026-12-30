@@ -1,7 +1,7 @@
 import { FC, PropsWithChildren, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { IModelValidation } from '@/utils/errors';
 import { createNamedContext } from '@/utils/react';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 
 import { isDefined } from '@/utils/nullables';
 

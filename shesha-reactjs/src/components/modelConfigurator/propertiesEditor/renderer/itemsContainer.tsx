@@ -7,7 +7,7 @@ import { useStyles } from '@/designer-components/_common/styles/listConfigurator
 import { Item } from './item';
 import { ItemChangeDetails } from '@/components/listEditor';
 import { useDeepCompareMemo } from '@/hooks';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 
 import { isDefined } from '@/utils/nullables';
 

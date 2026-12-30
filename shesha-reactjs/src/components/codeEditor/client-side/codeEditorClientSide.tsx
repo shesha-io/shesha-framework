@@ -8,7 +8,7 @@ import { DataTypes } from "@/interfaces";
 import { IModelMetadata, ModelTypeIdentifier, asPropertiesArray } from "@/interfaces/metadata";
 import { CodeEditorMayHaveTemplate } from "./codeEditorMayHaveTemplate";
 import { nanoid } from "@/utils/uuid";
-import _ from 'lodash';
+import trimStart from 'lodash/trimStart';
 import { isPosition, isRange } from "./utils";
 import { useMetadataDispatcher } from "@/providers";
 import { CODE_TEMPLATE_DEFAULTS, ICodeEditorProps } from "../models";
@@ -78,7 +78,7 @@ const prefixPath = (path: string, prefix: string): string => {
 
   return path.startsWith(prefix)
     ? path
-    : prefix + "/" + _.trimStart(path, '/');
+    : prefix + "/" + trimStart(path, '/');
 };
 
 const prefixFilePath = (path: string): string => path;
@@ -139,7 +139,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     if (isNullOrWhiteSpace(effectiveFolder)) {
       effectiveFolder = fallbackFileUid;
     }
-    effectiveFolder = _.trimStart(effectiveFolder, '/');
+    effectiveFolder = trimStart(effectiveFolder, '/');
 
     const result: EditorFileNamesState = {
       modelFilePath: prefixFilePath(`${effectiveFolder}/${effectiveFileName}.ts`),
@@ -176,7 +176,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     const monaco = monacoInstance;
 
     const matchesScriptFile = (candidate: editor.ITextModel): boolean =>
-      _.trimStart(candidate.uri.path, '/') === fileNamesState.modelFilePath;
+      trimStart(candidate.uri.path, '/') === fileNamesState.modelFilePath;
 
     let registration: IDisposable | null = null;
     const registerIfPresent = (): void => {
@@ -251,7 +251,7 @@ const CodeEditorClientSide: FC<ICodeEditorProps> = (props) => {
     if (isNullOrWhiteSpace(path))
       return false;
 
-    const normalizedPath = _.trimStart(path, '/');
+    const normalizedPath = trimStart(path, '/');
     return fileNamesState.modelFilePath === normalizedPath;
   };
 

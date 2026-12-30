@@ -3,7 +3,7 @@ import { IPropertyMetadata } from '@/interfaces/metadata';
 import { DataTypes } from '@/interfaces/dataTypes';
 import { getDataProperty } from '@/utils/metadata';
 import { DateBindingFormat, DateSelectionType, DisabledDateTemplate, IDateFieldProps } from './interfaces';
-import { range } from 'lodash';
+import range from 'lodash/range';
 import { IStyleValue } from "@/providers/form/models";
 import { DatePicker } from '@/components/antd';
 import { DATE_TIME_FORMATS } from '@/constants/formats';

@@ -6,7 +6,7 @@ import { useRefListItemGroupConfigurator } from '../provider';
 import RefListItem from './refListItem';
 import { ISortableItem } from '@/interfaces/modelConfigurator';
 import { useDeepCompareMemo } from '@/hooks';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 
 interface IRefListItemsContainerProps {
   index?: number[] | undefined;

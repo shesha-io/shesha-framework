@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EntityData, IAbpWrappedGetEntityListResponse, IGenericGetAllPayload } from '@/interfaces/gql';
 import { GENERIC_ENTITIES_ENDPOINT } from '@/shesha-constants';
 import { getEntityFilterByIds } from './graphQl';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import { IEntityTypeIdentifier } from '@/providers/sheshaApplication/publicApi/entities/models';
 import { getEntityTypeIdentifierQueryParams } from '@/providers/metadataDispatcher/entities/utils';
 import { isNullOrWhiteSpace } from './nullables';

@@ -12,7 +12,7 @@ import { useStyles } from './style';
 import { createOutcomeValueFunc } from './utils';
 import { IRepository } from '@/providers/dataTable/repository/interfaces';
 import { prepareTableColumn } from '@/providers/dataTable/utils';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import { useAsyncMemo } from '@/hooks/useAsyncMemo';
 import { useLiveRef } from '@/hooks/useLiveRef';
 import { JsonLogicFilter } from '@/interfaces/jsonLogic';

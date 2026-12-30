@@ -106,7 +106,7 @@ import { useComponentApiUpdate } from '../componentApi/provider';
 import { IUtilsApi } from '@/publicJsApis/apis/utils';
 import { IActionsApi } from '@/publicJsApis/apis/actions';
 import { ICurrentUserApi } from '@/publicJsApis/apis/user';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 import { getComponentComplexValidationRules, getComponentValidationRules } from '../formValidator/utils';
 import { ContextConfigurableActionGetter, IGetContextualConfigurableActionPayload } from '../configurableActionsDispatcher/models';
 import { FormDesignerComponentGetter } from './hooks';

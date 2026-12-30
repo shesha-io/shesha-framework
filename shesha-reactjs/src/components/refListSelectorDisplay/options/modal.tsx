@@ -8,7 +8,7 @@ import { IRefListItemFormModel } from '../provider/models';
 import { RefListItemGroupConfiguratorProvider, useRefListItemGroupConfigurator } from '../provider';
 import { IReferenceListIdentifier } from '@/interfaces';
 import { removeUndefinedProps } from '@/utils/object';
-import { isEqual } from 'lodash';
+import isEqual from 'lodash/isEqual';
 
 const EMPTY_ITEMS: IRefListItemFormModel[] = [];
 

@@ -34,7 +34,7 @@ import { IMetadataDispatcher } from "@/providers/metadataDispatcher/contexts";
 import { isEntityTypeIdEmpty } from "@/providers/metadataDispatcher/entities/utils";
 import { IEntityEndpoints } from "@/providers/sheshaApplication/publicApi/entities/entityTypeAccessor";
 import { DataContextTopLevels, useBlockingLoader, useMetadataDispatcher } from "@/providers";
-import { isEmpty } from 'lodash';
+import isEmpty from 'lodash/isEmpty';
 import { getQueryParams } from "@/utils/url";
 import { IDelayedUpdateGroup } from "@/providers/delayedUpdateProvider/models";
 import { removeGhostKeys } from "@/utils/form";
