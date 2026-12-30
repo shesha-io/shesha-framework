@@ -6,6 +6,12 @@ import { isDefined } from '@/utils/nullables';
 
 const { ConfigContext } = ConfigProvider;
 
+const getReactNodeKey = (node: React.ReactNode): React.Key => {
+  if (React.isValidElement(node))
+    return node.key ?? '';
+  return typeof node === 'string' || typeof node === 'number' ? node : '';
+};
+
 interface CommentProps {
   /** List of action items rendered below the comment content */
   actions?: React.ReactNode[];
@@ -56,8 +62,8 @@ const Comment: React.FC<CommentProps> = ({
   const actionDom =
     isDefined(actions) && actions.length ? (
       <ul className={`${prefixCls}-actions`}>
-        {actions.map((action, index) => (
-          <li key={`action-${index}`}>{action}</li>
+        {React.Children.toArray(actions).map((action) => (
+          <li key={getReactNodeKey(action)}>{action}</li>
         ))}
       </ul>
     ) : null;

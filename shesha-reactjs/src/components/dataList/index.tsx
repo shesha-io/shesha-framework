@@ -670,7 +670,9 @@ export const DataList: FC<IDataListProps> = ({
     return <Typography.Text style={style}><ValueRenderer value={value} meta={propertyMeta} /></Typography.Text>;
   };
 
-  const renderGroup = (group: RowsGroup, key: number): React.ReactElement => {
+  const getGroupKey = (group: RowsGroup): string => `group-${group.index}-${String(group.value)}`;
+
+  const renderGroup = (group: RowsGroup): React.ReactElement => {
     if (!isDefined(grouping))
       throw new Error('Grouping is not defined');
 
@@ -680,7 +682,7 @@ export const DataList: FC<IDataListProps> = ({
       : "unknown group";
     return (
       <Collapse
-        key={key}
+        key={getGroupKey(group)}
         defaultActiveKey={collapseByDefault === true ? [] : ['1']}
         expandIconPlacement="start"
         className={`sha-group-level-${group.index}`}
@@ -688,9 +690,9 @@ export const DataList: FC<IDataListProps> = ({
         style={computedGroupStyle}
       >
         <Collapse.Panel header={<span style={computedGroupStyle}>{title}</span>} key="1" style={computedGroupStyle}>
-          {group.$childs.map((child, index) => {
+          {group.$childs.map((child) => {
             return isGroup(child)
-              ? renderGroup(child, index)
+              ? renderGroup(child)
               : renderRow(child.row, child.index);
           })}
         </Collapse.Panel>
@@ -744,7 +746,7 @@ export const DataList: FC<IDataListProps> = ({
           : { flex: '0 0 100%', overflow: 'visible', ...gapMargin };
 
     return (
-      <div key={`row-${index}`} style={wrapperStyle}>
+      <div key={`row-${item.id}`} style={wrapperStyle}>
         <ConditionalWrap
           condition={isSelectable}
           wrap={(children) => (
@@ -843,7 +845,7 @@ export const DataList: FC<IDataListProps> = ({
 
   const updateContent = (): void => {
     setContent(isDefined(groups)
-      ? groups.map((item, index) => renderGroup(item, index))
+      ? groups.map((item) => renderGroup(item))
       : records.map((item, index) => renderRow(item, index)),
     );
   };

@@ -609,10 +609,15 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
   }, [functionDefinitions]);
   const activeValue = isExpanded && draftValue !== null ? draftValue : value;
 
-  const highlightTokens = useMemo(
-    () => highlightText(activeValue, knownFunctionNames),
-    [knownFunctionNames, activeValue],
-  );
+  const highlightTokens = useMemo(() => {
+    const tokens = highlightText(activeValue, knownFunctionNames);
+    let offset = 0;
+    return tokens.map((token) => {
+      const keyedToken = { ...token, key: `token-${offset}` };
+      offset += token.text.length;
+      return keyedToken;
+    });
+  }, [knownFunctionNames, activeValue]);
   const showDropdown = isFocused && suggestions.length > 0;
 
   const updateSuggestions = useCallback((text: string, cursorPos: number) => {
@@ -931,7 +936,7 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     >
       {suggestions.map((suggestion, index) => (
         <button
-          key={`${suggestion.label}-${index}`}
+          key={`${suggestion.type}-${suggestion.category}-${suggestion.insertText}`}
           type="button"
           tabIndex={-1}
           className={joinClassNames(
@@ -962,14 +967,14 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
 
     return (
       <span className="sha-expression-editor-preview-content" aria-hidden="true">
-        {highlightTokens.map((token, index) => (
+        {highlightTokens.map((token) => (
           token.className
             ? (
-              <span key={index} className={token.className}>
+              <span key={token.key} className={token.className}>
                 {token.text}
               </span>
             )
-            : <span key={index}>{token.text}</span>
+            : <span key={token.key}>{token.text}</span>
         ))}
       </span>
     );
@@ -979,14 +984,14 @@ export const ExpressionEditor: FC<ExpressionEditorProps> = ({
     <div className={joinClassNames('sha-expression-editor-overlay', mode === 'floating' && 'sha-expression-editor-overlay--floating')}>
       <div ref={backdropRef} className="sha-expression-editor-backdrop" aria-hidden="true">
         <div className="sha-expression-editor-backdrop-content">
-          {highlightTokens.map((token, index) => (
+          {highlightTokens.map((token) => (
             token.className
               ? (
-                <span key={index} className={token.className}>
+                <span key={token.key} className={token.className}>
                   {token.text}
                 </span>
               )
-              : <span key={index}>{token.text}</span>
+              : <span key={token.key}>{token.text}</span>
           ))}
           {activeValue.endsWith('\n') && <span>{'\n'}</span>}
         </div>

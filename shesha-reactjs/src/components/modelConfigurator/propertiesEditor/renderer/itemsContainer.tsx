@@ -72,7 +72,7 @@ const ItemsContainer: FC<IItemsContainerProps> = (props) => {
         <Item
           itemProps={item}
           index={[...(props.index ?? []), index]}
-          key={index.toString()}
+          key={item.id}
           parent={props.parent}
           containerRendering={(args) => (<ItemsContainer {...args} />)}
         />

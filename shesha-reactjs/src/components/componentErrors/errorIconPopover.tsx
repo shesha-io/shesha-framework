@@ -103,7 +103,7 @@ export const ErrorIconPopover: FC<IErrorIconPopoverProps> = (props) => {
               // Split error message by newlines to support multiline messages
               const errorParts = error.error.split('\n');
               return (
-                <p key={index} style={{ margin: 0, marginBottom: index < errors.length - 1 ? '4px' : 0 }}>
+                <p key={`${error.propertyName ?? ''}-${error.error}`} style={{ margin: 0, marginBottom: index < errors.length - 1 ? '4px' : 0 }}>
                   {!isNullOrWhiteSpace(error.propertyName) && <strong>{error.propertyName}: </strong>}
                   {errorParts.map((part, partIndex) => (
                     <React.Fragment key={partIndex}>

@@ -49,7 +49,7 @@ const FileVersionsPopup: FC<IProps> = ({ fileId, popupClassName }) => {
     <Skeleton loading={loading}>
       <ul>
         {isDefined(uploads) ? (uploads.map((item, i) => (
-          <li key={i}>
+          <li key={item.versionNo ?? `${item.fileName ?? ''}-${item.dateUploaded ?? ''}`}>
             <strong>Version {i + 1}</strong> Uploaded {isNotNullOrWhiteSpace(item.dateUploaded) && <DateDisplay>{item.dateUploaded}</DateDisplay>}{' '}
             by {item.uploadedBy}
             <br />

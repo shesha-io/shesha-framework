@@ -113,8 +113,8 @@ const CrudOperationsCell: FC = () => {
 
   return (
     <div className="sha-crud-cell">
-      {buttons.map((btn, idx) => (
-        <ActionButton {...btn} key={idx} />
+      {buttons.map((btn) => (
+        <ActionButton {...btn} key={btn.title} />
       ))}
     </div>
   );

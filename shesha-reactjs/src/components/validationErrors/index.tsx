@@ -116,7 +116,7 @@ export const ValidationErrors: FC<IValidationErrorsProps> = ({
 
   // Legacy alert/raw modes
   if ((parsedError.validationErrors?.length ?? 0) > 0) {
-    const violations = <ul>{parsedError.validationErrors?.map((e, i) => <li key={i}>{e.message ?? 'Validation error'}</li>)}</ul>;
+    const violations = <ul>{parsedError.validationErrors?.map((e) => <li key={e.message ?? 'Validation error'}>{e.message ?? 'Validation error'}</li>)}</ul>;
     return renderValidationErrors({ title: parsedError.message ?? defaultMessage, description: violations, ...rest });
   }
 

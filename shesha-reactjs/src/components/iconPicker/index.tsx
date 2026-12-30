@@ -362,11 +362,11 @@ const IconPicker: FC<IIconPickerProps> = ({
             </div>
             <div className={styles.shaIconPickerLegacyList}>
               <div className={styles.shaIconPickerIconListGroupBody}>
-                {filteredLegacyNames.map((item, index) => (
+                {filteredLegacyNames.map((item) => (
                   <span
                     className={styles.shaIconPickerIconListIcon}
                     onClick={() => handleLegacyIconSelection(item)}
-                    key={index}
+                    key={item}
                   >
                     <ShaIcon iconName={item} style={{ fontSize: 30, transform: 'scale(.83)' }} />
                     <span className={styles.shaIconPickerIconListIconName}>{item}</span>

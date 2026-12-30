@@ -5,6 +5,7 @@ import { Fragment, ReactNode, FC } from 'react';
 import { useSettingsEditor } from './provider';
 
 interface MenuItem {
+  id: string;
   isVisible: boolean;
   content: () => ReactNode;
 }
@@ -39,6 +40,7 @@ const SettingsEditorToolbar: FC = () => {
 
   const items: MenuItem[] = [
     {
+      id: 'edit',
       isVisible: canEdit,
       content: () => (
         <Button onClick={onEditClick} type="link">
@@ -47,6 +49,7 @@ const SettingsEditorToolbar: FC = () => {
       ),
     },
     {
+      id: 'save',
       isVisible: canSave,
       content: () => (
         <Button onClick={onSaveClick} type="link">
@@ -55,6 +58,7 @@ const SettingsEditorToolbar: FC = () => {
       ),
     },
     {
+      id: 'cancel',
       isVisible: canCancelEdit,
       content: () => (
         <Button onClick={onCancelEditClick} type="link">
@@ -63,6 +67,7 @@ const SettingsEditorToolbar: FC = () => {
       ),
     },
     {
+      id: 'edit-config',
       isVisible: canEditConfigurations,
       content: () => (
         <Button onClick={onEditSettingConfigurationClick} type="link">
@@ -79,7 +84,7 @@ const SettingsEditorToolbar: FC = () => {
     : (
       <div className="sha-components-container horizontal sha-index-toolbar">
         <div className="sha-components-container-inner">
-          {visibleItems.map((item, index) => <Fragment key={index}>{item.content()}</Fragment>)}
+          {visibleItems.map((item) => <Fragment key={item.id}>{item.content()}</Fragment>)}
         </div>
       </div>
     );

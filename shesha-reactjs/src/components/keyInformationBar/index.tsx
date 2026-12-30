@@ -39,7 +39,7 @@ const KeyInformationBar: FC<IKeyInformationBarComponentProps> = (props) => {
             className={styles.flexItemWrapper}
             style={vertical ? { width: isNullOrWhiteSpace(itemWidth) ? '100%' : itemWidth, justifyContent: alignItems } : { maxWidth: itemWidth }}
           >
-            {i !== 0 && <div key={'divider' + i} className={styles.divider} />}
+            {i !== 0 && <div className={styles.divider} />}
             <div className={styles.content} style={{ justifyContent: item.textAlign }}>
               <ComponentsContainer
                 containerId={item.id}

@@ -12,6 +12,7 @@ import { EntityViewConfigurationDto } from '@/apis/modelConfigurations';
 import { FormFullName } from '@/providers/form/models';
 import { ConfigurableItemFullName } from '@/interfaces';
 import { isDefined, isNotNullOrWhiteSpace, isNullOrWhiteSpace } from '@/utils/nullables';
+import { nanoid } from '@/utils/uuid';
 
 interface IViewsEditorProps {
   value?: EntityViewConfigurationDto[];
@@ -46,10 +47,22 @@ const ViewsEditor: FC<IViewsEditorProps> = (props) => {
     return !isDefined(propsValue.find((v) => !isNotNullOrWhiteSpace(v.type)));
   }, [propsValue]);
 
+  // View rows have no server id and `type` is edited in place, so key by object identity:
+  // a WeakMap assigns each row a persistent id once, keeping keys stable across edits.
+  const viewKeys = useMemo(() => new WeakMap<EntityViewConfigurationDto, string>(), []);
+  const getViewKey = (item: EntityViewConfigurationDto): string => {
+    let key = viewKeys.get(item);
+    if (key === undefined) {
+      key = nanoid();
+      viewKeys.set(item, key);
+    }
+    return key;
+  };
+
   return (
     <div>
-      {propsValue.map((item, index) => (
-        <Row className="ant-form-item-row" key={index}>
+      {propsValue.map((item) => (
+        <Row className="ant-form-item-row" key={getViewKey(item)}>
           <Col span={6} style={{ textAlign: 'right' }}>
             <div className="ant-form-item-label">
               {item.isStandard === true

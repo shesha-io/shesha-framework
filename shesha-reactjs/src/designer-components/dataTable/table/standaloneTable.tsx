@@ -67,16 +67,16 @@ export const StandaloneTable: FC<ITableComponentProps> = (_props) => {
             <th style={{ ...headerStyle, width: '20px' }}></th>
             <th style={{ ...headerStyle, width: '20px' }}></th>
             <th style={{ ...headerStyle, width: '20px' }}></th>
-            {columns.map((column, index) => (
-              <th key={index} style={headerStyle}>
+            {columns.map((column) => (
+              <th key={column.accessor} style={headerStyle}>
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {dummyRows.map((_, rowIndex) => (
-            <tr key={rowIndex} style={{ backgroundColor: rowIndex % 2 === 0 ? '#fff' : '#fafafa' }}>
+          {dummyRows.map((row, rowIndex) => (
+            <tr key={row.col1} style={{ backgroundColor: rowIndex % 2 === 0 ? '#fff' : '#fafafa' }}>
               <td style={actionCellStyle}>
                 <SearchOutlined style={iconStyle} />
               </td>
@@ -86,8 +86,8 @@ export const StandaloneTable: FC<ITableComponentProps> = (_props) => {
               <td style={actionCellStyle}>
                 <DeleteOutlined style={iconStyle} />
               </td>
-              {columns.map((_column, colIndex) => (
-                <td key={colIndex} style={cellStyle}>
+              {columns.map((column, colIndex) => (
+                <td key={column.accessor} style={cellStyle}>
                   {colIndex === 0 ? `Record ${rowIndex + 1}` : 'Placeholder Info'}
                 </td>
               ))}

@@ -45,9 +45,12 @@ export const MultiColorInput = ({ value, onChange, readOnly }: MultiColorInputPr
     <>
       <Row style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
         {stops.map((color, index) => {
+          // Colour stops have no id of their own; identical colours are interchangeable,
+          // so key by colour plus its ordinal among duplicates - stable across edits.
+          const occurrence = stops.slice(0, index).filter((stop) => stop === color).length;
           return (
             <Tag
-              key={index}
+              key={`${color}-${occurrence}`}
               style={{ backgroundColor: 'transparent', padding: 0, margin: 0, display: 'flex', flexDirection: 'row' }}
               closable={canRemoveColor && readOnly !== true}
               onClose={() => removeColorAt(index)}

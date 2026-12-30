@@ -200,7 +200,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
         )}
         key={rowId}
       >
-        {row.cells.map((cell, cellIndex) => {
+        {row.cells.map((cell) => {
           return (
             <RowCell
               showExpandedView={showExpandedView}
@@ -208,7 +208,7 @@ export const TableRow = <TData extends ITableRowData = ITableRowData>(props: ISo
               getCellRef={(cellRef, isContentOverflowing) => {
                 onMouseOver?.(cellRef, isContentOverflowing);
               }}
-              key={cellIndex}
+              key={cell.column.id}
               row={row.cells}
               rowIndex={index}
             />
